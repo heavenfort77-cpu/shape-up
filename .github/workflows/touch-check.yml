@@ -1,0 +1,32 @@
+# Touch pad fix (FP1 M2, M6, m8): static scan, real-touch check on 4 phone views, baseline and mutations. Results to ci-out runs/<id>/touch.txt.
+name: touch-check
+on:
+  push:
+    branches: [claude/project-thread-se102k]
+    paths: ['fixes/touch/**', '.github/workflows/touch-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: run
+        run: |
+          mkdir -p out; set -o pipefail
+          NODE_PATH=$PWD/node_modules bash fixes/touch/run-touch.sh game 2>&1 | tee out/touch.txt
+      - name: commit results to ci-out
+        if: always()
+        run: |
+          cp out/touch.txt /tmp/touch.txt
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          git fetch origin ci-out --depth 1
+          git checkout -B ci-out origin/ci-out
+          mkdir -p runs/${{ github.run_id }}; cp /tmp/touch.txt runs/${{ github.run_id }}/touch.txt
+          git add runs && git commit -m "touch-check run ${{ github.run_id }}" -q && for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done

@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Shape Up: box prototype</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 14px system-ui, sans-serif; overflow: hidden; touch-action: none; }
+  canvas { display: block; margin: 0 auto; background: #1b1d2e; image-rendering: auto; }
+  #touch { position: fixed; left: 0; right: 0; bottom: 8px; display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
+  #touch div { display: flex; gap: 8px; pointer-events: auto; }
+  #touch button { width: 56px; height: 56px; border-radius: 12px; border: 2px solid #888; background: #0008; color: #fff; font-size: 16px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="960" height="540"></canvas>
+<div id="touch">
+  <div><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
+  <div><button data-k="light">J</button><button data-k="special">K</button><button data-k="defence">L</button><button data-k="sup">I</button><button data-k="throw">THROW</button></div>
+</div>
+<script src="sim.js"></script>
+<script src="bot.js"></script>
+<script src="modes.js"></script>
+<script src="net.js"></script>
+<script src="cpu.js"></script>
+<script src="arcade.js"></script>
+<script src="cards.js"></script>
+<script src="sprites.js"></script>
+<script src="moves.js"></script>
+<script src="title.js"></script>
+<script src="controls.js"></script>
+<script src="audio.js"></script>
+<script>
+'use strict';
+// ===================== VIEW CONFIG =====================
+const VIEW = {
+  // ground line in canvas px from the top
+  GROUND_Y: 440,
+  // stage tile strip height px
+  TILE_H: 26,
+  // neutral tile colour
+  TILE_NEUTRAL: '#2a2c40',
+  // bot profile for the opponent: expert, average, newbie, masher
+  BOT: 'average',
+  // rounds needed to win a match
+  ROUNDS_TO_WIN: 2,
+  // longest frame step accepted in seconds (clamp)
+  DT_MAX: 0.05,
+  // feature switch: blockout puppet (flat colour parts) instead of the plain box; batch 2, waiting on leo's motion approval
+  BLOCKOUT: true,
+  // thin outline of the real hurtbox drawn over the fighter (H toggles it in game); c4: off now that painted fighters show
+  HURTBOX: false,
+  // c4 (leo 2026-12-20 "yes"): painted fighter sprites in fights instead of the puppet (off = puppet)
+  SPRITES: true,
+  // sprite LOD (cached sizes only, never the big source): 200 px tall on desktop, 120 px when the window is narrower than this
+  SPRITE_SMALL_BELOW: 700,
+  // share of the puppet's lean (degrees) applied to the sprite as a tilt about the feet, and to a forward lunge (world px per degree)
+  SPRITE_TILT: 0.6, SPRITE_LUNGE: 0.5,
+  // share of the puppet's hip drop applied as a downward bob (world px)
+  SPRITE_BOB: 0.8,
+  // knocked-out fighter: tilt degrees (falls backwards)
+  SPRITE_KO_TILT: 80,
+  // knocked-out fighter: lift off the floor as a share of the sprite width, so the fallen body lies on the ground, not in it
+  SPRITE_KO_LIFT: 0.4,
+  // walk cycle length in px of travel (two steps); each foot is planted for half of it and the leg angle is solved so it does not slide
+  WALK_CYCLE: 100,
+  // knee lift in degrees at the middle of a step (swing leg), and the bend of the planted knee
+  WALK_LIFT: 45,
+  WALK_KNEE: 8,
+  // blockout part colours: head, near arm, far arm, near leg, far leg, weapon (pale near arm); torso uses the painter colour
+  PART: { head: '#a8e890', nArm: '#f870e0', fArm: '#50e038', nLeg: '#b01898', fLeg: '#700860', weapon: '#fcc8f2' },
+  // limb lengths px: thigh, shin, upper arm, forearm, torso (hip to shoulder), head radius
+  BONE: { thigh: 28, shin: 27, upper: 22, fore: 22, torso: 37, head: 11 },
+  // limb thickness px: legs, arms, torso
+  THICK: { leg: 13, arm: 10, torso: 26 },
+  // camera zoom: fighters 110 world px tall drawn 200 px tall on the 960x540 canvas (leo 2026-12-20)
+  ZOOM: 200 / 110,
+  // screen y of the ground line under the camera
+  GROUND_SCREEN: 478,
+  // camera follow speed (fraction of the gap closed per second, exponential)
+  CAM_EASE: 8,
+  // highest screen y a fighter's head may reach before the camera lifts (keeps jumps under the HUD)
+  HEAD_TOP: 86,
+  // select cards (leo approved 2026-12-20): painted card art on/off (off = the old shape icons)
+  CARD_ART: true,
+  // name band at the bottom of each card: height px and colour
+  CARD_BAND_H: 40,
+  CARD_BAND: 'rgba(12,12,18,0.72)',
+  // batch M1 (leo 2026-12-20 "all moveset art and shape inspired by art style"): each painter's poses, timing feel and hit shapes follow their style (off = the shared batch-2 poses and plain shapes)
+  STYLE_MOVES: true,
+  // batch M2 (leo approved the style motion 2026-12-21): painted frame per move and phase from the Pigment thread (off = one painted stance that tilts)
+  MOVE_FRAMES: true,
+  // share of startup shown as stance before the wind-up frame, and share of recovery that still shows the strike frame
+  FRAME_WIND_AT: 0.35, FRAME_HIT_HOLD: 0.5,
+  // I1 (leo: "i dont see them defend or jump"): guard shape drawn in front of a blocking painted fighter (style colour), alpha
+  GUARD_ALPHA: 0.55,
+  // I3 perf: pixels of queued images (fighter frames, stage layers) given their first draw per frame, from load on, so no first draw lands in a fight
+  WARM_PX_PER_FRAME: 150000,
+  // N1 new moves view: until painted frames arrive, a crouch shows the stance (guard: defence) frame squashed to this height share
+  CROUCH_SQUASH: 0.7,
+  // N1: frames at the end of a knockdown in which the downed fighter rises back up
+  GETUP_F: 10,
+  // N1: px a held (thrown) fighter shakes, and the tell text over them in the 0.4 s break window ({key} = the defence key)
+  GRAB_SHAKE: 3,
+  TELL_BREAK: '{key}!',
+  // N1: text over a fighter whose special is a combo follow-up (poke into special)
+  TELL_COMBO: 'COMBO',
+  // N1: font of the two tells above
+  TELL_FONT: 'bold 22px system-ui',
+  // T1 (leo 2026-12-21: "no combo, no tutorial for combo"): lessons shown in Training mode, one at a time, ticked when done
+  LESSONS: true,
+  // lesson order and text ({light} etc. = the player's real keys or touch buttons)
+  LESSON_LIST: [
+    ['combo', 'Combo: press {light}, then {special} as the poke hits'],
+    ['crouch', 'Crouch: hold {down} (add away for a low guard)'],
+    ['dash', 'Dash: tap {right} twice quickly'],
+    ['air', 'Air attack: jump with {up}, then {light} in the air'],
+    ['throw', 'Throw: walk up close, press {throw}'],
+    ['motion', 'Strong special: {down}, then {down} + {right}, then {right} + {special}'],
+  ],
+  LESSON_HEAD: 'LESSON {n} of {total}',
+  LESSON_DONE: 'Nice!',
+  // FP1 m5/B2: short enough for the panel; touch has no Esc, so it names the ? button and the pause Menu zone
+  LESSON_ALL: 'All moves learned! Esc: menu',
+  LESSON_ALL_TOUCH: 'All moves learned! To leave: ?, then Menu',
+  // seconds the 'Nice!' tick stays before the next lesson; panel colours
+  LESSON_TICK: 0.9,
+  // P1 (FP1 B1/B2): pause overlay text per input; on touch two tap zones (canvas units x, y, w, h; 110 high = 47 css px in phone portrait)
+  PAUSE_KEYS: 'Paused (P)   C: controls',
+  PAUSE_TOUCH: 'Paused',
+  PAUSE_RESUME: 'Resume', PAUSE_MENU: 'Menu',
+  PAUSE_RESUME_BOX: [250, 290, 210, 110], PAUSE_MENU_BOX: [500, 290, 210, 110],
+  LESSON_BG: 'rgba(11,10,13,0.8)', LESSON_EDGE: '#f3d98b', LESSON_TEXT: '#f4ecd8', LESSON_OK: '#8fe08a',
+  // batch S3 (leo 2026-12-21 "go"): painted neutral arena per painter (off = the old flat floor strip); fight on the player's painter's stage
+  STAGE_ART: true,
+  // stage layer files (game/stages/<id>_far.webp, _near.webp; _p = phone copies at STAGE_PHONE_SCALE)
+  STAGE_DIR: 'stages/',
+  // world y of the top edge of both layers, and the far layer's parallax share (art-study/stages/tools/paint_stage.py CONFIG)
+  STAGE_TOP: 120, STAGE_PARALLAX: 0.6,
+  // leftmost camera centre (world x) the layers were painted for (480 / ZOOM)
+  STAGE_CAM_MIN: 264,
+  // phone layer scale (fighters 120 px)
+  STAGE_PHONE_SCALE: 0.6,
+  // repaint tile: texture variants per painter, tile size in strip px, and the wipe-in time in seconds
+  TILE_VARIANTS: 4, TILE_PX_W: 56, TILE_PX_H: 47, TILE_WIPE: 0.25,
+  // backdrop colour drawn until the stage images are decoded
+  STAGE_FALLBACK: '#1b1d2e',
+  // batch S4 (leo 2026-12-21 "have the background swap to palette of winner"): after a round win (during the Round banner)
+  // and on the end screen the stage shows in the winner's palette (STYLE fx colours 1-3, stage value kept so fighters still read)
+  STAGE_WIN_SWAP: true,
+  // fade in/out time of the winner palette in seconds
+  STAGE_WIN_FADE: 0.4,
+  // winner ramp: stage luminance (0-255) mapped from WIN_LUM[0] (ink) to WIN_LUM[1] (lightest colour); ramp stops of colour 1 and colour 3
+  WIN_LUM: [18, 110], WIN_RAMP: [0.35, 0.7],
+  // ramp order as STYLE fx indexes, darks to lights: ink, colour 1, colour 3, colour 2
+  WIN_ORDER: [0, 1, 3, 2],
+  // batch S5: winner-palette saturation per painter (1 = full); Quadra's primaries are softened so the stage is not all red
+  WIN_SAT: { grid: 0.35 },
+  // ramp order override per painter (Quadra: ink -> blue -> red -> yellow, so the big dark areas go muted blue, not red)
+  WIN_ORDER_BY: { grid: [0, 3, 1, 2] },
+  // batch S5: colour field size as a share of the desktop layer (game/stages/<id>_lum.json, base64; hue only, light and shade stay full size)
+  WIN_SCALE: 0.125,
+};
+// ---------- style movesets (batch M1; design: art-study/movesets/Style-Movesets.md) ----------
+// Pose slots per key pose: lean, hip drop, near thigh, near knee, far thigh, far knee, near upper arm, near elbow, far upper arm, far elbow, head tilt, weapon (0/1).
+// ease: how a pose travels to the next. smooth = round arcs, step = stops dead in 3 holds, sharp = fast snap,
+// slow = stately slow-in slow-out, surge = overshoots like a breaking wave, stipple = 4 short holds.
+// walk: knee lift mid-step, planted-knee bend, hip bob px. sway: idle lean wave in degrees. stipple: extra arm stab in degrees during active frames.
+// fx: style shape colours [ink, colour 1, colour 2, colour 3]. Sim hitboxes are unchanged; every style shape covers its hitbox.
+const STYLE = {
+  // Nocturne: night swirl impasto. Everything travels on round arcs; arms curl like the spiral strokes.
+  // Muybridge: light = 32 striking a blow, special = 21 overhand throw, defence = 62-64 pirouette, super = 65 raising hands, turning.
+  swirl: { ease: 'smooth', walk: [50, 12, 3], sway: 0, stipple: 0, fx: ['#0f1c3a', '#386c9f', '#ecb84b', '#dddc8e'],
+    stance:    [6, 6, 18, 18, -12, 12, 40, 100, 25, 110, 4, 0],
+    lightWind: [-6, 8, 20, 22, -18, 14, 20, 140, 40, 100, -4, 0],
+    lightHit:  [14, 6, 26, 18, -24, 8, 110, 30, 30, 100, 6, 0],
+    specWind:  [-16, 10, 22, 24, -20, 14, -60, 120, 80, 40, -6, 0],
+    specHit:   [20, 8, 32, 22, -30, 10, 120, 10, -20, 30, 6, 0],
+    def:       [0, 8, 22, 26, -22, 22, 150, 60, 150, 60, 0, 0],
+    superWind: [-16, 4, 12, 8, -12, 8, 175, 30, 165, 40, -16, 0],
+    superHit:  [26, 16, 46, 36, -38, 10, 110, 0, 70, 20, 10, 0] },
+  // Quadra: primary grid. Upright, straight legs, right-angle arms; moves stop dead (no easing), like flat dried layers.
+  // Muybridge: light = 35 boxing (straight jab), special = 31 fencing (lunge, arm level), defence = 8 soldier on guard.
+  grid: { ease: 'step', walk: [30, 0, 0], sway: 0, stipple: 0, fx: ['#111111', '#e03128', '#f5d10e', '#1f3f99'],
+    stance:    [0, 3, 10, 0, -10, 0, 0, 90, 0, 90, 0, 0],
+    lightWind: [0, 4, 12, 0, -12, 0, -45, 135, 0, 90, 0, 1],
+    lightHit:  [0, 4, 14, 0, -14, 0, 90, 0, 0, 90, 0, 1],
+    specWind:  [0, 8, 45, 45, -30, 0, -60, 60, 90, 0, 0, 1],
+    specHit:   [0, 8, 45, 45, -30, 0, 90, 0, -60, 0, 0, 1],
+    def:       [0, 6, 20, 0, -20, 0, 180, 0, 180, 0, 0, 0],
+    superWind: [0, 4, 10, 0, -10, 0, 180, 0, 90, 0, 0, 1],
+    superHit:  [0, 16, 45, 90, -45, 0, 90, 0, 90, 0, 0, 1] },
+  // Vektor: geometric abstraction. Limbs on 45-degree diagonals so the body makes triangles; quick snaps.
+  // Muybridge: light = 32 striking a blow, special = 21 throwing (sidearm fan of three), defence = 65 raising hands.
+  constellation: { ease: 'sharp', walk: [40, 10, 2], sway: 0, stipple: 0, fx: ['#2b1a2e', '#a34928', '#bf974d', '#6d5a8c'],
+    stance:    [10, 8, 30, 30, -30, 0, 45, 90, -45, 90, 0, 0],
+    lightWind: [-10, 8, 30, 30, -30, 0, 0, 135, -45, 90, -6, 0],
+    lightHit:  [20, 8, 34, 20, -34, 0, 135, 0, -60, 30, 6, 0],
+    specWind:  [-20, 10, 30, 30, -30, 0, -45, 45, 90, 45, -8, 0],
+    specHit:   [25, 10, 40, 30, -40, 0, 100, 0, -60, 0, 8, 0],
+    def:       [0, 10, 30, 30, -30, 0, 135, 90, 160, 60, 0, 0],
+    superWind: [-20, 4, 20, 10, -20, 10, 160, 0, -45, 0, -10, 0],
+    superHit:  [30, 14, 50, 40, -45, 0, 135, 0, 45, 0, 10, 0] },
+  // Gilda: gold-leaf mosaic. Column-like, frontal, hands framed at the chest like an icon; slow stately motion.
+  // Muybridge: light = 47 removing a mantle (palm out), special = 25 two-hand heave, defence = 56 sitting down (armour crouch), super = 65 raising hands.
+  mosaic: { ease: 'slow', walk: [15, 4, 1], sway: 0, stipple: 0, fx: ['#2a1d0e', '#c9962b', '#f4e3a1', '#3b6e4a'],
+    stance:    [0, 2, 4, 0, -4, 0, 30, 110, 30, 110, 0, 0],
+    lightWind: [-4, 3, 6, 4, -6, 0, 0, 120, 30, 110, 0, 0],
+    lightHit:  [8, 4, 10, 6, -10, 0, 95, 0, 30, 110, 0, 0],
+    specWind:  [-12, 8, 14, 16, -10, 6, -30, 100, -20, 100, -6, 0],
+    specHit:   [14, 6, 18, 10, -14, 0, 90, 0, 85, 5, 4, 0],
+    def:       [6, 22, 40, 70, -20, 60, 60, 140, 25, 145, 6, 0],
+    superWind: [-6, 2, 4, 0, -4, 0, 160, 60, 160, 60, -8, 0],
+    superHit:  [10, 6, 12, 8, -12, 0, 90, 60, 60, 60, 6, 0] },
+  // Namiko: woodblock wave. Low boatman crouch with claw hands; attacks rise, curl over and crash down.
+  // Muybridge: light = 20 catching at a ball (claw), special = 37 blacksmith hammering (rise then crash), super = 38 long-handled shovel.
+  wave: { ease: 'surge', walk: [40, 18, 4], sway: 0, stipple: 0, fx: ['#0c1626', '#1e2a43', '#d9d4b3', '#4a7aa0'],
+    stance:    [12, 14, 34, 50, -20, 30, 70, 70, 50, 80, 6, 0],
+    lightWind: [-4, 14, 34, 50, -20, 30, 150, 40, 60, 80, -4, 0],
+    lightHit:  [20, 16, 40, 50, -26, 20, 60, 60, 40, 80, 10, 0],
+    specWind:  [-14, 2, 16, 10, -16, 6, 170, 40, 150, 50, -12, 1],
+    specHit:   [30, 18, 50, 40, -40, 4, 80, 50, 60, 60, 12, 1],
+    def:       [-4, 14, 26, 30, -24, 24, 120, 60, 100, 70, -2, 0],
+    superWind: [-18, 0, 12, 6, -12, 6, 180, 30, 170, 40, -14, 1],
+    superHit:  [34, 20, 52, 46, -42, 6, 70, 60, 50, 70, 14, 1] },
+  // Wail: expressionist wavy bands. The body sways like the bands; hands rise to the face before the howl.
+  // Muybridge: light = 53 skipping rope (whip of the arm), special = 51 startle, defence = 8 on guard (railing grip).
+  howl: { ease: 'smooth', walk: [30, 10, 4], sway: 5, stipple: 0, fx: ['#2e372e', '#c3561e', '#e8a33a', '#3b5d7a'],
+    stance:    [-4, 4, 8, 6, -8, 4, 140, 130, 135, 135, -6, 0],
+    lightWind: [-10, 4, 10, 8, -10, 4, 30, 130, 140, 130, -8, 0],
+    lightHit:  [14, 4, 14, 8, -12, 4, 100, 20, 140, 130, 6, 0],
+    specWind:  [-18, 10, 18, 26, -16, 16, 140, 130, 140, 130, -14, 0],
+    specHit:   [24, 8, 26, 18, -26, 8, -40, 20, -50, 20, 14, 0],
+    def:       [-14, 8, 20, 20, -20, 14, 100, 10, 60, 40, -10, 0],
+    superWind: [-20, 6, 12, 12, -12, 8, 140, 130, 140, 130, -20, 0],
+    superHit:  [28, 14, 40, 30, -34, 8, 160, 30, -50, 20, 18, 0] },
+  // Pointelle: pointillist dots. Poised promenade figure with a brush and parasol; moves in short dabs, the dot burst is six stabs.
+  // Muybridge: light = 75 stooping (short reach), special = 53 skipping rope (rapid repeats), defence = 59 walking with a fan (parasol up).
+  dot: { ease: 'stipple', walk: [20, 4, 1], sway: 0, stipple: 16, fx: ['#1a2540', '#2d4f8a', '#e8d26a', '#d0603a'],
+    stance:    [-2, 2, 8, 4, -8, 2, 10, 40, 20, 60, 2, 0],
+    lightWind: [-4, 3, 10, 6, -10, 2, 60, 80, 20, 60, 0, 1],
+    lightHit:  [6, 3, 14, 6, -12, 2, 90, 0, 20, 60, 2, 1],
+    specWind:  [-10, 8, 20, 20, -16, 8, 40, 100, 30, 70, -4, 1],
+    specHit:   [12, 8, 28, 18, -24, 4, 90, 0, 40, 60, 4, 1],
+    def:       [0, 4, 10, 6, -10, 2, 170, 20, 40, 60, 0, 1],
+    superWind: [-10, 4, 10, 6, -10, 2, 170, 10, 160, 20, -10, 1],
+    superHit:  [16, 10, 30, 20, -26, 4, 95, 0, 60, 30, 6, 1] },
+};
+// ease mode codes used per frame (numbers, no string compares in the hot path)
+const EASE_ID = { smooth: 0, step: 1, sharp: 2, slow: 3, surge: 4, stipple: 5 };
+// ===================== end VIEW CONFIG =====================
+const S = ShapeSim, B = ShapeBot, C = S.CONFIG, P = S.PAINTERS;
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const g = S.makeGame(), inp = [S.makeInput(), S.makeInput()];
+// A5 audio (audio thread owns audio.js): attach to the sim; SA.step runs after every logic step through the S.step wrapper below
+const SA = ShapeAudio; SA.attach(g, S, () => camX);
+const SIM_STEP = S.step;
+S.step = function (g0, i0, i1) { SIM_STEP(g0, i0, i1); SA.step(g0); };
+// painted fighters: both LOD sizes decoded once at load, plus a white silhouette per size for the hit flash
+const SPR = P.map(p => {
+  const src = typeof SPRITE_SRC !== 'undefined' ? SPRITE_SRC[p.id] : null, o = { ax: src ? src.ax : 0.5, img: null, flash: null };
+  if (!src) return o;
+  const im = new Image();
+  im.onload = () => {
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d');
+    k.drawImage(im, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height);
+    o.flash = c; o.img = im;
+  };
+  im.src = window.innerWidth < VIEW.SPRITE_SMALL_BELOW ? src.h120 : src.h200;
+  return o;
+});
+// painted move frames (M2): one LOD size decoded once at load per painter and pose, plus a white silhouette for the hit flash.
+// MOVE_POSES order = frame index used per frame (no name lookups while drawing). Missing frames fall back to the stance sprite.
+const MOVE_POSES = ['stance', 'lightWind', 'lightHit', 'specWind', 'specHit', 'def', 'superWind', 'superHit',
+  'crouch', 'dash', 'airWind', 'airHit', 'throwGrab', 'throwToss', 'knockdown'];
+// N1: frame used while a new pose (index 8 on) is not painted yet: crouch -> stance (squashed), dash -> light wind-up,
+// air -> super wind-up / light strike, throw -> light strike / special strike, knockdown -> stance laid down
+const FRAME_FB = [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 6, 2, 2, 4, 0];
+const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
+// I3 warm-up queue: every image gets its first draw here (2 px, covered), a few per frame in any scene, before a fight draws it
+const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
+function warmPush(im) { if (WARM.n < WARM.q.length) WARM.q[WARM.n++] = im; }
+const MFR = P.map(p => MOVE_POSES.map(n => {
+  const set = typeof MOVE_SRC !== 'undefined' && MOVE_SRC[p.id] && MOVE_SRC[p.id][n], src = set ? (MOVE_SMALL ? set.h120 : set.h200) : null;
+  const o = { img: null, flash: null, w: src ? src.w : 0, h: src ? src.h : 0, ax: src ? src.ax : 0, ay: src ? src.ay : 0, k: 0 };
+  if (!src) return o;
+  const im = new Image();
+  im.onload = () => {
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const q = c.getContext('2d');
+    q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height);
+    // I2 perf: the frame itself is also kept as a decoded canvas, so its first draw in a fight never decodes the WebP
+    const d = document.createElement('canvas'); d.width = im.width; d.height = im.height; d.getContext('2d').drawImage(im, 0, 0);
+    o.flash = c; o.img = d; warmPush(d); warmPush(c);
+  };
+  im.src = src.src;
+  return o;
+}));
+// world units per frame px: the stance frame's height maps to the body height (one scale per painter, as delivered)
+for (const fr of MFR) { const k = fr[0].h ? C.BODY_H / fr[0].h : 0; for (const o of fr) o.k = k; }
+// painted select cards: decoded once at load, in PAINTERS order (drawSelect only reads this array)
+const CARD_IMG = P.map(p => { const im = new Image(); im.src = (typeof CARD_SRC !== 'undefined' && CARD_SRC[p.id]) || ''; return im; });
+// ---------- painted stage (batch S3): loaded per match, drawn as 3 images per frame ----------
+// stage layers of the picked painter; floor cache = one canvas of all owned tiles, redrawn only where an owner changed
+const STG = { id: '', far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
+  prev: new Int8Array(C.TILES), wipe: new Float32Array(C.TILES),
+  // winner palette copies [side*2 + layer(0 far, 1 near)], built once per match one per frame; win = last round's winner
+  winC: [null, null, null, null], winBuilt: 0, win: -1, winA: 0, pid: ['', ''], drawn: false, lum: null };
+// I3: a stage image counts as ready only after it is decoded and has had its warm-up draw (warmStep adds to STG.ready)
+function stageImg(src) { const im = new Image(); im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); }; im.src = src; return im; }
+function loadStage(pid, p0, p1) {
+  if (!VIEW.STAGE_ART) return;
+  const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, suf = small ? '_p' : '';
+  if (STG.id !== pid + suf) {
+    STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : 1;
+    STG.far = stageImg(VIEW.STAGE_DIR + pid + '_far' + suf + '.webp'); STG.near = stageImg(VIEW.STAGE_DIR + pid + '_near' + suf + '.webp');
+    // luminance map for the winner colour field (if it fails to load, the swap just stays off)
+    STG.lum = null; fetch(VIEW.STAGE_DIR + pid + '_lum.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; const t = atob(j.b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); STG.lum = u; }, () => {});
+  }
+  STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; WIN.step = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
+  STG.tiles[0] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p0 + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p1 + '.webp');
+  if (!STG.cache) {
+    STG.cache = document.createElement('canvas'); STG.cache.width = Math.ceil(C.ARENA_W * VIEW.ZOOM); STG.cache.height = VIEW.TILE_PX_H;
+    STG.cctx = STG.cache.getContext('2d');
+  }
+  stageResetTiles();
+}
+// new round: floor back to neutral (scene-owned state cleared where the round changes)
+function stageResetTiles() {
+  if (!STG.cctx) return;
+  STG.cctx.clearRect(0, 0, STG.cache.width, STG.cache.height); STG.prev.fill(-1); STG.wipe.fill(0);
+}
+// bake tile i (owner o) into the floor cache, or clear it
+function stageBake(i, o) {
+  const k = STG.cctx, tw = C.ARENA_W / C.TILES * VIEW.ZOOM, x = Math.round(i * tw);
+  k.clearRect(x, 0, Math.round((i + 1) * tw) - x, VIEW.TILE_PX_H);
+  if (o >= 0 && STG.tiles[o].complete) k.drawImage(STG.tiles[o], (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H, x, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H);
+}
+// winner palette (job k = side*2 + layer): a palette swap that keeps the stage's light and shade.
+// Each pixel's luminance picks a colour on the winner's ramp (ink -> colour 1 -> colour 3 -> colour 2, darks to lights).
+// Batch S5: only a small colour field per layer is built (WIN_SCALE size, hue is low-detail) from a shipped luminance map,
+// one small step per frame after the stage was first drawn; drawStage lays it on with the 'color' blend right after its layer (luminance kept, fighters still read;
+// the field keeps the layer's alpha so the near field tints only near pixels). No full-size copies. Canvases reused across matches.
+const WIN = { lut: new Uint8Array(768), rgb: Object.create(null), img: [null, null], step: 0 };
+// every painter's ramp colours as numbers, parsed once at load (WIN_ORDER of STYLE fx)
+for (const pid in STYLE) { const f = new Float32Array(12); for (let c = 0; c < 4; c++) { const h = STYLE[pid].fx[(VIEW.WIN_ORDER_BY[pid] || VIEW.WIN_ORDER)[c]]; for (let o = 0; o < 3; o++) f[c * 3 + o] = parseInt(h.slice(1 + o * 2, 3 + o * 2), 16); } WIN.rgb[pid] = f; }
+// field image per layer (0 far, 1 near), made once for each size and reused
+function winImg(L, w, h) { let d = WIN.img[L]; if (!d || d.width !== w || d.height !== h) d = WIN.img[L] = new ImageData(w, h); return d; }
+// the winner's ramp as a 256-entry LUT (ink -> colour 1 -> colour 3 -> colour 2, saturation per painter)
+function winLut(pid) {
+  const lut = WIN.lut, rgb = WIN.rgb[pid], r0 = VIEW.WIN_RAMP[0], r1 = VIEW.WIN_RAMP[1];
+  const sat = VIEW.WIN_SAT[pid] !== undefined ? VIEW.WIN_SAT[pid] : 1;
+  for (let v = 0; v < 256; v++) {
+    const t = Math.min(1, Math.max(0, (v - VIEW.WIN_LUM[0]) / (VIEW.WIN_LUM[1] - VIEW.WIN_LUM[0])));
+    const s = t > r1 ? 2 : t > r0 ? 1 : 0, a = s === 0 ? 0 : s === 1 ? r0 : r1, b = s === 0 ? r0 : s === 1 ? r1 : 1, u = (t - a) / (b - a);
+    const R = rgb[s * 3] * (1 - u) + rgb[s * 3 + 3] * u, G = rgb[s * 3 + 1] * (1 - u) + rgb[s * 3 + 4] * u, B = rgb[s * 3 + 2] * (1 - u) + rgb[s * 3 + 5] * u;
+    const grey = 0.3 * R + 0.59 * G + 0.11 * B;
+    lut[v * 3] = grey + (R - grey) * sat; lut[v * 3 + 1] = grey + (G - grey) * sat; lut[v * 3 + 2] = grey + (B - grey) * sat;
+  }
+}
+// one field: the stage's luminance map (stages/<id>_lum.json, no pixel readback) through the LUT into the field canvas
+function winField(k) {
+  const L = k & 1, b = STG.lum, w0 = b[0] | (b[1] << 8), h0 = b[2] | (b[3] << 8), off = L ? 4 + w0 * h0 * 2 : 0;
+  const w = b[off] | (b[off + 1] << 8), h = b[off + 2] | (b[off + 3] << 8), d = winImg(L, w, h), a = d.data, lut = WIN.lut;
+  for (let i = 0, j = off + 4, n = w * h * 4; i < n; i += 4, j += 2) { const l = b[j] * 3; a[i] = lut[l]; a[i + 1] = lut[l + 1]; a[i + 2] = lut[l + 2]; a[i + 3] = b[j + 1]; }
+  let c = STG.winC[k]; if (!c) c = STG.winC[k] = document.createElement('canvas');
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  c.getContext('2d').putImageData(d, 0, 0);
+}
+// one frame's share of the build: one step (LUT, then its 2 fields), 2 painters
+function stageBuildStep() {
+  const side = STG.winBuilt >> 1;
+  if (WIN.step === 0) { winLut(STG.pid[side]); WIN.step = 1; return; }
+  winField(STG.winBuilt); STG.winBuilt++; WIN.step = STG.winBuilt & 1 ? 1 : 0;
+}
+// winner colour over layer k (crop like the layer), only while it shows
+function drawWin(k, ox, h, top) {
+  const f = STG.winC[k], s = VIEW.WIN_SCALE;
+  cx.globalAlpha = STG.winA; cx.globalCompositeOperation = 'color';
+  cx.drawImage(f, ox * s, 0, 960 * s, f.height, 0, top, 960, h / STG.sc);
+  cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
+}
+// per frame: compare owners with the last frame (Int8Array, no allocation); a new owner wipes in, a cleared tile goes at once
+function stageTiles(dt) {
+  if (VIEW.STAGE_WIN_SWAP) {
+    if (STG.winBuilt < 4 && STG.drawn && STG.lum) stageBuildStep();
+    const want = STG.win >= 0 && (scene === 'end' || bannerT > 0) ? 1 : 0, step = dt / VIEW.STAGE_WIN_FADE;
+    STG.winA = want > STG.winA ? Math.min(1, STG.winA + step) : Math.max(0, STG.winA - step);
+  }
+  for (let i = 0; i < C.TILES; i++) {
+    const o = g.tiles[i];
+    if (o !== STG.prev[i]) { STG.prev[i] = o; if (o >= 0) { STG.wipe[i] = VIEW.TILE_WIPE; stageBake(i, -1); } else { STG.wipe[i] = 0; stageBake(i, -1); } }
+    else if (STG.wipe[i] > 0) { STG.wipe[i] -= dt; if (STG.wipe[i] <= 0) { STG.wipe[i] = 0; stageBake(i, o); } }
+  }
+}
+// screen-space stage draw (identity transform): far crop with parallax, near crop 1:1, floor cache, wiping tiles
+function drawStage() {
+  const z = VIEW.ZOOM, sc = STG.sc, top = VIEW.GROUND_SCREEN + camY - z * (VIEW.GROUND_Y - VIEW.STAGE_TOP);
+  const fo = (camX - VIEW.STAGE_CAM_MIN) * VIEW.STAGE_PARALLAX * z, no = (camX - VIEW.STAGE_CAM_MIN) * z;
+  const fh = STG.far.height, nh = STG.near.height;
+  const win = STG.winA > 0 && STG.winBuilt >= 4 && STG.win >= 0;
+  cx.drawImage(STG.far, fo * sc, 0, 960 * sc, fh, 0, top, 960, fh / sc);
+  if (win) drawWin(STG.win * 2, fo, fh, top);
+  cx.drawImage(STG.near, no * sc, 0, 960 * sc, nh, 0, top, 960, nh / sc);
+  if (win) drawWin(STG.win * 2 + 1, no, nh, top);
+  STG.drawn = true;
+  const gy = VIEW.GROUND_SCREEN + camY;
+  cx.drawImage(STG.cache, no, 0, 960, VIEW.TILE_PX_H, 0, gy, 960, VIEW.TILE_PX_H);
+  const tw = C.ARENA_W / C.TILES * z;
+  for (let i = 0; i < C.TILES; i++) {
+    const w = STG.wipe[i]; if (w <= 0) continue;
+    const o = g.tiles[i]; if (o < 0 || !STG.tiles[o].complete) continue;
+    // wipe grows from the side of the painter who took the tile
+    const k = 1 - w / VIEW.TILE_WIPE, pw = Math.max(1, Math.round(VIEW.TILE_PX_W * k)), fromLeft = g.f[o].x < (i + 0.5) * C.ARENA_W / C.TILES;
+    const sx = (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W + (fromLeft ? 0 : VIEW.TILE_PX_W - pw), dx = Math.round(i * tw) - no + (fromLeft ? 0 : VIEW.TILE_PX_W - pw);
+    cx.drawImage(STG.tiles[o], sx, 0, pw, VIEW.TILE_PX_H, dx, gy, pw, VIEW.TILE_PX_H);
+  }
+}
+let camX = 480, camY = 0;
+let scene = 'opening', pick = 0, cpu = 1, wins = [0, 0], bot = null, banner = '', bannerT = 0, paused = false;
+const keys = Object.create(null);
+// L1 opening (leo approved): studio ident, story, SHAPE UP title card; then the select screen
+const OPN = ShapeTitle.createOpening({ painters: P }); OPN.begin();
+const KEYMAP = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'light', KeyK: 'special', KeyL: 'defence', KeyI: 'sup', KeyU: 'throw' };
+// C1 controls card + first-round key hints (controls thread owns controls.js). 2P is online only (leo 2026-12-21), so one card.
+// cardOpen: the card is up and nothing else steps; cardFromPause: closing returns to the paused fight
+let cardOpen = false, cardFromPause = false, lastScene = 'opening';
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+// N1: the break-throw tell shows the real defence key (from KEYMAP)
+const TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', ShapeControls.keyName(Object.keys(KEYMAP).find(c => KEYMAP[c] === 'defence')));
+const CTL = ShapeControls.createControls({ keymap: KEYMAP, touch: TOUCH, touchButtons: [...document.querySelectorAll('#touch button')].map(b => ({ k: b.dataset.k, label: b.textContent })),
+  onHelp: () => { if (scene === 'fight') { paused = true; SA.pause(true); } cardFromPause = scene === 'fight'; cardOpen = true; CTL.show(); } });
+// opening done: show the controls card once, then the mode menu
+function openingDone() { scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(); }
+function cardClose() { if (CTL.input() !== 'close') return; cardOpen = false; if (!cardFromPause) scene = 'menu'; }
+function audioUnlock() { const p = SA.unlock(); if (p && !audioUnlock.done) { audioUnlock.done = true; p.then(() => { if (scene !== 'fight') SA.startTheme(); }); } }
+// scene changes drive the music: theme on menus, off in fights
+function sceneAudio() {
+  if (scene === lastScene) return;
+  if (scene === 'fight') SA.stopTheme();
+  else if (lastScene === 'fight' || lastScene === 'end') { SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); }
+  lastScene = scene;
+}
+
+function resize() {
+  const s = Math.min(innerWidth / 960, innerHeight / 540);
+  cv.style.width = (960 * s) + 'px'; cv.style.height = (540 * s) + 'px';
+}
+addEventListener('resize', resize); resize();
+if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').style.display = 'flex';
+
+function releaseAll() { for (const k in keys) keys[k] = false; }
+addEventListener('blur', releaseAll);
+document.addEventListener('visibilitychange', () => { paused = document.hidden; releaseAll(); SA.pause(document.hidden); });
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  audioUnlock();
+  if (e.code === 'KeyM') { SA.cycleMode(); return; }
+  if (cardOpen) { if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape' || e.code === 'KeyC') cardClose(); return; }
+  if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
+  if (paused && e.code === 'KeyC') { cardFromPause = true; cardOpen = true; CTL.show(); return; }
+  // V1: menu, ladder, local 2P, online and end screens are handled in arcade.js first
+  if (ShapeArcade.key(e)) return;
+  if (scene === 'select') {
+    const was = pick;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') pick = (pick + 1) % P.length;
+    else if (e.code === 'ArrowLeft' || e.code === 'KeyA') pick = (pick + P.length - 1) % P.length;
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS') pick = pick + 4 < P.length ? pick + 4 : pick % 4;
+    else if (e.code === 'ArrowUp' || e.code === 'KeyW') pick = pick >= 4 ? pick - 4 : Math.min(pick + 4, P.length - 1);
+    else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyJ') startMatch();
+    if (pick !== was) SA.play(0, SA.EV.UI_MOVE, 0);
+    return;
+  }
+  if (scene === 'end' && (e.code === 'Enter' || e.code === 'Space')) { scene = 'select'; return; }
+  if (e.code === 'Escape' || e.code === 'KeyP') { paused = !paused; SA.pause(paused); }
+  if (e.code === 'KeyH') VIEW.HURTBOX = !VIEW.HURTBOX;
+  // M1: B swaps painted fighters and the blockout puppet, to judge the style motion
+  if (e.code === 'KeyB') VIEW.SPRITES = !VIEW.SPRITES;
+  const k = KEYMAP[e.code]; if (k) keys[k] = true;
+});
+addEventListener('keyup', e => { ShapeArcade.keyup(e); const k = KEYMAP[e.code]; if (k) keys[k] = false; });
+for (const b of document.querySelectorAll('#touch button')) {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); audioUnlock(); keys[k] = true; });
+  b.addEventListener('pointerup', () => { keys[k] = false; });
+  b.addEventListener('pointerleave', () => { keys[k] = false; });
+}
+cv.addEventListener('pointerdown', e => {
+  audioUnlock();
+  if (cardOpen) { cardClose(); return; }
+  if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 960, y = (e.clientY - r.top) / r.height * 540;
+  // P1: the paused fight's tap zones (Resume, Menu); any other tap while paused does nothing
+  if (paused && (scene === 'fight' || scene === 'end')) {
+    if (inBox(VIEW.PAUSE_RESUME_BOX, x, y)) { paused = false; SA.pause(false); }
+    else if (inBox(VIEW.PAUSE_MENU_BOX, x, y)) { paused = false; SA.pause(false); ShapeArcade.toMenu(); }
+    return;
+  }
+  if (ShapeArcade.tap(x, y)) return;
+  if (scene === 'select') { const i = cardAt(x, y); if (i >= 0) { if (i === pick) startMatch(); else { pick = i; SA.play(0, SA.EV.UI_MOVE, 0); } } }
+  else if (scene === 'end') scene = 'select';
+});
+
+function cardAt(x, y) {
+  for (let i = 0; i < P.length; i++) { const cx0 = 60 + (i % 4) * 215, cy0 = 120 + Math.floor(i / 4) * 190; if (x > cx0 && x < cx0 + 195 && y > cy0 && y < cy0 + 170) return i; }
+  return -1;
+}
+
+// V1: match flow lives in modes.js / arcade.js (arcade ladder, versus CPU, local 2P, online)
+function startMatch() { SA.play(0, SA.EV.UI_OK, 0); LES.i = 0; LES.tick = 0; ShapeArcade.startMatch(); }
+// ---------- T1 lessons (Training mode): one lesson at a time, ticked from the fighter's own state ----------
+// strings built once at load from the real keys (keyboard) or button labels (touch)
+const LES = { i: 0, tick: 0, head: [], text: [], all: '' };
+{
+  const kn = a => { if (TOUCH) { const b = document.querySelector('#touch button[data-k="' + a + '"]'); return b ? b.textContent : a; } return ShapeControls.keyName(Object.keys(KEYMAP).find(c => KEYMAP[c] === a)); };
+  const sub = { light: kn('light'), special: kn('special'), down: kn('down'), right: kn('right'), up: kn('up'), throw: kn('throw'), pause: TOUCH ? '?' : 'Esc' };
+  const fill = t => t.replace(/\{(\w+)\}/g, (m, k) => sub[k] || m);
+  const L = VIEW.LESSON_LIST;
+  for (let i = 0; i < L.length; i++) { LES.text.push(fill(L[i][1])); LES.head.push(VIEW.LESSON_HEAD.replace('{n}', i + 1).replace('{total}', L.length)); }
+  LES.all = fill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
+}
+// is lesson i done this frame (player 1's own state)
+function lessonDone(i) {
+  const a = g.f[0], ST = S.ST, MV = S.MV, id = VIEW.LESSON_LIST[i][0];
+  if (id === 'combo') return a.st === ST.MOVE && a.mv === MV.SPECIAL && a.combo === 1;
+  if (id === 'crouch') return a.crouch;
+  if (id === 'dash') return a.st === ST.DASH;
+  if (id === 'air') return a.st === ST.MOVE && a.mv === MV.AIR;
+  if (id === 'throw') return g.f[1].st === ST.GRABBED;
+  if (id === 'motion') return a.st === ST.MOVE && a.mv === MV.SPECIAL && a.motion === 1;
+  return false;
+}
+function lessonStep(dt) {
+  if (!VIEW.LESSONS || scene !== 'fight' || ShapeArcade.A.mode !== 'training' || LES.i >= LES.text.length) return;
+  if (LES.tick > 0) { LES.tick -= dt; if (LES.tick <= 0) { LES.tick = 0; LES.i++; } return; }
+  if (lessonDone(LES.i)) { LES.tick = VIEW.LESSON_TICK; SA.play(0, SA.EV.UI_OK, 0); }
+}
+function lessonDraw() {
+  if (!VIEW.LESSONS || ShapeArcade.A.mode !== 'training' || (scene !== 'fight' && scene !== 'end')) return;
+  const done = LES.i >= LES.text.length;
+  cx.fillStyle = VIEW.LESSON_BG; cx.fillRect(170, 86, 620, done ? 40 : 62);
+  cx.strokeStyle = VIEW.LESSON_EDGE; cx.lineWidth = 2; cx.strokeRect(170, 86, 620, done ? 40 : 62);
+  cx.textAlign = 'center';
+  if (done) { cx.fillStyle = VIEW.LESSON_OK; cx.font = 'bold 18px system-ui'; cx.fillText(LES.all, 480, 112); cx.textAlign = 'left'; return; }
+  cx.fillStyle = VIEW.LESSON_EDGE; cx.font = 'bold 15px system-ui'; cx.fillText(LES.head[LES.i], 480, 106);
+  cx.fillStyle = LES.tick > 0 ? VIEW.LESSON_OK : VIEW.LESSON_TEXT; cx.font = 'bold 19px system-ui';
+  cx.fillText(LES.tick > 0 ? VIEW.LESSON_DONE : LES.text[LES.i], 480, 132);
+  cx.textAlign = 'left';
+}
+// view reset at the start of each round (arcade.js calls it when the match's round number changes)
+function newRound() {
+  stageResetTiles();
+  for (let i = 0; i < 2; i++) { VS[i].dist = 0; VS[i].lastX = g.f[i].x; }
+  camUpdate(1);
+  banner = 'Round ' + ShapeArcade.match.round; bannerT = ShapeArcade.match.banner;
+  SA.play(0, SA.EV.ROUND, 0);
+}
+// I3: first draws of queued images, up to WARM_PX_PER_FRAME pixels per frame (always at least one), 2 px in the corner, then covered
+function warmStep() {
+  if (WARM.i === WARM.n) return;
+  let px = 0;
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  while (WARM.i < WARM.n && (px === 0 || px < VIEW.WARM_PX_PER_FRAME)) {
+    const im = WARM.q[WARM.i]; WARM.q[WARM.i++] = null;
+    cx.drawImage(im, 0, 0, 2, 2); px += im.width * im.height; WARM.drawn++;
+    if (im === STG.far || im === STG.near || im === STG.tiles[0] || im === STG.tiles[1]) STG.ready++;
+  }
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, 2, 2);
+  if (WARM.i === WARM.n) { WARM.i = 0; WARM.n = 0; }
+}
+
+function readPlayer(i) {
+  // N1: throw = light + defence together (the sim reads both)
+  i.left = !!keys.left; i.right = !!keys.right; i.up = !!keys.up; i.down = !!keys.down; i.light = !!keys.light || !!keys.throw;
+  i.special = !!keys.special; i.defence = !!keys.defence || !!keys.throw; i.sup = !!keys.sup;
+}
+
+let acc = 0, last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  try {
+    let dt = Math.min(VIEW.DT_MAX, (now - last) / 1000); last = now;
+    if (cardOpen) { CTL.step(dt); draw(); return; }
+    if (paused) { draw(); return; }
+    sceneAudio();
+    if (scene === 'opening') OPN.step(dt);
+    if (scene === 'fight') ShapeArcade.steps(dt);
+    CTL.hintStep(dt, scene === 'fight' && wins[0] + wins[1] === 0);
+    lessonStep(dt);
+    if (scene === 'fight' || scene === 'end') { if (scene === 'fight') camUpdate(dt); if (VIEW.STAGE_ART && STG.cctx) stageTiles(dt); }
+    draw();
+    warmStep();
+  } catch (err) { scene = 'error'; banner = String(err && err.message || err); draw(); }
+}
+requestAnimationFrame(frame);
+
+// ---------- drawing ----------
+function shapePath(shape, x, y, s) {
+  cx.beginPath();
+  if (shape === 'circle') cx.arc(x, y, s, 0, Math.PI * 2);
+  else if (shape === 'tri') { cx.moveTo(x + s, y); cx.lineTo(x - s * 0.5, y - s * 0.87); cx.lineTo(x - s * 0.5, y + s * 0.87); cx.closePath(); }
+  else cx.rect(x - s / 2, y - s, s, s);
+}
+function sy(y) { return VIEW.GROUND_Y - y; }
+
+function draw() {
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  if (scene === 'opening') { OPN.draw(cx); return; }
+  if (cardOpen) { CTL.draw(cx); return; }
+  cx.fillStyle = '#1b1d2e'; cx.fillRect(0, 0, 960, 540);
+  if (ShapeArcade.draw()) return;
+  if (scene === 'select') { drawSelect(); ShapeArcade.selectOverlay(); return; }
+  if (scene === 'error') { cx.fillStyle = '#f66'; cx.font = '20px system-ui'; cx.fillText('Error: ' + banner, 40, 80); return; }
+  drawFight();
+  CTL.hintDraw(cx);
+  lessonDraw();
+  if (scene === 'end') ShapeArcade.endText();
+  if (paused) drawPause();
+}
+
+// P1: pause overlay. Keyboard: the key line. Touch: Resume and Menu tap zones (the ? card closes onto this)
+function drawPause() {
+  cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.textAlign = 'center';
+  if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; return; }
+  cx.font = 'bold 40px system-ui'; cx.fillText(VIEW.PAUSE_TOUCH, 480, 240);
+  const R = VIEW.PAUSE_RESUME_BOX, M = VIEW.PAUSE_MENU_BOX;
+  cx.fillStyle = '#f3d98b'; cx.fillRect(R[0], R[1], R[2], R[3]); cx.strokeStyle = '#f3d98b'; cx.lineWidth = 3; cx.strokeRect(M[0], M[1], M[2], M[3]);
+  cx.font = 'bold 30px system-ui'; cx.fillStyle = '#0b0a0d'; cx.fillText(VIEW.PAUSE_RESUME, R[0] + R[2] / 2, R[1] + R[3] / 2 + 10);
+  cx.fillStyle = '#fff'; cx.fillText(VIEW.PAUSE_MENU, M[0] + M[2] / 2, M[1] + M[3] / 2 + 10); cx.textAlign = 'left';
+}
+function inBox(b, x, y) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; }
+function drawSelect() {
+  cx.fillStyle = '#fff'; cx.font = 'bold 30px system-ui'; cx.fillText('SHAPE UP: choose your painter', 60, 70);
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i], x = 60 + (i % 4) * 215, y = 120 + Math.floor(i / 4) * 190;
+    cx.fillStyle = '#26283a'; cx.fillRect(x, y, 195, 170);
+    const im = CARD_IMG[i];
+    if (VIEW.CARD_ART && im.complete && im.naturalWidth) {
+      cx.drawImage(im, x, y, 195, 170);
+      cx.fillStyle = VIEW.CARD_BAND; cx.fillRect(x, y + 170 - VIEW.CARD_BAND_H, 195, VIEW.CARD_BAND_H);
+    } else {
+      cx.fillStyle = p.color; shapePath(p.special.shape === 'dots' ? 'circle' : p.special.shape, x + 97, y + 75, 40); cx.fill();
+      cx.strokeStyle = p.accent; cx.lineWidth = 4; cx.stroke();
+    }
+    cx.fillStyle = '#fff'; cx.font = 'bold 18px system-ui'; cx.fillText(p.name, x + 12, y + 145);
+    cx.fillStyle = '#aaa'; cx.font = '12px system-ui'; cx.fillText(p.cls + ' · ' + p.special.kind + ' · ' + p.defence.kind, x + 12, y + 162);
+    if (i === pick) { cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.strokeRect(x - 3, y - 3, 201, 176); }
+  }
+}
+
+// camera: follows the fighters' midpoint (the sim's MAX_SEP keeps both on screen), lifts for high jumps.
+// k = 1 snaps (new round); otherwise eases with dt (view only, never feeds the sim).
+function camUpdate(dt) {
+  const z = VIEW.ZOOM, a = g.f[0], b = g.f[1], half = 480 / z;
+  let tx = (a.x + b.x) / 2;
+  if (tx < half) tx = half; if (tx > C.ARENA_W - half) tx = C.ARENA_W - half;
+  const top = (a.y > b.y ? a.y : b.y) + C.BODY_H + 20, sTop = VIEW.GROUND_SCREEN - top * z;
+  const ty = sTop < VIEW.HEAD_TOP ? VIEW.HEAD_TOP - sTop : 0;
+  const k = dt >= 1 ? 1 : Math.min(1, dt * VIEW.CAM_EASE);
+  camX += (tx - camX) * k; camY += (ty - camY) * k;
+}
+
+function drawFight() {
+  const z = VIEW.ZOOM;
+  const art = VIEW.STAGE_ART && STG.ready >= 4;
+  if (art) drawStage();
+  cx.setTransform(z, 0, 0, z, 480 - z * camX, VIEW.GROUND_SCREEN + camY - z * VIEW.GROUND_Y);
+  if (!art) {
+    // fallback while the stage decodes (or STAGE_ART off): flat tiles in the attacker's colour
+    const tw = C.ARENA_W / C.TILES;
+    for (let i = 0; i < C.TILES; i++) { const o = g.tiles[i]; cx.fillStyle = o < 0 ? VIEW.TILE_NEUTRAL : g.f[o].p.color; cx.fillRect(i * tw, VIEW.GROUND_Y, tw - 1, VIEW.TILE_H); }
+    cx.fillStyle = '#111'; cx.fillRect(-400, VIEW.GROUND_Y + VIEW.TILE_H, C.ARENA_W + 800, 600);
+  }
+  for (const a of g.f) drawFighter(a);
+  for (const p of g.proj) {
+    if (!p.on) continue;
+    const pc = g.f[p.owner].p;
+    cx.globalAlpha = p.hold > 0 ? 0.5 + 0.5 * ((p.hold >> 2) & 1) : 1;
+    const PK = KPS[p.owner ? cpu : pick];
+    if (PK.style) fxProj(PK, p.shape, p.x, sy(p.y), p.size, p.vx < 0 ? -1 : 1, true);
+    else { cx.fillStyle = pc.color; cx.strokeStyle = pc.accent; cx.lineWidth = 3; shapePath(p.shape, p.x, sy(p.y), p.size); cx.fill(); cx.stroke(); }
+    cx.globalAlpha = 1;
+  }
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  drawHud();
+  if (bannerT > 0) { cx.fillStyle = '#fff'; cx.font = 'bold 44px system-ui'; cx.textAlign = 'center'; cx.fillText(banner, 480, 220); cx.textAlign = 'left'; }
+}
+
+function drawFighter(a) {
+  const x = a.x, top = sy(a.y + C.BODY_H);
+  const sp = SPR[a.side ? cpu : pick];
+  if (VIEW.SPRITES && sp.img) {
+    drawSprite(a, sp);
+    if (VIEW.HURTBOX) { cx.setLineDash(DASH); cx.strokeStyle = a.blocking ? '#9cf' : '#ffffff55'; cx.lineWidth = 1; cx.strokeRect(x - C.BODY_W / 2, top, C.BODY_W, C.BODY_H); cx.setLineDash(NODASH); }
+  } else if (VIEW.BLOCKOUT) {
+    drawPuppet(a);
+    if (VIEW.HURTBOX) { cx.setLineDash(DASH); cx.strokeStyle = a.blocking ? '#9cf' : '#ffffff55'; cx.lineWidth = 1; cx.strokeRect(x - C.BODY_W / 2, top, C.BODY_W, C.BODY_H); cx.setLineDash(NODASH); }
+  } else {
+    cx.fillStyle = a.st === S.ST.HITSTUN ? '#fff' : a.p.color;
+    cx.fillRect(x - C.BODY_W / 2, top, C.BODY_W, C.BODY_H);
+    cx.strokeStyle = a.blocking ? '#9cf' : a.p.accent; cx.lineWidth = a.blocking ? 5 : 3; cx.strokeRect(x - C.BODY_W / 2, top, C.BODY_W, C.BODY_H);
+    cx.fillStyle = a.p.accent; cx.fillRect(x + a.face * 12 - 4, top + 18, 8, 8);
+  }
+  // N1 tells: the break key over a held fighter (0.4 s window), COMBO over a combo follow-up special
+  if (a.st === S.ST.GRABBED || (a.st === S.ST.MOVE && a.mv === S.MV.SPECIAL && a.combo)) {
+    cx.font = VIEW.TELL_FONT; cx.textAlign = 'center'; cx.fillStyle = KPS[a.side ? cpu : pick].fx[a.combo ? 1 : 2];
+    cx.fillText(a.st === S.ST.GRABBED ? TELL_BREAK : VIEW.TELL_COMBO, a.x, top - 16); cx.textAlign = 'left';
+  }
+  if (a.st !== S.ST.MOVE || a.mv === S.MV.THROW) return;
+  const md = S.moveData(a), su = md[0], ac = md[1], K = KPS[a.side ? cpu : pick];
+  // the tell: an outline of the coming shape during startup, filled while active
+  if (a.mv === S.MV.DEFENCE) {
+    if (K.style) { fxDefence(K, a.p.defence.kind, x, sy(a.y + 55), a.p.defence.kind === 'reflect' ? C.REFLECT_R * 0.6 : 80, a.face, a.defOn); return; }
+    cx.strokeStyle = a.p.accent; cx.lineWidth = a.defOn ? 6 : 2; cx.globalAlpha = a.defOn ? 0.9 : 0.5;
+    cx.beginPath(); cx.arc(x, sy(a.y + 55), a.p.defence.kind === 'reflect' ? C.REFLECT_R * 0.6 : 80, 0, Math.PI * 2); cx.stroke(); cx.globalAlpha = 1; return;
+  }
+  const s = a.p.special, melee = a.mv === S.MV.LIGHT || a.mv === S.MV.AIR || s.kind === 'melee';
+  if (!melee) {
+    if (a.mf <= su) {
+      if (K.style) { cx.globalAlpha = 0.45; fxProj(K, s.shape, x + a.face * 40, sy(s.y), s.size * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
+      else { cx.strokeStyle = a.p.accent; cx.lineWidth = 2; shapePath(s.shape, x + a.face * 40, sy(s.y), s.size * (a.mf / su)); cx.stroke(); }
+    }
+    return;
+  }
+  const bx = S.meleeBox(a), active = a.mf > su && a.mf <= su + ac;
+  if (K.style) { cx.globalAlpha = active ? 0.9 : 0.35; fxBox(K, bx[0], sy(bx[1]), bx[2], bx[3], bx[4], a.face, active); cx.globalAlpha = 1; return; }
+  cx.globalAlpha = active ? 0.85 : 0.35; cx.fillStyle = a.p.color; cx.strokeStyle = a.p.accent; cx.lineWidth = 3;
+  if (bx[4]) { cx.beginPath(); cx.arc(bx[0], sy(bx[1]), Math.min(bx[2], bx[3]), 0, Math.PI * 2); }
+  else { cx.beginPath(); cx.rect(bx[0] - bx[2], sy(bx[1] + bx[3]), bx[2] * 2, bx[3] * 2); }
+  if (active) cx.fill(); cx.stroke(); cx.globalAlpha = 1;
+}
+
+// ---------- style shapes (batch M1): each painter's hits are drawn in their art's shape language ----------
+// All drawn inside (or over) the sim hitbox, never smaller; colours K.fx = [ink, c1, c2, c3]. No allocation per frame.
+// spiral stroke from the centre out to radius r, n turns, turning with facing f
+function spiral(x, y, r, n, rot, f) {
+  cx.beginPath(); cx.moveTo(x, y);
+  for (let i = 1; i <= 32; i++) { const t = i / 32, a = f * (rot + t * n * 6.2832); cx.lineTo(x + Math.cos(a) * r * t, y + Math.sin(a) * r * t); }
+  cx.stroke();
+}
+// one wavy band from x0 to x1 at height y, amplitude h, phase ph
+function band(x0, x1, y, h, ph, w, col) {
+  cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); cx.moveTo(x0, y + Math.sin(ph) * h);
+  for (let i = 1; i <= 16; i++) { const t = i / 16; cx.lineTo(x0 + (x1 - x0) * t, y + Math.sin(ph + t * 6.2832) * h); }
+  cx.stroke();
+}
+// melee box: centre (x, y) on screen, half sizes hw, hh; circ = circle hitbox; f = facing; on = active
+function fxBox(K, x, y, hw, hh, circ, f, on) {
+  const F = K.fx, st = K.style, x0 = x - hw, x1 = x + hw, y0 = y - hh, y1 = y + hh, tip = x + f * hw;
+  cx.lineCap = 'round';
+  if (circ) {
+    // wave curl (Namiko): a thick crest arc turning over, foam ring inside, claw tips hanging off the crest
+    const r = Math.min(hw, hh);
+    cx.fillStyle = F[1]; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); if (on) cx.fill();
+    cx.strokeStyle = F[2]; cx.lineWidth = 7; cx.beginPath(); cx.arc(x, y, r * 0.72, f > 0 ? 3.4 : -0.26, f > 0 ? 7.6 : 3.6 - 6.5, f < 0); cx.stroke();
+    cx.strokeStyle = F[3]; cx.lineWidth = 3; spiral(x + f * r * 0.1, y - r * 0.05, r * 0.5, 1.2, 3.1, f);
+    cx.fillStyle = F[2];
+    for (let i = 0; i < 4; i++) { const a = -1.9 + f * 0.5 * i, px = x + f * Math.abs(Math.cos(a)) * r, py = y + Math.sin(a) * r; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(px + f * 10, py + 4); cx.lineTo(px + f * 2, py + 10); cx.fill(); }
+    cx.strokeStyle = F[0]; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.stroke();
+  } else if (st === 'wave') {
+    // wave band (Namiko light): Prussian body, foam crest rolling along the top, claw tips at the front
+    cx.fillStyle = F[1]; if (on) cx.fillRect(x0, y0, 2 * hw, 2 * hh);
+    band(x0, x1, y0 + 3, 3, g.frame * 0.3, 5, F[2]);
+    cx.fillStyle = F[2]; for (let i = 0; i < 3; i++) { const py = y0 + i * hh * 0.7; cx.beginPath(); cx.moveTo(tip - f * 10, py); cx.lineTo(tip + f * 4, py + 4); cx.lineTo(tip - f * 4, py + 9); cx.fill(); }
+    cx.strokeStyle = F[0]; cx.lineWidth = 2; cx.strokeRect(x0, y0, 2 * hw, 2 * hh);
+  } else if (st === 'grid') {
+    // flat primary cells with black lines, a cell about every 2.2 box heights
+    const n = Math.max(2, Math.round(hw / (hh * 1.1))), cw = 2 * hw / n;
+    for (let i = 0; i < n; i++) { cx.fillStyle = i % 4 === 3 ? '#f2f0e8' : F[1 + (i % 3)]; if (on) cx.fillRect(x0 + i * cw, y0, cw, 2 * hh); }
+    cx.strokeStyle = F[0]; cx.lineWidth = 3; cx.strokeRect(x0, y0, 2 * hw, 2 * hh);
+    cx.beginPath(); for (let i = 1; i < n; i++) { cx.moveTo(x0 + i * cw, y0); cx.lineTo(x0 + i * cw, y1); } cx.stroke();
+  } else if (st === 'dot') {
+    // dots side by side, never blended: three colours in turn
+    const d = Math.max(4, hh * 0.45), nx = Math.max(2, Math.floor(hw / d)), ny = Math.max(1, Math.floor(hh / d));
+    for (let j = 0; j <= ny * 2; j++) for (let i = 0; i <= nx * 2; i++) {
+      cx.fillStyle = F[1 + ((i + j * 2) % 3)]; cx.beginPath(); cx.arc(x0 + i * d, y0 + j * d, on ? d * 0.42 : d * 0.2, 0, 6.2832); cx.fill();
+    }
+  } else if (st === 'howl') {
+    // wavy bands across the box
+    band(x0, x1, y - hh * 0.5, hh * 0.35, g.frame * 0.3, 4, F[1]); band(x0, x1, y, hh * 0.35, g.frame * 0.3 + 1, 4, F[2]); band(x0, x1, y + hh * 0.5, hh * 0.35, g.frame * 0.3 + 2, 4, F[3]);
+  } else if (st === 'constellation') {
+    // a shard: triangle with its point forward, a guide line through it and a ring at its base
+    cx.fillStyle = F[1]; cx.strokeStyle = F[0]; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(tip, y); cx.lineTo(x - f * hw, y0); cx.lineTo(x - f * hw, y1); cx.closePath(); if (on) cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(x - f * hw, y); cx.lineTo(tip + f * 6, y); cx.stroke();
+    cx.strokeStyle = F[2]; cx.beginPath(); cx.arc(x - f * hw, y, hh, 0, 6.2832); cx.stroke();
+  } else if (st === 'mosaic') {
+    // a row of gold tiles with dark gaps, an eye spiral at the end
+    const t = Math.max(5, hh * 0.9), n = Math.floor(2 * hw / t);
+    cx.fillStyle = F[0]; cx.fillRect(x0, y0, 2 * hw, 2 * hh);
+    for (let i = 0; i < n; i++) { cx.fillStyle = F[1 + (i & 1)]; cx.fillRect(x0 + i * t + 1, y0 + 1, t - 2, 2 * hh - 2); }
+    cx.strokeStyle = F[3]; cx.lineWidth = 2; spiral(tip - f * hh, y, hh, 2, 0, f);
+  } else {
+    // swirl flick (Nocturne): impasto dashes along the box, curling into a small spiral at the tip
+    cx.lineWidth = Math.max(3, hh * 0.5);
+    for (let i = 0; i < 3; i++) { cx.strokeStyle = F[1 + (i % 2)]; const a = x - f * hw + f * i * hw * 0.55; cx.beginPath(); cx.moveTo(a, y + hh * 0.4 - i * 2); cx.quadraticCurveTo(a + f * hw * 0.25, y - hh * 0.6, a + f * hw * 0.5, y); cx.stroke(); }
+    cx.strokeStyle = F[3]; cx.lineWidth = 3; spiral(tip - f * hh, y, hh, 1.5, g.frame * 0.2, f);
+  }
+  cx.lineCap = 'butt';
+}
+// projectile: centre (x, y) on screen, size s as the sim uses it, f = travel direction, on = flying (false = tell)
+function fxProj(K, shape, x, y, s, f, on) {
+  const F = K.fx, st = K.style;
+  cx.lineCap = 'round';
+  if (st === 'swirl') {
+    // spiral comet: blue disc, chrome-yellow spiral coiling in, dashed tail behind
+    cx.fillStyle = F[1]; cx.beginPath(); cx.arc(x, y, s, 0, 6.2832); cx.fill();
+    cx.strokeStyle = F[2]; cx.lineWidth = 4; spiral(x, y, s, 2.2, g.frame * 0.25, f);
+    if (on) { cx.strokeStyle = F[3]; cx.lineWidth = 4; for (let i = 1; i <= 4; i++) { const b = x - f * (s + i * 12); cx.beginPath(); cx.arc(b + f * 30, y, 30 + i * 4, f > 0 ? 2.7 : -0.44, f > 0 ? 3.6 : 0.44); cx.stroke(); } }
+  } else if (st === 'mosaic') {
+    // gilded eye: gold disc, dark rim, eye spiral, a ring of small tiles, tiles trailing
+    cx.fillStyle = F[1]; cx.beginPath(); cx.arc(x, y, s, 0, 6.2832); cx.fill();
+    cx.strokeStyle = F[0]; cx.lineWidth = 3; cx.stroke(); spiral(x, y, s * 0.45, 2.5, 0, f);
+    cx.fillStyle = F[2]; for (let i = 0; i < 8; i++) { const a = i * 0.785 + g.frame * 0.05; cx.fillRect(x + Math.cos(a) * s * 0.75 - 3, y + Math.sin(a) * s * 0.75 - 3, 6, 6); }
+    if (on) { cx.fillStyle = F[3]; for (let i = 1; i <= 3; i++) cx.fillRect(x - f * (s + i * 11) - 3, y - 3 + (i & 1) * 6, 6, 6); }
+  } else if (st === 'constellation') {
+    // shard: filled triangle, ochre edge, plum guide line behind
+    cx.fillStyle = F[1]; cx.strokeStyle = F[2]; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(x + f * s, y); cx.lineTo(x - f * s * 0.5, y - s * 0.87); cx.lineTo(x - f * s * 0.5, y + s * 0.87); cx.closePath(); cx.fill(); cx.stroke();
+    if (on) { cx.strokeStyle = F[3]; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(x - f * s * 0.5, y); cx.lineTo(x - f * s * 4, y); cx.stroke(); }
+  } else if (st === 'howl') {
+    // howl ripple on the ground: three wavy bands stacked in the square, rippling
+    const h = s / 3;
+    for (let i = 0; i < 3; i++) band(x - s / 2, x + s / 2, y - s + h * (i + 0.5), h * 0.35, g.frame * 0.35 + i, h * 0.7, F[1 + i]);
+  } else { shapePath(shape, x, y, s); cx.fillStyle = F[1]; cx.fill(); cx.strokeStyle = F[2]; cx.lineWidth = 3; cx.stroke(); }
+  cx.lineCap = 'butt';
+}
+// defence: centre (x, y) on screen, radius r, facing f, on = active frames
+function fxDefence(K, kind, x, y, r, f, on) {
+  const F = K.fx, st = K.style, t = g.frame;
+  cx.globalAlpha = on ? 0.9 : 0.45; cx.lineCap = 'round';
+  if (st === 'swirl') {
+    // swirl ring: a blue ring of impasto dashes turning, a yellow crest
+    cx.lineWidth = on ? 7 : 3;
+    for (let i = 0; i < 10; i++) { const a = i * 0.628 + t * 0.12; cx.strokeStyle = F[1 + (i % 2)]; cx.beginPath(); cx.arc(x, y, r, a, a + 0.45); cx.stroke(); }
+    cx.strokeStyle = F[3]; cx.lineWidth = 3; spiral(x, y - r * 0.85, r * 0.3, 1.5, t * 0.2, f);
+  } else if (st === 'constellation') {
+    // orbit circles with outward points
+    cx.strokeStyle = F[3]; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const a = i * 2.094 + t * 0.09, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+      cx.fillStyle = F[1 + i]; cx.beginPath(); cx.arc(px, py, on ? 14 : 8, 0, 6.2832); cx.fill();
+      const b = a + 1.047, qx = x + Math.cos(b) * r, qy = y + Math.sin(b) * r;
+      cx.fillStyle = F[0]; cx.beginPath(); cx.moveTo(qx + Math.cos(b) * 14, qy + Math.sin(b) * 14); cx.lineTo(qx + Math.cos(b + 1.57) * 6, qy + Math.sin(b + 1.57) * 6); cx.lineTo(qx - Math.cos(b + 1.57) * 6, qy - Math.sin(b + 1.57) * 6); cx.fill();
+    }
+  } else if (st === 'dot') {
+    // dot parasol: a dome of dots over the head and a ring of dots round the body
+    for (let i = 0; i < 24; i++) { const a = 3.1416 + i * 0.1366, rr = r * (0.55 + 0.15 * (i & 1)); cx.fillStyle = F[1 + (i % 3)]; cx.beginPath(); cx.arc(x + Math.cos(a) * rr, y - r * 0.4 + Math.sin(a) * rr * 0.7, on ? 4 : 2.5, 0, 6.2832); cx.fill(); }
+    for (let i = 0; i < 36; i++) { const a = i * 0.1745; cx.fillStyle = F[1 + (i % 3)]; cx.beginPath(); cx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, on ? 3.5 : 2, 0, 6.2832); cx.fill(); }
+  } else if (st === 'grid') {
+    // colour-panel wall in front: red, yellow, blue, white panels in a black frame
+    const w = 44, h = 2 * r * 0.75, x0 = x + f * 34 - (f < 0 ? w : 0), y0 = y - h / 2;
+    for (let i = 0; i < 4; i++) { cx.fillStyle = i === 3 ? '#f2f0e8' : F[1 + i]; cx.fillRect(x0, y0 + i * h / 4, w, h / 4); }
+    cx.strokeStyle = F[0]; cx.lineWidth = 4; cx.strokeRect(x0, y0, w, h);
+    cx.beginPath(); for (let i = 1; i < 4; i++) { cx.moveTo(x0, y0 + i * h / 4); cx.lineTo(x0 + w, y0 + i * h / 4); } cx.stroke();
+  } else if (st === 'wave') {
+    // wave wall: stacked curling bands in front, foam on the top band
+    const xw = x + f * 40, h = r * 1.5;
+    for (let i = 0; i < 4; i++) { const yy = y + h / 2 - i * h / 4; cx.strokeStyle = F[1 + (i & 1) * 2]; cx.lineWidth = 9; cx.beginPath(); cx.arc(xw - f * 10, yy, 18, f > 0 ? 3.6 : -0.46, f > 0 ? 6.9 : 2.76 - 3.3, f < 0); cx.stroke(); }
+    cx.fillStyle = F[2]; for (let i = 0; i < 5; i++) { cx.beginPath(); cx.arc(xw + f * (i * 5 - 6), y - h / 2 - 8 - (i & 1) * 5, 3.5, 0, 6.2832); cx.fill(); }
+  } else if (st === 'howl') {
+    // railing barrier: a hard diagonal railing with wavy bands behind it
+    const xw = x + f * 36, h = r * 1.4;
+    for (let i = 0; i < 3; i++) band(xw - 18, xw + 18, y - h / 3 + i * h / 3, 6, t * 0.2 + i, 6, F[1 + i]);
+    cx.strokeStyle = F[0]; cx.lineWidth = 7; cx.beginPath(); cx.moveTo(xw - f * 30, y + h / 2); cx.lineTo(xw + f * 24, y - h / 2); cx.stroke();
+  } else {
+    // tile armour (Gilda): gold tiles with dark gaps over the body, two eye discs
+    const w = 56, h = 110, x0 = x - w / 2, y0 = y + 55 - h, c = 8;
+    cx.fillStyle = F[0]; cx.fillRect(x0, y0, w, h);
+    for (let j = 0; j < h / c; j++) for (let i = 0; i < w / c; i++) { cx.fillStyle = (i + j) % 5 === 0 ? F[3] : F[1 + ((i * 3 + j) & 1)]; cx.fillRect(x0 + i * c + 1, y0 + j * c + 1, c - 2, c - 2); }
+    cx.strokeStyle = F[0]; cx.lineWidth = 2; spiral(x, y0 + 30, 9, 2, 0, f); spiral(x, y0 + 70, 9, 2, 0, -f);
+  }
+  cx.globalAlpha = 1; cx.lineCap = 'butt';
+}
+
+// ---------- blockout puppet (movement skill section 9) ----------
+// Flat colour parts, no detail. Every action pose is timed by the sim's own frame data
+// (startup / active / recovery from moveData), so what you see is the real hit timing.
+// Pose slots, degrees. Limb angles are measured from straight down; + swings toward the facing side.
+const PZ_LEAN = 0, PZ_DROP = 1, PZ_NT = 2, PZ_NK = 3, PZ_FT = 4, PZ_FK = 5, PZ_NU = 6, PZ_NE = 7, PZ_FU = 8, PZ_FE = 9, PZ_HEAD = 10, PZ_WPN = 11, PZ_N = 12;
+// key poses: lean, hip drop, near thigh, near knee, far thigh, far knee, near upper arm, near elbow, far upper arm, far elbow, head tilt, weapon (0/1)
+const KP = {
+  stance:    Float32Array.of(4, 4, 16, 14, -14, 10, 50, 80, 35, 95, 0, 0),
+  block:     Float32Array.of(-8, 8, 14, 20, -18, 16, 95, 110, 85, 115, -6, 0),
+  jumpUp:    Float32Array.of(6, 0, 70, 100, 40, 90, 70, 70, 50, 80, 0, 0),
+  jumpDown:  Float32Array.of(2, 0, 30, 20, -10, 30, 100, 30, 80, 40, 0, 0),
+  lightWind: Float32Array.of(-10, 8, 20, 22, -20, 14, 5, 150, 45, 90, -4, 0),
+  lightHit:  Float32Array.of(12, 6, 26, 18, -24, 8, 90, 0, 30, 100, 4, 0),
+  projWind:  Float32Array.of(-14, 10, 22, 24, -20, 14, -50, 60, 70, 40, -4, 0),
+  projRel:   Float32Array.of(18, 8, 30, 20, -30, 10, 100, 0, -20, 20, 4, 0),
+  meleeWind: Float32Array.of(-10, 16, 34, 44, -26, 30, -70, 40, 40, 60, -4, 1),
+  meleeHit:  Float32Array.of(24, 12, 44, 20, -40, 6, 95, 0, -30, 10, 6, 1),
+  superWind: Float32Array.of(-18, 2, 10, 6, -10, 6, 170, 10, 160, 20, -14, 0),
+  superHit:  Float32Array.of(28, 18, 48, 40, -40, 10, 100, 0, 90, 10, 10, 0),
+  defReflect: Float32Array.of(-2, 10, 26, 26, -26, 22, 85, 10, 75, 20, 0, 0),
+  defWall:   Float32Array.of(-6, 14, 20, 30, -22, 26, 70, 130, 70, 140, 0, 0),
+  defArmor:  Float32Array.of(10, 24, 40, 70, -20, 60, 20, 140, 15, 150, 6, 0),
+  hit:       Float32Array.of(-16, 6, -4, 20, -20, 12, 20, 60, -10, 50, -24, 0),
+};
+const POSE = [new Float32Array(PZ_N), new Float32Array(PZ_N)];
+// per-fighter view state, reused: walk distance along facing, last x
+const VS = [{ dist: 0, lastX: 0 }, { dist: 0, lastX: 0 }];
+const DASH = [4, 4], NODASH = [], DEG = Math.PI / 180;
+// per painter (PAINTERS order), built once at load: key poses as Float32Arrays, ease code, walk, sway, stipple, fx colours.
+// STYLE_MOVES off: every painter gets the shared batch-2 poses.
+const KPS = P.map(p => {
+  const st = STYLE[p.id], on = VIEW.STYLE_MOVES && st, sk = p.special.kind === 'melee', dk = p.defence.kind;
+  const k = (n, fb) => on ? Float32Array.from(st[n]) : fb;
+  return {
+    stance: k('stance', KP.stance), lightWind: k('lightWind', KP.lightWind), lightHit: k('lightHit', KP.lightHit),
+    specWind: k('specWind', sk ? KP.meleeWind : KP.projWind), specHit: k('specHit', sk ? KP.meleeHit : KP.projRel),
+    def: k('def', dk === 'reflect' ? KP.defReflect : dk === 'wall' ? KP.defWall : KP.defArmor),
+    superWind: k('superWind', KP.superWind), superHit: k('superHit', KP.superHit),
+    ease: on ? EASE_ID[st.ease] : 0, lift: on ? st.walk[0] : VIEW.WALK_LIFT, knee: on ? st.walk[1] : VIEW.WALK_KNEE,
+    bob: on ? st.walk[2] : 2, sway: on ? st.sway : 0, stipple: on ? st.stipple : 0,
+    fx: on ? st.fx : ['#111', p.color, p.accent, p.accent], style: on ? p.id : '',
+  };
+});
+function ease(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+function blend(out, p, q, t) { const k = ease(t); for (let i = 0; i < PZ_N; i++) out[i] = p[i] + (q[i] - p[i]) * k; }
+// style ease: m = EASE_ID code (see STYLE)
+function easeM(t, m) {
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  if (m === 1) return Math.round(t * 3) / 3;
+  if (m === 2) { const u = 1 - t; return 1 - u * u * u * u; }
+  if (m === 3) return t < 0.5 ? 4 * t * t * t : 1 - 4 * (1 - t) * (1 - t) * (1 - t);
+  if (m === 4) { const u = t - 1; return 1 + 2.7 * u * u * u + 1.7 * u * u; }
+  if (m === 5) return Math.round(t * 4) / 4;
+  return t * t * (3 - 2 * t);
+}
+function blendM(out, p, q, t, m) { const k = easeM(t, m); for (let i = 0; i < PZ_N; i++) out[i] = p[i] + (q[i] - p[i]) * k; }
+function poseCopy(out, p) { for (let i = 0; i < PZ_N; i++) out[i] = p[i]; }
+// move timeline: startup blends stance->wind, active snaps wind->hit in 3 frames, recovery holds 30% then eases back (each in the painter's ease)
+function poseMove(out, a, K, wind, hit) {
+  const md = S.moveData(a), su = md[0], ac = md[1], re = md[2], f = a.mf, m = K.ease;
+  if (f <= su) blendM(out, K.stance, wind, f / su, m);
+  else if (f <= su + ac) blendM(out, wind, hit, (f - su) / Math.min(3, ac), m);
+  else blendM(out, hit, K.stance, ((f - su - ac) / re - 0.3) / 0.7, m);
+}
+function posePuppet(a, out, vs) {
+  const ST = S.ST, MV = S.MV, K = KPS[a.side ? cpu : pick];
+  const dx = (a.x - vs.lastX) * a.face; vs.lastX = a.x;
+  if (a.st === ST.HITSTUN || a.st === ST.KO) { blend(out, K.stance, KP.hit, a.st === ST.KO ? 1 : a.stun / 6); return; }
+  // N1: held or downed = the hit pose
+  if (a.st === ST.GRABBED || a.st === ST.DOWN) { poseCopy(out, KP.hit); return; }
+  if (a.st === ST.BLOCKSTUN) { poseCopy(out, KP.block); return; }
+  if (a.st === ST.MOVE) {
+    if (a.mv === MV.LIGHT) poseMove(out, a, K, K.lightWind, K.lightHit);
+    else if (a.mv === MV.SUPER) poseMove(out, a, K, K.superWind, K.superHit);
+    else if (a.mv === MV.SPECIAL) poseMove(out, a, K, K.specWind, K.specHit);
+    else if (a.mv === MV.AIR) poseMove(out, a, K, K.lightWind, K.lightHit);
+    else if (a.mv === MV.THROW) poseMove(out, a, K, K.specWind, K.specHit);
+    else poseMove(out, a, K, K.def, K.def);
+    if (K.stipple && (a.mv === MV.SPECIAL || a.mv === MV.SUPER)) {
+      // dot burst: the brush arm stabs once every 2 frames through the active frames (one stab per hit of the multi-hit)
+      const md = S.moveData(a), r = a.mf - md[0];
+      if (r > 0 && r <= md[1]) { out[PZ_NE] += K.stipple * (r & 1); out[PZ_LEAN] += 0.25 * K.stipple * (r & 1); }
+    }
+    return;
+  }
+  if (a.y > 0) { blend(out, KP.jumpUp, KP.jumpDown, 0.5 - a.vy / (2 * C.JUMP_V)); return; }
+  poseCopy(out, a.blocking && a.vx === 0 ? KP.block : K.stance);
+  if (a.vx !== 0) {
+    // walk: legs swing from distance travelled, so the planted foot stays put at any speed or direction
+    vs.dist += dx;
+    const u = vs.dist / VIEW.WALK_CYCLE - Math.floor(vs.dist / VIEW.WALK_CYCLE);
+    walkLeg(out, PZ_NT, PZ_NK, u, K);
+    walkLeg(out, PZ_FT, PZ_FK, u < 0.5 ? u + 0.5 : u - 0.5, K);
+    out[PZ_DROP] = 3 + K.bob * Math.abs(Math.sin(u * Math.PI * 4));
+    if (a.blocking) { out[PZ_NU] = 95; out[PZ_NE] = 110; out[PZ_FU] = 85; out[PZ_FE] = 115; out[PZ_LEAN] = -6; }
+  } else out[PZ_DROP] += 1.5 * Math.sin(g.frame * 0.08);
+  // wavy-band sway (Wail): the whole body rocks, the head rocks against it
+  if (K.sway) { const w = K.sway * Math.sin(g.frame * 0.06); out[PZ_LEAN] += w; out[PZ_HEAD] -= 1.5 * w; }
+}
+// one walking leg at cycle position u (0-1): first half planted (foot moves back exactly with the body), second half a lifted step forward.
+// The thigh angle is solved from the wanted foot offset, so the planted foot stays put on the ground.
+function walkLeg(out, ti, ki, u, K) {
+  const B = VIEW.BONE, half = VIEW.WALK_CYCLE / 4;
+  let rel, knee;
+  if (u < 0.5) { rel = half * (1 - 4 * u); knee = K.knee; }
+  else { const v = (u - 0.5) * 2; rel = half * (2 * ease(v) - 1); knee = K.knee + K.lift * Math.sin(Math.PI * v); }
+  const k = knee * DEG, rx = B.thigh + B.shin * Math.cos(k), ry = B.shin * Math.sin(k);
+  const r = Math.sqrt(rx * rx + ry * ry), q = rel / r;
+  out[ti] = (Math.asin(q > 1 ? 1 : q < -1 ? -1 : q) + Math.atan2(ry, rx)) / DEG; out[ki] = knee;
+}
+// one limb: two segments from (x0, y0); canvas y grows down; f = facing (+1 / -1)
+function limb(x0, y0, a1, l1, a2, l2, f, col, w) {
+  const x1 = x0 + f * Math.sin(a1) * l1, y1 = y0 + Math.cos(a1) * l1;
+  cx.strokeStyle = col; cx.lineWidth = w;
+  cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.lineTo(x1 + f * Math.sin(a2) * l2, y1 + Math.cos(a2) * l2); cx.stroke();
+}
+// painted fighter: one painted pose, moved by the puppet's pose timing (same sim frame data), so tells keep their timing.
+// Tilt and lunge follow the pose lean, bob follows the hip drop; white flash on the hit frames; falls back on KO.
+// which painted frame (MOVE_POSES index) a fighter shows now: stance outside moves; in a move stance -> wind-up -> strike -> stance,
+// switched on the sim's own frame data so the strike frame appears exactly on the first active frame
+function moveFrame(a) {
+  if (a.st !== S.ST.MOVE) return 0;
+  const md = S.moveData(a), su = md[0], ac = md[1], re = md[2], f = a.mf, MV = S.MV;
+  // N1: air attack = airWind until the first active frame, then airHit; throw = throwGrab (reach and hold), throwToss after the toss, stance on a whiff
+  if (a.mv === MV.AIR) return f <= su ? 10 : 11;
+  if (a.mv === MV.THROW) return f <= su + ac ? 12 : !a.grab ? 0 : f < su + ac + C.THROW.hold ? 12 : 13;
+  const w = a.mv === MV.LIGHT ? 1 : a.mv === MV.SPECIAL ? 3 : a.mv === MV.SUPER ? 6 : 5, h = a.mv === MV.DEFENCE ? 5 : w + 1;
+  if (f <= su) return f < su * VIEW.FRAME_WIND_AT ? 0 : w;
+  if (f <= su + ac + re * VIEW.FRAME_HIT_HOLD) return h;
+  return 0;
+}
+// N1: frame index for any state: downed, held, dash, moves, crouch
+function frameIndex(a) {
+  const ST = S.ST;
+  if (a.st === ST.DOWN) return 14;
+  if (a.st === ST.DASH) return 9;
+  if (a.st === ST.MOVE) return moveFrame(a);
+  if (a.crouch && a.st !== ST.GRABBED) return 8;
+  return 0;
+}
+function drawSprite(a, sp) {
+  const o = POSE[a.side], f = a.face, fr = VIEW.MOVE_FRAMES ? MFR[a.side ? cpu : pick] : null, mfi = fr ? frameIndex(a) : 0;
+  // N1: downed with no painted knockdown frame = laid down like a KO, rising over the last GETUP_F frames
+  const down = a.st === S.ST.DOWN && !(fr && fr[14].img), ko = a.st === S.ST.KO || down, kt = a.st === S.ST.KO ? 1 : Math.min(1, a.stun / VIEW.GETUP_F);
+  posePuppet(a, o, VS[a.side]);
+  // I1: until block and jump frames are painted, a guard shows the defence frame and a rising jump the super wind-up (arms up)
+  const guard = a.st === S.ST.BLOCKSTUN || (a.blocking && a.vx === 0 && a.st === S.ST.IDLE), air = a.y > 0 && a.st !== S.ST.MOVE;
+  // N1: a new pose that is not painted yet falls back (FRAME_FB); a crouch (or crouch guard) is squashed to CROUCH_SQUASH
+  let fi = guard ? (a.crouch ? 8 : 5) : air ? (a.vy > 0 ? 6 : 1) : mfi, sq = 1;
+  if (fr && !fr[fi].img) { if (fi === 8) sq = VIEW.CROUCH_SQUASH; fi = fi === 8 && guard ? 5 : FRAME_FB[fi]; }
+  const mo = fr ? fr[fi] : null;
+  if (mo && mo.img && !ko) {
+    // painted move frame: the pose is painted, so no extra tilt or lunge in moves; idle and walk keep the stance tilt and bob
+    // N1: a held fighter shakes and flashes every 4 frames (the 0.4 s break window)
+    const held = a.st === S.ST.GRABBED, shake = held ? ((a.stun & 2) ? VIEW.GRAB_SHAKE : -VIEW.GRAB_SHAKE) : 0;
+    const flash = (a.st === S.ST.HITSTUN && a.stun > C.HITSTUN - 4) || (held && (a.stun & 4) !== 0), inMove = a.st === S.ST.MOVE || a.st === S.ST.DASH, k = mo.k;
+    cx.save();
+    cx.translate(a.x + shake + (inMove ? 0 : f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE), sy(a.y) + o[PZ_DROP] * VIEW.SPRITE_BOB);
+    if (!inMove) cx.rotate(f * o[PZ_LEAN] * VIEW.SPRITE_TILT * DEG);
+    cx.scale(f, sq);
+    cx.drawImage(flash ? mo.flash : mo.img, -mo.ax * k, -mo.ay * k, mo.w * k, mo.h * k);
+    cx.restore();
+    if (guard) {
+      // guard shape in front: an arc in the painter's style colours, brighter on blockstun
+      const K = KPS[a.side ? cpu : pick];
+      cx.globalAlpha = a.st === S.ST.BLOCKSTUN ? 0.9 : VIEW.GUARD_ALPHA; cx.lineCap = 'round';
+      const gy = sy(a.y + (a.crouch ? 34 : 58));
+      cx.strokeStyle = K.fx[2]; cx.lineWidth = 6; cx.beginPath(); cx.arc(a.x - f * 6, gy, 52, f > 0 ? -0.9 : 2.24, f > 0 ? 0.9 : 4.04); cx.stroke();
+      cx.strokeStyle = K.fx[1]; cx.lineWidth = 3; cx.beginPath(); cx.arc(a.x - f * 6, gy, 44, f > 0 ? -0.8 : 2.34, f > 0 ? 0.8 : 3.94); cx.stroke();
+      cx.globalAlpha = 1; cx.lineCap = 'butt';
+    }
+    return;
+  }
+  const lean = ko ? -VIEW.SPRITE_KO_TILT * kt : o[PZ_LEAN] * VIEW.SPRITE_TILT;
+  const im = a.st === S.ST.HITSTUN && a.stun > C.HITSTUN - 4 ? sp.flash : sp.img;
+  const h = C.BODY_H, w = h * sp.img.width / sp.img.height;
+  cx.save();
+  cx.translate(a.x + f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE * (ko ? 0 : 1), sy(a.y) + o[PZ_DROP] * VIEW.SPRITE_BOB - (ko ? w * VIEW.SPRITE_KO_LIFT * kt : 0));
+  cx.rotate(f * lean * DEG); cx.scale(f, 1);
+  cx.drawImage(im, -sp.ax * w, -h, w, h);
+  cx.restore();
+}
+
+function drawPuppet(a) {
+  const o = POSE[a.side], B = VIEW.BONE, T = VIEW.THICK, PC = VIEW.PART, f = a.face;
+  posePuppet(a, o, VS[a.side]);
+  const lean = o[PZ_LEAN] * DEG, hx = a.x, hy = sy(a.y) - (B.thigh + B.shin) + o[PZ_DROP];
+  const shx = hx + f * Math.sin(lean) * B.torso, shy = hy - Math.cos(lean) * B.torso;
+  const nu = o[PZ_NU] * DEG + lean, fu = o[PZ_FU] * DEG + lean;
+  cx.lineCap = 'round'; cx.lineJoin = 'round';
+  // far side first so near parts sit in front
+  limb(shx, shy, fu, B.upper, fu + o[PZ_FE] * DEG, B.fore, f, PC.fArm, T.arm);
+  limb(hx, hy, o[PZ_FT] * DEG, B.thigh, (o[PZ_FT] - o[PZ_FK]) * DEG, B.shin, f, PC.fLeg, T.leg);
+  cx.strokeStyle = a.st === S.ST.HITSTUN && a.stun > C.HITSTUN - 4 ? '#fff' : a.p.color; cx.lineWidth = T.torso;
+  cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(shx, shy); cx.stroke();
+  const hl = lean + o[PZ_HEAD] * DEG;
+  cx.fillStyle = PC.head; cx.beginPath(); cx.arc(shx + f * Math.sin(hl) * (B.head + 6), shy - Math.cos(hl) * (B.head + 6), B.head, 0, Math.PI * 2); cx.fill();
+  limb(hx, hy, o[PZ_NT] * DEG, B.thigh, (o[PZ_NT] - o[PZ_NK]) * DEG, B.shin, f, PC.nLeg, T.leg);
+  limb(shx, shy, nu, B.upper, nu + o[PZ_NE] * DEG, B.fore, f, PC.nArm, T.arm);
+  if (o[PZ_WPN] > 0.5) {
+    // melee painters: a weapon stroke in pale near-arm colour, continuing the forearm
+    const fa = nu + o[PZ_NE] * DEG, ex = shx + f * (Math.sin(nu) * B.upper + Math.sin(fa) * B.fore), ey = shy + Math.cos(nu) * B.upper + Math.cos(fa) * B.fore;
+    limb(ex, ey, fa, 34, fa, 0, f, PC.weapon, 6);
+  }
+  cx.lineCap = 'butt';
+}
+
+function drawHud() {
+  for (let i = 0; i < 2; i++) {
+    const a = g.f[i], x = i ? 520 : 40, w = 400;
+    cx.fillStyle = '#333'; cx.fillRect(x, 20, w, 18);
+    cx.fillStyle = a.p.color; const hw = w * a.hp / C.HP; cx.fillRect(i ? x + w - hw : x, 20, hw, 18);
+    cx.strokeStyle = a.p.accent; cx.lineWidth = 2; cx.strokeRect(x, 20, w, 18);
+    const sh = S.shareOf(g, i);
+    cx.fillStyle = '#333'; cx.fillRect(x, 44, w, 8);
+    cx.fillStyle = sh >= C.SUPER_SHARE ? '#fff' : a.p.accent; cx.fillRect(x, 44, w * Math.min(1, sh / C.SUPER_SHARE), 8);
+    cx.fillStyle = '#ddd'; cx.font = '14px system-ui';
+    cx.fillText(a.p.name + ShapeArcade.tag(i) + '  ' + '●'.repeat(wins[i]) + (sh >= C.SUPER_SHARE ? '  SUPER ready (I)' : ''), x, 72);
+  }
+  cx.fillStyle = '#fff'; cx.font = 'bold 22px system-ui'; cx.textAlign = 'center';
+  // T1: no round clock in Training (the dummy fight never times out)
+  if (ShapeArcade.A.mode !== 'training') cx.fillText(String(Math.ceil((C.ROUND_FRAMES - g.frame) / C.HZ)), 480, 36); cx.textAlign = 'left';
+  ShapeArcade.netHud();
+}
+</script>
+</body>
+</html>
