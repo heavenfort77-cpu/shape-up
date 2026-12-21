@@ -1,0 +1,34 @@
+# Dry run of game/tools/laptop-perf.ps1 on a Windows runner (Edge, PowerShell 5.1), exactly as leo runs it on the laptop.
+# Proves the download/unpack/Playwright/run steps; the runner's fps numbers are not a verdict (no real GPU).
+name: laptop-perf-dryrun
+on:
+  workflow_dispatch:
+    inputs:
+      sha: { description: 'build commit to measure', required: true }
+permissions:
+  contents: write
+jobs:
+  dry:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: run the one line in Windows PowerShell 5.1
+        timeout-minutes: 15
+        shell: powershell
+        run: |
+          irm "https://raw.githubusercontent.com/heavenfort77-cpu/shape-up/${{ inputs.sha }}/game/tools/laptop-perf.ps1" | iex; Run-ShapePerf ${{ inputs.sha }} *>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\dry.txt"
+      - uses: actions/checkout@v4
+        if: always()
+      - name: commit results to ci-out
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          mkdir -p /tmp/out && cp "$RUNNER_TEMP/dry.txt" /tmp/out/laptop-perf-dryrun.txt || echo "no output" > /tmp/out/laptop-perf-dryrun.txt
+          git fetch origin ci-out --depth 1 || true
+          if git rev-parse --verify origin/ci-out >/dev/null 2>&1; then git checkout -B ci-out origin/ci-out; else git checkout --orphan ci-out; git rm -rf . -q; fi
+          mkdir -p runs/${{ github.run_id }} && cp /tmp/out/*.txt runs/${{ github.run_id }}/
+          git add runs && git commit -m "laptop-perf dry run ${{ github.run_id }}" -q && for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done
