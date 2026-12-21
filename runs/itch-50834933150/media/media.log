@@ -1,12 +1,12 @@
 INFO font /usr/share/fonts/truetype/msttcorefonts/Arial_Black.ttf
-INFO picks override none
+INFO picks override {'cover': 'swirl_142.png'}
 PASS fight shots: [('super', 'wave_161.png'), ('special', 'mosaic_174.png'), ('defence', 'swirl_142.png')]
 PASS screenshot 1 title from title.png (960, 540)
 PASS screenshot 2 select from select.png (960, 540)
 PASS screenshot 3 super from wave_161.png (960, 540)
 PASS screenshot 4 special from mosaic_174.png (960, 540)
 PASS screenshot 5 defence from swirl_142.png (960, 540)
-INFO cover from mosaic_174.png
+INFO cover from swirl_142.png
 PASS cover 630x500
 PASS Short length 49.0 s (< 60)
 PASS ffmpeg Short encode
