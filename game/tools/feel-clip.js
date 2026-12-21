@@ -10,7 +10,10 @@ const FRAMES = 240;
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 960, height: 540 } });
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto('file://' + page);
-  await pg.waitForFunction(() => typeof MFR !== 'undefined' && MFR.every(fr => fr.every(o => o.img || !o.w)) && STG.ready >= 4, null, { timeout: 120000 });
+  await pg.waitForFunction(() => typeof MFR !== 'undefined' && MFR.every(fr => fr.every(o => o.img || !o.w)), null, { timeout: 120000 });
+  // run the page's own loop in a fight first so the stage decodes and warms (its STG.ready counts the stage layers drawn)
+  await pg.evaluate(() => { pick = 0; cpu = 1; S.resetRound(g, pick, cpu); scene = 'fight'; ShapeArcade.steps = () => {}; newRound(); });
+  await pg.waitForFunction(() => STG.ready >= 4, null, { timeout: 60000 }).catch(() => console.log('stage art not ready: flat floor'));
   await pg.evaluate(() => {
     // stop the page's own loop: this tool steps the sim and draws itself
     window.requestAnimationFrame = () => 0;
