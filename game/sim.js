@@ -111,6 +111,19 @@ const CONFIG = {
   MOTION_DMG: 1.15,
   // extra recovery frames after a combo follow-up (the combo hands the turn back)
   COMBO_END: 0,
+  // ---- FEEL1 2026-12-21 (leo: "the fight feel lackluster", "it does not feel like a fighting game") ----
+  // hitstop on/off: on every hit both fighters and all shots freeze, the round clock stops, presses made in the freeze still count
+  HITSTOP_ON: true,
+  // hitstop frames per hit kind (genre: light ~8, heavy 12-16); multi = each stab of a multi-hit special; armor = hit taken through armour
+  HITSTOP: { light: 8, special: 11, super: 16, air: 9, throw: 14, block: 5, multi: 3, armor: 6 },
+  // per-move knockback on/off (off = KNOCK for every hit)
+  KNOCK_MV_ON: true,
+  // knockback factor on KNOCK per move kind (a poke nudges, a special shoves)
+  KNOCK_MV: { light: 0.8, special: 1.7, super: 2.2, air: 1.2 },
+  // a super that hits clean launches into a knockdown: on/off, upward speed px/s, sideways speed px/s
+  SUPER_LAUNCH_ON: true,
+  SUPER_LAUNCH_VY: 620,
+  SUPER_LAUNCH_VX: 300,
 };
 
 // Painters: original characters inspired by art styles (owner decision 2026-12-20: inspired, not the real artists).
@@ -201,7 +214,7 @@ function makeFighter(side) {
     mv: MV.NONE, mf: 0, hitDone: 0, multiLeft: 0, cd: 0, blocking: false, defOn: false,
     moveStart: 0, wins: 0,
     crouch: false, airT: 0, airUsed: false, airSu: 0, landed: 0, grab: 0, protect: 0, combo: 0, comboUntil: -1,
-    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, motion: 0 };
+    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, motion: 0, hs: 0, hsBuf: 0 };
 }
 
 function makeGame() {
@@ -219,7 +232,7 @@ function resetRound(g, p0, p1) {
     a.face = i ? -1 : 1; a.hp = CONFIG.HP; a.st = ST.IDLE; a.stun = 0; a.mv = MV.NONE; a.mf = 0;
     a.hitDone = 0; a.multiLeft = 0; a.cd = 0; a.blocking = false; a.defOn = false; a.moveStart = 0;
     a.crouch = false; a.airT = 0; a.airUsed = false; a.airSu = 0; a.landed = 0; a.grab = 0; a.protect = 0; a.combo = 0; a.comboUntil = -1;
-    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.motion = 0;
+    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.motion = 0; a.hs = 0; a.hsBuf = 0;
   }
   for (let i = 0; i < g.proj.length; i++) g.proj[i].on = false;
   g.tiles.fill(-1); g.frame = 0; g.over = false; g.winner = -1;
@@ -331,13 +344,13 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start) {
     const k = def.p.defence.kind;
     if (isProj && (k === 'reflect' || k === 'wall')) return false;
     if (k === 'armor') {
-      dmg *= CONFIG.ARMOR; logHit(g, att, def, mv, dmg, false, isProj, start); def.hp -= dmg; paint(g, att.side, x, 1);
+      dmg *= CONFIG.ARMOR; logHit(g, att, def, mv, dmg, false, isProj, start); def.hp -= dmg; paint(g, att.side, x, 1); hitstop(att, def, CONFIG.HITSTOP.armor);
       if (def.hp <= 0) { def.hp = 0; def.st = ST.KO; g.over = true; g.winner = att.side; }
       return true;
     }
   }
   if (CONFIG.LUNGE_ARMOR_LIGHT && mv === MV.LIGHT && def.st === ST.MOVE && (def.mv === MV.SPECIAL || def.mv === MV.SUPER) && def.p.special.lunge && def.mf <= moveData(def)[0]) {
-    logHit(g, att, def, mv, dmg, false, isProj, start); def.hp -= dmg; paint(g, att.side, x, 1);
+    logHit(g, att, def, mv, dmg, false, isProj, start); def.hp -= dmg; paint(g, att.side, x, 1); hitstop(att, def, CONFIG.HITSTOP.armor);
     if (def.hp <= 0) { def.hp = 0; def.st = ST.KO; g.over = true; g.winner = att.side; }
     return true;
   }
@@ -351,8 +364,11 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start) {
   // a poke that hits opens the combo window (light into special)
   if (!blocked && !isProj && mv === MV.LIGHT && CONFIG.MOVES2) att.comboUntil = g.frame + CONFIG.COMBO_WIN;
   def.mv = MV.NONE; def.defOn = false; def.grab = 0;
-  def.vx = back * CONFIG.KNOCK * (blocked ? 0.6 : 1);
+  def.vx = back * CONFIG.KNOCK * (blocked ? 0.6 : 1) * knockOf(mv);
   if (!blocked && att.combo) def.vx *= CONFIG.COMBO_KNOCK;
+  // FEEL1: a clean super launches into a knockdown (same floor time and no-hit rule as a throw)
+  if (!blocked && mv === MV.SUPER && CONFIG.SUPER_LAUNCH_ON) { def.st = ST.DOWN; def.stun = CONFIG.KNOCKDOWN + Math.round(2 * CONFIG.SUPER_LAUNCH_VY / CONFIG.GRAVITY * CONFIG.HZ); def.vy = CONFIG.SUPER_LAUNCH_VY; def.y = def.y > 0.01 ? def.y : 0.01; def.vx = back * CONFIG.SUPER_LAUNCH_VX; }
+  hitstop(att, def, blocked ? CONFIG.HITSTOP.block : stopOf(att, mv, isProj));
   if (blocked && !isProj && (mv === MV.SPECIAL || mv === MV.SUPER) && att.st === ST.MOVE) {
     // melee specials are safe on block: the attacker recovers in SAFE_RECOVER frames
     const md = moveData(att), end = md[0] + md[1] + md[2], keep = att.p.special.blockRecover || CONFIG.SAFE_RECOVER;
@@ -363,6 +379,35 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start) {
   paint(g, att.side, x, blocked ? (extraStab ? 0 : CONFIG.PAINT_BLOCK) : CONFIG.PAINT_HIT);
   if (def.hp <= 0) { def.hp = 0; def.st = ST.KO; g.over = true; g.winner = att.side; }
   return true;
+}
+
+// FEEL1: hitstop frames for a clean hit of this move; knockback factor per move kind
+function stopOf(att, mv, isProj) {
+  const H = CONFIG.HITSTOP;
+  if (!isProj && att.multiLeft > 1) return H.multi;
+  return mv === MV.LIGHT ? H.light : mv === MV.SUPER ? H.super : mv === MV.AIR ? H.air : mv === MV.THROW ? H.throw : H.special;
+}
+function knockOf(mv) {
+  if (!CONFIG.KNOCK_MV_ON) return 1;
+  const K = CONFIG.KNOCK_MV;
+  return mv === MV.LIGHT ? K.light : mv === MV.SUPER ? K.super : mv === MV.AIR ? K.air : K.special;
+}
+// both fighters freeze for n frames (the longer freeze wins if two hits land together)
+function hitstop(att, def, n) {
+  if (!CONFIG.HITSTOP_ON) return;
+  if (att.hs < n) att.hs = n;
+  if (def.hs < n) def.hs = n;
+}
+// presses held during a freeze are kept as bits and added to the first step after it (rollback-safe: kept in the fighter)
+function packBuf(i) { return (i.light ? 1 : 0) | (i.special ? 2 : 0) | (i.defence ? 4 : 0) | (i.sup ? 8 : 0); }
+const _bi = [makeInput(), makeInput()];
+function withBuf(a, inp) {
+  if (!a.hsBuf) return inp;
+  const o = _bi[a.side], b = a.hsBuf;
+  o.left = inp.left; o.right = inp.right; o.up = inp.up; o.down = inp.down;
+  o.light = inp.light || !!(b & 1); o.special = inp.special || !!(b & 2); o.defence = inp.defence || !!(b & 4); o.sup = inp.sup || !!(b & 8);
+  a.hsBuf = 0;
+  return o;
 }
 
 function logHit(g, att, def, mv, dmg, blocked, isProj, start) {
@@ -509,7 +554,7 @@ function stepThrow(g, a, b, su, ac) {
     // the toss: unblockable, shown for T.hold frames first (0.4 s), then a knockdown
     logHit(g, a, b, MV.THROW, T.dmg, false, false, a.moveStart);
     b.hp -= T.dmg; paint(g, a.side, b.x, CONFIG.PAINT_HIT);
-    b.st = ST.DOWN; b.stun = CONFIG.KNOCKDOWN; b.vx = a.face * CONFIG.TOSS;
+    b.st = ST.DOWN; b.stun = CONFIG.KNOCKDOWN; b.vx = a.face * CONFIG.TOSS; hitstop(a, b, CONFIG.HITSTOP.throw);
     if (b.hp <= 0) { b.hp = 0; b.st = ST.KO; g.over = true; g.winner = a.side; }
   }
 }
@@ -602,6 +647,15 @@ function stepProj(g) {
 
 function step(g, in0, in1) {
   if (g.over) return;
+  // FEEL1 hitstop: while frozen nothing moves and the clock stops; presses are buffered for the step after the freeze
+  const f0 = g.f[0], f1 = g.f[1];
+  if (f0.hs > 0 || f1.hs > 0) {
+    if (f0.hs > 0) f0.hs--;
+    if (f1.hs > 0) f1.hs--;
+    f0.hsBuf |= packBuf(in0); f1.hsBuf |= packBuf(in1);
+    return;
+  }
+  in0 = withBuf(f0, in0); in1 = withBuf(f1, in1);
   g.frame++;
   const ax0 = g.f[0].x, bx0 = g.f[1].x;
   stepFighter(g, g.f[0], g.f[1], in0);
