@@ -60,7 +60,7 @@ jobs:
         env: { NODE_PATH: "${{ github.workspace }}/node_modules" }
         run: |
           mkdir -p ../out reports /tmp/claude-0/sm && cp tools/allchecks/tr.py /tmp/claude-0/sm/
-          python3 tools/build_single.py > /dev/null
+          mkdir -p build && python3 tools/build_single.py > /dev/null
           set -o pipefail
           T0=$(date +%s)
           if [ -n "${{ matrix.stage }}" ]; then
@@ -86,7 +86,7 @@ jobs:
           R=runs/${{ github.run_id }}; S=$R/SUMMARY.txt
           git config user.name "heavenfort77-cpu"
           git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
-          cp -r dl /tmp/dl
+          mkdir -p dl && cp -r dl /tmp/dl
           git fetch origin ci-out --depth 1 || true
           if git rev-parse --verify origin/ci-out >/dev/null 2>&1; then git checkout -B ci-out origin/ci-out; else git checkout --orphan ci-out; git rm -rf . -q; fi
           mkdir -p $R && cp /tmp/dl/*.txt $R/ 2>/dev/null || true
