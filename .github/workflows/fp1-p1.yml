@@ -1,0 +1,52 @@
+# FP1 fresh-player journey on the exact shipped build (game/reports/fp1/build = artifact 1797848607-b1ba (P1) index.html).
+# Results (json, txt, png) are committed to the ci-out branch under runs/<run id>/fp1/.
+name: fp1-p1
+on:
+  push:
+    branches: [claude/project-thread-vri25l]
+    paths: ['game/reports/fp1/**', '.github/workflows/fp1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fp1p1-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [key-misread, touch-literal, touch-portrait]
+        mut: ['']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: run
+        working-directory: game
+        run: |
+          mkdir -p ../out
+          MUT=${{ matrix.mut }} node reports/fp1/fp1-journey.js ${{ matrix.profile }} ../out 2>&1 | tee ../out/${{ matrix.profile }}${{ matrix.mut && '-mut' || '' }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "fp1-${{ matrix.profile }}-${{ matrix.mut }}", path: out/ }
+  collect:
+    needs: journey
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl, pattern: "fp1-*", merge-multiple: true }
+      - name: commit results to ci-out
+        run: |
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          git fetch origin ci-out --depth 1 || true
+          git checkout -B ci-out origin/ci-out
+          mkdir -p runs/${{ github.run_id }}/fp1
+          cp dl/* runs/${{ github.run_id }}/fp1/ 2>/dev/null || true
+          git add runs && git commit -m "fp1 run ${{ github.run_id }}" -q && for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done

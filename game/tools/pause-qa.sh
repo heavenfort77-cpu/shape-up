@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 set -e
 mkdir -p build
 python3 tools/build_single.py >/dev/null
+# QA the exact live build (artifact 1797848607-b1ba) as the base
+cp reports/fp1/build/index.html build/shape-up.html
 rm -rf /tmp/g3 && mkdir /tmp/g3 && cp -r . /tmp/g3/ && cp fixes-m3/index.html fixes-m3/arcade.js /tmp/g3/ && mkdir -p /tmp/g3/build && python3 /tmp/g3/tools/build_single.py >/dev/null && cp /tmp/g3/build/shape-up.html build/m3.html
 node - <<'JS'
 const fs = require('fs');
