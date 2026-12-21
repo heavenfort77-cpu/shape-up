@@ -1,0 +1,10 @@
+PASS menu Enter -> arcade select
+PASS arcade -> ladder of the other 6
+PASS ladder: 6 different rivals, retry keeps the rival, champion screen (rivals 6,0,4,2,3,5)
+PASS champion Enter -> menu
+PASS versus CPU starts a fight
+PASS menu: no shared-keyboard 2P (LOCAL_2P off)
+PASS online -> lobby panel
+FAIL exception: page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('#lobby button:text-is("Host a game")') |     - locator resolved to <button>Host a game</button> |   - attempting click action |     - waiting for element to be visible, enabled and stable |     - element is visible, enabled and stable |     - scrolling into view if needed
+PASS page errors 0
+FLOW CHECK: FAIL 1
