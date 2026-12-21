@@ -1,0 +1,17 @@
+INFO font /usr/share/fonts/truetype/msttcorefonts/Arial_Black.ttf
+INFO picks override none
+PASS fight shots: [('super', 'wave_161.png'), ('special', 'mosaic_174.png'), ('defence', 'swirl_142.png')]
+PASS screenshot 1 title from title.png (960, 540)
+PASS screenshot 2 select from select.png (960, 540)
+PASS screenshot 3 super from wave_161.png (960, 540)
+PASS screenshot 4 special from mosaic_174.png (960, 540)
+PASS screenshot 5 defence from swirl_142.png (960, 540)
+INFO cover from mosaic_174.png
+PASS cover 630x500
+PASS Short length 49.0 s (< 60)
+PASS ffmpeg Short encode
+PASS Short 1080x1920 60/1 fps
+PASS Short duration 49.00 s
+PASS Short audio: mean_volume: -18.8 dB
+INFO source capture frames 7995, capture length 133.8 s
+RESULT PASS

@@ -1,0 +1,64 @@
+itch-pack run 50834933150 commit 3563fbbd22ab7a84040d4903416260eeb3339bc5
+PASS short: full opening recorded
+PASS short: all 132 chunks in order
+PASS short: raw.webm starts with the WebM header
+PASS short: no errors (0)
+PASS short: 132 s of capture
+RESULT PASS
+JOB SECONDS 138
+PASS opening reached the title card
+PASS menu
+PASS shots: no errors (0)
+PASS shots: 743 fight candidates
+RESULT PASS
+JOB SECONDS 209
+PASS [blocked first-stage] game boots inside the cross-origin iframe
+PASS [blocked first-stage] opening -> controls card -> menu with Enter
+PASS [blocked first-stage] menu Enter -> arcade select
+PASS [blocked first-stage] pick swirl -> ladder
+PASS [blocked first-stage] ladder -> VS card -> fight (4.1 s)
+PASS [blocked first-stage] fight runs: hp 100,100 -> 78,57.25, round 1, scene fight
+PASS [blocked first-stage] no errors (scene fight, 0 errors)
+PASS [blocked first-stage] canvas not blank (luminance spread 37.2)
+PASS [blocked first-stage] blocked file constellation_far.webp is this fight's stage layer (constellation), drawn without it
+PASS [blocked first-stage] no failed requests (0)
+INFO [blocked first-stage] VS card capped 1, stage far px 0, near px 1745
+RESULT PASS
+JOB SECONDS 27
+PASS game boots inside the cross-origin iframe
+PASS opening -> controls card -> menu with Enter
+PASS menu Enter -> arcade select
+PASS pick swirl -> ladder
+PASS ladder -> VS card -> fight (1.5 s)
+PASS fight runs: hp 100,100 -> 56,67, round 1, scene fight
+PASS no errors (scene fight, 0 errors)
+PASS canvas not blank (luminance spread 39.6)
+PASS no failed requests (0)
+INFO VS card capped 0, stage far px 1431, near px 1745
+RESULT PASS
+JOB SECONDS 24
+INFO font /usr/share/fonts/truetype/msttcorefonts/Arial_Black.ttf
+INFO picks override none
+PASS fight shots: [('super', 'wave_161.png'), ('special', 'mosaic_174.png'), ('defence', 'swirl_142.png')]
+PASS screenshot 1 title from title.png (960, 540)
+PASS screenshot 2 select from select.png (960, 540)
+PASS screenshot 3 super from wave_161.png (960, 540)
+PASS screenshot 4 special from mosaic_174.png (960, 540)
+PASS screenshot 5 defence from swirl_142.png (960, 540)
+INFO cover from mosaic_174.png
+PASS cover 630x500
+PASS Short length 49.0 s (< 60)
+PASS ffmpeg Short encode
+PASS Short 1080x1920 60/1 fps
+PASS Short duration 49.00 s
+PASS Short audio: mean_volume: -18.8 dB
+INFO source capture frames 7995, capture length 133.8 s
+RESULT PASS
+ZIP 6190545 bytes, 46 files
+4ac10dbe0adc6e76f24eddebd0b636d3 index.html
+587b8fdf89c10750f0f3ce9eb8939b32 sim.js
+f930669199891dd2639d88608432be2c arcade.js
+7a115eb2b03e672667690eee35619bd3 audio.js
+d6b15eac6cb93b50952d16cf6ab77514 moves7.js
+ed784bb8d2883e461d6b192b5cc1618c build/shape-up.html
+PASS index.html at zip root
