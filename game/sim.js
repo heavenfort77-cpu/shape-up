@@ -76,6 +76,8 @@ const CONFIG = {
   CROUCH_H: 54,
   // dash: frames allowed between the two taps (press to press). leo 2026-12-21 (fresh-player FP1 M4): 10 (0.17 s) was too tight for new players, 16 = 0.27 s
   DASH_TAP: 16,
+  // dash: the first tap must be let go within this many frames (8 = 0.13 s); a longer hold is a walk and never dashes
+  DASH_HOLD: 8,
   // dash forward: length in frames and distance px (the ease per painter is in PAINTERS dash)
   DASH_F: 14,
   DASH_PX: 150,
@@ -376,6 +378,9 @@ function stepFighter(g, a, b, inp) {
   const right = a.face === 1, fwdHeld = right ? inp.right : inp.left, backHeld = right ? inp.left : inp.right;
   // a dash tap is a plain left/right press (with down held it is part of a motion, not a dash)
   const fwdTap = fwdHeld && !a.pFwd && !inp.down, backTap = backHeld && !a.pBack && !inp.down, defTap = inp.defence && !a.pDef;
+  // a first tap held longer than DASH_HOLD was a walk or a block, not a tap: it cannot start a dash
+  if (a.pFwd && !fwdHeld && g.frame - a.tapF > CONFIG.DASH_HOLD) a.tapF = -99;
+  if (a.pBack && !backHeld && g.frame - a.tapB > CONFIG.DASH_HOLD) a.tapB = -99;
   a.pFwd = fwdHeld; a.pBack = backHeld; a.pDef = inp.defence;
   if (CONFIG.MOVES2) readMotion(g, a, inp.down ? (fwdHeld ? 2 : backHeld ? 0 : 1) : fwdHeld ? 3 : 0);
   if (a.st === ST.KO) return;
