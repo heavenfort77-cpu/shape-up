@@ -1,7 +1,7 @@
 // Static check: per-frame functions must not allocate or look things up by name. Prints PASS/FAIL lines only.
 'use strict';
 const SIM_SRC = require('fs').readFileSync(require('path').join(__dirname, '..', 'sim.js'), 'utf8');
-const HOT = ['step', 'stepFighter', 'stepProj', 'applyHit', 'paint', 'cutProj', 'threatNear', 'clampX', 'moveData', 'meleeBox', 'spawnProj', 'shareOf', 'startMove', 'wipe', 'projHits', 'hurtOverlap', 'hurtCircle', 'logHit', 'sepClamp', 'bodyH', 'stepDash', 'canGrab', 'stepThrow', 'breakThrow', 'stepAir', 'comboScale'];
+const HOT = ['step', 'stepFighter', 'stepProj', 'applyHit', 'paint', 'cutProj', 'threatNear', 'clampX', 'moveData', 'meleeBox', 'spawnProj', 'shareOf', 'startMove', 'wipe', 'projHits', 'hurtOverlap', 'hurtCircle', 'logHit', 'sepClamp', 'bodyH', 'stepDash', 'canGrab', 'stepThrow', 'breakThrow', 'stepAir', 'comboScale', 'readMotion'];
 const BAD = [[/\bnew\s+\w/, 'new object'], [/=\s*\[\s*\]|\(\s*\[|\[\s*\.\.\./, 'array literal'], [/[=(,]\s*\{\s*[\w'"]+\s*:/, 'object literal'], [/\.(map|filter|reduce|forEach|sort|slice|concat|splice)\(/, 'array chain'], [/querySelector|getElementById|getElementsBy/, 'name lookup'], [/\.push\(/, 'push']];
 // per-frame drawing functions in the view (batch 2 adds the blockout puppet)
 const VIEW_SRC = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');

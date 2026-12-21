@@ -63,6 +63,27 @@ for (let pi = 0; pi < P.length; pi++) {
   const sp = hs.filter(h => h.mv === MV.SPECIAL);
   ok(hs.length >= 2 && hs[0].mv === MV.LIGHT && sp.length >= 1 && !sp[0].blocked && (!freed || freed > sp[0].f), `${id} combo J>K did not connect: ${JSON.stringify(hs.slice(0, 3))} freed ${freed}`);
 }
+// 9 motion inputs: down, down-forward, forward + K = motion special (more damage); twice + I = motion super; too slow = plain move
+for (let pi = 0; pi < P.length; pi++) {
+  const id = P[pi].id, seq = [[1, 0], [1, 0], [1, 1], [1, 1], [0, 1]];
+  const motionRun = (gapEach, button, twice, meter) => {
+    let started = -1, motion = -1;
+    const steps = twice ? seq.concat(seq) : seq, at = k => k * gapEach;
+    const r = run(pi, 0, 300, 20 + steps.length * gapEach, (f, a, b, g) => {
+      if (meter && f === 0) g.tiles.fill(0);
+      for (let k = 0; k < steps.length; k++) if (f === at(k)) { a.down = !!steps[k][0]; a.right = !!steps[k][1]; }
+      if (f === at(steps.length - 1) + 1) a[button] = true;
+      if (g.f[0].st === ST.MOVE && started < 0) { started = f; motion = g.f[0].motion; }
+    });
+    return motion;
+  };
+  ok(motionRun(1, 'special', false, false) === 1, `${id} motion special not read`);
+  ok(motionRun(14, 'special', false, false) === 0, `${id} slow motion (14 frames a step) still read as motion`);
+  ok(motionRun(1, 'sup', true, true) === 1, `${id} motion super not read`);
+  ok(motionRun(1, 'sup', false, true) === 0, `${id} single motion gave a motion super`);
+  let plain = run(pi, 0, 300, 5, (f, a) => { a.special = f === 0; });
+  ok(plain.g.f[0].st === ST.MOVE && plain.g.f[0].motion === 0, `${id} plain K special broken`);
+}
 // 8 rollback safety: the same inputs give the same bits twice; input bit for down round-trips
 const N = require('../net.js'), inp = S.makeInput(), back = S.makeInput(); inp.down = true; inp.light = true; N.unpackInput(N.packInput(inp), back);
 ok(back.down && back.light && !back.up, 'down bit does not round-trip');
