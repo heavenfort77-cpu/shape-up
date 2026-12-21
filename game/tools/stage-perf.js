@@ -46,11 +46,13 @@ const srv = http.createServer((q, r) => {
       });
       await pg.waitForTimeout(TIMED * 1000);
       clearInterval(mash);
-      const r = await pg.evaluate(() => ({ fr: window.__perf.frames.slice(1), draws: window.__perf.draws, n: window.__perf.n, heap: performance.memory.usedJSHeapSize, ready: STG.ready, scene }));
+      const r = await pg.evaluate(() => ({ fr: window.__perf.frames.slice(1), draws: window.__perf.draws, n: window.__perf.n, heap: performance.memory.usedJSHeapSize, ready: STG.ready, scene, banner: scene === 'error' ? banner : '' }));
       const s = r.fr.sort((a, b) => a - b), q = p => s[Math.min(s.length - 1, Math.floor(s.length * p))];
       const dpf = r.draws / r.n;
       console.log(`${id.padEnd(14)} ${art ? 'on ' : 'off'}  ${q(.5).toFixed(1).padStart(5)} ${q(.95).toFixed(1).padStart(5)} ${s[s.length - 1].toFixed(0).padStart(5)}  ${dpf.toFixed(1).padStart(7)}  ${(h0 / 1e6).toFixed(1)}>${(r.heap / 1e6).toFixed(1)}  ${art ? r.ready : '-'} ${r.scene}`);
       if (errs.length) { console.log(`FAIL ${id}: page error ${errs[0]}`); fails++; }
+      // T2: an error caught by the frame loop (error screen) is a failure too
+      if (r.scene === 'error') { console.log(`FAIL ${id}: error screen: ${r.banner}`); fails++; }
       if (art) {
         if (r.ready < 4) { console.log(`FAIL ${id}: stage images not decoded (${r.ready} of 4)`); fails++; }
         if (dpf - prev > CALLS_MAX) { console.log(`FAIL ${id}: +${(dpf - prev).toFixed(1)} draws/frame over control`); fails++; }

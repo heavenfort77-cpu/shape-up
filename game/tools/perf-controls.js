@@ -71,6 +71,7 @@ const T0 = Date.now();
         const st = await pg.evaluate(() => typeof g !== 'object' ? '' : scene === 'fight' ? ` | fight: round ${ShapeArcade.A.m.round}, hp ${g.f[0].hp}/${g.f[1].hp}` : scene === 'error' ? ` | FAIL game error screen: ${banner}` : ` | scene ${scene} (not in the fight at the end of the window)`);
         return `${name.padEnd(22)} ${r}${st}`;
       })()]);
+      if (line.includes(' | FAIL ')) bad++;
       console.log(line);
     } catch (e) { bad++; console.log(`${name.padEnd(22)} FAIL ${e.message.split('\n')[0]}`); }
     clearTimeout(timer);

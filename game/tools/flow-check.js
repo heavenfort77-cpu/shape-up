@@ -71,12 +71,50 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
     const tr = await a.evaluate(() => ({ sc: scene, hp: g.f[1].hp, full: S.CONFIG.HP, over: g.over, idle: !(inp[1].left || inp[1].right || inp[1].up || inp[1].down || inp[1].light || inp[1].special || inp[1].defence || inp[1].sup) }));
     check(tr.sc === 'fight' && tr.hp === tr.full && !tr.over && tr.idle, `training: dummy refilled (hp ${tr.hp}), past the normal clock with no time-out (over ${tr.over}), dummy idle ${tr.idle}`);
     check(await a.evaluate(() => ShapeArcade.tag(1) === ShapeArcade.TEXT.TAG_DUMMY && ShapeArcade.tag(0) === ''), 'training: dummy tagged (dummy), not (CPU)');
-    await a.keyboard.press('Escape');
-    check(await until(a, () => scene === 'menu'), 'training: Esc -> menu');
+    await a.keyboard.press('KeyP'); await a.waitForTimeout(200);
+    const pz = await a.evaluate(() => scene === 'fight' && paused === true);
+    await a.keyboard.press('KeyP'); await a.waitForTimeout(200);
+    check(pz && await a.evaluate(() => scene === 'fight' && paused === false), 'training: P pauses and P resumes (stays in the fight)');
+    await a.keyboard.press('Escape'); await a.waitForTimeout(200);
+    check(await a.evaluate(() => scene === 'fight' && paused === true), 'training: Esc pauses like every fight (stays in the fight)');
+    await a.keyboard.press('Escape'); await a.waitForTimeout(200);
+    await a.evaluate(() => { paused = false; ShapeArcade.toMenu(); });
+    check(await until(a, () => scene === 'menu'), 'training: menu through toMenu (pause panel Q)');
     await row(a, 'cpu'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
     check(await until(a, () => scene === 'fight') && await a.evaluate(() => S.CONFIG.ROUND_FRAMES === 3600), 'after training, versus CPU has the normal round length (3600)');
     await a.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 0; });
     await until(a, () => scene === 'end'); await a.keyboard.press('Escape');
+    // toMenu() (touch pause overlay Menu): from a training, versus CPU and arcade fight -> menu, match dropped, round length normal, a new fight starts fresh
+    const viaToMenu = async (mode) => {
+      await row(a, mode); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
+      if (mode === 'arcade') { await until(a, () => scene === 'ladder'); await a.keyboard.press('Enter'); }
+      const inFight = await until(a, md => scene === 'fight' && ShapeArcade.A.mode === md, mode);
+      await a.waitForTimeout(300);
+      await a.evaluate(() => ShapeArcade.toMenu());
+      await a.waitForTimeout(300);
+      const r = await a.evaluate(() => ({ sc: scene, done: ShapeArcade.A.m.done, rf: S.CONFIG.ROUND_FRAMES, cpu: ShapeArcade.A.cpu }));
+      return inFight && r.sc === 'menu' && r.done === true && r.rf === 3600 && r.cpu === null ? '' : JSON.stringify({ inFight, ...r });
+    };
+    const tm = [];
+    for (const md of ['training', 'cpu', 'arcade']) { const e = await viaToMenu(md); if (e) tm.push(md + ' ' + e); }
+    await row(a, 'cpu'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
+    const fresh = await until(a, () => scene === 'fight') && await a.evaluate(() => { const m = ShapeArcade.A.m; return !m.done && m.round === 1 && m.wins[0] === 0 && m.wins[1] === 0; });
+    check(tm.length === 0 && fresh, `toMenu() from training, cpu and arcade fights -> menu, round length 3600; next fight starts fresh (${fresh})${tm.length ? ': ' + tm.join('; ') : ''}`);
+    await a.evaluate(() => ShapeArcade.toMenu());
+    // phone: arcade ladder card and loss screen have Retry / Menu buttons (fp1 M1: a tap could only retry)
+    {
+      const T = (r) => a.evaluate(rr => { const R = ShapeArcade.AR_CONFIG[rr]; ShapeArcade.tap(R[0] + R[2] / 2, R[1] + R[3] / 2); }, r);
+      const lose = () => a.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 1; });
+      await row(a, 'arcade'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
+      const r1 = await until(a, () => scene === 'ladder'); await T('BTN_LADDER_MENU'); const r2 = await until(a, () => scene === 'menu');
+      await row(a, 'arcade'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter'); await until(a, () => scene === 'ladder');
+      await T('BTN_LADDER_FIGHT'); const r3 = await until(a, () => scene === 'fight');
+      await lose(); const r4 = await until(a, () => scene === 'end' && ShapeArcade.A.endState === 'retry');
+      await a.evaluate(() => ShapeArcade.tap(30, 30)); await a.waitForTimeout(200); const r5 = await a.evaluate(() => scene === 'end');
+      await T('BTN_END_RETRY'); const r6 = await until(a, () => scene === 'fight');
+      await lose(); await until(a, () => scene === 'end'); await T('BTN_END_MENU'); const r7 = await until(a, () => scene === 'menu');
+      check(r1 && r2 && r3 && r4 && r5 && r6 && r7, `phone arcade: ladder Menu ${r2}, ladder Fight ${r3}, loss screen stray tap stays ${r5}, Retry ${r6}, Menu ${r7}`);
+    }
     // leo 2026-12-21: 2P is online only; shared-keyboard 2P is switched off and not in the menu
     check(await a.evaluate(() => !ShapeArcade.A.menuRows().includes('local') && ShapeArcade.AR_CONFIG.LOCAL_2P === false), 'menu: no shared-keyboard 2P (LOCAL_2P off)');
     await a.close();

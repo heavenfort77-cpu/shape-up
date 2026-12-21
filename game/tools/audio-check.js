@@ -36,6 +36,8 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
   await pg.addScriptTag({ path: path.join(G, 'sim.js') }); await pg.addScriptTag({ path: path.join(G, 'bot.js') }); await pg.addScriptTag({ path: path.join(G, 'audio.js') });
   const r = await pg.evaluate(async () => {
     const AU = ShapeAudio, out = { sfx: {}, theme: null };
+    // A11: this fight checks the core sounds with the move sounds off; the SIM2 fights check move sounds on (as shipped since A11) and off
+    AU.CONFIG.MOVE_SETS = [];
     await AU.unlock();
     const sr = AU.ctx.sampleRate; out.sr = sr;
     const enc = d => Array.from(d);
@@ -44,6 +46,8 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
     for (const id of AU.PAINTER_IDS) { if (id === 'swirl') continue; const set = AU.SETS[id]; for (let e = 0; e < 8; e++) out.sfx[id + '_' + AU.EV_NAMES[e]] = enc((await AU.renderSfx(set[e], sr)).getChannelData(0)); }
     // A9: every painter's new-move drafts (ids 11-23)
     for (const id of AU.PAINTER_IDS) { const set = AU.SETS[id]; for (let e = 11; e < AU.EV_NAMES.length; e++) out.sfx[id + '_' + AU.EV_NAMES[e]] = enc((await AU.renderSfx(set[e], sr)).getChannelData(0)); }
+    // A18: the theme is baked only when a menu asks for it (startTheme), never by unlock alone
+    out.themeAtUnlock = !!AU.theme; AU.startTheme(); await AU.themeDone(); AU.stopTheme();
     out.theme = [enc(AU.theme.getChannelData(0)), enc(AU.theme.getChannelData(1))];
     // live: count sources created during a bot fight; the chain must not grow
     const S = ShapeSim, B = ShapeBot, ctx = AU.ctx; let made = 0; const orig = ctx.createBufferSource.bind(ctx);
@@ -72,6 +76,7 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
   const peaks = Object.entries(r.sfx).map(([k, d]) => [k, d.reduce((m, v) => Math.max(m, Math.abs(v)), 0)]);
   say(peaks.every(([, p]) => p <= 0.89), `render: peaks <= 0.89 (max ${Math.max(...peaks.map(q => q[1])).toFixed(2)})`);
   let tp = 0; for (const ch of r.theme) for (const v of ch) if (Math.abs(v) > tp) tp = Math.abs(v);
+  say(!r.themeAtUnlock, `theme not baked by unlock alone (A18)`);
   say(r.theme[0].every(Number.isFinite) && tp <= 0.89, `render: theme ${(r.theme[0].length / r.sr).toFixed(2)} s stereo, peak ${tp.toFixed(2)}`);
   // WAVs
   const dir = path.join(G, 'reports', 'a1', 'wav'); fs.mkdirSync(dir, { recursive: true });
@@ -96,8 +101,9 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
       const g = S.makeGame(); g.onHit = (gg, att, def, mv, d, blocked) => { c.hit++; if (mv === MV.THROW) c.toss++; if (mv === MV.AIR) c.air++; if (!blocked) { if (att.combo) c.acc++; if (att.motion && (mv === MV.SPECIAL || mv === MV.SUPER)) c.acc++; } };
       AU.attach(g, S, () => 480);
       const i0 = S.makeInput(), i1 = S.makeInput(), pv = [{}, {}];
-      for (let round = 0; round < 7; round++) {
-        S.resetRound(g, round, (round + 3) % 7);
+      // A17: at least 7 rounds (every painter), and more (up to 28) until every move event has happened: bot changes made grabs rarer
+      for (let round = 0; round < 28 && (round < 7 || !(c.grab && c.toss && c.getup && c.air && c.dash && c.land && c.crouch && c.ko)); round++) {
+        S.resetRound(g, round % 7, (round + 3) % 7);
         for (let k = 0; k < 2; k++) { const a = g.f[k]; pv[k] = { st: a.st, cr: !!a.crouch, ld: !!a.landed, gr: !!a.grab, mv: a.st === ST.MOVE ? a.mv : 0 }; }
         const b0 = B.makeBot(B.PROFILES.expert, B.rng(11 + round)), b1 = B.makeBot(B.PROFILES.average, B.rng(77 + round));
         for (let f = 0; f < 60 * 60 && !g.over; f++) {
@@ -122,11 +128,49 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
       return { c, made, other, nul };
     }, on);
     const c = m.c, want = on ? c.hit + c.acc + c.tell + c.dash + c.crouch + c.land + c.grab + c.brk + c.getup + c.ko : c.hit + c.tell3 + c.ko;
-    if (!on) { say(c.air > 0 && c.toss > 0, `moves off: ${c.air} air hits and ${c.toss} tosses happened`); say(m.made === want, `moves off (as shipped): ${m.made} sources for ${want} events, every hit sounds (air/toss fall back to the light hit)`); say(m.other === 0, `moves off: ${m.other} other nodes`); continue; }
+    if (!on) { say(c.air > 0 && c.toss > 0, `moves off: ${c.air} air hits and ${c.toss} tosses happened`); say(m.made === want, `moves off (fallback): ${m.made} sources for ${want} events, every hit sounds (air/toss fall back to the light hit)`); say(m.other === 0, `moves off: ${m.other} other nodes`); continue; }
     say(!m.nul.length, `moves: all 7 painters baked the 13 move sounds with MOVE_SETS on${m.nul.length ? ' missing ' + m.nul.join(',') : ''}`);
     say(c.dash > 0 && c.crouch > 0 && c.land > 0 && c.grab > 0 && c.toss > 0 && c.getup > 0 && c.air > 0 && c.ko > 0, `moves live: ${JSON.stringify(c)}`);
-    say(m.made === want, `moves live: ${m.made} sources for ${want} events`);
+    say(m.made === want, `moves on (as shipped since A11): ${m.made} sources for ${want} events`);
     say(m.other === 0, `moves live: ${m.other} other nodes built during the fight`);
+  }
+  // A14: hooks must never throw before unlock or while the bake is still running (A.buf[p] undefined crashed onHit on an air hit)
+  if (process.env.SIM2) {
+    const p3 = await b.newPage(); await p3.setContent('<html><body></body></html>');
+    await p3.addScriptTag({ path: path.join(process.env.SIM2, 'sim.js') }); await p3.addScriptTag({ path: path.join(G, 'audio.js') });
+    const e3 = await p3.evaluate(async () => {
+      const AU = ShapeAudio, S = ShapeSim, g = S.makeGame(), errs = []; let calls = 0;
+      AU.attach(g, S, () => 480);
+      const hitAll = () => { for (let p = 0; p < 7; p++) { S.resetRound(g, p, (p + 1) % 7); for (const k in S.MV) for (const bl of [false, true]) { try { calls++; g.onHit(g, g.f[0], g.f[1], S.MV[k], 1, bl, false, 0); AU.step(g); } catch (e) { errs.push(k + ': ' + e.message); } } } };
+      hitAll();
+      const bake = AU.unlock(); let ticks = 0;
+      while (!AU.ready && ticks < 20000) { hitAll(); ticks++; await new Promise(r => setTimeout(r, 0)); }
+      await bake; hitAll();
+      return { calls, ticks, errs: errs.slice(0, 3), n: errs.length };
+    });
+    say(e3.n === 0 && e3.ticks > 0, `hooks before unlock and during the bake: ${e3.calls} onHit calls over ${e3.ticks} bake ticks, ${e3.n} errors${e3.n ? ' ' + e3.errs.join(' | ') : ''}`);
+  }
+  // A18: a fight that starts during the theme bake holds it at the gate (nothing renders or allocates in the fight); the menu resumes it
+  for (const at of ['graph', 'render']) {
+    const p4 = await b.newPage(); p4.on('pageerror', e => errs.push(String(e)));
+    await p4.setContent('<html><body></body></html>'); await p4.addScriptTag({ path: path.join(G, 'audio.js') });
+    const h = await p4.evaluate(async (at) => {
+      const AU = ShapeAudio, ctx = () => AU.ctx; let renders = 0;
+      const OAC = window.OfflineAudioContext, sr0 = OAC.prototype.startRendering;
+      OAC.prototype.startRendering = function () { renders++; return sr0.call(this); };
+      await AU.unlock(); const before = renders; AU.startTheme();
+      // fight starts while the graph is built (next task) or once the offline render has begun (condition, not the clock)
+      if (at === 'render') while (renders === before) await new Promise(r => setTimeout(r, 0));
+      AU.stopTheme();
+      let steps = 0; while (!AU.themeHeld() && !AU.theme && steps < 100000) { steps++; await new Promise(r => setTimeout(r, 0)); }
+      const held = AU.themeHeld() && !AU.theme;
+      // still held after the audio clock moves on by a full theme length of render work being possible
+      const c0 = ctx().currentTime; while (ctx().currentTime - c0 < 0.5) await new Promise(r => setTimeout(r, 20));
+      const stillHeld = AU.themeHeld() && !AU.theme;
+      AU.startTheme(); await AU.themeDone();
+      return { held, stillHeld, done: !!AU.theme, len: AU.theme && AU.theme.length, renders: renders - before };
+    }, at);
+    say(h.held && h.stillHeld && h.done && h.renders === 1, `theme gate (fight starts during ${at}): held ${h.held}, still held ${h.stillHeld}, resumed and done ${h.done}, ${h.renders} theme render`);
   }
   say(!errs.length, `page errors: ${errs.length}${errs.length ? ' ' + errs[0] : ''}`);
   await b.close();
