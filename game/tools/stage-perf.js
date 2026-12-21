@@ -18,8 +18,8 @@ const srv = http.createServer((q, r) => {
 });
 (async () => {
   await new Promise(res => srv.listen(8765, res));
-  // REAL_GPU=1 (macOS perf runner): headed Chromium on Metal, so frame times come from the real graphics chip
-  const br = await chromium.launch(process.env.REAL_GPU ? { headless: false, args: ['--enable-precise-memory-info', '--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] } : { args: ['--enable-precise-memory-info'] });
+  // REAL_GPU=1 (macOS perf runner): new-headless Chromium on Metal, so frame times come from the real graphics chip
+  const br = await chromium.launch(process.env.REAL_GPU ? { channel: 'chromium', args: ['--enable-precise-memory-info', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] } : { args: ['--enable-precise-memory-info'] });
   let fails = 0;
   console.log('stage          art  p50ms p95ms worst  draws/f  heapMB start>end  decoded');
   for (let i = 0; i < 7; i++) {

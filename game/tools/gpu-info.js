@@ -1,8 +1,8 @@
 // Prints which GPU the browser uses (proves a real graphics chip on the perf runner). One line.
-// REAL_GPU=1: headed Chromium with Metal (macOS runners), the same launch as stage-perf.js uses then.
+// REAL_GPU=1: new-headless Chromium (channel chromium) on Metal (macOS runners), the same launch as stage-perf.js uses then.
 'use strict';
 const { chromium } = require('playwright');
-const LAUNCH = process.env.REAL_GPU ? { headless: false, args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] } : {};
+const LAUNCH = process.env.REAL_GPU ? { channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] } : {};
 (async () => {
   const b = await chromium.launch(LAUNCH);
   const p = await b.newPage();
