@@ -1,0 +1,63 @@
+# Correctness checks and bot sweeps on Linux runners, in parallel. Results are committed to the ci-out branch under runs/<run id>/.
+name: checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: static, cmd: "node tools/static-check.js", browser: false }
+          - { name: net, cmd: "node tools/net-check.js 10 && bash tools/net-mutation.sh", browser: false }
+          - { name: ladder, cmd: "node tools/ladder-check.js 4", browser: false }
+          - { name: botpanel, cmd: "node tools/botpanel.js 10", browser: false }
+          - { name: spam, cmd: "node tools/spam-check.js", browser: false }
+          - { name: mutation, cmd: "bash tools/mutation-test.sh", browser: false }
+          - { name: flow, cmd: "node tools/flow-check.js", browser: true }
+          - { name: net-rtc, cmd: "node tools/net-rtc-check.js", browser: true }
+          - { name: blockout, cmd: "mkdir -p reports/b2 reports/m1 && node tools/blockout-check.js", browser: true }
+          - { name: stage-perf-swgpu, cmd: "node tools/stage-perf.js", browser: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: playwright
+        if: matrix.browser
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: run
+        working-directory: game
+        run: |
+          mkdir -p ../out
+          set -o pipefail
+          ( ${{ matrix.cmd }} ) 2>&1 | tee ../out/${{ matrix.name }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.name }}", path: out/ }
+  collect:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl, pattern: "out-*", merge-multiple: true }
+      - name: commit results to ci-out
+        run: |
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          git fetch origin ci-out --depth 1 || true
+          if git rev-parse --verify origin/ci-out >/dev/null 2>&1; then git checkout -B ci-out origin/ci-out; else git checkout --orphan ci-out; git rm -rf . -q; fi
+          mkdir -p runs/${{ github.run_id }}
+          cp dl/*.txt runs/${{ github.run_id }}/ 2>/dev/null || true
+          { echo "run ${{ github.run_id }} commit ${{ github.sha }} checks"; for f in runs/${{ github.run_id }}/*.txt; do echo "$(basename $f .txt): $(grep -E 'CHECK|MUTATION|PERF|PANEL|SPAM' $f | tail -1)"; done; } > runs/${{ github.run_id }}/SUMMARY.txt
+          git add runs && git commit -m "checks run ${{ github.run_id }}" -q && for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done

@@ -1,0 +1,65 @@
+// Opening check: fixed 60 Hz steps, beat frames, skip, returning player, no allocation in draw/step, text keys exist.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const G = '/mnt/project-files/game/';
+const title = fs.readFileSync(G + 'title.js', 'utf8'), sim = fs.readFileSync(G + 'sim.js', 'utf8');
+const out = process.argv[2] || '/mnt/project-files/game/reports/l1';
+fs.mkdirSync(out, { recursive: true });
+const fails = [];
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 960, height: 540 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const html = `<body style="margin:0"><canvas id=c width=960 height=540></canvas><script>${sim}</script><script>${title}</script></body>`;
+  await p.route('http://op.test/', rt => rt.fulfill({ contentType: 'text/html', body: html }));
+  await p.goto('http://op.test/');
+  const r = await p.evaluate(() => {
+    const T = ShapeTitle, OP = T.OP, cx = document.getElementById('c').getContext('2d');
+    try { localStorage.clear(); } catch (e) {}
+    const res = { missing: [], allocs: 0, frames: 0, maxDrawMs: 0 };
+    for (const k of ['OP_FRAME','OP_ONE','OP_SEVEN','OP_TWO','OP_FIGHT','GAME_TITLE','PRESS','SKIP']) if (!T.TEXT[k]) res.missing.push(k);
+    const op = T.createOpening({ painters: ShapeSim.PAINTERS });
+    // count allocations of canvases/gradients/images during step+draw
+    const undo = []; const wrap = (o, k) => { const f = o[k]; undo.push(() => { o[k] = f; }); o[k] = function () { res.allocs++; return f.apply(this, arguments); }; };
+    wrap(document, 'createElement'); wrap(CanvasRenderingContext2D.prototype, 'createLinearGradient');
+    wrap(CanvasRenderingContext2D.prototype, 'createRadialGradient'); wrap(CanvasRenderingContext2D.prototype, 'createPattern');
+    const OC = window.OffscreenCanvas; undo.push(() => { window.OffscreenCanvas = OC; }); window.OffscreenCanvas = function (w, h) { res.allocs++; return new OC(w, h); };
+    op.begin(); res.startT = op.t;
+    res.graceIgnored = op.input() === '';
+    let n = 0;
+    while (!op.atTitle && n < 60 * 30) { op.step(1 / 60); const t0 = performance.now(); op.draw(cx); cx.getImageData(0, 0, 1, 1); const dms = performance.now() - t0; if (n === 0) res.firstDrawMs = dms; else res.maxDrawMs = Math.max(res.maxDrawMs, dms); if (dms > 20) (res.slow = res.slow || []).push(op.t.toFixed(2) + ":" + dms.toFixed(0)); n++; }
+    undo.forEach(f => f());
+    res.frames = n; res.reachedTitle = op.atTitle; res.seen = localStorage.getItem(OP.SEEN_KEY);
+    res.titleInput = op.input();
+    // skip from mid-opening
+    localStorage.clear(); const o2 = T.createOpening({ painters: ShapeSim.PAINTERS }); o2.begin();
+    for (let i = 0; i < 300; i++) o2.step(1 / 60);
+    res.skip = o2.input(); res.skipAtTitle = o2.atTitle; res.skipSeen = localStorage.getItem(OP.SEEN_KEY);
+    // returning player
+    const o3 = T.createOpening({ painters: ShapeSim.PAINTERS }); o3.begin(); res.returnAtTitle = o3.atTitle;
+    // names from sim
+    res.names = ShapeSim.PAINTERS.map(q => q.name).join(',');
+    return res;
+  });
+  const chk = (ok, msg) => { if (!ok) fails.push(msg); };
+  chk(errs.length === 0, 'page errors: ' + errs.join('|'));
+  chk(r.missing.length === 0, 'missing text keys ' + r.missing);
+  chk(r.startT === 0, 'fresh player did not start at 0');
+  chk(r.graceIgnored, 'input inside grace was not ignored');
+  chk(r.reachedTitle && r.frames >= 60 * 16.9 && r.frames <= 60 * 17.1 + 1, 'title not reached at T_TITLE, frames ' + r.frames);
+  chk(r.seen === '1', 'seen not saved after full view');
+  chk(r.titleInput === 'start', 'title input did not return start');
+  chk(r.skip === 'skip' && r.skipAtTitle && r.skipSeen === '1', 'skip failed');
+  chk(r.returnAtTitle, 'returning player not sent to title');
+  chk(r.allocs === 0, 'allocations in step/draw: ' + r.allocs);
+  // beat frames for the contact sheet
+  const shots = [1.3, 4.2, 7.0, 10.6, 13.3, 15.6, 17.8];
+  for (const s of shots) {
+    await p.evaluate(s => { localStorage.clear(); if (!window.__op) window.__op = ShapeTitle.createOpening({ painters: ShapeSim.PAINTERS });
+      const op = window.__op; op.begin(); op.t = 0; op.atTitle = false; const n = Math.round(s * 60); for (let i = 0; i < n; i++) op.step(1/60);
+      op.draw(document.getElementById('c').getContext('2d')); }, s);
+    await p.screenshot({ path: `${out}/op_${String(s).replace('.', '_')}.png` });
+  }
+  console.log(`opening check: ${fails.length ? 'FAIL' : 'PASS'} (10 checks, frames ${r.frames}, first draw ${r.firstDrawMs.toFixed(1)} ms, max later draw ${r.maxDrawMs.toFixed(2)} ms, software GPU, allocs ${r.allocs}) slow ${r.slow}`);
+  fails.forEach(f => console.log('FAIL ' + f));
+  await b.close(); process.exit(fails.length ? 1 : 0);
+})();

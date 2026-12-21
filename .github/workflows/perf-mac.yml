@@ -1,0 +1,31 @@
+# Real-GPU frame times on a macOS runner (perf gate). The art-off stage in the same run is the reference scene.
+name: perf-mac
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  perf:
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1 && npx playwright install chromium
+      - name: run
+        working-directory: game
+        run: |
+          mkdir -p ../out
+          node tools/gpu-info.js 2>&1 | tee ../out/gpu-info.txt
+          node tools/stage-perf.js 2>&1 | tee ../out/stage-perf-mac.txt
+      - name: commit results to ci-out
+        if: always()
+        run: |
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          cp -r out /tmp/out
+          git fetch origin ci-out --depth 1 || true
+          if git rev-parse --verify origin/ci-out >/dev/null 2>&1; then git checkout -B ci-out origin/ci-out; else git checkout --orphan ci-out; git rm -rf . -q; fi
+          mkdir -p runs/${{ github.run_id }} && cp /tmp/out/*.txt runs/${{ github.run_id }}/
+          git add runs && git commit -m "perf-mac run ${{ github.run_id }}" -q && for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done

@@ -1,0 +1,112 @@
+// Flow check (V1): the whole player journey through the new modes in real Chromium pages. Prints PASS/FAIL lines only.
+// 1 menu -> arcade -> select -> ladder -> 6 wins -> champion; a loss gives retry of the same rival
+// 2 versus CPU and local 2P start fights; P2 keys move fighter 2 only
+// 3 online: two pages connect with the lobby's copy-paste codes, pick, fight 10 s with keys held, same state on both, no desync,
+//   then one page closes and the other shows "connection lost"
+// 4 no page errors; frame times logged (software GPU: correctness and counts only, not real fps)
+'use strict';
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png' };
+const lines = []; let fails = 0;
+const check = (ok, txt) => { if (!ok) fails++; lines.push(`${ok ? 'PASS' : 'FAIL'} ${txt}`); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await pg.evaluate(fn, arg)) return true; await wait(100); } return false; }
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}/index.html`;
+  const browser = await chromium.launch({ args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] });
+  const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const errs = [];
+  const page = async () => {
+    const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e))); await p.goto(url);
+    await until(p, () => typeof ShapeArcade === 'object');
+    // skip the opening with Enter, as a returning player would
+    for (let i = 0; i < 20 && await p.evaluate(() => scene !== 'menu'); i++) { await p.keyboard.press('Enter'); await wait(150); }
+    return p;
+  };
+  try {
+    // ---- 1 arcade ladder ----
+    const a = await page();
+    await a.keyboard.press('Enter');
+    check(await a.evaluate(() => scene === 'select' && ShapeArcade.A.mode === 'arcade'), 'menu Enter -> arcade select');
+    await a.keyboard.press('ArrowRight'); await a.keyboard.press('Enter');
+    check(await a.evaluate(() => scene === 'ladder' && ShapeArcade.A.L.order.length === 6 && !ShapeArcade.A.L.order.includes(pick)), 'arcade -> ladder of the other 6');
+    let ok = true; const seen = [];
+    for (let i = 0; i < 6; i++) {
+      await a.keyboard.press('Enter');
+      ok = ok && await until(a, () => scene === 'fight' && ShapeArcade.A.m.round === 1);
+      seen.push(await a.evaluate(() => cpu));
+      if (i === 2) {
+        // lose once: same rival again after continue
+        await a.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 1; });
+        ok = ok && await until(a, () => scene === 'end' && ShapeArcade.A.endState === 'retry');
+        await a.keyboard.press('Enter');
+        ok = ok && await until(a, () => scene === 'fight');
+        ok = ok && await a.evaluate(c => cpu === c, seen[i]);
+      }
+      // let real fight frames run, then end the match as a win
+      await wait(400);
+      await a.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 0; });
+      ok = ok && await until(a, (last) => last ? scene === 'champion' : scene === 'ladder', i === 5);
+    }
+    check(ok && new Set(seen).size === 6, `ladder: 6 different rivals, retry keeps the rival, champion screen (rivals ${seen.join(',')})`);
+    await a.keyboard.press('Enter');
+    check(await a.evaluate(() => scene === 'menu'), 'champion Enter -> menu');
+    // ---- 2 versus CPU and local 2P ----
+    await a.keyboard.press('ArrowDown'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
+    check(await until(a, () => scene === 'fight' && ShapeArcade.A.mode === 'cpu'), 'versus CPU starts a fight');
+    await a.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 0; });
+    await until(a, () => scene === 'end'); await a.keyboard.press('Escape');
+    // the menu remembers its last row: walk to row 2 (local 2P) with keys
+    while (await a.evaluate(() => ShapeArcade.A.menu) !== 2) await a.keyboard.press('ArrowDown');
+    await a.keyboard.press('Enter');
+    await a.keyboard.press('Enter'); await a.keyboard.press('ArrowRight'); await a.keyboard.press('Enter');
+    check(await until(a, () => scene === 'fight' && ShapeArcade.A.mode === 'local' && cpu !== pick), 'local 2P: P1 and P2 pick, fight starts');
+    await until(a, () => ShapeArcade.A.m.banner === 0);
+    const x0 = await a.evaluate(() => [g.f[0].x, g.f[1].x]);
+    await a.keyboard.down('ArrowLeft'); await wait(500); await a.keyboard.up('ArrowLeft');
+    const x1 = await a.evaluate(() => [g.f[0].x, g.f[1].x]);
+    check(x1[1] < x0[1] - 20 && Math.abs(x1[0] - x0[0]) < 1, `local 2P: P2 arrow moves fighter 2 only (dx P1 ${(x1[0] - x0[0]).toFixed(0)}, P2 ${(x1[1] - x0[1]).toFixed(0)})`);
+    await a.close();
+    // ---- 3 online over WebRTC with the lobby ----
+    const h = await page(), j = await page();
+    for (const p of [h, j]) { while (await p.evaluate(() => ShapeArcade.A.menu) !== 3) await p.keyboard.press('ArrowUp'); await p.keyboard.press('Enter'); }
+    check(await h.evaluate(() => scene === 'lobby' && document.getElementById('lobby').style.display === 'flex'), 'online -> lobby panel');
+    await h.click('text=Host a game'); await j.click('text=Join a game');
+    await until(h, () => { const t = document.querySelector('#lobby textarea'); return t && t.value.length > 100 && t.value[0] === 'Z'; });
+    const offer = await h.evaluate(() => document.querySelector('#lobby textarea').value);
+    await j.fill('#lobby textarea >> nth=0', offer); await j.click('text=Make my code');
+    await until(j, () => { const t = document.querySelectorAll('#lobby textarea')[1]; return t && t.value[0] === 'Z'; });
+    const answer = await j.evaluate(() => document.querySelectorAll('#lobby textarea')[1].value);
+    await h.fill('#lobby textarea >> nth=1', answer); await h.click('text=Connect');
+    const linked = await until(h, () => scene === 'select') && await until(j, () => scene === 'select');
+    check(linked, `online: codes (${offer.length}/${answer.length} chars) connect both pages to the select screen`);
+    await h.keyboard.press('Enter'); await j.keyboard.press('ArrowRight'); await j.keyboard.press('ArrowRight'); await j.keyboard.press('Enter');
+    const fighting = await until(h, () => scene === 'fight') && await until(j, () => scene === 'fight');
+    const picks = await j.evaluate(() => [ShapeArcade.A.m.p0, ShapeArcade.A.m.p1]);
+    check(fighting && picks[0] === 0 && picks[1] === 3, `online: both picked, fight on both pages (p0 ${picks[0]}, p1 ${picks[1]})`);
+    for (const p of [h, j]) await p.evaluate(() => { window.__ft = []; let l = performance.now(); (function f(t) { window.__ft.push(t - l); l = t; requestAnimationFrame(f); })(l); });
+    // both players press keys for 10 s
+    const ks = ['KeyD', 'KeyA', 'KeyJ', 'KeyK', 'KeyL', 'KeyW'];
+    const t0 = Date.now(); let n = 0;
+    while (Date.now() - t0 < 10000) { const k = ks[n++ % ks.length]; await Promise.all([h.keyboard.down(k), j.keyboard.down(ks[(n * 5) % ks.length])]); await wait(60); await Promise.all([h.keyboard.up(k), j.keyboard.up(ks[(n * 5) % ks.length])]); }
+    const rep = p => p.evaluate(() => { const s = ShapeArcade.A.net.sess, M = ShapeNet.NET_CONFIG.RING - 1, c = {}; for (let i = 0; i <= M; i++) if (s.chkTag[i] >= 0) c[s.chkTag[i]] = s.chk[i]; const ft = window.__ft.slice(5).sort((x, y) => x - y); return { cur: s.cur, st: s.stats, c, p95: ft[Math.floor(ft.length * 0.95)], worst: ft[ft.length - 1], hp: [g.f[0].hp, g.f[1].hp] }; });
+    const [rh, rj] = [await rep(h), await rep(j)];
+    let cmp = 0, bad = 0; for (const f in rh.c) if (f in rj.c) { cmp++; if (rh.c[f] !== rj.c[f]) bad++; }
+    check(rh.cur > 300 && rj.cur > 300 && cmp > 0 && bad === 0 && rh.st.desyncs + rj.st.desyncs === 0, `online 10 s of keys: frames ${rh.cur}/${rj.cur}, ${cmp} checksums compared, ${bad} differ, desyncs ${rh.st.desyncs + rj.st.desyncs}, rollbacks ${rh.st.rollbacks}/${rj.st.rollbacks}, hp ${rh.hp} / ${rj.hp}`);
+    lines.push(`INFO frame time p95 ${rh.p95.toFixed(1)}/${rj.p95.toFixed(1)} ms, worst ${rh.worst.toFixed(0)}/${rj.worst.toFixed(0)} ms (headless software GPU, two pages on one machine: not a real-GPU number)`);
+    await j.close();
+    check(await until(h, () => scene === 'end' && ShapeArcade.A.endState === 'netlost', null, 12000), 'online: other page closed -> "connection lost" on the host');
+    await h.keyboard.press('Enter');
+    check(await h.evaluate(() => scene === 'menu'), 'connection lost Enter -> menu');
+    await h.close();
+  } catch (e) { check(false, 'exception: ' + e.message.split('\n')[0]); }
+  check(errs.length === 0, `page errors ${errs.length}${errs.length ? ': ' + errs[0] : ''}`);
+  await browser.close(); srv.close();
+  for (const l of lines) console.log(l);
+  const n = lines.filter(l => !l.startsWith('INFO')).length;
+  console.log(fails ? `FLOW CHECK: FAIL ${fails}` : `FLOW CHECK: PASS (${n} of ${n})`);
+  process.exitCode = fails ? 1 : 0;
+})();
