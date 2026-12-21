@@ -38,13 +38,13 @@ jobs:
           - { name: mutation-test, cmd: "bash tools/mutation-test.sh", browser: false }
           - { name: net-mutation, cmd: "bash tools/net-mutation.sh", browser: false }
           - { name: longframe-real, cmd: "SETTLE=0 node tools/longframe-profile.js swirl,grid,constellation,mosaic,wave,howl,dot 8", browser: true }
-          - { name: trace-swirl, stage: swirl, browser: true }
-          - { name: trace-grid, stage: grid, browser: true }
-          - { name: trace-constellation, stage: constellation, browser: true }
-          - { name: trace-mosaic, stage: mosaic, browser: true }
-          - { name: trace-wave, stage: wave, browser: true }
-          - { name: trace-howl, stage: howl, browser: true }
-          - { name: trace-dot, stage: dot, browser: true }
+          - { name: trace-swirl, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js swirl 8 && cd /tmp/claude-0/sm && python3 tr.py swirl", browser: true }
+          - { name: trace-grid, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js grid 8 && cd /tmp/claude-0/sm && python3 tr.py grid", browser: true }
+          - { name: trace-constellation, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js constellation 8 && cd /tmp/claude-0/sm && python3 tr.py constellation", browser: true }
+          - { name: trace-mosaic, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js mosaic 8 && cd /tmp/claude-0/sm && python3 tr.py mosaic", browser: true }
+          - { name: trace-wave, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js wave 8 && cd /tmp/claude-0/sm && python3 tr.py wave", browser: true }
+          - { name: trace-howl, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js howl 8 && cd /tmp/claude-0/sm && python3 tr.py howl", browser: true }
+          - { name: trace-dot, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js dot 8 && cd /tmp/claude-0/sm && python3 tr.py dot", browser: true }
           - { name: stage-perf, cmd: "node tools/stage-perf.js", browser: true }
     steps:
       - uses: actions/checkout@v4
@@ -63,11 +63,7 @@ jobs:
           mkdir -p build && python3 tools/build_single.py > /dev/null
           set -o pipefail
           T0=$(date +%s)
-          if [ -n "${{ matrix.stage }}" ]; then
-            ( OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js ${{ matrix.stage }} 8 && cd /tmp/claude-0/sm && python3 tr.py ${{ matrix.stage }} ) 2>&1 | tee ../out/${{ matrix.name }}.txt
-          else
-            ( ${{ matrix.cmd }} ) 2>&1 | tee ../out/${{ matrix.name }}.txt
-          fi
+          ( ${{ matrix.cmd }} ) 2>&1 | tee ../out/${{ matrix.name }}.txt
           echo "JOB SECONDS $(( $(date +%s) - T0 ))" >> ../out/${{ matrix.name }}.txt
           md5sum index.html audio.js sim.js arcade.js build/shape-up.html >> ../out/${{ matrix.name }}.txt
       - uses: actions/upload-artifact@v4
