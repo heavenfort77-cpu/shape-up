@@ -24,7 +24,7 @@ const MODES_CONFIG = {
   // CPU strength of a single versus-CPU match per difficulty (hard = the old default "average" CPU)
   CPU_LEVEL: { easy: -0.5, normal: 0.25, hard: 1.0 },
   // weakest CPU (level -1): slow to react, misses half the threats, never punishes
-  TRAINEE: { react: 42, spread: 10, skip: 0.5, noise: 0.15, aggro: 0.08, punish: 0, read: 0, counter: 0, wary: 0, duck: 0, jumpIn: 0.001, grab: 0.005, dash: 0, combo: 0, air: 1, duckPoke: 0 },
+  TRAINEE: { react: 42, spread: 10, skip: 0.5, noise: 0.15, aggro: 0.08, punish: 0, read: 0, counter: 0, wary: 0, duck: 0, jumpIn: 0.001, grab: 0.005, dash: 0, combo: 0, air: 1, duckPoke: 0, motion: 0 },
   // continues per ladder run (-1 = unlimited; a lost fight is retried from its start)
   CONTINUES: -1,
 };
@@ -90,7 +90,7 @@ function ladderResult(L, won) {
 }
 // CPU profile for a level: blend of the trainee (-1) and the tested bot profiles (newbie 0, average 1, expert 2), written into out
 // N1 2026-12-21: new-move keys (duck, jumpIn, grab, dash, combo, air, duckPoke) so CPU levels use crouch, jump-ins, throws, dashes and combos
-const PROFILE_KEYS = ['react', 'spread', 'skip', 'noise', 'aggro', 'punish', 'read', 'counter', 'wary', 'duck', 'jumpIn', 'grab', 'dash', 'combo', 'air', 'duckPoke'];
+const PROFILE_KEYS = ['react', 'spread', 'skip', 'noise', 'aggro', 'punish', 'read', 'counter', 'wary', 'duck', 'jumpIn', 'grab', 'dash', 'combo', 'air', 'duckPoke', 'motion'];
 function ladderProfile(profiles, level, out) {
   const ladder = [MODES_CONFIG.TRAINEE, profiles.newbie, profiles.average, profiles.expert];
   const lv = (level < -1 ? -1 : level > 2 ? 2 : level) + 1, i = Math.min(2, Math.floor(lv)), t = lv - i, a = ladder[i], b = ladder[i + 1];

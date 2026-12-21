@@ -9,11 +9,11 @@ const PROFILES = {
 // wary: chance to guard after its own poke was blocked (pressing again would be 3 frames late and lose to a lunge)
 // counter: chance to hit back the moment its own blockstun ends, when the blocked attacker is still stuck long enough (no reaction needed: the block itself is the cue)
 // N1 2026-12-21 new moves: duck = chance to crouch-guard a seen poke; jumpIn = chance per frame at mid range to jump in (air attack on the way down);
-// air = 1 to air-attack on the way down; duckPoke = 1 to crouch-guard at poke range after being poked (in-game CPU answer to poke mashing); grab = chance per frame to throw a guarding opponent up close; dash = chance per frame to dash in from far; combo = chance to cancel a poke that hit into the special
-  expert:  { react: 14, spread: 3, skip: 0.05, noise: 0.02, aggro: 0.25, punish: 0.85, read: 0.8, counter: 0.9, wary: 0.8, duck: 0.6, jumpIn: 0.004, grab: 0.06, dash: 0.02, combo: 0.8, air: 1, duckPoke: 0 },
+// air = 1 to air-attack on the way down; motion = chance a special or super press is done as a motion input (D, DF, F); duckPoke = 1 to crouch-guard at poke range after being poked (in-game CPU answer to poke mashing); grab = chance per frame to throw a guarding opponent up close; dash = chance per frame to dash in from far; combo = chance to cancel a poke that hit into the special
+  expert:  { react: 14, spread: 3, skip: 0.05, noise: 0.02, aggro: 0.25, punish: 0.85, read: 0.8, counter: 0.9, wary: 0.8, duck: 0.6, jumpIn: 0.004, grab: 0.06, dash: 0.02, combo: 0.8, air: 1, duckPoke: 0, motion: 0.7 },
 // K4 2026-12-20: the in-game CPU reacts in 0.30 s (was 0.37 s, too close to the 0.4 s tell floor) and misses 10% of threats (was 15%)
-  average: { react: 18, spread: 5, skip: 0.10, noise: 0.05, aggro: 0.18, punish: 0.5, read: 0.4, counter: 0.5, wary: 0.5, duck: 0.4, jumpIn: 0.003, grab: 0.04, dash: 0.01, combo: 0.5, air: 1, duckPoke: 1 },
-  newbie:  { react: 32, spread: 8, skip: 0.30, noise: 0.10, aggro: 0.12, punish: 0.15, read: 0.1, counter: 0.15, wary: 0.1, duck: 0.1, jumpIn: 0.002, grab: 0.015, dash: 0.003, combo: 0.1, air: 1, duckPoke: 0 },
+  average: { react: 18, spread: 5, skip: 0.10, noise: 0.05, aggro: 0.18, punish: 0.5, read: 0.4, counter: 0.5, wary: 0.5, duck: 0.4, jumpIn: 0.003, grab: 0.04, dash: 0.01, combo: 0.5, air: 1, duckPoke: 1, motion: 0.4 },
+  newbie:  { react: 32, spread: 8, skip: 0.30, noise: 0.10, aggro: 0.12, punish: 0.15, read: 0.1, counter: 0.15, wary: 0.1, duck: 0.1, jumpIn: 0.002, grab: 0.015, dash: 0.003, combo: 0.1, air: 1, duckPoke: 0, motion: 0.05 },
   masher:  { masher: true },
 };
 
@@ -23,7 +23,7 @@ function actionableBot(a) { return a.st === ST.IDLE && a.y === 0; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 function makeBot(prof, R) {
-  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, pL: false, pR: false, tL: -99, tR: -99 };
+  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', pL: false, pR: false, tL: -99, tR: -99 };
 }
 
 function sampleReactN(pr, R) { return Math.max(6, Math.round(pr.react + (R() * 2 - 1) * pr.spread)); }
@@ -39,11 +39,29 @@ function threatReach(opp) {
 // N1: a bot flicking a direction key would double-tap by accident and dash; only planned dashes (bot.dashStep) may tap twice
 function botInput(g, me, opp, bot, inp) {
   const planned = bot.dashStep === 2;
+  const f = g.frame;
+  // N1 motion input in progress: down, down-forward, forward (twice for the super), then the button
+  if (bot.mseq > 0) {
+    inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = false;
+    const n = bot.mbtn === 'sup' ? 6 : 3, k = bot.mseq - 1;
+    if (me.st !== ST.IDLE || me.y !== 0) { bot.mseq = 0; }
+    else if (k < n) { const step = k % 3; inp.down = step < 2; if (step > 0) { if (me.face === 1) inp.right = true; else inp.left = true; } bot.mseq++; }
+    else { inp[bot.mbtn] = true; bot.mseq = 0; }
+    bot.pL = inp.left; bot.pR = inp.right;
+    return;
+  }
   botCore(g, me, opp, bot, inp);
   if (!C.MOVES2 || bot.prof.masher) return;
-  const f = g.frame;
-  if (inp.left && !bot.pL) { if (!planned && f - bot.tL <= C.DASH_TAP) inp.left = false; else bot.tL = f; }
-  if (inp.right && !bot.pR) { if (!planned && f - bot.tR <= C.DASH_TAP) inp.right = false; else bot.tR = f; }
+  // some special and super presses become motion inputs (more damage, 3-6 frames later)
+  // (only with room to spare: up close a 3-6 frame motion would be poked out)
+  if ((inp.special || inp.sup) && me.st === ST.IDLE && me.y === 0 && Math.abs(opp.x - me.x) > 160 && bot.R() < (bot.prof.motion || 0)) {
+    bot.mbtn = inp.sup ? 'sup' : 'special'; bot.mseq = 1;
+    inp.special = inp.sup = false; inp.down = true; inp.left = inp.right = false; bot.mseq = 2;
+    bot.pL = false; bot.pR = false;
+    return;
+  }
+  if (inp.left && !bot.pL && !inp.down) { if (!planned && f - bot.tL <= C.DASH_TAP) inp.left = false; else bot.tL = f; }
+  if (inp.right && !bot.pR && !inp.down) { if (!planned && f - bot.tR <= C.DASH_TAP) inp.right = false; else bot.tR = f; }
   bot.pL = inp.left; bot.pR = inp.right;
 }
 function botCore(g, me, opp, bot, inp) {
