@@ -1,0 +1,13 @@
+before: stage art not ready: flat floor
+before: frames 240, hitstop frames 0, hp 100.0 / 66.0
+before: FEEL-CLIP: PASS
+after: stage art not ready: flat floor
+after: frames 240, hitstop frames 43, hp 100.0 / 66.0
+after: FEEL-CLIP: PASS
+total 4768
+drwxr-xr-x 2 runner runner    4096 Dec 21 17:27 .
+drwxr-xr-x 9 runner runner    4096 Dec 21 17:25 ..
+-rw-r--r-- 1 runner runner     234 Dec 21 17:27 clip.txt
+-rw-r--r-- 1 runner runner  589300 Dec 21 17:27 feel1-before-after-half-speed.mp4
+-rw-r--r-- 1 runner runner 3740036 Dec 21 17:27 feel1-before-after.gif
+-rw-r--r-- 1 runner runner  534196 Dec 21 17:27 feel1-before-after.mp4
