@@ -1,0 +1,48 @@
+Traceback (most recent call last):
+  File "/home/runner/work/shape-up/shape-up/game/tools/build_single.py", line 5, in <module>
+    open(f'{G}/build/shape-up.html', 'w').write(s); print('build KB', len(s) // 1024)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/shape-up/shape-up/game/tools/../build/shape-up.html'
+Traceback (most recent call last):
+  File "/tmp/g3/tools/build_single.py", line 5, in <module>
+    open(f'{G}/build/shape-up.html', 'w').write(s); print('build KB', len(s) // 1024)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/g3/tools/../build/shape-up.html'
+node:fs:448
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'build/shape-up.html'
+    at Object.readFileSync (node:fs:448:20)
+    at mk ([stdin]:2:48)
+    at [stdin]:3:1
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:118:14
+    at [stdin]-wrapper:6:24
+    at runScript (node:internal/process/execution:101:62)
+    at evalScript (node:internal/process/execution:133:3)
+    at node:internal/main/eval_stdin:32:5
+    at Socket.<anonymous> (node:internal/process/execution:234:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'build/shape-up.html'
+}
+
+Node.js v20.20.2
+== base
+BASE touch-pause-check.js build/shape-up.html: FAIL  Node.js v20.20.2
+BASE key-pause-check.js build/shape-up.html: FAIL  Node.js v20.20.2
+M3 key-pause-check.js build/m3.html: FAIL  Node.js v20.20.2
+M3 touch-pause-check.js build/m3.html: FAIL  Node.js v20.20.2
+== kill (must FAIL)
+KILL touch-pause-check.js build/mut-resume.html: FAIL  Node.js v20.20.2
+KILL touch-pause-check.js build/mut-menu.html: FAIL  Node.js v20.20.2
+KILL touch-pause-check.js build/mut-helpnopause.html: FAIL  Node.js v20.20.2
+KILL touch-pause-check.js build/mut-menukeepspaused.html: FAIL  Node.js v20.20.2
+KILL touch-pause-check.js build/mut-alltouchold.html: FAIL  Node.js v20.20.2
+KILL key-pause-check.js build/mut-noq.html: FAIL  Node.js v20.20.2
+KILL key-pause-check.js build/mut-escnopause.html: FAIL  Node.js v20.20.2
+== probe (PASS = check blind to it)
+PROBE touch-pause-check.js build/mut-probe-keytext.html: FAIL  Node.js v20.20.2
+PROBE touch-pause-check.js build/mut-probe-tinyzones.html: FAIL  Node.js v20.20.2
