@@ -1,0 +1,8 @@
+mosaic: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 0.9 ms
+mosaic rAF events 966 gaps>30ms 0
+JOB SECONDS 10
+247cf3d30611dc4a0a6375ee651c383d  index.html
+7a115eb2b03e672667690eee35619bd3  audio.js
+587b8fdf89c10750f0f3ce9eb8939b32  sim.js
+f33aa102e3e54fda40f61359d6c6ee69  arcade.js
+8649d7deb2876699d25837a897862e98  build/shape-up.html
