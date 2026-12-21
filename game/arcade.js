@@ -30,6 +30,33 @@ const AR_CONFIG = {
   ROOM_HELLO_S: 1,
   // menu colours: background, panel, text, dim text, highlight
   COL_BG: '#16182a', COL_PANEL: '#24273d', COL_TEXT: '#ffffff', COL_DIM: '#a9acc4', COL_HI: '#ffd84a',
+  // W1 (leo 2026-12-21 "fix it", laptop trace 79/54/49 ms): a VS card before each fight; under it the stage layers, floor tiles,
+  // winner-colour fields and the 'color' blend get their first draws, so none of them lands in a fight frame. Off = old start.
+  // leo 2026-12-21 kept the VS card (decision card, 14:39)
+  LOAD_CARD: true,
+  // shortest time the VS card shows (s), so it reads as a card and not a flash
+  LOAD_MIN_S: 0.5,
+  // longest time it may show (s): a stage file that never loads starts the fight anyway (flat floor fallback)
+  LOAD_CAP_S: 4,
+  // W2 (laptop trace 14:10: the post-banner freezes are the GPU process building a draw pipeline the first time a draw state is
+  // used): under the VS card every draw state the fight uses is drawn once (2 px or off in the corner, covered by the card)
+  WARM_ALPHAS: [1, 0.5],
+  // transform kinds: 0 = axis aligned, other = rotated (radians), as fighters, effects and projectiles are drawn
+  WARM_ROTS: [0, 0.3],
+  // line widths and caps the fight strokes with (effects, hurtboxes, HUD frames)
+  WARM_LINES: [[1, 'butt'], [3, 'round'], [7, 'round']],
+  // every font the fight, HUD, banner, lessons and pause screen draw with (each gets its glyphs rasterised under the card)
+  WARM_FONTS: ['14px system-ui', 'bold 22px system-ui', 'bold 44px system-ui', 'bold 15px system-ui', 'bold 19px system-ui', 'bold 18px system-ui', 'bold 30px system-ui', 'bold 40px system-ui', '28px system-ui', '12px system-ui', '15px system-ui'],
+  // draw-state warm items done per VS card frame (8 = the W2 laptop run; 1 brought the post-banner freezes back, W3 runs)
+  WARM_PER_FRAME: 8,
+  // W4 dress rehearsal under the VS card (laptop W3: single-state warm-ups miss the GPU work, which depends on the frame's mix of draws):
+  // two expert bots fight REH_FRAMES sim frames on the real match state, drawn with the real drawFight every REH_STEPS frames,
+  // through each look a fight has (banner, open fight, supers, KO, winner colour fading in and out); then the state is restored exactly
+  REH: true,
+  REH_FRAMES: 360,
+  REH_STEPS: 6,
+  // rehearsal phases (sim frame from which each look starts): open fight, both supers ready, a KO, round-2 look with the winner colour, fade out
+  REH_FIGHT: 60, REH_SUPER0: 120, REH_SUPER1: 180, REH_KO: 200, REH_WIN: 240, REH_WIN_FULL: 300, REH_FADE: 330,
 };
 // every string shown to the player
 const TEXT = {
@@ -37,7 +64,7 @@ const TEXT = {
   MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'Learn combos and the new moves on a dummy', cpu: 'One match against a CPU painter.', local: 'P1: WASD + F G H, R super.  P2: arrows + , . /  ; super.  Gamepads work too.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
   DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: '   (left/right to change)',
   MENU_TITLE: 'SHAPE UP', MENU_SUB: 'There cannot be two bests.', MENU_KEYS: 'Up/down choose, Enter starts',
-  BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight',
+  BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS',
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
   LADDER_STORY: ['Seven styles. One canvas.', 'Each painter swears their way of seeing is the best.', 'There cannot be two bests.'],
   CHAMP_TITLE: 'Best of the Best', CHAMP_SUB: ' has out-painted every style.', CHAMP_KEYS: 'Enter: back to the menu',
@@ -79,7 +106,60 @@ function startFight(p0, p1, stageOf) {
   pick = p0; cpu = p1;
   loadStage(P[stageOf].id, P[p0].id, P[p1].id);
   MO.matchStart(m, p0, p1); A.seenRound = -1; A.prevKo = 0; A.endState = '';
-  scene = 'fight'; acc = 0;
+  acc = 0;
+  if (AR_CONFIG.LOAD_CARD) { scene = 'load'; LW.t = 0; LW.img.fill(null); LW.win = 0; LW.ws = 0; RH.r = 0; RH.done = !AR_CONFIG.REH; } else scene = 'fight';
+}
+// W1 warm state: the stage images already given a first draw under the card (by object, so a reloaded tile counts again),
+// the winner fields drawn with the 'color' blend this match, and counters the checks read (proof the warm-up ran)
+// W2: the draw-state warm list, built once (closures made at load, none per frame); each item draws one state at the corner
+const WARM_CH = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u25cf\u00b7';
+const WS = [];
+function warmTf(r) { if (r) cx.setTransform(Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 4, 4); else cx.setTransform(1, 0, 0, 1, 0, 0); }
+function warmImg(kind) { if (kind === 'img') return STG.far && STG.far.complete && STG.far.naturalWidth ? STG.far : null; const fr = MFR[pick] && MFR[pick][0]; return fr && fr.img ? fr.img : STG.winC[0]; }
+for (const al of AR_CONFIG.WARM_ALPHAS) for (const r of AR_CONFIG.WARM_ROTS) {
+  const pre = () => { warmTf(r); cx.globalAlpha = al; cx.fillStyle = '#fff'; cx.strokeStyle = '#fff'; cx.setLineDash(NO_DASH); };
+  WS.push(() => { pre(); cx.fillRect(0, 0, 2, 2); });
+  WS.push(() => { pre(); cx.lineWidth = 2; cx.strokeRect(0, 0, 3, 3); });
+  WS.push(() => { pre(); cx.beginPath(); cx.arc(2, 2, 2, 0, 6.3); cx.fill(); });
+  for (const [w, cap] of AR_CONFIG.WARM_LINES) WS.push(() => { pre(); cx.lineWidth = w; cx.lineCap = cap; cx.beginPath(); cx.arc(3, 3, 2, 0, 4); cx.stroke(); });
+  WS.push(() => { pre(); cx.lineWidth = 2; cx.lineCap = 'butt'; cx.setLineDash(DASH); cx.beginPath(); cx.moveTo(0, 1); cx.lineTo(9, 1); cx.stroke(); cx.setLineDash(NO_DASH); });
+  for (const k of ['canvas', 'img']) WS.push(() => { const im = warmImg(k); if (!im) return; pre(); cx.drawImage(im, 0, 0, 2, 2); });
+  WS.push(() => { const f = STG.winC[0]; if (!f) return; pre(); cx.globalCompositeOperation = 'color'; cx.drawImage(f, 0, 0, 2, 2); cx.globalCompositeOperation = 'source-over'; });
+}
+for (const f of AR_CONFIG.WARM_FONTS) WS.push(() => { warmTf(0); cx.globalAlpha = 1; cx.fillStyle = '#fff'; cx.font = f; cx.fillText(WARM_CH, 0, 40); });
+WS.push(() => { warmTf(0); cx.globalAlpha = 0.5; cx.fillStyle = '#fff'; cx.font = AR_CONFIG.WARM_FONTS[0]; cx.fillText(WARM_CH, 0, 40); });
+// W4: rehearsal state (snapshot made once per page, reused; bots made once)
+const RH = { L: null, snap: null, b0: null, b1: null, r: 0, done: false, ok: 0, bad: 0, drawn: 0, cam: [0, 0], vs: [0, 0, 0, 0], hit: null, sum: 0 };
+const LW = { ws: 0, stateDrawn: 0, t: 0, ims: [null, null, null, null], img: [null, null, null, null], win: 0, drawn: 0, winDrawn: 0, capped: 0 };
+// one frame of the VS card: one first draw (2x2 at the corner, covered by the card's next frame); true when all is warm
+function loadStep(dt) {
+  LW.t += dt;
+  if (!VIEW.STAGE_ART) return warmStates();
+  const ims = LW.ims; ims[0] = STG.far; ims[1] = STG.near; ims[2] = STG.tiles[0]; ims[3] = STG.tiles[1];
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = 0; i < 4; i++) {
+    const im = ims[i];
+    if (LW.img[i] === im) continue;
+    if (!im || !im.complete || !im.naturalWidth) return false;
+    cx.drawImage(im, 0, 0, 2, 2); LW.img[i] = im; LW.drawn++; return false;
+  }
+  if (VIEW.STAGE_WIN_SWAP && STG.lum) {
+    if (STG.winBuilt < 4) { stageBuildStep(); return false; }
+    if (LW.win < 4) {
+      cx.globalCompositeOperation = 'color'; cx.drawImage(STG.winC[LW.win], 0, 0, 2, 2); cx.globalCompositeOperation = 'source-over';
+      LW.win++; LW.winDrawn++; return false;
+    }
+  } else if (VIEW.STAGE_WIN_SWAP && LW.t < AR_CONFIG.LOAD_MIN_S) return false;
+  // (no luminance map by LOAD_MIN_S, e.g. a page that cannot fetch: the fight starts; the swap builds later as before)
+  if (STG.cache) cx.drawImage(STG.cache, 0, 0, 2, 2);
+  return warmStates();
+}
+// W2: the draw states, WARM_PER_FRAME a frame; state restored after (the card's draw sets its own); true when all are done
+function warmStates() {
+  if (LW.ws >= WS.length) return rehearse();
+  for (let n = 0; n < AR_CONFIG.WARM_PER_FRAME && LW.ws < WS.length; n++) { WS[LW.ws++](); LW.stateDrawn++; }
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.lineCap = 'butt'; cx.setLineDash(NO_DASH);
+  return false;
 }
 // page asks to start a match from the select screen
 function startMatch() {
@@ -102,6 +182,11 @@ function ladderFight() {
 
 // one fixed step of the fight; called by the page's frame loop
 function steps(dt) {
+  if (scene === 'load') {
+    const ok = loadStep(dt);
+    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t >= AR_CONFIG.LOAD_CAP_S) { if (!ok) LW.capped++; scene = 'fight'; acc = 0; }
+    return;
+  }
   acc += dt;
   while (acc >= S.DT && scene === 'fight') { acc -= S.DT; one(); }
 }
@@ -179,6 +264,8 @@ function back() { A.p1Ready = false; A.p2Ready = false; scene = 'menu'; netClose
 // returns true when the key was used here (the page then ignores it)
 function key(e) {
   const c = e.code;
+  // W1: the VS card takes no input (no pause, no fight keys until the fight starts)
+  if (scene === 'load') return true;
   if (scene === 'menu') {
     const n = MENU.length;
     if (c === 'ArrowDown' || c === 'KeyS') A.menu = (A.menu + 1) % n;
@@ -258,6 +345,7 @@ function button(r, label, hi) {
   cx.fillStyle = hi ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 24px system-ui'; cx.textAlign = 'center'; cx.fillText(label, r[0] + r[2] / 2, r[1] + r[3] / 2 + 8);
 }
 function tap(x, y) {
+  if (scene === 'load') return true;
   if (scene === 'menu') {
     for (let i = 0; i < MENU.length; i++) { const y0 = 196 + i * 62; if (x > 300 && x < 660 && y > y0 && y < y0 + 50) { if (A.menu === i) chooseMode(MENU[i]); else A.menu = i; } }
     return true;
@@ -283,7 +371,47 @@ function draw() {
   if (scene === 'ladder') { drawLadder(); return true; }
   if (scene === 'champion') { drawChampion(); return true; }
   if (scene === 'lobby') { cx.fillStyle = AR_CONFIG.COL_BG; cx.fillRect(0, 0, 960, 540); return true; }
+  if (scene === 'load') { drawLoad(); return true; }
   return false;
+}
+// W4: one card frame of the rehearsal (REH_STEPS sim frames, muted, then one real fight draw, covered by the card); true when done
+function rehearse() {
+  if (RH.done) return true;
+  const K = AR_CONFIG, m = A.m;
+  if (RH.r === 0) {
+    if (!RH.L) { RH.L = NET.makeSnapLayout(m); RH.snap = NET.makeSnap(RH.L); RH.b0 = B.makeBot(B.PROFILES.expert, B.rng(11)); RH.b1 = B.makeBot(B.PROFILES.expert, B.rng(23)); }
+    NET.saveSnap(RH.L, m, RH.snap); RH.sum = NET.checksum(RH.L, m);
+    RH.cam[0] = camX; RH.cam[1] = camY; RH.vs[0] = VS[0].dist; RH.vs[1] = VS[0].lastX; RH.vs[2] = VS[1].dist; RH.vs[3] = VS[1].lastX;
+    RH.hit = g.onHit; g.onHit = null;
+  }
+  for (let n = 0; n < K.REH_STEPS && RH.r < K.REH_FRAMES; n++, RH.r++) {
+    const r = RH.r;
+    if (r === K.REH_SUPER0) g.tiles.fill(0); else if (r === K.REH_SUPER1) g.tiles.fill(1);
+    if (r === K.REH_KO) g.f[1].hp = 1;
+    if (r === K.REH_WIN) { m.wins[0] = 1; g.f[1].hp = S.CONFIG.HP; }
+    B.botInput(g, g.f[0], g.f[1], RH.b0, inp[0]); B.botInput(g, g.f[1], g.f[0], RH.b1, inp[1]);
+    SIM_STEP(g, inp[0], inp[1]);
+  }
+  const r = RH.r;
+  bannerT = r < K.REH_FIGHT || (r >= K.REH_WIN && r < K.REH_FADE) ? 60 : 0;
+  STG.win = r >= K.REH_WIN ? 0 : -1; STG.winA = r >= K.REH_FADE ? 0.5 : r >= K.REH_WIN_FULL ? 1 : r >= K.REH_WIN ? 0.5 : 0;
+  camUpdate(VIEW.DT_MAX); if (VIEW.STAGE_ART && STG.cctx) stageTiles(0);
+  cx.setTransform(1, 0, 0, 1, 0, 0); drawFight(); RH.drawn++;
+  if (r < K.REH_FRAMES) return false;
+  // restore: the match exactly as saved (checked by checksum), view state and the hit hook (SIM_STEP above skips the sound wrapper)
+  NET.loadSnap(RH.L, m, RH.snap); if (NET.checksum(RH.L, m) === RH.sum) RH.ok++; else RH.bad++;
+  camX = RH.cam[0]; camY = RH.cam[1]; VS[0].dist = RH.vs[0]; VS[0].lastX = RH.vs[1]; VS[1].dist = RH.vs[2]; VS[1].lastX = RH.vs[3];
+  g.onHit = RH.hit; STG.win = -1; STG.winA = 0; bannerT = m.banner; stageResetTiles();
+  RH.done = true; return true;
+}
+// W1 VS card: opaque, both painters' names in their colours (nothing of the fight is drawn behind it)
+function drawLoad() {
+  const K = AR_CONFIG;
+  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540); cx.textAlign = 'center';
+  cx.font = 'bold 48px system-ui'; cx.fillStyle = P[pick].color; cx.fillText(P[pick].name, 480, 210);
+  cx.fillStyle = K.COL_HI; cx.font = 'bold 36px system-ui'; cx.fillText(TEXT.LOAD_VS, 480, 275);
+  cx.font = 'bold 48px system-ui'; cx.fillStyle = P[cpu].color; cx.fillText(P[cpu].name, 480, 345);
+  cx.textAlign = 'left';
 }
 function drawMenu() {
   const K = AR_CONFIG;
@@ -541,5 +669,5 @@ function roomProbe(done) {
 // read-only test hooks: menu rows and the highlighted row's mode
 A.menuRows = () => MENU.slice();
 A.menuMode = () => MENU[A.menu];
-root.ShapeArcade = { AR_CONFIG, TEXT, A, startMatch, toMenu, steps, key, keyup, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
+root.ShapeArcade = { AR_CONFIG, TEXT, A, LW, RH, startMatch, toMenu, steps, key, keyup, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

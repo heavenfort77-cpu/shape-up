@@ -309,7 +309,8 @@ const MFR = P.map(p => MOVE_POSES.map(n => {
 // world units per frame px: the stance frame's height maps to the body height (one scale per painter, as delivered)
 for (const fr of MFR) { const k = fr[0].h ? C.BODY_H / fr[0].h : 0; for (const o of fr) o.k = k; }
 // painted select cards: decoded once at load, in PAINTERS order (drawSelect only reads this array)
-const CARD_IMG = P.map(p => { const im = new Image(); im.src = (typeof CARD_SRC !== 'undefined' && CARD_SRC[p.id]) || ''; return im; });
+// W1: each card gets its first draw from the warm-up queue (the select screen's first frame was 30 ms on the laptop)
+const CARD_IMG = P.map(p => { const im = new Image(); im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); }; im.src = (typeof CARD_SRC !== 'undefined' && CARD_SRC[p.id]) || ''; return im; });
 // ---------- painted stage (batch S3): loaded per match, drawn as 3 images per frame ----------
 // stage layers of the picked painter; floor cache = one canvas of all owned tiles, redrawn only where an owner changed
 const STG = { id: '', far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
@@ -592,7 +593,7 @@ function frame(now) {
     if (paused) { draw(); return; }
     sceneAudio();
     if (scene === 'opening') OPN.step(dt);
-    if (scene === 'fight') ShapeArcade.steps(dt);
+    if (scene === 'fight' || scene === 'load') ShapeArcade.steps(dt);
     CTL.hintStep(dt, scene === 'fight' && wins[0] + wins[1] === 0);
     lessonStep(dt);
     if (scene === 'fight' || scene === 'end') { if (scene === 'fight') camUpdate(dt); if (VIEW.STAGE_ART && STG.cctx) stageTiles(dt); }
