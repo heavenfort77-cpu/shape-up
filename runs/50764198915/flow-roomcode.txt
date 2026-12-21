@@ -1,0 +1,11 @@
+PASS menu Enter -> arcade select
+PASS arcade -> ladder of the other 6
+PASS ladder: 6 different rivals, retry keeps the rival, champion screen (rivals 3,5,2,4,6,0)
+PASS champion Enter -> menu
+PASS versus CPU starts a fight
+PASS menu: no shared-keyboard 2P (LOCAL_2P off)
+PASS online -> lobby panel
+PASS room code shown: 3MMMT
+FAIL exception: page.fill: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('#joincode') | 
+PASS page errors 0
+FLOW CHECK: FAIL 1
