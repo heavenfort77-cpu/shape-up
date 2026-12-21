@@ -1,0 +1,57 @@
+== base
+BASE touch-pause-check.js build/shape-up.html: PASS  TOUCH PAUSE CHECK: PASS (34 of 34)
+KILL key-pause-check.js build/shape-up.html: FAIL  KEY PAUSE CHECK: FAIL (15 of 26)
+    FAIL training KeyP: did not pause in the fight {"scene":"menu","paused":false,"mode":"training","done":true}
+    FAIL training KeyP again: did not resume {"scene":"menu","paused":false,"mode":"training","done":true}
+    FAIL training KeyP again: fight did not step after resume
+    FAIL training Escape: did not pause in the fight {"scene":"menu","paused":false,"mode":"training","done":true}
+M3 key-pause-check.js build/m3.html: PASS  KEY PAUSE CHECK: PASS (26 of 26)
+M3 touch-pause-check.js build/m3.html: PASS  TOUCH PAUSE CHECK: PASS (34 of 34)
+== kill (must FAIL)
+KILL touch-pause-check.js build/mut-resume.html: FAIL  TOUCH PAUSE CHECK: FAIL (26 of 34)
+    FAIL Pixel 7 landscape training: Resume did not resume the fight
+    FAIL Pixel 7 landscape training: fight did not step after Resume {"d":0,"scene":"fight","bannerT":0,"banner":"Round 1","round":1,"done":false,"over":false,"hp":[100,100]}
+    FAIL Pixel 7 landscape cpu: Resume did not resume the fight
+    FAIL Pixel 7 landscape cpu: fight did not step after Resume {"d":0,"scene":"fight","bannerT":0,"banner":"Round 1","round":1,"done":false,"over":false,"hp":[100,100]}
+KILL touch-pause-check.js build/mut-menu.html: FAIL  TOUCH PAUSE CHECK: FAIL (30 of 34)
+    FAIL Pixel 7 landscape training: Menu did not reach the menu (now fight paused)
+    FAIL Pixel 7 landscape cpu: Menu did not reach the menu (now fight paused)
+    FAIL Pixel 7 training: Menu did not reach the menu (now fight paused)
+    FAIL Pixel 7 cpu: Menu did not reach the menu (now fight paused)
+KILL touch-pause-check.js build/mut-helpnopause.html: FAIL  TOUCH PAUSE CHECK: FAIL (18 of 34)
+    FAIL Pixel 7 landscape training: ? did not pause and open the card
+    FAIL Pixel 7 landscape training: card did not close onto the pause screen
+    FAIL Pixel 7 landscape training: a stray tap changed the pause
+    FAIL Pixel 7 landscape training: Menu did not reach the menu (now fight)
+KILL touch-pause-check.js build/mut-menukeepspaused.html: FAIL  TOUCH PAUSE CHECK: FAIL (30 of 34)
+    FAIL Pixel 7 landscape training: Menu did not reach the menu (now menu paused)
+    FAIL Pixel 7 landscape cpu: Menu did not reach the menu (now menu paused)
+    FAIL Pixel 7 training: Menu did not reach the menu (now menu paused)
+    FAIL Pixel 7 cpu: Menu did not reach the menu (now menu paused)
+KILL touch-pause-check.js build/mut-alltouchold.html: FAIL  TOUCH PAUSE CHECK: FAIL (32 of 34)
+    FAIL Pixel 7 landscape: lessons-done text does not say ? then Menu: All moves learned! press ? for the menu
+    FAIL Pixel 7: lessons-done text does not say ? then Menu: All moves learned! press ? for the menu
+KILL key-pause-check.js build/mut-noq.html: FAIL  KEY PAUSE CHECK: FAIL (24 of 26)
+    FAIL training: P then Q did not reach the menu {"scene":"fight","paused":true,"mode":"training","done":false}
+    FAIL cpu: P then Q did not reach the menu {"scene":"fight","paused":true,"mode":"cpu","done":false}
+KILL key-pause-check.js build/mut-escnopause.html: FAIL  KEY PAUSE CHECK: FAIL (22 of 26)
+    FAIL training Escape: did not pause in the fight {"scene":"fight","paused":false,"mode":"training","done":false}
+    FAIL training Escape: the sim stepped while paused
+    FAIL cpu Escape: did not pause in the fight {"scene":"fight","paused":false,"mode":"cpu","done":false}
+    FAIL cpu Escape: the sim stepped while paused
+== probe (PASS = check blind to it)
+PROBE touch-pause-check.js build/mut-probe-keytext.html: PASS  TOUCH PAUSE CHECK: PASS (34 of 34)
+PROBE touch-pause-check.js build/mut-probe-tinyzones.html: PASS  TOUCH PAUSE CHECK: PASS (34 of 34)
+== gaps add-on (base must PASS, probes must FAIL)
+BASE touch-pause-gaps.js build/shape-up.html: PASS  TOUCH PAUSE CHECK+GAPS: PASS (50 of 50)
+KILL touch-pause-gaps.js build/mut-probe-keytext.html: FAIL  TOUCH PAUSE CHECK+GAPS: FAIL (42 of 50)
+    FAIL Pixel 7 landscape training: pause screen does not draw Resume and Menu: ["Paused (P)   C: controls"]
+    FAIL Pixel 7 landscape training: pause screen shows keyboard text on touch: ["Paused (P)   C: controls"]
+    FAIL Pixel 7 landscape cpu: pause screen does not draw Resume and Menu: ["Paused (P)   C: controls"]
+    FAIL Pixel 7 landscape cpu: pause screen shows keyboard text on touch: ["Paused (P)   C: controls"]
+KILL touch-pause-gaps.js build/mut-probe-tinyzones.html: FAIL  TOUCH PAUSE CHECK+GAPS: FAIL (42 of 50)
+    FAIL Pixel 7 landscape training: PAUSE_RESUME_BOX is 20x20 css px (< 44)
+    FAIL Pixel 7 landscape training: PAUSE_MENU_BOX is 20x20 css px (< 44)
+    FAIL Pixel 7 landscape cpu: PAUSE_RESUME_BOX is 20x20 css px (< 44)
+    FAIL Pixel 7 landscape cpu: PAUSE_MENU_BOX is 20x20 css px (< 44)
+PAUSE QA: PASS
