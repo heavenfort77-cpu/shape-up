@@ -1,0 +1,43 @@
+MATCHUPS expert v expert, 490 rounds, 10 seeds per side; median round 32.7 s; timeouts 0
+row win % vs column (mirror = 50 ideal)
+            swirl   grid conste mosaic   wave   howl    dot
+swirl          50     70     50     50     35     50     70
+grid           30     50     65     70     60     55     55
+constellation     50     35     50     50     50     30     55
+mosaic         50     30     50     50     55     70     50
+wave           65     40     50     45     50     55     45
+howl           50     45     70     30     45     50     55
+dot            30     45     45     50     55     45     50
+OVERALL win %: swirl 54, grid 55, constellation 46, mosaic 51, wave 50, howl 49, dot 46
+SKILL SWEEP vs average bot (all painters, random pairs)
+  expert   wins 76% of 320
+  average  wins 44% of 320
+  newbie   wins 15% of 320
+  masher   wins 13% of 320
+CAUSES (unblocked hits): cause, count, median warning s, % <0.25 s, % <0.4 s
+  mosaic.light          3655  0.10  100%  100%
+  wave.light            3565  0.10  100%  100%
+  grid.light            3449  0.10  100%  100%
+  howl.light            3407  0.10  100%  100%
+  swirl.light           3253  0.10  100%  100%
+  dot.light             3175  0.10  100%  100%
+  constellation.light   2772  0.10  100%  100%
+  dot.special           8669  0.50    0%    0%
+  dot.super             1955  0.65    0%    0%
+  swirl.special         1870  0.48    0%    0%
+  wave.special          1870  0.42    0%    0%
+  howl.special          1860  0.53    0%    0%
+  grid.special          1813  0.42    0%    0%
+  constellation.special  1600  0.50    0%    0%
+  mosaic.special        1557  0.50    0%    0%
+  constellation.defence   106  1.03    0%    0%
+  swirl.defence           76  1.02    0%    0%
+  grid.super              73  0.58    0%    0%
+  swirl.super             72  0.48    0%    0%
+  howl.super              65  0.55    0%    0%
+  mosaic.super            62  0.53    0%    0%
+  wave.super              59  0.58    0%    0%
+  constellation.super     46  0.60    0%    0%
+  dot.defence             32  0.63    0%    0%
+blocked hits 24172
+INVARIANTS: PASS
