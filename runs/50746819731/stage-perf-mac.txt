@@ -1,0 +1,17 @@
+stage          art  p50ms p95ms worst  draws/f  heapMB start>end  decoded
+swirl          off   33.4  66.7    83      2.8  20.5>28.5  - fight
+swirl          on    33.4  83.3   167      6.5  28.1>28.0  4 fight
+grid           off   33.3  66.7   133      3.0  26.1>28.0  - fight
+grid           on    66.7 116.7   133      6.2  21.5>28.4  4 fight
+constellation  off   66.6 116.7   167      2.8  32.6>28.2  - fight
+constellation  on    83.2 133.3   133      6.3  28.0>28.3  4 fight
+mosaic         off   66.7 116.7   133      3.0  26.8>28.1  - fight
+mosaic         on    83.3 100.0   133      6.7  19.4>28.2  4 fight
+FAIL mosaic: heap grew 8.8 MB
+wave           off   66.6 116.7   133      3.0  21.6>27.8  - fight
+wave           on    83.3 100.1   133      6.7  28.3>28.7  4 fight
+howl           off   83.3 100.0   133      3.0  28.3>27.7  - fight
+howl           on    66.7 116.6   133      6.6  33.3>28.2  4 fight
+dot            off   66.7 100.0   133      3.0  20.7>28.1  - fight
+dot            on    66.6 100.0   133      7.6  25.3>28.0  4 fight
+STAGE PERF: FAIL 1
