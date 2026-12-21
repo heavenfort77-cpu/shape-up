@@ -57,9 +57,10 @@ for (let pi = 0; pi < P.length; pi++) {
     ok(Math.abs(moved - want) < 0.001 && r.g.f[0].st === ST.IDLE, `${id} dash ${dir > 0 ? 'fwd' : 'back'} moved ${moved.toFixed(2)} px, want ${want}`);
   }
   // 6b dash window (FP1 M4): taps 12 frames (0.2 s) apart must dash; 30 frames (0.5 s) apart is two walks, no dash
-  for (const [gapF, want] of [[12, true], [30, false]]) {
+  // held: frames the first press is held. 12 held then a quick re-press = a walk, no dash
+  for (const [gapF, want, held] of [[12, true, 1], [30, false, 1], [14, false, 12]]) {
     let dashed = false;
-    run(pi, 0, 250, gapF + 4, (f, a) => { if (f === 0 || f === gapF) a.right = true; }, g => { if (g.f[0].st === ST.DASH) dashed = true; });
+    run(pi, 0, 250, gapF + 4, (f, a) => { if (f < held || f === gapF) a.right = true; }, g => { if (g.f[0].st === ST.DASH) dashed = true; });
     ok(dashed === want, `${id} dash taps ${gapF} frames apart: dashed ${dashed}, want ${want}`);
   }
   // 7 combo: J hits, K at once; the special lands while the defender is still in hitstun (no gap)
