@@ -1,0 +1,6 @@
+GPU renderer: ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)
+first plain draw of a new canvas: 16.1 ms | FIRST 'color' draw: 15.8 ms | a later 'color' frame: 15.8 ms | first 'color' draw of another new canvas: 15.5 ms | other frames p50 15.9, worst 32.0 ms
+GPU renderer: ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)
+first plain draw of a new canvas: 30.7 ms | FIRST 'color' draw: 16.0 ms | a later 'color' frame: 16.0 ms | first 'color' draw of another new canvas: 15.8 ms | other frames p50 15.9, worst 31.8 ms
+GPU renderer: ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)
+first plain draw of a new canvas: 15.9 ms | FIRST 'color' draw: 15.8 ms | a later 'color' frame: 16.0 ms | first 'color' draw of another new canvas: 16.1 ms | other frames p50 15.9, worst 31.8 ms
