@@ -4,42 +4,15 @@ on:
     branches: [render-kit]
 permissions:
   contents: write
+  actions: read
 jobs:
-  pose:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        fighter: [dot]
-        pose: [throwGrab, throwToss, knockdown]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
-      - run: pip install -q bpy==5.0.1 numpy pillow "scipy<1.15" "scikit-image<0.25"
-      - name: render
-        run: |
-          t0=$(date +%s)
-          KEEP_CAM=1 POSES="${{ matrix.pose }}" bash render_moves.sh ${{ matrix.fighter }} | tee r.log
-          grep -q "FAIL" r.log && exit 1
-          o=out/${{ matrix.fighter }}/${{ matrix.pose }}; mkdir -p $o/body $o/face $o/ps
-          s=mv/${{ matrix.fighter }}/${{ matrix.pose }}
-          cp $s/body/joints_three_quarter.json $s/body/sketch_three_quarter.png $o/body/
-          cp $s/face/joints_three_quarter.json $s/face/sketch_three_quarter.png $o/face/
-          cp $s/ps/id.png $s/ps/light.png $o/ps/
-          echo "${{ matrix.fighter }} ${{ matrix.pose }} $(( $(date +%s) - t0 )) s" > $o/time.txt
-      - uses: actions/upload-artifact@v4
-        with: { name: "r-${{ matrix.fighter }}-${{ matrix.pose }}", path: out, retention-days: 1 }
   collect:
-    needs: pose
-    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-        with: { path: arts, merge-multiple: true }
+        with: { path: arts, merge-multiple: true, run-id: 50797911194, github-token: "${{ github.token }}" }
       - run: |
           git clone --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
           mkdir -p co/renders-m8b && cp -r arts/. co/renders-m8b/
           cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
-          git add renders-m8 && git commit -qm "M8 pose renders (run ${{ github.run_id }})" && git push origin ci-out
+          git add renders-m8b && git commit -qm "M8 dot renders (run 50797911194)" && git push origin ci-out
