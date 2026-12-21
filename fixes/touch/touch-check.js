@@ -84,7 +84,10 @@ const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pi
     // ---- 5. blur with a finger still down (its lift is lost): a later tap must not bring the old key back ----
     await tdown('r', 5, xy('right')); await wait(50);
     await ev(() => dispatchEvent(new Event('blur'))); await wait(30);
+    // the old finger keeps moving (onto down): it must press nothing and nothing may stay lit, until it is lifted
+    await tmove('r', xy('down')); await wait(50); const moved = await held(); const lit = await ev(() => document.querySelectorAll('#touch .tp-on').length);
     await tdown('j2', 6, xy('light')); await wait(50); const afterBlur = await held(); await tup('j2'); await tup('r'); await wait(30);
+    chk(moved === '-' && lit === 0, dev + ': after blur the old finger still steers: ' + moved + ', lit buttons ' + lit + ' (want -, 0)');
     chk(afterBlur === 'light', dev + ': after blur a new tap gave ' + afterBlur + ' (want light only)');
     chk(errs.length === 0, dev + ': page errors: ' + errs.slice(0, 2).join(' | '));
     await ctx.close();
