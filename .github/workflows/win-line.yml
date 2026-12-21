@@ -1,0 +1,33 @@
+# Windows dry run of a one-line PowerShell command for leo's laptop, after the same folder setup as laptop-perf.ps1 (build <sha>).
+name: win-line
+on:
+  workflow_dispatch:
+    inputs:
+      sha: { description: 'build commit already used on the laptop', required: true }
+      line: { description: 'the PowerShell line leo will paste', required: true }
+permissions: { contents: write }
+jobs:
+  dry:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: same setup as the laptop (laptop-perf.ps1)
+        shell: powershell
+        run: irm "https://raw.githubusercontent.com/heavenfort77-cpu/shape-up/${{ inputs.sha }}/game/tools/laptop-perf.ps1" | iex; Run-ShapePerf ${{ inputs.sha }} *>&1 | Select-Object -Last 3
+      - name: the line
+        shell: powershell
+        env: { LINE: "${{ inputs.line }}" }
+        run: Invoke-Expression $env:LINE *>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\line.txt"
+      - uses: actions/checkout@v4
+        if: always()
+      - name: commit results to ci-out
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "heavenfort77-cpu"; git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          mkdir -p /tmp/out && (cp "$RUNNER_TEMP/line.txt" /tmp/out/win-line.txt || echo "no output" > /tmp/out/win-line.txt)
+          git fetch origin ci-out --depth 1 || true; git checkout -B ci-out origin/ci-out
+          mkdir -p runs/${{ github.run_id }} && cp /tmp/out/*.txt runs/${{ github.run_id }}/
+          git add runs && git commit -m "win-line ${{ github.run_id }}" -q && for i in 1 2 3 4; do git push origin ci-out && break; git pull --rebase origin ci-out; done
