@@ -167,7 +167,7 @@ async function short() {
     const c = document.getElementById('c'), vs = c.captureStream(60), au = window.__tapCtx.__tap.stream;
     const ms = new MediaStream([...vs.getVideoTracks(), ...au.getAudioTracks()]);
     const rec = window.__rec = new MediaRecorder(ms, { mimeType: 'video/webm;codecs=vp9,opus', videoBitsPerSecond: 16e6, audioBitsPerSecond: 192000 });
-    let k = 0; window.__sent = 0; rec.ondataavailable = e => { const n = k++, fr = new FileReader(); fr.onload = () => window.__chunk(n, fr.result.split(',')[1]).then(() => window.__sent++); fr.readAsDataURL(e.data); };
+    let k = 0; window.__sent = 0; rec.ondataavailable = e => { const n = k++, fr = new FileReader(); fr.onload = () => window.__chunk(n, fr.result.slice(fr.result.indexOf('base64,') + 7)).then(() => window.__sent++); fr.readAsDataURL(e.data); };
     rec.start(1000); window.__rec0 = performance.now();
     // harness: restart the opening so the capture holds it from the V ident on (OPN.t = 0 at the 'opening' mark)
     OPN.begin();
@@ -191,6 +191,8 @@ async function short() {
   await wait(1500);
   check(chunks.every(Boolean) && chunks.length === await pg.evaluate(() => window.__sent), `short: all ${chunks.length} chunks in order`);
   fs.writeFileSync(OUT + '/short/raw.webm', Buffer.concat(chunks.filter(Boolean)));
+  // the file must start with the EBML magic (1A 45 DF A3), or ffmpeg cannot open it
+  check(fs.readFileSync(OUT + '/short/raw.webm').subarray(0, 4).toString('hex') === '1a45dfa3', 'short: raw.webm starts with the WebM header');
   fs.writeFileSync(OUT + '/short/marks.json', JSON.stringify(marks));
   const errs = await pg.evaluate(() => window.__errs);
   check(errs.length === 0, `short: no errors (${errs.length})`);
