@@ -62,10 +62,12 @@ jobs:
           echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
           sudo apt-get update -q >/dev/null && sudo apt-get install -y -q ffmpeg ttf-mscorefonts-installer >/dev/null 2>&1 || sudo apt-get install -y -q ffmpeg >/dev/null
           pip install pillow >/dev/null
-      - run: mkdir -p media; set -o pipefail; python3 tools-ci/itch/media.py res/shots res/short media 2>&1 | tee media/media.log
+      - name: picks from ci-out (written by the lead after looking at picks-sheet.png; a job re-run then uses them)
+        run: git fetch -q origin ci-out --depth 1 && git show origin/ci-out:runs/itch-${{ github.run_id }}/picks.json > picks.json 2>/dev/null || rm -f picks.json
+      - run: mkdir -p media; set -o pipefail; PICKS=picks.json python3 tools-ci/itch/media.py res/shots res/short media 2>&1 | tee media/media.log
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: media-out, path: media/ }
+        with: { name: media-out, path: media/, overwrite: true }
   collect:
     needs: [pack, run, media]
     if: always()
