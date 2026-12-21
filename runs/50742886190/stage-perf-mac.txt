@@ -1,0 +1,8 @@
+stage          art  p50ms p95ms worst  draws/f  heapMB start>end  decoded
+swirl          off   16.7  17.8   100      2.6  22.2>22.5  - fight
+swirl          on    16.7  18.9   400      6.0  22.6>22.9  4 fight
+grid           off   16.7  19.1   137      2.3  22.3>22.4  - end
+grid           on    16.7  18.8    83      5.9  22.6>22.7  4 fight
+constellation  off   16.7  18.7   102      2.6  22.6>23.1  - fight
+constellation  on    16.7  19.1   118      6.4  32.9>23.2  4 end
+mosaic         off   16.7  20.8   428      2.5  8.7>22.5  - fight
