@@ -29,6 +29,8 @@ jobs:
           - { name: net-rtc, cmd: "node tools/net-rtc-check.js", browser: true }
           - { name: flow-roomcode, cmd: "PEER_TEST=1 node tools/flow-check.js", browser: true }
           - { name: blockout, cmd: "mkdir -p reports/b2 reports/m1 && node tools/blockout-check.js", browser: true }
+          - { name: lesson, cmd: "mkdir -p build && python3 tools/build_single.py && node tools/lesson-check.js", browser: true }
+          - { name: controls-audit, cmd: "node tools/controls-audit.js", browser: true }
           - { name: stage-perf-swgpu, cmd: "node tools/stage-perf.js", browser: true }
     steps:
       - uses: actions/checkout@v4
