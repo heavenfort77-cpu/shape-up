@@ -2,6 +2,10 @@
 # Results go to the ci-out branch under runs/<run id>/ (clip mp4/gif + txt).
 name: feel-clip
 on:
+  # a push of this file on the feel branch runs it (dispatch needs the file on main)
+  push:
+    branches: [claude/project-thread-feynpg]
+    paths: [.github/workflows/feel-clip.yml, game/feel.js, game/sim.js]
   workflow_dispatch:
     inputs:
       base:
@@ -23,7 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: before tree
-        run: mkdir -p /tmp/before && git archive origin/${{ github.event.inputs.base }} game | tar -x -C /tmp/before
+        run: mkdir -p /tmp/before && git archive origin/${{ github.event.inputs.base || 'main' }} game | tar -x -C /tmp/before
       - name: playwright
         if: matrix.part == 'clip'
         run: npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null && (which ffmpeg || sudo apt-get install -y ffmpeg >/dev/null)
