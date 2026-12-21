@@ -11,7 +11,7 @@ CFG = {
     # title fill and ink stroke: title.js OP.TEXT_COL and LOGO_CONFIG.INK
     'TEXT_COL': '#f4ecd8', 'INK': '#120f0d', 'GOLD': '#f3d98b',
     # cover size itch asks for, and the crop of the 960x540 frame it comes from (same aspect 1.26)
-    'COVER': (630, 500), 'COVER_CROP_W': 680,
+    'COVER': (630, 500),
     # Short: size, frame rate, the game frame's top edge, loudness target (YouTube -14 LUFS)
     'SHORT': (1080, 1920), 'FPS': 60, 'GAME_Y': 640, 'LUFS': -14,
 }
@@ -27,19 +27,18 @@ def check(ok, txt):
 os.makedirs(OUT + '/screenshots', exist_ok=True)
 cand = SHOTS + '/cand'
 meta = json.load(open(cand + '/meta.json'))
-MOVE, HIT, SPECIAL, SUPER = 1, 2, 2, 4
+MOVE, HIT, SPECIAL, DEFENCE, SUPER = 1, 2, 2, 3, 4
 
 def score(m, kind):
-    if m['banner'] or m['scene'] != 'fight': return -1
+    # round 2+ only (round 1 shows the key-hint strip), no banner, fighters close, nobody in hit flash (drawn white)
+    if m['banner'] or m['scene'] != 'fight' or sum(m.get('wins', [0, 0])) == 0: return -1
     f = m['f']; gap = abs(f[0]['x'] - f[1]['x'])
-    if gap > 330: return -1
-    if kind == 'super': return max((10 + x['mf']) if x['st'] == MOVE and x['mv'] == SUPER and 4 <= x['mf'] <= 40 else -1 for x in f)
-    if kind == 'special': return max((10 + x['mf']) if x['st'] == MOVE and x['mv'] == SPECIAL and 6 <= x['mf'] <= 30 else -1 for x in f)
-    if kind == 'hit': return 5 if any(x['st'] == HIT for x in f) and any(x['st'] == MOVE for x in f) else -1
-    return -1
+    if gap > 330 or any(x['st'] == HIT for x in f): return -1
+    mv = {'super': SUPER, 'special': SPECIAL, 'defence': DEFENCE}[kind]
+    return max((10 + x['mf']) if x['st'] == MOVE and x['mv'] == mv and 6 <= x['mf'] <= 40 else -1 for x in f)
 
 picked, used_stage = [], set()
-for kind in ('super', 'special', 'hit'):
+for kind in ('super', 'special', 'defence'):
     best = sorted((m for m in meta if m['stage'] not in used_stage), key=lambda m: score(m, kind), reverse=True)
     if best and score(best[0], kind) > 0:
         picked.append((kind, best[0])); used_stage.add(best[0]['stage'])
@@ -57,8 +56,9 @@ for i, (k, n) in enumerate(order):
 
 # cover: the super shot (or first pick), centre crop 680x540 -> 630x500, dark band at the top, the game's own title lettering
 base = Image.open(f"{cand}/{picked[0][1]['name'] if picked else 'title.png'}").convert('RGB')
-cw = CFG['COVER_CROP_W']; x0 = (960 - cw) // 2
-cov = base.crop((x0, 0, x0 + cw, 540)).resize(CFG['COVER'], Image.LANCZOS)
+# crop below the HUD bars and above the hint strip (y 64..514), aspect 630:500, centred (the camera centres the fighters)
+ch = 450; cw = ch * 630 // 500; x0 = (960 - cw) // 2
+cov = base.crop((x0, 64, x0 + cw, 64 + ch)).resize(CFG['COVER'], Image.LANCZOS)
 shade = Image.new('L', CFG['COVER'], 0); d = ImageDraw.Draw(shade)
 for y in range(170): d.line([(0, y), (630, y)], fill=int(190 * (1 - y / 170) ** 1.4))
 cov = Image.composite(Image.new('RGB', CFG['COVER'], CFG['INK']), cov, shade)

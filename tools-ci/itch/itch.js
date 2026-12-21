@@ -76,7 +76,9 @@ async function test() {
   check(st.hp[0] !== hp0[0] || st.hp[1] !== hp0[1] || st.round > 0, tag + `fight runs: hp ${hp0} -> ${st.hp}, round ${st.round}, scene ${st.scene}`);
   check(st.scene !== 'error' && st.errs.length === 0, tag + `no errors (scene ${st.scene}, ${st.errs.length} errors${st.errs.length ? ': ' + st.errs.slice(0, 3).join(' | ') : ''})`);
   check(spread > 12, tag + `canvas not blank (luminance spread ${spread.toFixed(1)})`);
-  check(!BLOCK || BLOCK !== 'first-stage' || blocked === pid + '_far.webp', tag + `the blocked file was the player's stage layer (${blocked || 'none'})`);
+  // arcade fights are on the rival's stage (startFight(pick, o, o)): the blocked file must be the fight's own far layer
+  const stg = await fr.evaluate(() => STG.id);
+  if (BLOCK === 'first-stage') check(blocked === stg + '_far.webp' && !st.far, tag + `blocked file ${blocked} is this fight's stage layer (${stg}), drawn without it`);
   const expected = BLOCK ? bad.filter(b => !b.includes(blocked || BLOCK)) : bad;
   check(expected.length === 0, tag + `no failed requests (${expected.length}${expected.length ? ': ' + expected.slice(0, 3).join(' | ') : ''})`);
   console.log(`INFO ${tag}VS card capped ${cap}, stage far px ${st.far}, near px ${st.near}`);
@@ -121,7 +123,7 @@ async function shots() {
     await startCpuFight(pg, a);
     const tEnd = Date.now() + 45000; let n = 0;
     while (Date.now() < tEnd && await pg.evaluate(() => scene === 'fight' || scene === 'end')) {
-      const s = await pg.evaluate(() => ({ scene, banner: bannerT > 0, f: g.f.map(x => ({ st: x.st, mv: x.mv, mf: x.mf, hp: x.hp, x: x.x })) }));
+      const s = await pg.evaluate(() => ({ scene, banner: bannerT > 0, wins: ShapeArcade.match.wins.slice(), f: g.f.map(x => ({ st: x.st, mv: x.mv, mf: x.mf, hp: x.hp, x: x.x })) }));
       const name = `${a}_${String(n++).padStart(3, '0')}.png`; await snap(OUT + '/shots/cand/' + name);
       meta.push({ name, stage: a, ...s }); await wait(200);
       if (s.scene === 'end') break;
@@ -153,7 +155,8 @@ async function short() {
     };
   });
   const chunks = [];
-  await pg.exposeFunction('__chunk', b64 => { chunks.push(Buffer.from(b64, 'base64')); });
+  // chunks are numbered in the page: FileReader and the bridge finish out of order, the EBML header must stay first
+  await pg.exposeFunction('__chunk', (k, b64) => { chunks[k] = Buffer.from(b64, 'base64'); });
   await pg.goto(`http://localhost:${gs.address().port}/html/1/index.html`);
   await until(pg, () => typeof ShapeArcade === 'object', null, 20000);
   await pg.mouse.click(5, 5);
@@ -164,7 +167,7 @@ async function short() {
     const c = document.getElementById('c'), vs = c.captureStream(60), au = window.__tapCtx.__tap.stream;
     const ms = new MediaStream([...vs.getVideoTracks(), ...au.getAudioTracks()]);
     const rec = window.__rec = new MediaRecorder(ms, { mimeType: 'video/webm;codecs=vp9,opus', videoBitsPerSecond: 16e6, audioBitsPerSecond: 192000 });
-    rec.ondataavailable = e => { const fr = new FileReader(); fr.onload = () => window.__chunk(fr.result.split(',')[1]); fr.readAsDataURL(e.data); };
+    let k = 0; window.__sent = 0; rec.ondataavailable = e => { const n = k++, fr = new FileReader(); fr.onload = () => window.__chunk(n, fr.result.split(',')[1]).then(() => window.__sent++); fr.readAsDataURL(e.data); };
     rec.start(1000); window.__rec0 = performance.now();
     // harness: restart the opening so the capture holds it from the V ident on (OPN.t = 0 at the 'opening' mark)
     OPN.begin();
@@ -186,7 +189,8 @@ async function short() {
   }
   await pg.evaluate(() => new Promise(r => { window.__rec.onstop = () => setTimeout(r, 1500); window.__rec.stop(); }));
   await wait(1500);
-  fs.writeFileSync(OUT + '/short/raw.webm', Buffer.concat(chunks));
+  check(chunks.every(Boolean) && chunks.length === await pg.evaluate(() => window.__sent), `short: all ${chunks.length} chunks in order`);
+  fs.writeFileSync(OUT + '/short/raw.webm', Buffer.concat(chunks.filter(Boolean)));
   fs.writeFileSync(OUT + '/short/marks.json', JSON.stringify(marks));
   const errs = await pg.evaluate(() => window.__errs);
   check(errs.length === 0, `short: no errors (${errs.length})`);
