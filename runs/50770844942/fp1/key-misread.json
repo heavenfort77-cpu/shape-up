@@ -1,0 +1,738 @@
+{
+ "profile": "key-misread",
+ "steps": [
+  {
+   "id": "opening",
+   "expect": "prompt \"Press Enter or tap\" opens the controls card",
+   "ok": true,
+   "state": {
+    "scene": "controls",
+    "paused": false,
+    "cardOpen": true,
+    "mode": "cpu",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 0,
+    "dx": 0,
+    "face": 1,
+    "hp": [
+     0,
+     0
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "card-page",
+   "expect": "Enter/tap turns to MORE MOVES (card still open)",
+   "ok": true,
+   "state": {
+    "scene": "controls",
+    "paused": false,
+    "cardOpen": true,
+    "mode": "cpu",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 0,
+    "face": 1,
+    "hp": [
+     0,
+     0
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "card-close",
+   "expect": "second Enter/tap closes the card and shows the menu",
+   "ok": true,
+   "state": {
+    "scene": "menu",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "cpu",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 0,
+    "face": 1,
+    "hp": [
+     0,
+     0
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "training-start",
+   "expect": "training fight starts",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 384,
+    "face": 1,
+    "hp": [
+     100,
+     100
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "lesson-combo",
+   "expect": "literal: \"Combo: press J, then K as the poke hits\" ticks within 3 tries",
+   "ok": false,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 384,
+    "face": 1,
+    "hp": [
+     100,
+     100
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   },
+   "tries": 3,
+   "dx": 384,
+   "face": 1
+  },
+  {
+   "id": "lesson-combo-fallback",
+   "expect": "lesson ticks when done the expert way (walk close, faster taps, face right)",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 117,
+    "face": 1,
+    "hp": [
+     100,
+     96
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "lesson-crouch",
+   "expect": "literal: \"Crouch: hold S (add away for a low guard)\" ticks within 3 tries",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 1,
+    "lesText": "Crouch: hold S (add away for a low guard)",
+    "page": 1,
+    "dx": 167,
+    "face": 1,
+    "hp": [
+     100,
+     90
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   },
+   "tries": 1,
+   "dx": 167,
+   "face": 1
+  },
+  {
+   "id": "lesson-dash",
+   "expect": "literal: \"Dash: tap D twice quickly\" ticks within 3 tries",
+   "ok": false,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 2,
+    "lesText": "Dash: tap D twice quickly",
+    "page": 1,
+    "dx": 80,
+    "face": 1,
+    "hp": [
+     100,
+     90
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   },
+   "tries": 3,
+   "dx": 80,
+   "face": 1
+  },
+  {
+   "id": "lesson-dash-fallback",
+   "expect": "lesson ticks when done the expert way (walk close, faster taps, face right)",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 2,
+    "lesText": "Dash: tap D twice quickly",
+    "page": 1,
+    "dx": 50,
+    "face": 1,
+    "hp": [
+     100,
+     90
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "lesson-air",
+   "expect": "literal: \"Air attack: jump with W, then J in the air\" ticks within 3 tries",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 3,
+    "lesText": "Air attack: jump with W, then J in the air",
+    "page": 1,
+    "dx": 50,
+    "face": 1,
+    "hp": [
+     100,
+     90
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   },
+   "tries": 1,
+   "dx": 50,
+   "face": 1
+  },
+  {
+   "id": "lesson-throw",
+   "expect": "literal: \"Throw: walk up close, press U\" ticks within 3 tries",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 4,
+    "lesText": "Throw: walk up close, press U",
+    "page": 1,
+    "dx": 73,
+    "face": 1,
+    "hp": [
+     100,
+     83
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   },
+   "tries": 1,
+   "dx": 73,
+   "face": 1
+  },
+  {
+   "id": "misread-crossed",
+   "expect": "player is now on the right of the dummy",
+   "ok": false,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 5,
+    "lesText": "Strong special: S, then S + D, then D + K",
+    "page": 1,
+    "dx": 50,
+    "face": 1,
+    "hp": [
+     100,
+     71
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "lesson-motion",
+   "expect": "literal: \"Strong special: S, then S + D, then D + K\" ticks within 3 tries",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 5,
+    "lesText": "Strong special: S, then S + D, then D + K",
+    "page": 1,
+    "dx": 50,
+    "face": 1,
+    "hp": [
+     100,
+     71
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   },
+   "tries": 1,
+   "dx": 50,
+   "face": 1
+  },
+  {
+   "id": "training-pause-P",
+   "expect": "P pauses Training (card: \"Pause: P or Esc. See this card again: pause, then C\")",
+   "ok": false,
+   "state": {
+    "scene": "menu",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "training",
+    "endState": "",
+    "les": 6,
+    "lesText": "All moves learned! Keep practising, or press Esc for the menu",
+    "page": 1,
+    "dx": 50,
+    "face": 1,
+    "hp": [
+     100,
+     59.5
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "ladder-screen",
+   "expect": "picking a painter in Arcade shows the ladder card",
+   "ok": true,
+   "state": {
+    "scene": "ladder",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "arcade",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 50,
+    "face": 1,
+    "hp": [
+     100,
+     59.5
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "ladder-fight",
+   "expect": "Enter/tap on the ladder starts fight 1",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "arcade",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 384,
+    "face": 1,
+    "hp": [
+     100,
+     100
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "arcade-result",
+   "expect": "arcade fight 1 ends (win -> ladder card 2, loss -> retry screen)",
+   "ok": true,
+   "state": {
+    "scene": "end",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "arcade",
+    "endState": "retry",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 50,
+    "face": 1,
+    "hp": [
+     0,
+     8
+    ],
+    "wins": [
+     1,
+     2
+    ],
+    "diff": ""
+   },
+   "result": {
+    "scene": "end",
+    "endState": "retry",
+    "wins": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "arcade-esc-menu",
+   "expect": "Esc on the loss screen goes to the menu",
+   "ok": true,
+   "state": {
+    "scene": "menu",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "arcade",
+    "endState": "retry",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 50,
+    "face": 1,
+    "hp": [
+     0,
+     8
+    ],
+    "wins": [
+     1,
+     2
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "cpu-start",
+   "expect": "versus CPU fight starts with the second painter",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "cpu",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 384,
+    "face": 1,
+    "hp": [
+     100,
+     100
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "cpu-pause",
+   "expect": "P pauses",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": true,
+    "cardOpen": false,
+    "mode": "cpu",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 105,
+    "face": 1,
+    "hp": [
+     50,
+     84
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "cpu-card",
+   "expect": "C on pause shows the controls card",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": true,
+    "cardOpen": true,
+    "mode": "cpu",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 0,
+    "dx": 105,
+    "face": 1,
+    "hp": [
+     50,
+     84
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "cpu-card-close",
+   "expect": "Enter, Enter closes the card back to the paused fight",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": true,
+    "cardOpen": false,
+    "mode": "cpu",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 105,
+    "face": 1,
+    "hp": [
+     50,
+     84
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "cpu-resume",
+   "expect": "P resumes",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "cpu",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 110,
+    "face": 1,
+    "hp": [
+     50,
+     84
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "cpu-end",
+   "expect": "versus CPU match ends",
+   "ok": true,
+   "state": {
+    "scene": "end",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "cpu",
+    "endState": "done",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 64,
+    "face": 1,
+    "hp": [
+     0,
+     52
+    ],
+    "wins": [
+     0,
+     2
+    ],
+    "diff": ""
+   },
+   "wins": [
+    0,
+    2
+   ]
+  },
+  {
+   "id": "cpu-again",
+   "expect": "\"Enter or tap: choose again\" goes to the painter select (rematch path)",
+   "ok": true,
+   "state": {
+    "scene": "select",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "cpu",
+    "endState": "done",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 64,
+    "face": 1,
+    "hp": [
+     0,
+     52
+    ],
+    "wins": [
+     0,
+     2
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "cpu-rematch",
+   "expect": "picking the same painter again starts a rematch with the same mode",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": false,
+    "cardOpen": false,
+    "mode": "cpu",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 384,
+    "face": 1,
+    "hp": [
+     100,
+     100
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  },
+  {
+   "id": "cpu-esc",
+   "expect": "Esc in a CPU fight pauses (no menu exit is offered on the pause screen)",
+   "ok": true,
+   "state": {
+    "scene": "fight",
+    "paused": true,
+    "cardOpen": false,
+    "mode": "cpu",
+    "endState": "",
+    "les": 0,
+    "lesText": "Combo: press J, then K as the poke hits",
+    "page": 1,
+    "dx": 384,
+    "face": 1,
+    "hp": [
+     100,
+     100
+    ],
+    "wins": [
+     0,
+     0
+    ],
+    "diff": ""
+   }
+  }
+ ],
+ "errors": []
+}
