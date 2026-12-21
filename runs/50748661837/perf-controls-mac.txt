@@ -1,0 +1,5 @@
+1 blank page         p50 33.3 p95 66.7 worst 83 ms (275 frames)
+2 canvas 200 rects   p50 33.3 p95 66.7 worst 117 ms (286 frames)
+3 game menu          p50 33.4 p95 66.7 worst 333 ms (365 frames)
+4 fight, art off     p50 66.7 p95 116.7 worst 133 ms (504 frames)
+5 fight, art on      ERROR page.goto: Timeout 30000ms exceeded.
