@@ -26,7 +26,9 @@ function Run-ShapePerf([string]$Sha) {
   Write-Host '[4/4] measuring: Edge windows open and close by themselves for about 3 minutes. Do not close them.'
   $env:CHANNEL = 'msedge'; $env:HEADED = '1'; $env:SETTLE_MS = '6000'; $env:TIME_MS = '20000'
   Push-Location $game
-  node tools\perf-controls.js 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath (Join-Path $root 'perf.txt')
+  # through cmd: Windows PowerShell 5.1 turns a native program's stderr lines into errors, which 'Stop' would end the run on
+  $ErrorActionPreference = 'Continue'
+  cmd /c "node tools\perf-controls.js 2>&1" | Tee-Object -FilePath (Join-Path $root 'perf.txt')
   Pop-Location
   Write-Host "Saved to $root\perf.txt. Paste the lines above into the chat."
 }
