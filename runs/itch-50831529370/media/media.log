@@ -1,0 +1,16 @@
+INFO font /usr/share/fonts/truetype/msttcorefonts/Arial_Black.ttf
+PASS fight shots found: [('super', 'howl_114.png'), ('special', 'mosaic_130.png'), ('defence', 'swirl_132.png')]
+PASS screenshot 1 title from title.png (960, 540)
+PASS screenshot 2 select from select.png (960, 540)
+PASS screenshot 3 super from howl_114.png (960, 540)
+PASS screenshot 4 special from mosaic_130.png (960, 540)
+PASS screenshot 5 defence from swirl_132.png (960, 540)
+PASS cover 630x500
+PASS Short length 49.0 s (< 60)
+FAIL ffmpeg Short encode: [matroska,webm @ 0x56228151db40] EBML header parsing failed
+[in#0 @ 0x56228156d7c0] Error opening input: Invalid data found when processing input
+Error opening input file res/short/raw.webm.
+Error opening input files: Invalid data found when processing input
+
+INFO source capture frames , capture length 149.2 s
+RESULT FAIL 1
