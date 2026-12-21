@@ -20,6 +20,7 @@ jobs:
           mkdir -p ../out
           export REAL_GPU=1
           node tools/gpu-info.js 2>&1 | tee ../out/gpu-info.txt
+          node tools/perf-controls.js 2>&1 | tee ../out/perf-controls-mac.txt
           node tools/stage-perf.js 2>&1 | tee ../out/stage-perf-mac.txt
       - name: commit results to ci-out
         if: always()
