@@ -1,0 +1,11 @@
+PASS menu Enter -> arcade select
+PASS arcade -> ladder of the other 6
+PASS ladder: 6 different rivals, retry keeps the rival, champion screen (rivals 4,3,2,5,6,0)
+PASS champion Enter -> menu
+PASS versus CPU starts a fight
+PASS menu: no shared-keyboard 2P (LOCAL_2P off)
+PASS online -> lobby panel
+PASS room code shown: CAECN
+FAIL exception: page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('#lobby button:text-is("Join a game")') | 
+PASS page errors 0
+FLOW CHECK: FAIL 1

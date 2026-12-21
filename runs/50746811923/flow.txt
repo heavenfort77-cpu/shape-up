@@ -1,0 +1,10 @@
+PASS menu Enter -> arcade select
+PASS arcade -> ladder of the other 6
+PASS ladder: 6 different rivals, retry keeps the rival, champion screen (rivals 4,2,6,3,5,0)
+PASS champion Enter -> menu
+PASS versus CPU starts a fight
+PASS menu: no shared-keyboard 2P (LOCAL_2P off)
+PASS online -> lobby panel
+FAIL exception: page.fill: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('#lobby textarea').first() |     - locator resolved to <textarea></textarea> |     - fill("ZjZJLi9swFIX/ivB67JFkybIueJGXIXSaBjKhTJmNYiuJOn4ISXm0Q/978cQltKsuhOCce+/59HiPzhGQhyhEEPX7vXbRQ+QjiM4FfnWvXV/EiGZcUikFEylO04yxXCKKliu0XDNEqEhwghMyVPsiHrZQYPTRrYqD608WptvV/GnxR9PX0Cobq6bpL3Frrrq+6a03dex1q7pgKkBfP28GvS2UtY2pVDB9hyjPMEHb+fpx/vy0edzMntfooncuVHGtgqqOqut0M/RVxUjI8oQS8rFGgEp1talV0EDTjHKCMc0RQafaIkpIKlNBOEEEJyTBCUecZThH4YdFx94HdNCddjcajDodLr17i6vBkVL+GyAlkZxgMY4nmRCCSp7yv7DGYw0R3u2bK3Kqrt2dwNnehZHjP+JNpePT3qkDLHGzumv2UsOTwbvNt/PLlH0/kNmX/JPbPpbrl929qrfDcA/Bmeqt0Tdjb7qDdtaZLoA/qpjyDE0wTBnMCLAUBAeRAssgFUBLKEsQGVACuATMYZGDXEApYJpBLmFeAp/CgkA5gUkOEoOcAF1ATocuzGA+gzS9BXsdThZUFazyfvwnpobxJX0VbDxcDnCMR61V17jV3quDjr35qYFmlDA2mNGv3w==") |   - attempting fill action |     - waiting for element to be visible, enabled and editable | 
+PASS page errors 0
+FLOW CHECK: FAIL 1
