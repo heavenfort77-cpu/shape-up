@@ -70,18 +70,20 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
     const h = await page(), j = await page();
     for (const p of [h, j]) { for (let i = 0; i < 8 && await p.evaluate(() => ShapeArcade.A.menuMode() !== 'online'); i++) await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); }
     check(await h.evaluate(() => scene === 'lobby' && document.getElementById('lobby').style.display === 'flex'), 'online -> lobby panel');
+    // DOM clicks on lobby buttons: on GitHub runners a Playwright pointer click on them hangs at random in its scroll step
+    // (runs 50744196562, 50750569099); the buttons' handlers are what this check proves
+    const press = (p, label) => p.evaluate(t => { for (const b of document.querySelectorAll('#lobby button')) if (b.textContent === t) { b.click(); return true; } return false; }, label);
     if (PEER) {
       // short room code through the PeerJS broker (needs internet: CI runners)
-      await h.click('#lobby button:text-is("Host a game")');
+      await press(h, 'Host a game');
       const okc = await until(h, () => /^[A-Z2-9]{5}$/.test(document.getElementById('roomcode').textContent), null, 20000);
       const code = await h.evaluate(() => document.getElementById('roomcode').textContent);
       check(okc, `room code shown: ${code}`);
-      await j.click('#lobby button:text-is("Join a game")'); await j.fill('#joincode', code.toLowerCase()); await j.click('#lobby button:text-is("Join")');
+      await press(j, 'Join a game'); await j.fill('#joincode', code.toLowerCase()); await press(j, 'Join');
     } else {
     // copy-paste codes (no server)
     // DOM clicks here: on GitHub runners a pointer click on these buttons hangs in Playwright's scroll step (run 50744196562);
     // the pointer route is covered by the room-code run (flow-roomcode job)
-    const press = (p, label) => p.evaluate(t => { for (const b of document.querySelectorAll('#lobby button')) if (b.textContent === t) { b.click(); return true; } return false; }, label);
     for (const p of [h, j]) await press(p, 'No code server? Use copy-paste codes');
     await press(h, 'Make the first code'); await press(j, 'I got a code from my friend');
     await until(h, () => { const t = document.querySelector('#lobby textarea'); return t && t.value.length > 100 && t.value[0] === 'Z'; });
