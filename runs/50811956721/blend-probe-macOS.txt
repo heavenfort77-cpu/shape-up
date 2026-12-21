@@ -1,0 +1,6 @@
+GPU renderer: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+first plain draw of a new canvas: 16.7 ms | FIRST 'color' draw: 50.0 ms | a later 'color' frame: 16.7 ms | first 'color' draw of another new canvas: 16.7 ms | other frames p50 33.3, worst 583.3 ms
+GPU renderer: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+first plain draw of a new canvas: 16.7 ms | FIRST 'color' draw: 33.4 ms | a later 'color' frame: 50.0 ms | first 'color' draw of another new canvas: 33.3 ms | other frames p50 33.3, worst 100.0 ms
+GPU renderer: ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)
+first plain draw of a new canvas: 50.0 ms | FIRST 'color' draw: 33.3 ms | a later 'color' frame: 49.9 ms | first 'color' draw of another new canvas: 16.6 ms | other frames p50 33.4, worst 150.0 ms
