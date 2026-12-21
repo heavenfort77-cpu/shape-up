@@ -1,0 +1,3 @@
+PASS webrtc 2 pages: frames 1200/1200 desyncs 0 checksums 32 compared 0 bad rollbacks 0/0 stalls 0/0 rtt 1.0 ms errors 0
+PASS code length offer 649 answer 573 chars (max 2000)
+NET RTC CHECK: PASS (2 of 2)
