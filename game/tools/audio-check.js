@@ -36,6 +36,8 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
   await pg.addScriptTag({ path: path.join(G, 'sim.js') }); await pg.addScriptTag({ path: path.join(G, 'bot.js') }); await pg.addScriptTag({ path: path.join(G, 'audio.js') });
   const r = await pg.evaluate(async () => {
     const AU = ShapeAudio, out = { sfx: {}, theme: null };
+    // A11: this fight checks the core sounds with the move sounds off; the SIM2 fights check move sounds on (as shipped since A11) and off
+    AU.CONFIG.MOVE_SETS = [];
     await AU.unlock();
     const sr = AU.ctx.sampleRate; out.sr = sr;
     const enc = d => Array.from(d);
@@ -122,11 +124,27 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
       return { c, made, other, nul };
     }, on);
     const c = m.c, want = on ? c.hit + c.acc + c.tell + c.dash + c.crouch + c.land + c.grab + c.brk + c.getup + c.ko : c.hit + c.tell3 + c.ko;
-    if (!on) { say(c.air > 0 && c.toss > 0, `moves off: ${c.air} air hits and ${c.toss} tosses happened`); say(m.made === want, `moves off (as shipped): ${m.made} sources for ${want} events, every hit sounds (air/toss fall back to the light hit)`); say(m.other === 0, `moves off: ${m.other} other nodes`); continue; }
+    if (!on) { say(c.air > 0 && c.toss > 0, `moves off: ${c.air} air hits and ${c.toss} tosses happened`); say(m.made === want, `moves off (fallback): ${m.made} sources for ${want} events, every hit sounds (air/toss fall back to the light hit)`); say(m.other === 0, `moves off: ${m.other} other nodes`); continue; }
     say(!m.nul.length, `moves: all 7 painters baked the 13 move sounds with MOVE_SETS on${m.nul.length ? ' missing ' + m.nul.join(',') : ''}`);
     say(c.dash > 0 && c.crouch > 0 && c.land > 0 && c.grab > 0 && c.toss > 0 && c.getup > 0 && c.air > 0 && c.ko > 0, `moves live: ${JSON.stringify(c)}`);
-    say(m.made === want, `moves live: ${m.made} sources for ${want} events`);
+    say(m.made === want, `moves on (as shipped since A11): ${m.made} sources for ${want} events`);
     say(m.other === 0, `moves live: ${m.other} other nodes built during the fight`);
+  }
+  // A14: hooks must never throw before unlock or while the bake is still running (A.buf[p] undefined crashed onHit on an air hit)
+  if (process.env.SIM2) {
+    const p3 = await b.newPage(); await p3.setContent('<html><body></body></html>');
+    await p3.addScriptTag({ path: path.join(process.env.SIM2, 'sim.js') }); await p3.addScriptTag({ path: path.join(G, 'audio.js') });
+    const e3 = await p3.evaluate(async () => {
+      const AU = ShapeAudio, S = ShapeSim, g = S.makeGame(), errs = []; let calls = 0;
+      AU.attach(g, S, () => 480);
+      const hitAll = () => { for (let p = 0; p < 7; p++) { S.resetRound(g, p, (p + 1) % 7); for (const k in S.MV) for (const bl of [false, true]) { try { calls++; g.onHit(g, g.f[0], g.f[1], S.MV[k], 1, bl, false, 0); AU.step(g); } catch (e) { errs.push(k + ': ' + e.message); } } } };
+      hitAll();
+      const bake = AU.unlock(); let ticks = 0;
+      while (!AU.ready && ticks < 20000) { hitAll(); ticks++; await new Promise(r => setTimeout(r, 0)); }
+      await bake; hitAll();
+      return { calls, ticks, errs: errs.slice(0, 3), n: errs.length };
+    });
+    say(e3.n === 0 && e3.ticks > 0, `hooks before unlock and during the bake: ${e3.calls} onHit calls over ${e3.ticks} bake ticks, ${e3.n} errors${e3.n ? ' ' + e3.errs.join(' | ') : ''}`);
   }
   say(!errs.length, `page errors: ${errs.length}${errs.length ? ' ' + errs[0] : ''}`);
   await b.close();

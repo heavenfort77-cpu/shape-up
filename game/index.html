@@ -120,9 +120,16 @@ const VIEW = {
   ],
   LESSON_HEAD: 'LESSON {n} of {total}',
   LESSON_DONE: 'Nice!',
-  LESSON_ALL: 'All moves learned! Keep practising, or press {pause} for the menu',
+  // FP1 m5/B2: short enough for the panel; touch has no Esc, so it names the ? button and the pause Menu zone
+  LESSON_ALL: 'All moves learned! Esc: menu',
+  LESSON_ALL_TOUCH: 'All moves learned! To leave: ?, then Menu',
   // seconds the 'Nice!' tick stays before the next lesson; panel colours
   LESSON_TICK: 0.9,
+  // P1 (FP1 B1/B2): pause overlay text per input; on touch two tap zones (canvas units x, y, w, h; 110 high = 47 css px in phone portrait)
+  PAUSE_KEYS: 'Paused (P)   C: controls',
+  PAUSE_TOUCH: 'Paused',
+  PAUSE_RESUME: 'Resume', PAUSE_MENU: 'Menu',
+  PAUSE_RESUME_BOX: [250, 290, 210, 110], PAUSE_MENU_BOX: [500, 290, 210, 110],
   LESSON_BG: 'rgba(11,10,13,0.8)', LESSON_EDGE: '#f3d98b', LESSON_TEXT: '#f4ecd8', LESSON_OK: '#8fe08a',
   // batch S3 (leo 2026-12-21 "go"): painted neutral arena per painter (off = the old flat floor strip); fight on the player's painter's stage
   STAGE_ART: true,
@@ -421,7 +428,7 @@ const TOUCH = matchMedia('(pointer: coarse)').matches;
 // N1: the break-throw tell shows the real defence key (from KEYMAP)
 const TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', ShapeControls.keyName(Object.keys(KEYMAP).find(c => KEYMAP[c] === 'defence')));
 const CTL = ShapeControls.createControls({ keymap: KEYMAP, touch: TOUCH, touchButtons: [...document.querySelectorAll('#touch button')].map(b => ({ k: b.dataset.k, label: b.textContent })),
-  onHelp: () => { if (scene === 'fight') paused = true; cardFromPause = scene === 'fight'; cardOpen = true; CTL.show(); } });
+  onHelp: () => { if (scene === 'fight') { paused = true; SA.pause(true); } cardFromPause = scene === 'fight'; cardOpen = true; CTL.show(); } });
 // opening done: show the controls card once, then the mode menu
 function openingDone() { scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(); }
 function cardClose() { if (CTL.input() !== 'close') return; cardOpen = false; if (!cardFromPause) scene = 'menu'; }
@@ -482,6 +489,12 @@ cv.addEventListener('pointerdown', e => {
   if (cardOpen) { cardClose(); return; }
   if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 960, y = (e.clientY - r.top) / r.height * 540;
+  // P1: the paused fight's tap zones (Resume, Menu); any other tap while paused does nothing
+  if (paused && (scene === 'fight' || scene === 'end')) {
+    if (inBox(VIEW.PAUSE_RESUME_BOX, x, y)) { paused = false; SA.pause(false); }
+    else if (inBox(VIEW.PAUSE_MENU_BOX, x, y)) { paused = false; SA.pause(false); ShapeArcade.toMenu(); }
+    return;
+  }
   if (ShapeArcade.tap(x, y)) return;
   if (scene === 'select') { const i = cardAt(x, y); if (i >= 0) { if (i === pick) startMatch(); else { pick = i; SA.play(0, SA.EV.UI_MOVE, 0); } } }
   else if (scene === 'end') scene = 'select';
@@ -503,7 +516,7 @@ const LES = { i: 0, tick: 0, head: [], text: [], all: '' };
   const fill = t => t.replace(/\{(\w+)\}/g, (m, k) => sub[k] || m);
   const L = VIEW.LESSON_LIST;
   for (let i = 0; i < L.length; i++) { LES.text.push(fill(L[i][1])); LES.head.push(VIEW.LESSON_HEAD.replace('{n}', i + 1).replace('{total}', L.length)); }
-  LES.all = fill(VIEW.LESSON_ALL);
+  LES.all = fill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
 }
 // is lesson i done this frame (player 1's own state)
 function lessonDone(i) {
@@ -601,9 +614,20 @@ function draw() {
   CTL.hintDraw(cx);
   lessonDraw();
   if (scene === 'end') ShapeArcade.endText();
-  if (paused) { cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.font = '28px system-ui'; cx.fillText('Paused (P)   C: controls', 330, 270); }
+  if (paused) drawPause();
 }
 
+// P1: pause overlay. Keyboard: the key line. Touch: Resume and Menu tap zones (the ? card closes onto this)
+function drawPause() {
+  cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.textAlign = 'center';
+  if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; return; }
+  cx.font = 'bold 40px system-ui'; cx.fillText(VIEW.PAUSE_TOUCH, 480, 240);
+  const R = VIEW.PAUSE_RESUME_BOX, M = VIEW.PAUSE_MENU_BOX;
+  cx.fillStyle = '#f3d98b'; cx.fillRect(R[0], R[1], R[2], R[3]); cx.strokeStyle = '#f3d98b'; cx.lineWidth = 3; cx.strokeRect(M[0], M[1], M[2], M[3]);
+  cx.font = 'bold 30px system-ui'; cx.fillStyle = '#0b0a0d'; cx.fillText(VIEW.PAUSE_RESUME, R[0] + R[2] / 2, R[1] + R[3] / 2 + 10);
+  cx.fillStyle = '#fff'; cx.fillText(VIEW.PAUSE_MENU, M[0] + M[2] / 2, M[1] + M[3] / 2 + 10); cx.textAlign = 'left';
+}
+function inBox(b, x, y) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; }
 function drawSelect() {
   cx.fillStyle = '#fff'; cx.font = 'bold 30px system-ui'; cx.fillText('SHAPE UP: choose your painter', 60, 70);
   for (let i = 0; i < P.length; i++) {

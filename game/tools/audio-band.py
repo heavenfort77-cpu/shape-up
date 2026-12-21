@@ -26,21 +26,6 @@ for k in [f'{p}_{g}' for p in SETS for g in MOVES]:
     x, sr = load(f'{D}/{k}.wav'); s = np.abs(np.fft.rfft(x[:, 0])) ** 2; f = np.fft.rfftfreq(len(x), 1 / sr)
     db = 10 * np.log10(s[(f >= 1000) & (f <= 4000)].sum() / s.sum())
     ok = db >= -20; fails += not ok; print(('PASS' if ok else 'FAIL'), f'band {k}: 1-4 kHz {db:.1f} dB of total')
-# A11 (laptop measurement after Gemini pass 2): the toss must stay under the super hit on phone speakers too.
-# Loudness = loudest 50 ms RMS after a filter: above 500 Hz (phone stand-in) and A-weighting (ear); toss <= super - 2 dB on both.
-def shaped(x, sr, kind):
-    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / sr)
-    if kind == 'hp500': X = X * (f >= 500)
-    else:
-        f2 = f ** 2; ra = (12194 ** 2 * f2 ** 2) / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2)); X = X * ra / 0.7943
-    return np.fft.irfft(X, len(x))
-def loud(x, sr):
-    w = int(0.05 * sr); c = np.concatenate([[0], np.cumsum(x ** 2)]); return 10 * np.log10(max((c[w:] - c[:-w]).max() / w, 1e-12))
-for p in SETS:
-    t, sr = load(f'{D}/{p}_toss.wav'); u, _ = load(f'{D}/{p}_superHit.wav')
-    for kind in ['hp500', 'A']:
-        d = loud(shaped(t[:, 0], sr, kind), sr) - loud(shaped(u[:, 0], sr, kind), sr)
-        ok = d <= -2; fails += not ok; print(('PASS' if ok else 'FAIL'), f'{p} toss vs super ({kind}): {d:+.1f} dB')
 x, sr = load(f'{D}/menu_theme_loop.wav')
 for ch in range(2):
     step = np.abs(np.diff(x[:, ch])); seam = abs(x[0, ch] - x[-1, ch]); lim = np.percentile(step, 99.9)

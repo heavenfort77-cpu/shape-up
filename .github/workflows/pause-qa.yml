@@ -1,0 +1,30 @@
+# Pause QA (FP1 B1, B2, M3) on a Linux runner; results committed to ci-out runs/<run id>/pause-qa/.
+name: pause-qa
+on:
+  push:
+    branches: [claude/project-thread-vri25l]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: run
+        working-directory: game
+        run: |
+          mkdir -p ../out
+          bash tools/pause-qa.sh 2>&1 | tee ../out/pause-qa.txt
+      - name: commit results to ci-out
+        if: always()
+        run: |
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          git fetch origin ci-out && git checkout -q -B ci-out origin/ci-out || git checkout -q --orphan ci-out
+          mkdir -p runs/${{ github.run_id }}/pause-qa && cp out/pause-qa.txt runs/${{ github.run_id }}/pause-qa/
+          git add runs/${{ github.run_id }} && git commit -qm "pause-qa run ${{ github.run_id }}" && for i in 1 2 3 4; do git push origin ci-out && break; git pull -q --rebase origin ci-out; done

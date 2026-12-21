@@ -5,7 +5,7 @@ const HOT = ['step', 'stepFighter', 'stepProj', 'applyHit', 'paint', 'cutProj', 
 const BAD = [[/\bnew\s+\w/, 'new object'], [/=\s*\[\s*\]|\(\s*\[|\[\s*\.\.\./, 'array literal'], [/[=(,]\s*\{\s*[\w'"]+\s*:/, 'object literal'], [/\.(map|filter|reduce|forEach|sort|slice|concat|splice)\(/, 'array chain'], [/querySelector|getElementById|getElementsBy/, 'name lookup'], [/\.push\(/, 'push']];
 // per-frame drawing functions in the view (batch 2 adds the blockout puppet)
 const VIEW_SRC = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-const VIEW_HOT = ['drawFighter', 'drawPuppet', 'posePuppet', 'poseMove', 'blend', 'poseCopy', 'limb', 'ease', 'walkLeg', 'camUpdate', 'drawSelect', 'drawSprite', 'easeM', 'blendM', 'spiral', 'band', 'fxBox', 'fxProj', 'fxDefence', 'drawFight', 'drawStage', 'stageTiles', 'stageBake', 'stageBuildStep', 'drawWin', 'winField', 'winLut', 'moveFrame', 'sceneAudio', 'warmStep', 'frameIndex', 'lessonStep', 'lessonDraw', 'lessonDone'];
+const VIEW_HOT = ['drawFighter', 'drawPuppet', 'posePuppet', 'poseMove', 'blend', 'poseCopy', 'limb', 'ease', 'walkLeg', 'camUpdate', 'drawSelect', 'drawSprite', 'easeM', 'blendM', 'spiral', 'band', 'fxBox', 'fxProj', 'fxDefence', 'drawFight', 'drawStage', 'stageTiles', 'stageBake', 'stageBuildStep', 'drawWin', 'winField', 'winLut', 'moveFrame', 'sceneAudio', 'warmStep', 'frameIndex', 'lessonStep', 'lessonDraw', 'lessonDone', 'drawPause', 'inBox'];
 // V1 2026-12-21: modes, rollback netcode and the arcade/online screens (per frame or per packet)
 const rd = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
 const MODES_HOT = ['matchStep', 'matchNewRound'];

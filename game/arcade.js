@@ -164,6 +164,13 @@ addEventListener('gamepadconnected', () => { A.pads = true; });
 function release() { for (const k in A.keys1) A.keys1[k] = false; for (const k in A.keys2) A.keys2[k] = false; }
 addEventListener('blur', release);
 document.addEventListener('visibilitychange', release);
+// leave any fight or screen for the menu (touch pause overlay, Esc in training): the match is dropped, a new one starts fresh
+function toMenu() {
+  const m = A.m; if (m) { m.done = true; m.banner = 0; m.ko = 0; }
+  A.cpu = null; A.endState = ''; acc = 0;
+  root.ShapeSim.CONFIG.ROUND_FRAMES = ROUND_F0;
+  back();
+}
 function back() { A.p1Ready = false; A.p2Ready = false; scene = 'menu'; netClose(); }
 // returns true when the key was used here (the page then ignores it)
 function key(e) {
@@ -213,7 +220,7 @@ function key(e) {
   if (scene === 'fight') {
     if (A.mode === 'local') { const a = AR_CONFIG.P1_KEYS[c], b = AR_CONFIG.P2_KEYS[c]; if (a) A.keys1[a] = true; if (b) A.keys2[b] = true; return !!(a || b) || c === 'KeyJ' || c === 'KeyK' || c === 'KeyL' || c === 'KeyI'; }
     // training: Esc or P goes straight back to the menu
-    if (A.mode === 'training' && (c === 'Escape' || c === 'KeyP')) { back(); return true; }
+    if (A.mode === 'training' && (c === 'Escape' || c === 'KeyP')) { toMenu(); return true; }
     // online cannot pause: the other player's game would wait
     if (A.mode === 'online' && (c === 'Escape' || c === 'KeyP')) return true;
   }
@@ -510,5 +517,5 @@ function roomProbe(done) {
 // read-only test hooks: menu rows and the highlighted row's mode
 A.menuRows = () => MENU.slice();
 A.menuMode = () => MENU[A.menu];
-root.ShapeArcade = { AR_CONFIG, TEXT, A, startMatch, steps, key, keyup, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
+root.ShapeArcade = { AR_CONFIG, TEXT, A, startMatch, toMenu, steps, key, keyup, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

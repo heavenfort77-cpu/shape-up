@@ -6,10 +6,8 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
-// a still line of text so a person does not close the empty-looking window (drawn once, no per-frame cost)
-const NOTE = '<p style="position:fixed;left:8px;top:8px;margin:0;font:16px system-ui;color:#888">Shape Up speed test running (about 3 min). Please do not close this window.</p>';
-const BLANK = '<!DOCTYPE html><html><body>' + NOTE + '</body></html>';
-const CANVAS = '<!DOCTYPE html><html><body style="margin:0">' + NOTE + '<canvas id=c width=960 height=540></canvas><script>const x=document.getElementById("c").getContext("2d");(function f(){requestAnimationFrame(f);x.fillStyle="#123";x.fillRect(0,0,960,540);x.fillStyle="#f80";for(let i=0;i<200;i++)x.fillRect((i*37)%900,(i*53)%500,30,30);})();</script></body></html>';
+const BLANK = '<!DOCTYPE html><html><body></body></html>';
+const CANVAS = '<!DOCTYPE html><html><body style="margin:0"><canvas id=c width=960 height=540></canvas><script>const x=document.getElementById("c").getContext("2d");(function f(){requestAnimationFrame(f);x.fillStyle="#123";x.fillRect(0,0,960,540);x.fillStyle="#f80";for(let i=0;i<200;i++)x.fillRect((i*37)%900,(i*53)%500,30,30);})();</script></body></html>';
 // REAL_GPU=1: macOS runner (Metal). On a Windows laptop: CHANNEL=msedge (or chrome) HEADED=1 uses the installed browser on the real GPU.
 const LAUNCH = process.env.CHANNEL ? { channel: process.env.CHANNEL, headless: !process.env.HEADED, args: ['--ignore-gpu-blocklist'] }
   : process.env.REAL_GPU ? { channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] } : {};
@@ -74,8 +72,6 @@ const T0 = Date.now();
       console.log(line);
     } catch (e) { bad++; console.log(`${name.padEnd(22)} FAIL ${e.message.split('\n')[0]}`); }
     clearTimeout(timer);
-    // the browser window was closed: the other rungs cannot run, say so once
-    if (!br.isConnected() || pg.isClosed()) { bad = rungs.length; console.log('browser window closed during the run: stopped (leave the Edge window open until it closes by itself)'); break; }
   }
   await br.close(); srv.close();
   console.log(bad ? `PERF CONTROLS: FAIL (${bad} of ${rungs.length} rungs did not measure)` : `PERF CONTROLS: ${rungs.length} of ${rungs.length} rungs measured`);

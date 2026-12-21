@@ -35,8 +35,7 @@ const AUD_CONFIG = {
   // 2026-12-21: Gemini APPROVE on all 7 sets (Nocturne pass 4, the other 6 pass 2; laptop shape-audio-a4 and a6 gemini-review.md)
   LIVE_SETS: ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'],
   // A9: painters whose new-move sounds (dash, air, throw, get-up, combo, motion) play; empty until Gemini says APPROVE (same rule)
-  // 2026-12-21: Gemini APPROVE on all 7 (pass 3, laptop shape-audio-a11 status.txt)
-  MOVE_SETS: ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'],
+  MOVE_SETS: [],
   // menu theme tempo (3/4 night waltz) in beats per minute
   THEME_BPM: 96,
   // menu theme level of each layer: music box, pad, upright bass pluck, waltz pluck, star sparkle, B-section swirl counter-line, brushed percussion
@@ -183,81 +182,59 @@ POINTELLE[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.55), thud(0, 200, 60, 0.
 // ---------- A9: new-move sounds per painter (New-Moves-N1), drafts until Gemini says APPROVE ----------
 // Each painter gives a root note, a signature tone (its timbre) and a sweep (how its brush moves); one template builds the 13 move sounds
 // so every painter's dash, throw and get-up sounds like that painter. Times in s; frames from sim.js CONFIG (DASH_F 14, THROW.hold 24, KNOCKDOWN 40).
-// A11: level of the toss's mid/high layers against its floor boom (keeps it under the super hit on phone speakers)
-const AUDIO_TOSS_MID = 0.6;
-// A11: latest end in seconds of any grab voice (the 0.4 s warning plus a short release)
-const AUDIO_GRAB_END = 0.46;
-// tossK (A11): per-painter toss level, set so the toss sits about 3 dB under that painter's super hit above 500 Hz and A-weighted (audio-band.py)
 const MOVE_STYLE = {
   // Nocturne: star bells, swirling vibrato sweeps, D
-  swirl: { root: 587, tossK: 1.25, tone: bell,
+  swirl: { root: 587, tone: bell,
     sweep: (f0, f1, d, g, t) => [['sine', f0, f1, d, g, t, 0.01, 14, 0.05], ['triangle', f0 / 2, f1 / 2, d, g * 0.4, t, 0.01, 14, 0.05], ['sine', f0 * 3, f1 * 3, d, g * 0.3, t, 0.01, 14, 0.04]] },
   // Quadra: square blocks, the sweep moves in exact steps (no glide)
-  grid: { root: 523, tossK: 2.0, tone: (f, t, g, d) => [['square', f, f, d * 0.9, g * 0.5, t, 0.002, 0, 0], ['sine', f * 4, f * 4, d * 0.5, g * 0.5, t, 0.001, 0, 0]],
+  grid: { root: 523, tone: (f, t, g, d) => [['square', f, f, d * 0.9, g * 0.5, t, 0.002, 0, 0], ['sine', f * 4, f * 4, d * 0.5, g * 0.5, t, 0.001, 0, 0]],
     sweep: (f0, f1, d, g, t) => { const o = []; for (let i = 0; i < 4; i++) { const f = f0 * Math.pow(f1 / f0, i / 3); o.push(['square', f, f, d / 4 * 0.9, g * 0.5, t + i * d / 4, 0.002, 0, 0], ['sine', f * 4, f * 4, d / 8, g * 0.4, t + i * d / 4, 0.001, 0, 0]); } return o; } },
   // Vektor: sharp triangle zaps, straight-line sweeps
-  constellation: { root: 880, tossK: 1.0, tone: (f, t, g, d) => [['triangle', f * 1.06, f, d, g, t, 0.001, 0, 0], ['sine', f * 2, f * 2, d * 0.5, g * 0.3, t, 0.001, 0, 0]],
+  constellation: { root: 880, tone: (f, t, g, d) => [['triangle', f * 1.06, f, d, g, t, 0.001, 0, 0], ['sine', f * 2, f * 2, d * 0.5, g * 0.3, t, 0.001, 0, 0]],
     sweep: (f0, f1, d, g, t) => [['triangle', f0, f1, d, g, t, 0.002, 0, 0], ['sine', f0 * 2, f1 * 2, d, g * 0.35, t, 0.002, 0, 0]] },
   // Gilda: gold partials, slow heavy sweeps with clinks riding on top
-  mosaic: { root: 392, tossK: 1.05, tone: gold,
+  mosaic: { root: 392, tone: gold,
     sweep: (f0, f1, d, g, t) => [['triangle', f0, f1, d, g, t, d * 0.4, 0, 0], ['sine', f0 * 4, f1 * 4, d, g * 0.25, t, d * 0.4, 0, 0]].concat(clinks(t + d * 0.5, 2, g * 0.35, d * 0.2)) },
   // Namiko: koto plucks, surging sweeps with a slow swell
-  wave: { root: 587, tossK: 0.9, tone: (f, t, g) => koto(f, t, g),
+  wave: { root: 587, tone: (f, t, g) => koto(f, t, g),
     sweep: (f0, f1, d, g, t) => [['sine', f0, f1, d, g, t, d * 0.3, 3, 0.03], ['sine', f0 * 2, f1 * 2, d, g * 0.4, t, d * 0.3, 3, 0.03], ['sine', f0 * 4, f1 * 4, d * 0.7, g * 0.2, t + d * 0.2, d * 0.2, 3, 0.03]] },
   // Wail: wavering bent tones, howling vibrato sweeps
-  howl: { root: 622, tossK: 1.08, tone: (f, t, g, d) => [['sine', f, f * 0.9, d, g, t, 0.005, 5, 0.05], ['sine', f * 1.5, f * 1.35, d, g * 0.4, t, 0.005, 5, 0.05]],
+  howl: { root: 622, tone: (f, t, g, d) => [['sine', f, f * 0.9, d, g, t, 0.005, 5, 0.05], ['sine', f * 1.5, f * 1.35, d, g * 0.4, t, 0.005, 5, 0.05]],
     sweep: (f0, f1, d, g, t) => [['sawtooth', f0, f1, d, g * 0.25, t, 0.02, 5, 0.06], ['sine', f0, f1, d, g, t, 0.02, 5, 0.06], ['sine', f0 * 2, f1 * 2, d, g * 0.35, t, 0.02, 5, 0.06]] },
   // Pointelle: tones are three quick dots, sweeps are dot runs
-  dot: { root: 659, tossK: 1.04, tone: (f, t, g) => [['sine', f, f, 0.04, g, t, 0.001, 0, 0], ['sine', f * 1.5, f * 1.5, 0.04, g * 0.8, t + 0.03, 0.001, 0, 0], ['sine', f * 2, f * 2, 0.05, g * 0.7, t + 0.06, 0.001, 0, 0]],
+  dot: { root: 659, tone: (f, t, g) => [['sine', f, f, 0.04, g, t, 0.001, 0, 0], ['sine', f * 1.5, f * 1.5, 0.04, g * 0.8, t + 0.03, 0.001, 0, 0], ['sine', f * 2, f * 2, 0.05, g * 0.7, t + 0.06, 0.001, 0, 0]],
     sweep: (f0, f1, d, g, t) => { const n = Math.max(4, Math.round(d / 0.025)); return dotRun(t, n, d / n, d / n, f0, f1, g); } }
 };
 function addMoves(set, S) {
   const r = S.root, tn = S.tone, sw = S.sweep;
-  // A10 = v2 after Gemini pass 1 (all 7 APPROVE WITH CHANGES, laptop shape-audio-a9) and the laptop measurements:
-  // grab warning held through 0.4 s, toss >= 2 dB under the super and painter-led, land/toss carry more of the painter, accents later and softer,
-  // dash / throw reach / air start / get-up each get their own gesture
-  // dash (14 frames = 0.23 s): soft rising swish only (no end tone), quieter than the light hit
-  set[EV.DASH] = { peak: 0.17, v: sw(r * 0.75, r * 1.5, 0.18, 0.25, 0).concat(sw(r * 2, r * 3, 0.14, 0.05, 0.02)) };
+  // dash (14 frames = 0.23 s): rising brush whoosh with a bright top, a small tone as the step lands
+  set[EV.DASH] = { peak: 0.3, v: sw(r * 0.75, r * 2, 0.2, 0.25, 0).concat(sw(r * 2, r * 4, 0.16, 0.08, 0.02), tn(r * 2, 0.19, 0.12, 0.15)) };
   // back-dash: the same brush pulled back (falling), darker and softer
-  set[EV.BACKDASH] = { peak: 0.16, v: sw(r * 1.5, r * 0.6, 0.18, 0.25, 0).concat(sw(r * 3, r * 1.5, 0.14, 0.05, 0.02)) };
-  // crouch: quiet cloth tuck with a tiny 1.5 kHz tick so it reads on phones, tiny tone on top
-  set[EV.CROUCH] = { peak: 0.13, v: [['sine', 320, 220, 0.05, 0.3, 0, 0.003, 0, 0], ['sine', 1600, 1500, 0.015, 0.1, 0, 0.001, 0, 0]].concat(tn(r * 2, 0, 0.1, 0.06)) };
-  // air attack start: an upward leap, the swish climbs and the tone lands at the top (2-3 dB under v1)
-  set[EV.AIR_START] = { peak: 0.27, v: sw(r, r * 3, 0.1, 0.22, 0).concat(tn(r * 3, 0.08, 0.14, 0.18)) };
-  // air attack contact: an overhead strike, crack + falling body + the painter's tone dropping in pitch
-  set[EV.AIR_HIT] = { peak: 0.6, sat: 1, v: [crack(0, 0.5), thud(0, 260, 90, 0.08, 0.28), ['sine', r * 4, r * 2.5, 0.05, 0.3, 0, 0.001, 0, 0]].concat(tn(r * 2, 0.01, 0.2, 0.25), sw(r * 3, r * 1.5, 0.12, 0.1, 0.02)) };
-  // landing after an air attack: small thump, the painter's own brush settling (sweep + tone carry the identity), 1.5 kHz tick
-  set[EV.LAND] = { peak: 0.26, sat: 1, v: [thud(0, 180, 90, 0.05, 0.16), ['sine', 1500, 1200, 0.025, 0.12, 0, 0.001, 0, 0]].concat(sw(r * 2, r, 0.08, 0.2, 0), tn(r * 1.5, 0.01, 0.16, 0.12)) };
-  // throw reach: an inward pull (falling sweep) ending in a small grasp tick, unlike the rising dash
-  set[EV.THROW_START] = { peak: 0.22, v: sw(r * 2.5, r * 1.2, 0.07, 0.22, 0).concat([['triangle', 900, 860, 0.02, 0.18, 0.07, 0.001, 0, 0]]) };
-  // grab: firm low clasp, then the painter's tone pulsing upward and louder for 0.4 s (the warning before the toss and the break window),
-  // under a slow swell; the level holds to the toss (v1 faded to -80 dB by 0.4 s in 5 sets)
-  set[EV.GRAB] = { peak: 0.5, v: [crack(0, 0.25), thud(0, 320, 200, 0.06, 0.4), ['sine', r * 0.5, r, 0.42, 0.12, 0, 0.36, 6, 0.02], ['sine', r * 2, r * 3, 0.42, 0.04, 0, 0.36, 6, 0.01]]
-    .concat(tn(r, 0.08, 0.07, 0.1), tn(r * 1.19, 0.16, 0.09, 0.1), tn(r * 1.33, 0.24, 0.11, 0.1), tn(r * 1.5, 0.32, 0.13, 0.12), tn(r * 1.78, 0.38, 0.13, 0.1)) };
-  // A11: the grab ends with its warning (0.46 s): no voice rings on under the toss or the break (wave's koto rang 0.4 s longer)
-  for (const w of set[EV.GRAB].v) if (w[5] + w[3] > AUDIO_GRAB_END) w[3] = Math.max(0.02, AUDIO_GRAB_END - w[5]);
-  // throw break / tech: two woody knocks pushed apart, tones falling away from each other (no chime)
-  set[EV.BREAK] = { peak: 0.42, v: [crack(0, 0.15), ['triangle', 520, 500, 0.04, 0.35, 0, 0.002, 0, 0], ['triangle', 700, 680, 0.04, 0.3, 0.07, 0.002, 0, 0], ['sine', 1400, 1350, 0.02, 0.12, 0, 0.001, 0, 0], ['sine', 1800, 1750, 0.02, 0.1, 0.07, 0.001, 0, 0]].concat(tn(r * 1.5, 0, 0.1, 0.1), tn(r, 0.07, 0.1, 0.12)) };
-  // toss = knockdown slam: crack, a shorter floor boom, the painter's falling sweep and tone lead (>= 2 dB under the super hit)
-  // A11: toss mids lowered (phone check: it was 5-8 dB louder than the super above 500 Hz); TOSS_MID scales the crack, glint, sweep and tones
-  const m = AUDIO_TOSS_MID;
-  set[EV.TOSS] = { peak: 0.24 * (S.tossK || 1), sat: 1, v: [crack(0, 0.5 * m), ['sine', 2400, 1300, 0.04, 0.2 * m, 0, 0.001, 0, 0], thud(0, 150, 50, 0.22, 0.28), thud(0, 280, 110, 0.1, 0.14)].concat(sw(r * 3, r * 0.75, 0.28, 0.32 * m, 0), tn(r * 2, 0.02, 0.28 * m, 0.3), tn(r, 0.05, 0.26 * m, 0.45)) };
-  // get-up: two quick steps up (root, then a fifth), no sweep, quiet
-  set[EV.GETUP] = { peak: 0.22, v: tn(r, 0, 0.16, 0.12).concat(tn(r * 1.5, 0.09, 0.18, 0.18), [['triangle', 300, 360, 0.05, 0.15, 0, 0.003, 0, 0]]) };
-  // combo landed (layered on the special hit): starts 40 ms after the hit so it doesn't mask it, softer, root-third-fifth an octave up
-  set[EV.COMBO] = { peak: 0.32, v: tn(r * 2, 0.04, 0.16, 0.14).concat(tn(r * 2.52, 0.08, 0.16, 0.14), tn(r * 3, 0.12, 0.18, 0.25)) };
-  // motion special/super landed (layered on the hit): warmer shimmer one octave lower than v1, 45 ms late, soft attack
-  set[EV.MOTION] = { peak: 0.25, v: tn(r * 2, 0.045, 0.16, 0.35).concat([['sine', r * 2, r * 3, 0.25, 0.08, 0.05, 0.04, 6, 0.01], ['sine', r * 3, r * 4, 0.2, 0.04, 0.06, 0.04, 6, 0.01]]) };
+  set[EV.BACKDASH] = { peak: 0.26, v: sw(r * 1.5, r * 0.6, 0.2, 0.25, 0).concat(sw(r * 3, r * 1.5, 0.16, 0.07, 0.02)) };
+  // crouch: quiet cloth tuck (frequent, so short and low in the mix), tiny tone on top
+  set[EV.CROUCH] = { peak: 0.14, v: [['sine', 320, 220, 0.05, 0.3, 0, 0.003, 0, 0]].concat(tn(r * 2, 0, 0.12, 0.06)) };
+  // air attack start (6 frames before it can hit): quick rising swish into the painter's tone
+  set[EV.AIR_START] = { peak: 0.35, v: sw(r, r * 3, 0.1, 0.22, 0).concat(tn(r * 2, 0.08, 0.16, 0.2)) };
+  // air attack contact: an overhead strike, crack + falling body + the painter's tone a step above the light hit
+  set[EV.AIR_HIT] = { peak: 0.6, sat: 1, v: [crack(0, 0.55), thud(0, 260, 90, 0.08, 0.3), ['sine', r * 4, r * 2.5, 0.05, 0.3, 0, 0.001, 0, 0]].concat(tn(r * 2, 0.01, 0.2, 0.25)) };
+  // landing after an air attack: soft-footed thump with the tone low
+  set[EV.LAND] = { peak: 0.3, sat: 1, v: [thud(0, 180, 90, 0.06, 0.25), crack(0, 0.15), ['sine', 1500, 1200, 0.03, 0.12, 0, 0.001, 0, 0]].concat(tn(r, 0.005, 0.08, 0.08)) };
+  // throw reach (whiffs often): short grasping swish
+  set[EV.THROW_START] = { peak: 0.24, v: sw(r, r * 2, 0.08, 0.22, 0).concat(sw(r * 3, r * 5, 0.06, 0.06, 0)) };
+  // grab: firm clasp, then a 0.4 s rising tension tone = the audible tell for the toss and the break window
+  set[EV.GRAB] = { peak: 0.5, v: [crack(0, 0.4), ['triangle', 380, 300, 0.05, 0.35, 0, 0.001, 0, 0]].concat(tn(r * 1.5, 0, 0.15, 0.15), sw(r * 0.5, r, 0.38, 0.1, 0.02), sw(r * 2, r * 4, 0.38, 0.04, 0.02)) };
+  // throw break / tech: two bright clacks pushed apart
+  set[EV.BREAK] = { peak: 0.45, v: [crack(0, 0.4), crack(0.06, 0.35), ['triangle', 520, 500, 0.04, 0.3, 0, 0.001, 0, 0]].concat(tn(r * 2, 0, 0.18, 0.12), tn(r * 3, 0.06, 0.14, 0.12)) };
+  // toss = knockdown slam: crack, heavy saturated floor boom, a falling sweep, the low tone rings out
+  set[EV.TOSS] = { peak: 0.8, sat: 1, v: [crack(0, 0.7), ['sine', 3000, 1300, 0.04, 0.3, 0, 0.001, 0, 0], thud(0, 140, 40, 0.35, 0.6), thud(0, 280, 100, 0.12, 0.3)].concat(sw(r * 3, r * 0.6, 0.3, 0.12, 0), tn(r, 0.03, 0.22, 0.6)) };
+  // get-up (after 40 frames down): quick rising brush and a tone, "back in"
+  set[EV.GETUP] = { peak: 0.3, v: sw(r * 0.75, r * 1.5, 0.14, 0.2, 0).concat(tn(r * 1.5, 0.12, 0.14, 0.18)) };
+  // combo landed (layered on the special hit): fast three-tone rise, root-third-fifth an octave up
+  set[EV.COMBO] = { peak: 0.45, v: [crack(0, 0.25)].concat(tn(r * 2, 0.02, 0.18, 0.18), tn(r * 2.52, 0.06, 0.18, 0.18), tn(r * 3, 0.1, 0.2, 0.3)) };
+  // motion special/super landed (+15% damage, layered on the hit): bright shimmer two octaves up
+  set[EV.MOTION] = { peak: 0.35, v: tn(r * 4, 0.02, 0.18, 0.35).concat(sw(r * 4, r * 6, 0.15, 0.06, 0.02)) };
 }
 for (let i = 0; i < 7; i++) { const id = ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'][i]; addMoves([NOCTURNE, QUADRA, VEKTOR, GILDA, NAMIKO, WAIL, POINTELLE][i], MOVE_STYLE[id]); }
-// A11 Gilda (Gemini pass 2, APPROVE WITH CHANGES): ceramic/gold double-clink break, gong-like grab pulses, tile clinks on land and toss,
-// combo softer above 3.5 kHz, motion centred on 1.3-1.8 kHz
-GILDA[EV.BREAK] = { peak: 0.42, v: [crack(0, 0.12), ['triangle', 520, 500, 0.035, 0.22, 0, 0.002, 0, 0]].concat(clinks(0, 2, 0.2, 0.012), clinks(0.07, 2, 0.17, 0.012), gold(588, 0, 0.1, 0.12), gold(392, 0.07, 0.1, 0.14)) };
-GILDA[EV.GRAB].v = [crack(0, 0.25), thud(0, 320, 200, 0.06, 0.4), ['sine', 196, 392, 0.42, 0.12, 0, 0.36, 4, 0.01]].concat(gold(196, 0.08, 0.1, 0.36), gold(233, 0.16, 0.12, 0.28), gold(261, 0.24, 0.13, 0.2), gold(294, 0.32, 0.15, 0.14), gold(349, 0.38, 0.15, 0.08), clinks(0.38, 2, 0.05, 0.02));
-GILDA[EV.LAND].v = GILDA[EV.LAND].v.concat(clinks(0.012, 2, 0.08, 0.018));
-GILDA[EV.TOSS].v = GILDA[EV.TOSS].v.concat(clinks(0.03, 6, 0.05, 0.022));
-GILDA[EV.COMBO] = { peak: 0.32, v: [0.04, 0.08, 0.12].map((t, i) => [['sine', 784 * [1, 1.26, 1.5][i], 784 * [1, 1.26, 1.5][i], 0.25, 0.18, t, 0.001, 0, 0], ['sine', 784 * [1, 1.26, 1.5][i] * 2.4, 784 * [1, 1.26, 1.5][i] * 2.4, 0.12, 0.06, t, 0.001, 0, 0]]).flat() };
-GILDA[EV.MOTION] = { peak: 0.25, v: [['sine', 1568, 1568, 0.35, 0.16, 0.045, 0.02, 0, 0], ['sine', 1318, 1318, 0.3, 0.1, 0.05, 0.02, 0, 0], ['sine', 1760, 1760, 0.25, 0.07, 0.06, 0.02, 0, 0], ['sine', 784, 784, 0.35, 0.08, 0.045, 0.02, 0, 0]] };
 // painter id -> recipe set. Nocturne only until leo approves this set; the other 6 painters follow.
 // A5: the other 6 sets are drafts until Gemini approves each; SETS_LIVE (CONFIG.LIVE_SETS) decides which ones the game plays
 const SETS = { swirl: NOCTURNE, grid: QUADRA, constellation: VEKTOR, mosaic: GILDA, wave: NAMIKO, howl: WAIL, dot: POINTELLE };
@@ -507,8 +484,9 @@ function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
   else if (mv === SIM.MV.SUPER) play(p, EV.SUPER_HIT, pan);
   else if (mv === SIM.MV.SPECIAL) play(p, EV.SPECIAL_HIT, pan);
   // air hit and toss fall back to the approved light hit while their own sounds are off (CONFIG.MOVE_SETS)
-  else if (MOVES2 && mv === SIM.MV.AIR && A.buf[p][EV.AIR_HIT]) play(p, EV.AIR_HIT, pan);
-  else if (MOVES2 && mv === SIM.MV.THROW && A.buf[p][EV.TOSS]) play(p, EV.TOSS, pan);
+  // A15: A.buf[p] is undefined before the bake reaches painter p (or with sound never unlocked): guard it like play() does
+  else if (MOVES2 && mv === SIM.MV.AIR && A.buf[p] && A.buf[p][EV.AIR_HIT]) play(p, EV.AIR_HIT, pan);
+  else if (MOVES2 && mv === SIM.MV.THROW && A.buf[p] && A.buf[p][EV.TOSS]) play(p, EV.TOSS, pan);
   else play(p, EV.LIGHT_HIT, pan);
   // A9: accents layered on a landed combo follow-up and on a motion special/super (+15% damage)
   if (MOVES2 && !blocked) {

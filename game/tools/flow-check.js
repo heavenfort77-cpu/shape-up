@@ -77,6 +77,23 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
     check(await until(a, () => scene === 'fight') && await a.evaluate(() => S.CONFIG.ROUND_FRAMES === 3600), 'after training, versus CPU has the normal round length (3600)');
     await a.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 0; });
     await until(a, () => scene === 'end'); await a.keyboard.press('Escape');
+    // toMenu() (touch pause overlay Menu): from a training, versus CPU and arcade fight -> menu, match dropped, round length normal, a new fight starts fresh
+    const viaToMenu = async (mode) => {
+      await row(a, mode); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
+      if (mode === 'arcade') { await until(a, () => scene === 'ladder'); await a.keyboard.press('Enter'); }
+      const inFight = await until(a, md => scene === 'fight' && ShapeArcade.A.mode === md, mode);
+      await a.waitForTimeout(300);
+      await a.evaluate(() => ShapeArcade.toMenu());
+      await a.waitForTimeout(300);
+      const r = await a.evaluate(() => ({ sc: scene, done: ShapeArcade.A.m.done, rf: S.CONFIG.ROUND_FRAMES, cpu: ShapeArcade.A.cpu }));
+      return inFight && r.sc === 'menu' && r.done === true && r.rf === 3600 && r.cpu === null ? '' : JSON.stringify({ inFight, ...r });
+    };
+    const tm = [];
+    for (const md of ['training', 'cpu', 'arcade']) { const e = await viaToMenu(md); if (e) tm.push(md + ' ' + e); }
+    await row(a, 'cpu'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
+    const fresh = await until(a, () => scene === 'fight') && await a.evaluate(() => { const m = ShapeArcade.A.m; return !m.done && m.round === 1 && m.wins[0] === 0 && m.wins[1] === 0; });
+    check(tm.length === 0 && fresh, `toMenu() from training, cpu and arcade fights -> menu, round length 3600; next fight starts fresh (${fresh})${tm.length ? ': ' + tm.join('; ') : ''}`);
+    await a.evaluate(() => ShapeArcade.toMenu());
     // leo 2026-12-21: 2P is online only; shared-keyboard 2P is switched off and not in the menu
     check(await a.evaluate(() => !ShapeArcade.A.menuRows().includes('local') && ShapeArcade.AR_CONFIG.LOCAL_2P === false), 'menu: no shared-keyboard 2P (LOCAL_2P off)');
     await a.close();
