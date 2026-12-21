@@ -1,0 +1,17 @@
+SPAM vs expert bot, win % per pattern: K / K+fwd / K+back / J / J+fwd / J+back / L / L+back / JKLI / KI+back / jump+J / U / down+back / down+J / dash+U / J,K
+  Nocturne     0   0   2   0   0  19   0   0   0   3   0   0   0   0   0   3  PASS
+  Quadra       0   0   4   0   0  17   0   0   0   5   0   0   0   0   0   3  PASS
+  Vektor       1   0  19   0   0  19   0   0   0  19   0   0   0   0   0   2  PASS
+  Gilda        0   0   0   0   0  19   0   0   1   0   0   0   0   0   0   7  PASS
+  Namiko       0   0   0   0   0  17   0   0   0   0   0   0   0   0   0   3  PASS
+  Wail         0   0   5   0   0  19   0   0   0   5   0   0   0   0   0   2  PASS
+  Pointelle    0   0   3   0   0  17   0   0   3   2   0   0   0   0   0   5  PASS
+SPAM vs average bot, win % per pattern: K / K+fwd / K+back / J / J+fwd / J+back / L / L+back / JKLI / KI+back / jump+J / U / down+back / down+J / dash+U / J,K
+  Nocturne     1   0  12   0   0   8   0   0   5  13   0   0   0   0   0   7  PASS
+  Quadra       2   0  13   0   0   8   0   0   8  13   0   0   0   0   0   5  PASS
+  Vektor       4   0  23   0   0   8   0   0   2  24   0   0   0   0   0   8  PASS
+  Gilda        0   0  13   0   0   8   0   0   6  13   0   0   0   0   0  13  PASS
+  Namiko       1   1  26   0   0   8   0   0  32  26   0   0   0   0   0  24  PASS
+  Wail         0   0  15   0   0   8   0   0   3  16   0   0   0   0   0   5  PASS
+  Pointelle    0   0  22   0   0   8   0   0  32  20   0   0   0   0   0  13  PASS
+SPAM CHECK: PASS, 224 of 224 cells pass (pattern win <= 35%)
