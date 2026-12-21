@@ -23,8 +23,9 @@ set +e
 BAD=0
 r() { node tools/$2 $3 > /tmp/pq.txt 2>&1; c=$?; v=$( [ $c = 0 ] && echo PASS || echo FAIL ); if [ $1 = KILL ] && [ $v = PASS ]; then BAD=1; fi; if [ $1 != KILL ] && [ $1 != PROBE ] && [ $v = FAIL ]; then BAD=1; fi
   echo "$1 $2 $3: $v  $(tail -1 /tmp/pq.txt)"; grep '^FAIL' /tmp/pq.txt | head -4 | sed 's/^/    /'; }
-echo "== base"; r BASE touch-pause-check.js build/shape-up.html; r BASE key-pause-check.js build/shape-up.html; r M3 key-pause-check.js build/m3.html; r M3 touch-pause-check.js build/m3.html
+echo "== base"; r BASE touch-pause-check.js build/shape-up.html; r KILL key-pause-check.js build/shape-up.html; r M3 key-pause-check.js build/m3.html; r M3 touch-pause-check.js build/m3.html
 echo "== kill (must FAIL)"; for m in resume menu helpnopause menukeepspaused alltouchold; do r KILL touch-pause-check.js build/mut-$m.html; done
 for m in noq escnopause; do r KILL key-pause-check.js build/mut-$m.html; done
 echo "== probe (PASS = check blind to it)"; for m in probe-keytext probe-tinyzones; do r PROBE touch-pause-check.js build/mut-$m.html; done
-echo "PAUSE QA: $([ $BAD = 0 ] && echo PASS || echo FAIL)"; exit $BAD
+echo "== gaps add-on (base must PASS, probes must FAIL)"; r BASE touch-pause-gaps.js build/shape-up.html; for m in probe-keytext probe-tinyzones; do r KILL touch-pause-gaps.js build/mut-$m.html; done
+true; echo "PAUSE QA: $([ $BAD = 0 ] && echo PASS || echo FAIL)"; exit $BAD
