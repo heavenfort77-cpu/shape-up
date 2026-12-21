@@ -9,9 +9,18 @@ const ROOT = path.join(__dirname, 'build');
 const PROFILE = process.argv[2] || 'key-literal', OUT = process.argv[3] || 'out-fp1';
 fs.mkdirSync(OUT, { recursive: true });
 const T = { '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.js': 'text/javascript', '.txt': 'text/plain' };
-const PORT = 8790 + ['key-literal', 'key-misread', 'touch-literal', 'touch-portrait'].indexOf(PROFILE);
-const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
-const log = { profile: PROFILE, steps: [], errors: [] };
+const PORT = (process.env.MUT ? 8800 : 8790) + ['key-literal', 'key-misread', 'touch-literal', 'touch-portrait'].indexOf(PROFILE);
+// MUT=all: one patch per finding (pause on touch, dash window, training P, portrait buttons); each must flip its step to OK
+const MUTS = [
+  ['cardOpen = false; if (!cardFromPause) scene = \'menu\';', 'cardOpen = false; if (cardFromPause) paused = false; if (!cardFromPause) scene = \'menu\';'],
+  ['DASH_TAP: 10,', 'DASH_TAP: 16,'],
+  ["if (A.mode === 'training' && (c === 'Escape' || c === 'KeyP')) { back(); return true; }", "if (A.mode === 'training' && c === 'Escape') { back(); return true; }"],
+  ['</head>', '<style>#touch{flex-wrap:wrap!important}#touch>div{flex-wrap:wrap}</style></head>'],
+];
+const MUT = process.env.MUT === 'all';
+const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  if (MUT && p === '/index.html') { let h = fs.readFileSync(f, 'utf8'); for (const [a, b] of MUTS) { const n = h.split(a).length - 1; console.log('MUT ' + (n ? 'applied' : 'NOT FOUND') + ': ' + a.slice(0, 50)); h = h.split(a).join(b); } r.writeHead(200, { 'content-type': 'text/html' }); return r.end(h); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
+const log = { profile: PROFILE, mut: process.env.MUT || '', steps: [], errors: [] };
 let shotN = 0;
 (async () => {
   const b = await chromium.launch();
@@ -22,7 +31,7 @@ let shotN = 0;
   await pg.goto(`http://localhost:${PORT}/`);
   const K = pg.keyboard, wait = ms => pg.waitForTimeout(ms), ev = (f, a) => pg.evaluate(f, a);
   const state = () => ev(() => ({ scene, paused, cardOpen, mode: ShapeArcade.A.mode, endState: ShapeArcade.A.endState, les: typeof LES !== 'undefined' ? LES.i : -1, lesText: LES.text[LES.i] || LES.all, page: CTL && CTL.page, dx: g && g.f ? Math.round(g.f[1].x - g.f[0].x) : 0, face: g && g.f ? g.f[0].face : 0, hp: g && g.f ? [g.f[0].hp, g.f[1].hp] : [], wins: wins.slice(), diff: ShapeArcade.MO ? '' : '' }));
-  const shot = async (name) => { const f = `${PROFILE}-${String(++shotN).padStart(2, '0')}-${name}.png`; await pg.screenshot({ path: path.join(OUT, f) }); return f; };
+  const shot = async (name) => { const f = `${PROFILE}${MUT ? '-mut' : ''}-${String(++shotN).padStart(2, '0')}-${name}.png`; await pg.screenshot({ path: path.join(OUT, f) }); return f; };
   const step = async (id, expect, ok, extra = {}) => { const s = await state(); const e = { id, expect, ok: !!ok, state: s, ...extra }; log.steps.push(e); console.log(`${ok ? 'OK  ' : 'MISS'} ${id}: ${expect}  [scene ${s.scene}${s.mode ? ' mode ' + s.mode : ''}]`); return ok; };
   const read = async (text) => wait(Math.round((String(text).split(/\s+/).length / 3 + 0.4) * 1000));
   const tap = async (k, ms = 70) => { await K.down(k); await wait(ms); await K.up(k); };
@@ -96,10 +105,12 @@ let shotN = 0;
     air: async () => { await press('up', 80); await wait(180); await press('light', 70); },
     throw: async () => { for (let i = 0; i < 60 && await ev(() => Math.abs(g.f[1].x - g.f[0].x)) > 75; i++) { await hold('right'); await wait(60); } await release('right'); await wait(100); await press('throw', 80); },
     // "Strong special: S, then S + D, then D + K", one step every ~150 ms
-    motion: async () => { await hold('down'); await wait(150); await hold('right'); await wait(150); await release('down'); await wait(150); await press('special', 80); await release('right'); },
+    motion: async () => { log.motionKeys = log.motionKeys || []; await hold('down'); await wait(150); log.motionKeys.push(await keysNow()); await hold('right'); await wait(150); log.motionKeys.push(await keysNow()); await release('down'); await wait(150); log.motionKeys.push(await keysNow()); await press('special', 80); await release('right'); log.motionKeys.push(await keysNow() + ' mq=' + await ev(() => g.f[0].mq)); },
   };
   // touch motion as a thumb does it: one finger slides from the down button to the right button (no lift), then K
-  const touchMotionSlide = async () => { const a = await btnXY('down'), c = await btnXY('right'); await tdown('m', a); await wait(150); for (let i = 1; i <= 4; i++) { await tmove('m', [a[0] + (c[0] - a[0]) * i / 4, a[1] + (c[1] - a[1]) * i / 4]); await wait(30); } await wait(150); await press('special', 80); await tup('m'); };
+  const keysNow0 = 0;
+  const keysNow = () => ev(() => Object.keys(keys).filter(k => keys[k]).join('+') || '-');
+  const touchMotionSlide = async () => { const a = await btnXY('down'), c = await btnXY('right'); await tdown('m', a); await wait(150); log.slide = [await keysNow()]; for (let i = 1; i <= 4; i++) { await tmove('m', [a[0] + (c[0] - a[0]) * i / 4, a[1] + (c[1] - a[1]) * i / 4]); await wait(30); log.slide.push(await keysNow()); } await wait(150); await press('special', 80); await tup('m'); };
   const closeIn = async (d) => { for (let i = 0; i < 80 && await ev(() => Math.abs(g.f[1].x - g.f[0].x)) > d; i++) { await hold('right'); await wait(60); } await release('right'); await wait(150); };
   const ids = await ev(() => VIEW.LESSON_LIST.map(l => l[0]));
   const ticked = async (i) => { for (let w = 0; w < 25; w++) { await wait(60); if (await ev(n => LES.tick > 0 || LES.i > n, i)) return true; } return false; };
@@ -107,7 +118,7 @@ let shotN = 0;
     const id = ids[i], text = await ev(() => LES.text[LES.i]);
     await read(text);
     // misreading player: crosses over the dummy before the dash and motion lessons (a new player jumps a lot)
-    if (PROFILE === 'key-misread' && (id === 'motion')) { await closeIn(90); await K.down('KeyD'); await tap('KeyW', 80); await wait(700); await K.up('KeyD'); await wait(500); await step('misread-crossed', 'player is now on the right of the dummy', await ev(() => g.f[0].x > g.f[1].x)); }
+    if (PROFILE === 'key-misread' && (id === 'motion')) { for (let c = 0; c < 5 && await ev(() => g.f[0].x < g.f[1].x); c++) { await closeIn(60); await K.down('KeyD'); await K.down('KeyW'); await wait(80); await K.up('KeyW'); await wait(1000); await K.up('KeyD'); await wait(400); } await step('misread-crossed', 'player is now on the right of the dummy', await ev(() => g.f[0].x > g.f[1].x)); }
     let ok = false, tries = 0;
     for (; tries < 3 && !ok; tries++) {
       if (touch && id === 'motion' && tries === 0) await touchMotionSlide(); else await doLit[id]();
@@ -148,6 +159,7 @@ let shotN = 0;
     await step('training-exit', 'Esc (as the panel says) goes to the menu', await until(() => scene === 'menu', null, 3000));
   }
   if (await ev(() => scene !== 'menu')) { await ev(() => { ShapeArcade.key({ code: 'Escape' }); }); await wait(300); }
+  log.forcedUnpause = await ev(() => paused); await ev(() => { paused = false; });
 
   // ---------- 4. Arcade ladder: fight 1 played by a new player who mashes the light key and walks in ----------
   const mash = async (secs, aggressive = true) => {
@@ -169,7 +181,7 @@ let shotN = 0;
   await step('ladder-fight', 'Enter/tap on the ladder starts fight 1', await until(() => scene === 'fight', null, 10000));
   await until(() => bannerT <= 0, null, 15000); await wait(300); await shot('arcade-fight');
   // a fresh player who only stands still (touch-portrait) or mashes (others); cap 200 s of real time
-  await mash(200, PROFILE !== 'touch-portrait');
+  await mash(280, PROFILE !== 'touch-portrait');
   const arcEnd = await ev(() => ({ scene, endState: ShapeArcade.A.endState, wins: wins.slice() }));
   await step('arcade-result', 'arcade fight 1 ends (win -> ladder card 2, loss -> retry screen)', arcEnd.scene !== 'fight', { result: arcEnd });
   await wait(800); await shot('arcade-end');
@@ -228,8 +240,8 @@ let shotN = 0;
   await step('cpu-rematch', 'picking the same painter again starts a rematch with the same mode', await until(() => scene === 'fight' && ShapeArcade.A.mode === 'cpu', null, 15000));
   if (!touch) { await until(() => bannerT <= 0, null, 15000); await tap('Escape'); await wait(300); await step('cpu-esc', 'Esc in a CPU fight pauses (no menu exit is offered on the pause screen)', await ev(() => paused)); }
   log.errors.length || console.log('page errors: 0');
-  fs.writeFileSync(path.join(OUT, PROFILE + '.json'), JSON.stringify(log, null, 1));
+  fs.writeFileSync(path.join(OUT, PROFILE + (MUT ? '-mut' : '') + '.json'), JSON.stringify(log, null, 1));
   const miss = log.steps.filter(s => !s.ok).length;
   console.log(`${PROFILE}: ${log.steps.length - miss} of ${log.steps.length} steps as the screen says; page errors ${log.errors.length}`);
   await b.close(); srv.close();
-})().catch(e => { console.log('FAIL crash ' + (e && e.stack || e)); try { fs.writeFileSync(path.join(OUT, PROFILE + '.json'), JSON.stringify(log, null, 1)); } catch (x) {} process.exit(1); });
+})().catch(e => { console.log('FAIL crash ' + (e && e.stack || e)); try { fs.writeFileSync(path.join(OUT, PROFILE + (MUT ? '-mut' : '') + '.json'), JSON.stringify(log, null, 1)); } catch (x) {} process.exit(1); });

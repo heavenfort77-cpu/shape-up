@@ -19,6 +19,9 @@ jobs:
       fail-fast: false
       matrix:
         profile: [key-literal, key-misread, touch-literal, touch-portrait]
+        mut: ['', all]
+        exclude:
+          - { profile: key-literal, mut: all }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,10 +31,10 @@ jobs:
         working-directory: game
         run: |
           mkdir -p ../out
-          node reports/fp1/fp1-journey.js ${{ matrix.profile }} ../out 2>&1 | tee ../out/${{ matrix.profile }}.txt
+          MUT=${{ matrix.mut }} node reports/fp1/fp1-journey.js ${{ matrix.profile }} ../out 2>&1 | tee ../out/${{ matrix.profile }}${{ matrix.mut && '-mut' || '' }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "fp1-${{ matrix.profile }}", path: out/ }
+        with: { name: "fp1-${{ matrix.profile }}-${{ matrix.mut }}", path: out/ }
   collect:
     needs: journey
     if: always()
