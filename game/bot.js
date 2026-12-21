@@ -8,10 +8,12 @@ const PROFILES = {
 // punish: chance to rush in and hit a painter stuck in a special's recovery; read: chance to walk in while the opponent's special is on cooldown
 // wary: chance to guard after its own poke was blocked (pressing again would be 3 frames late and lose to a lunge)
 // counter: chance to hit back the moment its own blockstun ends, when the blocked attacker is still stuck long enough (no reaction needed: the block itself is the cue)
-  expert:  { react: 14, spread: 3, skip: 0.05, noise: 0.02, aggro: 0.25, punish: 0.85, read: 0.8, counter: 0.9, wary: 0.8 },
+// N1 2026-12-21 new moves: duck = chance to crouch-guard a seen poke; jumpIn = chance per frame at mid range to jump in (air attack on the way down);
+// air = 1 to air-attack on the way down; duckPoke = 1 to crouch-guard at poke range after being poked (in-game CPU answer to poke mashing); grab = chance per frame to throw a guarding opponent up close; dash = chance per frame to dash in from far; combo = chance to cancel a poke that hit into the special
+  expert:  { react: 14, spread: 3, skip: 0.05, noise: 0.02, aggro: 0.25, punish: 0.85, read: 0.8, counter: 0.9, wary: 0.8, duck: 0.6, jumpIn: 0.004, grab: 0.06, dash: 0.02, combo: 0.8, air: 1, duckPoke: 0 },
 // K4 2026-12-20: the in-game CPU reacts in 0.30 s (was 0.37 s, too close to the 0.4 s tell floor) and misses 10% of threats (was 15%)
-  average: { react: 18, spread: 5, skip: 0.10, noise: 0.05, aggro: 0.18, punish: 0.5, read: 0.4, counter: 0.5, wary: 0.5 },
-  newbie:  { react: 32, spread: 8, skip: 0.30, noise: 0.10, aggro: 0.12, punish: 0.15, read: 0.1, counter: 0.15, wary: 0.1 },
+  average: { react: 18, spread: 5, skip: 0.10, noise: 0.05, aggro: 0.18, punish: 0.5, read: 0.4, counter: 0.5, wary: 0.5, duck: 0.4, jumpIn: 0.003, grab: 0.04, dash: 0.01, combo: 0.5, air: 1, duckPoke: 1 },
+  newbie:  { react: 32, spread: 8, skip: 0.30, noise: 0.10, aggro: 0.12, punish: 0.15, read: 0.1, counter: 0.15, wary: 0.1, duck: 0.1, jumpIn: 0.002, grab: 0.015, dash: 0.003, combo: 0.1, air: 1, duckPoke: 0 },
   masher:  { masher: true },
 };
 
@@ -21,26 +23,56 @@ function actionableBot(a) { return a.st === ST.IDLE && a.y === 0; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 function makeBot(prof, R) {
-  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999 };
+  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, pL: false, pR: false, tL: -99, tR: -99 };
 }
 
+function sampleReactN(pr, R) { return Math.max(6, Math.round(pr.react + (R() * 2 - 1) * pr.spread)); }
 function threatReach(opp) {
   const s = opp.p.special;
   if (opp.mv === MV.LIGHT) return C.LIGHT.reach + C.BODY_W;
+  if (opp.mv === MV.AIR) return opp.p.air.dx + opp.p.air.w / 2 + C.BODY_W;
+  if (opp.mv === MV.THROW) return C.BODY_W + C.THROW.reach;
   if (opp.mv === MV.SPECIAL || opp.mv === MV.SUPER) return s.kind === 'proj' ? 9999 : s.reach * (opp.mv === MV.SUPER ? 1.6 : 1) + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W;
   return 0;
 }
 
+// N1: a bot flicking a direction key would double-tap by accident and dash; only planned dashes (bot.dashStep) may tap twice
 function botInput(g, me, opp, bot, inp) {
-  inp.left = inp.right = inp.up = inp.light = inp.special = inp.defence = inp.sup = false;
-  const pr = bot.prof, R = bot.R, f = g.frame;
+  const planned = bot.dashStep === 2;
+  botCore(g, me, opp, bot, inp);
+  if (!C.MOVES2 || bot.prof.masher) return;
+  const f = g.frame;
+  if (inp.left && !bot.pL) { if (!planned && f - bot.tL <= C.DASH_TAP) inp.left = false; else bot.tL = f; }
+  if (inp.right && !bot.pR) { if (!planned && f - bot.tR <= C.DASH_TAP) inp.right = false; else bot.tR = f; }
+  bot.pL = inp.left; bot.pR = inp.right;
+}
+function botCore(g, me, opp, bot, inp) {
+  inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = false;
+  const pr = bot.prof, R = bot.R, f = g.frame, M2 = C.MOVES2;
   if (pr.masher) {
-    const k = Math.floor(R() * 8);
+    const k = Math.floor(R() * (M2 ? 10 : 8));
     if (k === 0) inp.left = true; else if (k === 1) inp.right = true; else if (k === 2) inp.up = R() < .2;
     else if (k === 3) inp.light = true; else if (k === 4) inp.special = true; else if (k === 5) inp.defence = R() < .3; else if (k === 6) inp.sup = true;
+    else if (k === 8) inp.down = true; else if (k === 9) { inp.light = true; inp.defence = R() < .3; }
     return;
   }
-  const sampleReact = () => Math.max(6, Math.round(pr.react + (R() * 2 - 1) * pr.spread));
+  // N1: held by a throw: press L after my reaction time (the hold is 0.4 s)
+  if (me.st === ST.GRABBED) {
+    if (!bot.grabSeen) { bot.grabSeen = true; bot.breakAt = R() >= pr.skip ? f + sampleReactN(pr, R) : -1; }
+    if (f === bot.breakAt) inp.defence = true;
+    return;
+  }
+  bot.grabSeen = false;
+  // N1 combo: my poke just hit, so cancel into the special (decided once per poke)
+  if (M2 && me.st === ST.MOVE && me.mv === MV.LIGHT && opp.st === ST.HITSTUN && me.comboUntil >= f && me.cd === 0) {
+    if (bot.comboMs !== me.moveStart) { bot.comboMs = me.moveStart; bot.comboOn = R() < pr.combo; }
+    if (bot.comboOn) { inp.special = true; return; }
+  }
+  // N1 air attack: falling toward the opponent, strike once in reach
+  if (M2 && pr.air && me.y > 0 && me.st === ST.IDLE && !me.airUsed && me.vy < 0 && Math.abs(opp.x - me.x) < me.p.air.dx + me.p.air.w / 2 + C.BODY_W) { inp.light = true; return; }
+  // N1 dash: finish a started double tap (press, release, press)
+  if (bot.dashStep) { bot.dashStep++; if (bot.dashStep === 3) { bot.dashStep = 0; if (me.face === 1) inp.right = true; else inp.left = true; } return; }
+  const sampleReact = () => sampleReactN(pr, R);
   // notice opponent move starts
   if (opp.st === ST.MOVE && opp.moveStart !== bot.lastOppMoveStart && opp.mv !== MV.DEFENCE) {
     bot.lastOppMoveStart = opp.moveStart;
@@ -59,7 +91,11 @@ function botInput(g, me, opp, bot, inp) {
     const n = bot.notices[i]; if (n.at > f) continue;
     bot.notices.splice(i, 1);
     if (n.kind === 'move') {
-      if (opp.st === ST.MOVE && opp.moveStart === n.ms && Math.abs(opp.x - me.x) < threatReach(opp) + 40) bot.blockUntil = f + 30;
+      if (opp.st === ST.MOVE && opp.moveStart === n.ms && Math.abs(opp.x - me.x) < threatReach(opp) + 40) {
+        bot.blockUntil = f + 30;
+        // a ground poke: duck under it (crouch guard); anything from the air is guarded standing
+        bot.low = M2 && opp.mv === MV.LIGHT && opp.y === 0 && R() < pr.duck;
+      }
     } else bot.tracked.push(n);
   }
   // tracked projectiles: answer by time to contact (jump a ground wave, raise a reflect or wall, or block)
@@ -79,8 +115,10 @@ function botInput(g, me, opp, bot, inp) {
   if (bot.defAt === f) { inp.defence = true; return; }
   const dist0 = Math.abs(opp.x - me.x), s0 = me.p.special;
   // poked: an opponent who just hit me with a poke is waiting at poke range, so I stop at its edge and use reach instead of walking in
-  if (me.st === ST.HITSTUN && opp.mv === MV.LIGHT) bot.pokedAt = f;
+  if (me.st === ST.HITSTUN && opp.mv === MV.LIGHT) { if (bot.pokedAt !== f - 1) bot.duckPoked = M2 && R() < pr.duck; bot.pokedAt = f; }
   if (f - bot.pokedAt < 90 && f >= bot.blockUntil && actionableBot(me) && dist0 < C.LIGHT.reach + C.BODY_W + 60) {
+    // N1: a poker waits at poke range, so duck the next poke (crouch guard) and punish it from there
+    if (pr.duckPoke && bot.duckPoked && opp.y === 0 && dist0 < C.LIGHT.reach + C.BODY_W + 10) { bot.low = true; bot.blockUntil = f + 12; back(); inp.down = true; return; }
     const sReach = s0.kind === 'proj' ? 9999 : s0.reach + Math.min(s0.lunge || 0, C.LUNGE_MAX) + C.BODY_W - 10;
     if (me.cd === 0 && dist0 < sReach && R() < 0.2) { inp.special = true; return; }
     if (dist0 > C.LIGHT.reach + C.BODY_W - 5) { if (R() < 0.5) back(); return; }
@@ -121,7 +159,24 @@ function botInput(g, me, opp, bot, inp) {
   // read: the opponent's special is on cooldown, so walk in (once per special, by chance)
   if (opp.cd > 20 && opp.moveStart !== bot.readMs) { bot.readMs = opp.moveStart; bot.readOn = R() < pr.read; }
   if (bot.readOn && opp.cd > 20 && f >= bot.blockUntil && dist0 > C.LIGHT.reach + C.BODY_W) { fwd(); return; }
-  if (f < bot.blockUntil) { back(); return; }
+  if (f < bot.blockUntil) {
+    // ducked a poke: it whiffs over me, so hit back while it recovers (duck, then punish)
+    if (bot.low && opp.st === ST.MOVE && opp.mv === MV.LIGHT && actionableBot(me)) {
+      const mdl = S.moveData(opp), leftl = mdl[0] + mdl[1] + mdl[2] - opp.mf;
+      if (opp.mf > mdl[0] + mdl[1] && leftl > C.LIGHT.startup && Math.abs(opp.x - me.x) < C.LIGHT.reach + C.BODY_W - 5) { bot.blockUntil = f; inp.light = true; return; }
+    }
+    back(); if (bot.low && opp.y === 0 && opp.mv !== MV.AIR) inp.down = true; return;
+  }
+  bot.low = false;
+  if (M2 && opp.st === ST.MOVE && opp.mv !== MV.DEFENCE) bot.oppAtkAt = f;
+  if (M2 && actionableBot(me)) {
+    const d = Math.abs(opp.x - me.x);
+    // throw an opponent who sits in guard up close (not one who keeps pressing buttons: a poke beats a throw)
+    if (d < C.BODY_W + C.THROW.reach - 4 && opp.y === 0 && opp.protect === 0 && opp.st === ST.IDLE && opp.blocking && f - bot.oppAtkAt > 20 && R() < pr.grab) { inp.light = true; inp.defence = true; return; }
+    // jump in from mid range, dash in from far
+    if (d > 150 && d < 260 && R() < pr.jumpIn) { inp.up = true; fwd(); return; }
+    if (d > 260 && R() < pr.dash) { bot.dashStep = 1; fwd(); return; }
+  }
   if (R() < pr.noise) { const k = Math.floor(R() * 4); if (k === 0) inp.light = true; else if (k === 1) inp.special = true; else if (k === 2) inp.up = true; else fwd(); return; }
   const dist = Math.abs(opp.x - me.x), s = me.p.special;
   if (S.shareOf(g, me.side) >= C.SUPER_SHARE && R() < .05) { inp.sup = true; return; }
