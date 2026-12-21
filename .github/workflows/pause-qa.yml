@@ -19,7 +19,7 @@ jobs:
         working-directory: game
         run: |
           mkdir -p ../out
-          bash tools/pause-qa.sh 2>&1 | tee ../out/pause-qa.txt
+          set -o pipefail; bash tools/pause-qa.sh 2>&1 | tee ../out/pause-qa.txt
       - name: commit results to ci-out
         if: always()
         run: |
