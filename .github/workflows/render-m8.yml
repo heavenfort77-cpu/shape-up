@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fighter: [constellation, mosaic]
-        pose: [crouch, dash, airWind, airHit, throwGrab, throwToss, knockdown]
+        fighter: [dot]
+        pose: [throwGrab, throwToss, knockdown]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,6 +40,6 @@ jobs:
         with: { path: arts, merge-multiple: true }
       - run: |
           git clone --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
-          mkdir -p co/renders-m8 && cp -r arts/. co/renders-m8/
+          mkdir -p co/renders-m8b && cp -r arts/. co/renders-m8b/
           cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
           git add renders-m8 && git commit -qm "M8 pose renders (run ${{ github.run_id }})" && git push origin ci-out
