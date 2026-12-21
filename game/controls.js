@@ -68,7 +68,7 @@
     AIR: 'Air attack: light while in the air',
     THROW: 'Throw: up close, beats any guard (or light + defence)',
     BREAK: 'Break a throw: defence when grabbed',
-    COMBO: 'Combo: light, then special as the poke hits',
+    COMBO: 'Combo: up close, light, then special as the poke hits',
     MOTION: 'Motion: down, down-forward, forward + special (stronger); twice + super',
     PROMPT_MORE_KEYS: 'Enter: more moves',
     PROMPT_MORE_TOUCH: 'Tap: more moves',

@@ -74,8 +74,8 @@ const CONFIG = {
   MOVES2: true,
   // crouch: hurtbox height px while crouching (standing pokes, 56-84 px up, pass over it); crouch guard blocks all but air attacks
   CROUCH_H: 54,
-  // dash: frames allowed between the two taps (release, press again)
-  DASH_TAP: 10,
+  // dash: frames allowed between the two taps (press to press). leo 2026-12-21 (fresh-player FP1 M4): 10 (0.17 s) was too tight for new players, 16 = 0.27 s
+  DASH_TAP: 16,
   // dash forward: length in frames and distance px (the ease per painter is in PAINTERS dash)
   DASH_F: 14,
   DASH_PX: 150,
