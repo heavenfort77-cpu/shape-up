@@ -1,0 +1,5 @@
+FAIL menu Enter -> arcade select
+FAIL arcade -> ladder of the other 6
+FAIL exception: page.evaluate: ReferenceError: ShapeArcade is not defined
+PASS page errors 0
+FLOW CHECK: FAIL 3
