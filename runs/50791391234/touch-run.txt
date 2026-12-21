@@ -1,0 +1,96 @@
+== static (per-event code)
+OK   static: touchpad.js per-event code clean
+== wired build
+Traceback (most recent call last):
+  File "/tmp/tmp.8uEUqa4WvQ/wired/tools/build_single.py", line 4, in <module>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+  File "/usr/lib/python3.14/re/__init__.py", line 208, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.8uEUqa4WvQ/wired/tools/build_single.py", line 4, in <lambda>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+                                                                             ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.8uEUqa4WvQ/wired/tools/../moves.js'
+touch-check: 386 of 386  PASS
+OK   touch-check on wired build
+== baseline (unwired, the FP1 build's touch code): must FAIL
+Traceback (most recent call last):
+  File "/tmp/tmp.8uEUqa4WvQ/base/tools/build_single.py", line 4, in <module>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+  File "/usr/lib/python3.14/re/__init__.py", line 208, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.8uEUqa4WvQ/base/tools/build_single.py", line 4, in <lambda>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+                                                                             ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.8uEUqa4WvQ/base/tools/../moves.js'
+FAIL baseline caught: portrait off screen + slide
+FAIL baseline caught: THROW label clipped
+Traceback (most recent call last):
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <module>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+  File "/usr/lib/python3.14/re/__init__.py", line 208, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <lambda>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+                                                                             ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.8uEUqa4WvQ/mut/tools/../moves.js'
+FAIL mutation caught: 4-way pad, no diagonal 
+Traceback (most recent call last):
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <module>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+  File "/usr/lib/python3.14/re/__init__.py", line 208, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <lambda>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+                                                                             ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.8uEUqa4WvQ/mut/tools/../moves.js'
+FAIL mutation caught: no hit-test on move (old slide bug) 
+Traceback (most recent call last):
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <module>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+  File "/usr/lib/python3.14/re/__init__.py", line 208, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <lambda>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+                                                                             ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.8uEUqa4WvQ/mut/tools/../moves.js'
+FAIL mutation caught: THROW font back to 18 
+Traceback (most recent call last):
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <module>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+  File "/usr/lib/python3.14/re/__init__.py", line 208, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <lambda>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+                                                                             ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.8uEUqa4WvQ/mut/tools/../moves.js'
+FAIL mutation caught: cells 64 px (overflow on 360 px phone) 
+Traceback (most recent call last):
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <module>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+  File "/usr/lib/python3.14/re/__init__.py", line 208, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <lambda>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+                                                                             ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.8uEUqa4WvQ/mut/tools/../moves.js'
+FAIL mutation caught: release does nothing on blur 
+Traceback (most recent call last):
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <module>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+  File "/usr/lib/python3.14/re/__init__.py", line 208, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.8uEUqa4WvQ/mut/tools/build_single.py", line 4, in <lambda>
+    s = re.sub(r'<script src="([\w.]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+                                                                             ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.8uEUqa4WvQ/mut/tools/../moves.js'
+FAIL mutation caught: second finger takes the first finger's slot 
+OK   mutation caught: allocation in move (static) 
+TOUCH CHECKS: 3 of 11 FAIL

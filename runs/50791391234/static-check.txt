@@ -1,0 +1,7 @@
+STATIC CHECK: PASS (93 per-frame functions)
+JOB SECONDS 0
+ccd9ae6f09f8d3ecf1089f67d2ed26e1  index.html
+232820a11a32b8d9fc6de1f410d32981  audio.js
+587b8fdf89c10750f0f3ce9eb8939b32  sim.js
+f33aa102e3e54fda40f61359d6c6ee69  arcade.js
+92c81cc478ac4d2d232c901bf3843016  build/shape-up.html

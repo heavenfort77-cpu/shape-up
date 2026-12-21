@@ -1,0 +1,19 @@
+allchecks run 50791391234 commit 13f0df39ca45e8f96fb6e0d553cbef6def901fba ref ci/allchecks-s1b
+PASS audio-check+band (15 s)
+    PASS wave toss vs super (A): -4.1 dB
+    PASS howl toss vs super (hp500): -7.0 dB
+    PASS howl toss vs super (A): -3.7 dB
+    PASS dot toss vs super (hp500): -4.4 dB
+    PASS dot toss vs super (A): -3.4 dB
+    PASS loop seam ch0: 0.0002 vs 0.0426
+    PASS loop seam ch1: 0.0004 vs 0.0273
+    AUDIO BAND: PASS
+PASS static-check (0 s)
+    STATIC CHECK: PASS (93 per-frame functions)
+FAIL touch-run (? s)
+    touch-check: 386 of 386  PASS
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL baseline caught: portrait off screen + slide
+    FAIL baseline caught: THROW label clipped
+    TOUCH CHECKS: 3 of 11 FAIL
+ALLCHECKS: 2 PASS, 1 FAIL, 0 MEASURE of 3 jobs (expected 29 jobs)
