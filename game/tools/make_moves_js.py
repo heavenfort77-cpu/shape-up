@@ -23,7 +23,8 @@ TINT_LIFT = 28
 TRIM_SOFT = 0.55
 # WebP quality (alpha kept)
 QUALITY = 90
-D = os.path.join(os.path.dirname(__file__), '..', '..', 'art-study', 'fighters', 'roster', 'moves')
+# frames folder (MOVES_DIR env only for tests with stand-in frames)
+D = os.environ.get('MOVES_DIR') or os.path.join(os.path.dirname(__file__), '..', '..', 'art-study', 'fighters', 'roster', 'moves')
 A = json.load(open(f'{D}/anchors.json'))
 def trim(im, e):
     # remove the outer e px of the silhouette (distance inside the alpha edge), soft step on the next px

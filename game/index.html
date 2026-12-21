@@ -1042,8 +1042,11 @@ function drawSprite(a, sp) {
     const held = a.st === S.ST.GRABBED, shake = held ? ((a.stun & 2) ? VIEW.GRAB_SHAKE : -VIEW.GRAB_SHAKE) : 0;
     const flash = (a.st === S.ST.HITSTUN && a.stun > C.HITSTUN - 4) || (held && (a.stun & 4) !== 0), inMove = a.st === S.ST.MOVE || a.st === S.ST.DASH || (walk && fi >= 15), k = mo.k;
     cx.save();
-    cx.translate(a.x + shake + (inMove ? 0 : f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE), sy(a.y) + o[PZ_DROP] * VIEW.SPRITE_BOB);
-    if (!inMove) cx.rotate(f * o[PZ_LEAN] * VIEW.SPRITE_TILT * DEG);
+    // M8: the painted knockdown is an upright sprawl; downed, it is laid on the floor like a KO (tilt and lift), rising over GETUP_F
+    const kd = fi === 14 && a.st === S.ST.DOWN;
+    cx.translate(a.x + shake + (inMove || kd ? 0 : f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE), sy(a.y) + (kd ? -mo.w * k * VIEW.SPRITE_KO_LIFT * kt : o[PZ_DROP] * VIEW.SPRITE_BOB));
+    if (kd) cx.rotate(-f * VIEW.SPRITE_KO_TILT * kt * DEG);
+    else if (!inMove) cx.rotate(f * o[PZ_LEAN] * VIEW.SPRITE_TILT * DEG);
     cx.scale(f, sq);
     cx.drawImage(flash ? mo.flash : mo.img, -mo.ax * k, -mo.ay * k, mo.w * k, mo.h * k);
     cx.restore();

@@ -53,6 +53,18 @@ const M7 = process.env.M7 === '1';
         a.vx = 0; draw(); want('stand', 0);
         for (let i = 15; i <= 18; i++) if (!seen.has(i)) fails.push(P[p].id + ': walk never drew ' + MOVE_POSES[i]);
       }
+      {
+        // M8: a downed fighter with a painted knockdown frame (stand-in = stance while unpainted) is laid down: rotated -face*KO_TILT at full stun, upright at stun 0
+        const keep = MFR[p][14]; if (!keep.img) MFR[p][14] = MFR[p][0];
+        const rot = cx.rotate.bind(cx), seen = []; cx.rotate = r => { seen.push(r); rot(r); }; const full = -a.face * VIEW.SPRITE_KO_TILT * DEG;
+        a.st = ST.DOWN; a.mv = MV.NONE; a.y = 0; a.crouch = false;
+        for (const [stun, want] of [[VIEW.GETUP_F * 3, -a.face * VIEW.SPRITE_KO_TILT * DEG], [0, 0]]) {
+          a.stun = stun; seen.length = 0; draw();
+          if (LASTFI[0] !== 14) fails.push(P[p].id + ' knockdown: drew ' + MOVE_POSES[LASTFI[0]]);
+          else if (!seen.some(r => Math.abs(r - want) < 1e-6) || (stun === 0 && seen.some(r => Math.abs(r - full) < 1e-6))) fails.push(P[p].id + ' knockdown stun ' + stun + ': rotations ' + seen.map(r => r.toFixed(3)).join(',') + ' want ' + want.toFixed(3));
+        }
+        cx.rotate = rot; MFR[p][14] = keep; a.st = ST.IDLE; a.stun = 0;
+      }
       if (used.size !== 8) fails.push(P[p].id + ': uses ' + used.size + ' of 8 poses');
     }
     return { fails, loaded, fallback, m7 };
@@ -61,6 +73,8 @@ const M7 = process.env.M7 === '1';
   } finally { if (page !== src) fs.unlinkSync(page); }
   for (const f of r.fails) console.log('FAIL ' + f);
   for (const e of errs) console.log('FAIL page error: ' + e);
+  // M8: ALL_PAINTED=1 (the round with the M8 frames in) fails on any stand-in
+  if (process.env.ALL_PAINTED === '1' && r.fallback) r.fails.push(r.fallback + ' poses still use stand-ins');
   const ok = !r.fails.length && !errs.length;
   console.log(`FRAMES CHECK: ${ok ? 'PASS' : 'FAIL'} (${r.m7 ? 'M7 set, ' : ''}${r.loaded} frames decoded, 7 painters x 4 moves; ${r.fallback} new-move poses not painted yet, stand-ins used)`);
   process.exitCode = ok ? 0 : 1;
