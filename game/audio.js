@@ -63,6 +63,8 @@ const AUD_CONFIG = {
   BAKE_BUDGET: 6,
   // A10: the theme reverb impulse is split into this many convolvers so no single main-thread set-up task is long
   THEME_IR_PARTS: 4,
+  // A18: the theme's offline render pauses every this many seconds of music to check that no fight has started
+  THEME_SUSPEND: 4,
   // A10: silence in seconds between sounds rendered together in one offline context (saturator lowpass tail dies out)
   SET_GAP: 0.25,
 };
@@ -300,9 +302,10 @@ function renderVoices(oc, dest, v, t0, satDest) {
   }
 }
 // A10: renderVoices in slices of BAKE_VOICES voices with a yield between (load-time graph building never blocks a frame)
-async function renderVoicesSliced(oc, dest, v, t0, satDest) {
-  const K = AUD_CONFIG.BAKE_VOICES;
-  for (let i = 0; i < v.length; i += K) { renderVoices(oc, dest, v.slice(i, i + K), t0, satDest); await maybeYield(); }
+// A18: gate = the yield between slices (the theme passes themeGate so its graph building also waits out a fight)
+async function renderVoicesSliced(oc, dest, v, t0, satDest, gate) {
+  const K = AUD_CONFIG.BAKE_VOICES, y = gate || maybeYield;
+  for (let i = 0; i < v.length; i += K) { renderVoices(oc, dest, v.slice(i, i + K), t0, satDest); await y(); }
 }
 // yields the main thread between slices of load-time work
 function yieldTask() { return new Promise(r => setTimeout(r, 0)); }
@@ -342,6 +345,10 @@ async function renderSet(rs, sr) {
   return out;
 }
 // The theme is rendered loop length + a tail, then the tail is folded onto the start so the loop is seamless (reverb tail included).
+// A18: the theme renders only while a menu wants music. Every slice of its bake waits here while a fight runs, so none of its
+// work or memory lands in a fight (S1 stage-perf: a theme finishing after the 6 s settle added 18-22 MB inside the timed window).
+let gateOpen = null;
+async function themeGate() { await maybeYield(); while (!A.wantTheme) await new Promise(r => { gateOpen = r; }); }
 async function renderTheme(sr) {
   const C = AUD_CONFIG, beat = 60 / C.THEME_BPM, bar = beat * 3, L = bar * THEME_CHORDS.length, tail = C.THEME_RT60 + 1.5;
   const n = Math.ceil(L * sr), oc = new OfflineAudioContext(2, Math.ceil((L + tail) * sr), sr), M = C.THEME_MIX, R = rng32(1889);
@@ -350,7 +357,7 @@ async function renderTheme(sr) {
   // A10: built in slices (the IR loop and one convolver set were 13 ms and 10 ms main-thread tasks)
   const irN = Math.ceil(C.THEME_RT60 * sr), ir = [new Float32Array(irN), new Float32Array(irN)], K0 = C.BAKE_SLICE >> 2;
   let pw = 0;
-  for (let c = 0; c < 2; c++) { const d = ir[c]; let lpS = 0; for (let i0 = 0; i0 < irN; i0 += K0) { const i1 = Math.min(irN, i0 + K0); for (let i = i0; i < i1; i++) { const t = i / sr, k = 0.15 + 0.8 * t / C.THEME_RT60; lpS += (R() * 2 - 1 - lpS) * (1 - k); d[i] = lpS * Math.pow(10, -3 * t / C.THEME_RT60); pw += d[i] * d[i]; } await maybeYield(); } }
+  for (let c = 0; c < 2; c++) { const d = ir[c]; let lpS = 0; for (let i0 = 0; i0 < irN; i0 += K0) { const i1 = Math.min(irN, i0 + K0); for (let i = i0; i < i1; i++) { const t = i / sr, k = 0.15 + 0.8 * t / C.THEME_RT60; lpS += (R() * 2 - 1 - lpS) * (1 - k); d[i] = lpS * Math.pow(10, -3 * t / C.THEME_RT60); pw += d[i] * d[i]; } await themeGate(); } }
   // the convolver's own normalisation (Chromium Reverb: 1/rms * -58 dB * 44100/sr), applied once here so the IR can be split
   const irK = Math.pow(10, -58 * 0.05) * (44100 / sr) / Math.max(0.000125, Math.sqrt(pw / (2 * irN)));
   const wet = oc.createGain(); wet.gain.value = C.THEME_WET; wet.connect(lp);
@@ -362,7 +369,7 @@ async function renderTheme(sr) {
     for (let c = 0; c < 2; c++) { const d = pb.getChannelData(c), src = ir[c]; for (let i = 0; i < len; i++) d[i] = src[a + i] * irK; }
     const cv = oc.createConvolver(); cv.normalize = false; cv.buffer = pb; cv.connect(wet);
     if (a > 0) { const dl = oc.createDelay(a / sr + 0.01); dl.delayTime.value = a / sr; bus.connect(dl); dl.connect(cv); } else bus.connect(cv);
-    await maybeYield();
+    await themeGate();
   }
   const panL = oc.createStereoPanner(); panL.pan.value = -0.35; panL.connect(bus);
   const panR = oc.createStereoPanner(); panR.pan.value = 0.35; panR.connect(bus);
@@ -377,7 +384,7 @@ async function renderTheme(sr) {
     // A3: B-section timpani on beats 1 and 3 (root, with 2x and 3x so phones hear it) for fighting-game tension
     if (b >= THEME_B) for (let bt = 0; bt < 3; bt += 2) v.push(['triangle', fb * 2, fb * 1.8, 0.35, M.timp, t + bt * beat, 0.003, 0, 0], ['sine', fb * 4, fb * 3.6, 0.2, M.timp * 0.4, t + bt * beat, 0.003, 0, 0]);
   }
-  await renderVoicesSliced(oc, bus, v, 0, null);
+  await renderVoicesSliced(oc, bus, v, 0, null, themeGate);
   // music box melody, left of centre, with seeded velocity and detune; partials 1, 3 and 4.2 like tuned steel
   const box = [];
   for (let b = 0; b < THEME_MEL.length; b++) {
@@ -388,13 +395,13 @@ async function renderTheme(sr) {
       t += beats * beat;
     }
   }
-  await renderVoicesSliced(oc, panL, box, 0, null);
+  await renderVoicesSliced(oc, panL, box, 0, null, themeGate);
   // star sparkle every second bar; B section: the swirl counter-line (chord tones up an octave, rising then falling, gentle vibrato)
   const star = [];
   for (let b = 1; b < THEME_CHORDS.length; b += 2) star.push(['sine', mtof(93), mtof(93), 0.9, M.star, b * bar + 2 * beat, 0.002, 5, 0.004], ['sine', mtof(100), mtof(100), 0.6, M.star * 0.5, b * bar + 2 * beat + 0.06, 0.002, 5, 0.004]);
   const ORDER = [1, 2, 3, 3, 2, 1];
   for (let b = THEME_B; b < THEME_CHORDS.length; b++) for (let e = 0; e < 6; e++) { const f = mtof(THEME_CHORDS[b][ORDER[e]] + 12 + (e === 2 || e === 3 ? 12 * (e === 3) : 0)); star.push(['sine', f, f, beat * 0.6, M.counter * (e === 0 ? 1.2 : 1), b * bar + e * beat / 2, 0.01, 6, 0.006]); }
-  await renderVoicesSliced(oc, panR, star, 0, null);
+  await renderVoicesSliced(oc, panR, star, 0, null, themeGate);
   // brushed percussion: soft swish on beat 1, light taps on beats 2 and 3 (noise through a highpass, slow attack so it never reads as a click)
   if (C.THEME_BRUSH) {
     const nb = oc.createBuffer(1, Math.ceil(0.4 * sr), sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = R() * 2 - 1;
@@ -406,15 +413,18 @@ async function renderTheme(sr) {
       s.start(t, R() * 0.05); s.stop(t + d + 0.01);
     }
   }
-  await maybeYield();
+  await themeGate();
+  // A18: the offline render stops every THEME_SUSPEND seconds of music and goes on only through the gate
+  for (let ts = C.THEME_SUSPEND; ts < oc.length / sr; ts += C.THEME_SUSPEND) oc.suspend(Math.floor(ts * sr / 128) * 128 / sr).then(() => themeGate().then(() => oc.resume()));
   const full = await oc.startRendering(), out = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: sr }), K = C.BAKE_SLICE;
   // copy, fold the tail and normalise in slices so no single main-thread task blocks a frame
   let m = 0;
   for (let c = 0; c < 2; c++) {
     const src = full.getChannelData(c), d = out.getChannelData(c);
-    for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) d[i] = src[i]; await maybeYield(); }
+    // A17: native block copy (was a per-sample JS loop)
+    for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); d.set(src.subarray(i0, i1), i0); await themeGate(); }
     for (let i = n; i < src.length; i++) d[i - n] += src[i];
-    for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) { const a = Math.abs(d[i]); if (a > m) m = a; } await maybeYield(); }
+    for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) { const a = Math.abs(d[i]); if (a > m) m = a; } await themeGate(); }
   }
   const k = m > 0 ? C.THEME_PEAK / m : 1;
   for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) d[i] *= k; await maybeYield(); } }
@@ -423,7 +433,7 @@ async function renderTheme(sr) {
 
 // ---------- live chain (built once at unlock) ----------
 const A = { ctx: null, ready: false, mode: 0, intensity: AUD_CONFIG.INTENSITY, buf: [], theme: null, themeSrc: null, voices: [], vi: 0,
-  master: null, sfx: null, music: null, duck: null, lp: null, last: new Int8Array(4), lastMv: new Int8Array(2), lastSt: new Int8Array(2), silent: null,
+  master: null, sfx: null, music: null, duck: null, lp: null, last: new Int8Array(4), lastMv: new Int8Array(2), lastSt: new Int8Array(2), silent: null, wantTheme: false,
   // A9: previous sim step's crouch / landed / grab flags per fighter (state changes drive the move sounds)
   lastCr: new Int8Array(2), lastLd: new Int8Array(2), lastGr: new Int8Array(2) };
 function setMode(m) {
@@ -474,8 +484,8 @@ async function bake() {
   const sr = A.ctx.sampleRate;
   // start in a later task than the tap that called unlock()
   await yieldTask();
-  // A16: the theme renders on its own audio thread while the painter sets are built and rendered (it was 3-4 s of the 8 s bake, run alone)
-  const themeP = renderTheme(sr);
+  // A17: one offline render at a time again (A16 rendered the theme beside the sets: two render threads starved the main thread on 2-core
+  // machines, Q1 trace RunTask 19-32 ms around a 6-9 ms TimerFire). Fight sounds first, so they are ready early; the theme after.
   for (let p = 0; p < PAINTER_IDS.length; p++) {
     const set = AUD_CONFIG.LIVE_SETS.indexOf(PAINTER_IDS[p]) >= 0 ? SETS[PAINTER_IDS[p]] : null; A.buf[p] = [];
     const mv = AUD_CONFIG.MOVE_SETS.indexOf(PAINTER_IDS[p]) >= 0, rs = [], ev = [];
@@ -483,8 +493,14 @@ async function bake() {
     const bs = await renderSet(rs, sr);
     for (let i = 0; i < ev.length; i++) A.buf[p][ev[i]] = bs[i];
   }
-  A.theme = await themeP;
   A.ready = true;
+  // A18: no theme bake here; startTheme() begins it from a menu (one offline render at a time: the sets are done)
+  if (A.wantTheme) startTheme();
+}
+let themeP = null;
+function bakeTheme() {
+  if (!themeP) themeP = renderTheme(A.ctx.sampleRate).then(b => { A.theme = b; if (A.wantTheme) startTheme(); return b; });
+  return themeP;
 }
 // ---------- per-event playback (no graph building: one source into a pooled voice) ----------
 // at: audio-clock time to start (0 = now); sequences schedule ahead on the audio clock, never with timers
@@ -502,10 +518,17 @@ function duck(t) {
   g.cancelScheduledValues(t); g.setTargetAtTime(base * C.DUCK, t, C.DUCK_IN / 3); g.setTargetAtTime(base, t + C.DUCK_IN + 0.15, C.DUCK_OUT / 3);
 }
 function startTheme() {
+  // A17: called before the theme is baked, it starts as soon as the bake finishes it
+  if (!A.theme) {
+    A.wantTheme = true;
+    if (gateOpen) { const r = gateOpen; gateOpen = null; r(); }
+    if (A.ready) bakeTheme();
+    return;
+  }
   if (!A.ready || A.themeSrc) return;
   const s = A.ctx.createBufferSource(); s.buffer = A.theme; s.loop = true; s.connect(A.lp); s.start(A.ctx.currentTime + 0.05); A.themeSrc = s;
 }
-function stopTheme() { if (A.themeSrc) { A.themeSrc.stop(A.ctx.currentTime + 0.05); A.themeSrc = null; } }
+function stopTheme() { A.wantTheme = false; if (A.themeSrc) { A.themeSrc.stop(A.ctx.currentTime + 0.05); A.themeSrc = null; } }
 function panOf(x, camX) { const C = AUD_CONFIG; let p = (x - camX) / C.PAN_SPAN; return p < -C.PAN_MAX ? -C.PAN_MAX : p > C.PAN_MAX ? C.PAN_MAX : p; }
 // painter sound-set index, stamped on each sim painter once in attach() so events do no lookup
 function painterIndex(a) { return a.p.aud; }
@@ -575,7 +598,7 @@ function stepMoves(g) {
 function pause(on) { if (!A.ctx) return; if (on) A.ctx.suspend().catch(() => {}); else A.ctx.resume().catch(() => {}); }
 function cycleMode() { setMode((A.mode + 1) % AUD_CONFIG.MODES.length); return AUD_CONFIG.MODES[A.mode]; }
 
-root.ShapeAudio = { CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, panOf,
+root.ShapeAudio = { CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
   renderSfx, renderSet, renderTheme, SETS, UI, THEME_CHORDS, THEME_MEL, mtof };

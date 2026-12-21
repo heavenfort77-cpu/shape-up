@@ -46,6 +46,8 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
     for (const id of AU.PAINTER_IDS) { if (id === 'swirl') continue; const set = AU.SETS[id]; for (let e = 0; e < 8; e++) out.sfx[id + '_' + AU.EV_NAMES[e]] = enc((await AU.renderSfx(set[e], sr)).getChannelData(0)); }
     // A9: every painter's new-move drafts (ids 11-23)
     for (const id of AU.PAINTER_IDS) { const set = AU.SETS[id]; for (let e = 11; e < AU.EV_NAMES.length; e++) out.sfx[id + '_' + AU.EV_NAMES[e]] = enc((await AU.renderSfx(set[e], sr)).getChannelData(0)); }
+    // A18: the theme is baked only when a menu asks for it (startTheme), never by unlock alone
+    out.themeAtUnlock = !!AU.theme; AU.startTheme(); await AU.themeDone(); AU.stopTheme();
     out.theme = [enc(AU.theme.getChannelData(0)), enc(AU.theme.getChannelData(1))];
     // live: count sources created during a bot fight; the chain must not grow
     const S = ShapeSim, B = ShapeBot, ctx = AU.ctx; let made = 0; const orig = ctx.createBufferSource.bind(ctx);
@@ -74,6 +76,7 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
   const peaks = Object.entries(r.sfx).map(([k, d]) => [k, d.reduce((m, v) => Math.max(m, Math.abs(v)), 0)]);
   say(peaks.every(([, p]) => p <= 0.89), `render: peaks <= 0.89 (max ${Math.max(...peaks.map(q => q[1])).toFixed(2)})`);
   let tp = 0; for (const ch of r.theme) for (const v of ch) if (Math.abs(v) > tp) tp = Math.abs(v);
+  say(!r.themeAtUnlock, `theme not baked by unlock alone (A18)`);
   say(r.theme[0].every(Number.isFinite) && tp <= 0.89, `render: theme ${(r.theme[0].length / r.sr).toFixed(2)} s stereo, peak ${tp.toFixed(2)}`);
   // WAVs
   const dir = path.join(G, 'reports', 'a1', 'wav'); fs.mkdirSync(dir, { recursive: true });
@@ -146,6 +149,28 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
       return { calls, ticks, errs: errs.slice(0, 3), n: errs.length };
     });
     say(e3.n === 0 && e3.ticks > 0, `hooks before unlock and during the bake: ${e3.calls} onHit calls over ${e3.ticks} bake ticks, ${e3.n} errors${e3.n ? ' ' + e3.errs.join(' | ') : ''}`);
+  }
+  // A18: a fight that starts during the theme bake holds it at the gate (nothing renders or allocates in the fight); the menu resumes it
+  for (const at of ['graph', 'render']) {
+    const p4 = await b.newPage(); p4.on('pageerror', e => errs.push(String(e)));
+    await p4.setContent('<html><body></body></html>'); await p4.addScriptTag({ path: path.join(G, 'audio.js') });
+    const h = await p4.evaluate(async (at) => {
+      const AU = ShapeAudio, ctx = () => AU.ctx; let renders = 0;
+      const OAC = window.OfflineAudioContext, sr0 = OAC.prototype.startRendering;
+      OAC.prototype.startRendering = function () { renders++; return sr0.call(this); };
+      await AU.unlock(); const before = renders; AU.startTheme();
+      // fight starts while the graph is built (next task) or once the offline render has begun (condition, not the clock)
+      if (at === 'render') while (renders === before) await new Promise(r => setTimeout(r, 0));
+      AU.stopTheme();
+      let steps = 0; while (!AU.themeHeld() && !AU.theme && steps < 100000) { steps++; await new Promise(r => setTimeout(r, 0)); }
+      const held = AU.themeHeld() && !AU.theme;
+      // still held after the audio clock moves on by a full theme length of render work being possible
+      const c0 = ctx().currentTime; while (ctx().currentTime - c0 < 0.5) await new Promise(r => setTimeout(r, 20));
+      const stillHeld = AU.themeHeld() && !AU.theme;
+      AU.startTheme(); await AU.themeDone();
+      return { held, stillHeld, done: !!AU.theme, len: AU.theme && AU.theme.length, renders: renders - before };
+    }, at);
+    say(h.held && h.stillHeld && h.done && h.renders === 1, `theme gate (fight starts during ${at}): held ${h.held}, still held ${h.stillHeld}, resumed and done ${h.done}, ${h.renders} theme render`);
   }
   say(!errs.length, `page errors: ${errs.length}${errs.length ? ' ' + errs[0] : ''}`);
   await b.close();

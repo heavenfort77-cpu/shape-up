@@ -18,4 +18,6 @@ PY
 if [ -n "$miss" ]; then echo "BUILD MOVES7: REFUSED, $(echo "$miss" | wc -l) missing:"; echo "$miss" | head -12; exit 1; fi
 cp "$G/moves7.js" "$G/moves7_before_m8.js"
 (cd "$G" && POSES="$POSES" OUT=moves7.js VAR=MOVE_SRC7 python3 tools/make_moves_js.py) || exit 1
+# NO_LOCAL_CHECK=1 (go-round.sh): the frames gate runs in the runner round instead (leo: batch work on runners)
+[ "${NO_LOCAL_CHECK:-}" = 1 ] && exit 0
 (cd "$G" && python3 tools/build_single.py >/dev/null && ALL_PAINTED=1 node tools/frames-check.js | tail -3 && ALL_PAINTED=1 node tools/frames-check.js build/shape-up.html | tail -1)

@@ -54,14 +54,15 @@ const M7 = process.env.M7 === '1';
         for (let i = 15; i <= 18; i++) if (!seen.has(i)) fails.push(P[p].id + ': walk never drew ' + MOVE_POSES[i]);
       }
       {
-        // M8: a downed fighter with a painted knockdown frame (stand-in = stance while unpainted) is laid down: rotated -face*KO_TILT at full stun, upright at stun 0
+        // M8: a downed fighter with a painted knockdown frame (stand-in = stance while unpainted) draws that frame as painted (lying on the floor): no KO tilt, no stance tilt
         const keep = MFR[p][14]; if (!keep.img) MFR[p][14] = MFR[p][0];
         const rot = cx.rotate.bind(cx), seen = []; cx.rotate = r => { seen.push(r); rot(r); }; const full = -a.face * VIEW.SPRITE_KO_TILT * DEG;
         a.st = ST.DOWN; a.mv = MV.NONE; a.y = 0; a.crouch = false;
-        for (const [stun, want] of [[VIEW.GETUP_F * 3, -a.face * VIEW.SPRITE_KO_TILT * DEG], [0, 0]]) {
+        const tilt = a.face * POSE[0][PZ_LEAN] * VIEW.SPRITE_TILT * DEG;
+        for (const stun of [VIEW.GETUP_F * 3, 0]) {
           a.stun = stun; seen.length = 0; draw();
           if (LASTFI[0] !== 14) fails.push(P[p].id + ' knockdown: drew ' + MOVE_POSES[LASTFI[0]]);
-          else if (!seen.some(r => Math.abs(r - want) < 1e-6) || (stun === 0 && seen.some(r => Math.abs(r - full) < 1e-6))) fails.push(P[p].id + ' knockdown stun ' + stun + ': rotations ' + seen.map(r => r.toFixed(3)).join(',') + ' want ' + want.toFixed(3));
+          else if (seen.some(r => Math.abs(r - full) < 1e-6 || (tilt !== 0 && Math.abs(r - tilt) < 1e-9))) fails.push(P[p].id + ' knockdown stun ' + stun + ': frame rotated ' + seen.map(r => r.toFixed(3)).join(','));
         }
         cx.rotate = rot; MFR[p][14] = keep; a.st = ST.IDLE; a.stun = 0;
       }
