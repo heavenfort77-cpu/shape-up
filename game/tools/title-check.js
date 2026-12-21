@@ -1,9 +1,9 @@
 // Opening check: fixed 60 Hz steps, beat frames, skip, returning player, no allocation in draw/step, text keys exist.
 const { chromium } = require('playwright');
 const fs = require('fs');
-const G = '/mnt/project-files/game/';
+const G = require('path').join(__dirname, '..') + '/';
 const title = fs.readFileSync(G + 'title.js', 'utf8'), sim = fs.readFileSync(G + 'sim.js', 'utf8');
-const out = process.argv[2] || '/mnt/project-files/game/reports/l1';
+const out = process.argv[2] || G + 'reports/l1';
 fs.mkdirSync(out, { recursive: true });
 const fails = [];
 (async () => {
