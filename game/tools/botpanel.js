@@ -16,8 +16,11 @@ function play(p0, p1, prof0, prof1, seed, stats) {
     const w = g.frame - start;
     if (!isProj && !(att.st === ST.MOVE)) stats.inv.push(`hit outside a move by ${att.p.id} f${g.frame}`);
     if (!blocked && def.st === ST.BLOCKSTUN) stats.inv.push(`unblocked hit during blockstun by ${att.p.id} f${g.frame}`);
+    // N1: a held (grabbed) or knocked-down fighter can only take the throw's own toss
+    if (mv !== MV.THROW && (def.st === ST.GRABBED || def.st === ST.DOWN)) stats.inv.push(`hit on a ${def.st === ST.DOWN ? 'downed' : 'held'} fighter by ${att.p.id} f${g.frame}`);
     if (blocked) { stats.blocked++; return; }
-    const key = `${att.p.id}.${MOVE_NAMES[mv]}`;
+    // N1: a combo follow-up (poke hit -> special) is listed on its own: it has no tell of its own by design (leo 2026-12-21)
+    const key = `${att.p.id}.${MOVE_NAMES[mv]}${att.combo && mv === MV.SPECIAL ? '+combo' : ''}`;
     (stats.cause[key] = stats.cause[key] || []).push(w);
   };
   g.inv = (g) => {

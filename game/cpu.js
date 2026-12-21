@@ -30,6 +30,8 @@ const CPU_CONFIG = {
   HOP: 0.012,
   // mid range for hops, world px between the fighters
   HOP_MIN: 200, HOP_MAX: 380,
+  // N1 anti-air: chance per jump-in (seen after the CPU's reaction time) to meet it with a poke instead of only guarding, by level (-1..2)
+  ANTI_AIR: [0, 0.1, 0.35, 0.6],
   // switch: rubber band and visible defence on (false = the plain tested bot)
   ON: true,
 };
@@ -37,10 +39,10 @@ const CPU_CONFIG = {
 // one CPU: the tested bot plus its band state; base = the level the difficulty sets for this fight
 function makeCpu(base, peak, seed) {
   const prof = MO.ladderProfile(B.PROFILES, base, {});
-  return { base, peak, level: base, prof, bot: B.makeBot(prof, B.rng(seed)), R: B.rng(seed ^ 0x5bd1e995), hpKey: -1, lastBlock: 0, seenMs: new Int32Array(64).fill(-1), seenBorn: new Int32Array(64).fill(-1), act: 0, actAt: -1 };
+  return { base, peak, level: base, prof, bot: B.makeBot(prof, B.rng(seed)), R: B.rng(seed ^ 0x5bd1e995), hpKey: -1, lastBlock: 0, seenMs: new Int32Array(64).fill(-1), seenBorn: new Int32Array(64).fill(-1), act: 0, actAt: -1, aaSeen: -1, aaOn: false };
 }
 // new round: fresh bot memory (it is keyed on the round's frame count), band kept
-function cpuRound(c, seed) { c.bot = B.makeBot(c.prof, B.rng(seed)); c.seenMs.fill(-1); c.seenBorn.fill(-1); c.actAt = -1; c.hpKey = -1; c.lastBlock = 0; }
+function cpuRound(c, seed) { c.bot = B.makeBot(c.prof, B.rng(seed)); c.seenMs.fill(-1); c.seenBorn.fill(-1); c.actAt = -1; c.aaSeen = -1; c.aaOn = false; c.hpKey = -1; c.lastBlock = 0; }
 // wins: [cpu rounds won, player rounds won]
 function cpuInput(g, me, opp, c, inp, myWins, oppWins) {
   const K = CPU_CONFIG;
@@ -80,6 +82,12 @@ function cpuInput(g, me, opp, c, inp, myWins, oppWins) {
     if (p.ground) { if (R() < K.JUMP_SHOT) { c.act = 1; c.actAt = f + Math.max(1, Math.round(t) - 10); } }
     else if (d.kind === 'reflect' || d.kind === 'wall') { if (R() < K.DEF_SHOT && t > d.startup + 1) { c.act = 2; c.actAt = f + Math.max(1, Math.round(t) - d.startup - 6); } }
     else if (R() < K.DEF_ARMOR && t > d.startup + 1) { c.act = 2; c.actAt = f + Math.max(1, Math.round(t) - d.startup - 4); }
+  }
+  // N1 anti-air: an opponent jumping in is met with a poke as it comes down (decided once per jump, after the reaction time)
+  if (opp.y > 0 && opp.vy < 0) {
+    if (c.aaSeen !== g.frame - opp.airT) { c.aaSeen = g.frame - opp.airT; const lv = c.level < -1 ? -1 : c.level > 2 ? 2 : c.level, i = Math.floor(lv + 1), t = lv + 1 - i; const A = K.ANTI_AIR; c.aaOn = R() < A[i] + ((A[i + 1] === undefined ? A[i] : A[i + 1]) - A[i]) * t; }
+    const dx = Math.abs(opp.x - me.x);
+    if (c.aaOn && opp.airT >= c.prof.react && dx < C.LIGHT.reach + C.BODY_W + 10 && opp.y < 90) { inp.left = inp.right = inp.up = inp.down = inp.special = inp.defence = inp.sup = false; inp.light = true; c.aaOn = false; return; }
   }
   // hop in from mid range while walking forward
   const fwd = me.face === 1 ? inp.right : inp.left, dist0 = Math.abs(opp.x - me.x);

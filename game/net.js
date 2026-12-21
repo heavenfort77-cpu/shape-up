@@ -26,9 +26,9 @@ const NET_CONFIG = {
 };
 
 // ---------- input bits ----------
-const BIT = { left: 1, right: 2, up: 4, light: 8, special: 16, defence: 32, sup: 64 };
-function packInput(i) { return (i.left ? 1 : 0) | (i.right ? 2 : 0) | (i.up ? 4 : 0) | (i.light ? 8 : 0) | (i.special ? 16 : 0) | (i.defence ? 32 : 0) | (i.sup ? 64 : 0); }
-function unpackInput(b, i) { i.left = !!(b & 1); i.right = !!(b & 2); i.up = !!(b & 4); i.light = !!(b & 8); i.special = !!(b & 16); i.defence = !!(b & 32); i.sup = !!(b & 64); }
+const BIT = { left: 1, right: 2, up: 4, light: 8, special: 16, defence: 32, sup: 64, down: 128 };
+function packInput(i) { return (i.left ? 1 : 0) | (i.right ? 2 : 0) | (i.up ? 4 : 0) | (i.light ? 8 : 0) | (i.special ? 16 : 0) | (i.defence ? 32 : 0) | (i.sup ? 64 : 0) | (i.down ? 128 : 0); }
+function unpackInput(b, i) { i.left = !!(b & 1); i.right = !!(b & 2); i.up = !!(b & 4); i.light = !!(b & 8); i.special = !!(b & 16); i.defence = !!(b & 32); i.sup = !!(b & 64); i.down = !!(b & 128); }
 
 // ---------- match snapshots (keys taken once from the live objects, copied without allocation) ----------
 const MATCH_KEYS = ['p0', 'p1', 'round', 'banner', 'ko', 'done', 'winner', 'lastRound'];
@@ -71,7 +71,7 @@ function checksum(L, m) {
   let h = 2166136261;
   h = mix(h, m.wins[0]); h = mix(h, m.wins[1]); h = mix(h, m.round); h = mix(h, m.banner); h = mix(h, m.ko);
   const g = m.g; h = mix(h, g.frame);
-  for (let i = 0; i < 2; i++) { const a = g.f[i]; h = mix(h, a.x); h = mix(h, a.y); h = mix(h, a.vx); h = mix(h, a.vy); h = mix(h, a.hp); h = mix(h, a.st); h = mix(h, a.mv); h = mix(h, a.mf); h = mix(h, a.stun); h = mix(h, a.cd); }
+  for (let i = 0; i < 2; i++) { const a = g.f[i]; h = mix(h, a.x); h = mix(h, a.y); h = mix(h, a.vx); h = mix(h, a.vy); h = mix(h, a.hp); h = mix(h, a.st); h = mix(h, a.mv); h = mix(h, a.mf); h = mix(h, a.stun); h = mix(h, a.cd); h = mix(h, a.grab); h = mix(h, a.protect); h = mix(h, a.crouch ? 1 : 0); }
   for (let i = 0; i < L.np; i++) { const p = g.proj[i]; if (!p.on) continue; h = mix(h, i); h = mix(h, p.x); h = mix(h, p.y); h = mix(h, p.vx); }
   for (let i = 0; i < L.nt; i++) h = mix(h, g.tiles[i]);
   return h;
@@ -94,8 +94,8 @@ function makeSession(opts) {
     rollFrom: 0x7fffffff, remoteCur: 0, lastRecvMs: -1, lastWait: -100, stampIn: 0, stampAt: 0, rttMs: 0,
     chkSendF: -1, chkSendV: 0,
     stats: { rollbacks: 0, rolledFrames: 0, maxDepth: 0, stalls: 0, waits: 0, desyncs: 0, sent: 0, recv: 0, lost: false },
-    in0: { left: false, right: false, up: false, light: false, special: false, defence: false, sup: false },
-    in1: { left: false, right: false, up: false, light: false, special: false, defence: false, sup: false },
+    in0: { left: false, right: false, up: false, down: false, light: false, special: false, defence: false, sup: false },
+    in1: { left: false, right: false, up: false, down: false, light: false, special: false, defence: false, sup: false },
     out: new Uint8Array(HEAD + C.MAX_SEND), views: [], dv: null, onDesync: opts.onDesync || null,
   };
   for (let i = 0; i < N; i++) S.snaps.push(makeSnap(L));

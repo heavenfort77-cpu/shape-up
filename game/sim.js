@@ -69,56 +69,137 @@ const CONFIG = {
   POOL: 32,
   // shape counter loop on projectile clash: key beats value
   BEATS: { circle: 'line', line: 'point', point: 'circle' },
+  // ---- N1 2026-12-21 (leo: "dash and crouch, an air attack and a throw (to beat blocking), simple combos (light into special)") ----
+  // on/off switch for crouch, dash, air attack, throw and combos
+  MOVES2: true,
+  // crouch: hurtbox height px while crouching (standing pokes, 56-84 px up, pass over it); crouch guard blocks all but air attacks
+  CROUCH_H: 54,
+  // dash: frames allowed between the two taps (release, press again)
+  DASH_TAP: 10,
+  // dash forward: length in frames and distance px (the ease per painter is in PAINTERS dash)
+  DASH_F: 14,
+  DASH_PX: 150,
+  // back-dash: length in frames and distance px
+  BACKDASH_F: 14,
+  BACKDASH_PX: 110,
+  // air attack (J in the air, once per jump): tell = earliest active frame after take-off (the jump is the 0.4 s warning);
+  // startup frames after the press; active frames at most; landing recovery frames; damage. Must be blocked standing (overhead).
+  AIR: { tell: 24, startup: 6, active: 12, land: 8, dmg: 7 },
+  // throw (U, or J+L together): startup, active, whiff recovery frames; reach px past the body edge;
+  // hold = frames the grab is shown before the toss (the 0.4 s break window: press L); after = recovery after a toss;
+  // dmg; protect = frames after any stun or knockdown in which a fighter cannot be grabbed
+  THROW: { startup: 5, active: 2, recovery: 26, reach: 40, hold: 24, after: 14, dmg: 12, protect: 8 },
+  // throw break: both fighters are pushed apart for this many frames
+  BREAK_F: 12,
+  // knockdown after a throw: frames on the floor (no hit can land), toss speed px/s
+  KNOCKDOWN: 40,
+  TOSS: 420,
+  // combo (genre rule, leo 2026-12-21 "following fighting game"): frames after a poke HITS in which K cancels into the special;
+  // the defender's hitstun is held for the special's startup plus COMBO_HOLD frames;
+  // COMBO_TOTAL = damage of the whole follow-up special, the same for every painter (fair: style changes the look, not the payout)
+  COMBO_WIN: 14,
+  COMBO_HOLD: 14,
+  COMBO_TOTAL: 6,
+  // knock-back factor of a combo follow-up that hits: the combo ends the exchange and gives both fighters space
+  COMBO_KNOCK: 2,
+  // motion inputs (leo 2026-12-21): down, down-forward, forward + K = motion special; twice + I = motion super.
+  // The plain buttons still work (phone, new players); a motion move deals MOTION_DMG times the damage.
+  // MOTION_WIN = most frames between two steps of the motion, and between the last step and the button
+  MOTION_WIN: 12,
+  MOTION_DMG: 1.15,
+  // extra recovery frames after a combo follow-up (the combo hands the turn back)
+  COMBO_END: 0,
 };
 
 // Painters: original characters inspired by art styles (owner decision 2026-12-20: inspired, not the real artists).
 // leo 2026-12-20: roster locked at 7, Monolith (block) removed.
 // Shape class drives clashes. special: the faction attack; defence: the faction defence.
 // startup/active/recovery in frames; speed px/s; size px; dmg per hit.
+// N1 2026-12-21 air: the air attack's hit shape in the painter's style (box centre dx forward, dy above the feet; circle uses w/2), all about 2,800 px2 and reaching 70 px in front;
+// dash: the dash ease in the painter's motion style (same length and distance for all)
 // optional per special: cd = cooldown frames (default SPECIAL_CD); blockRecover = recovery frames left when a melee special is blocked (default SAFE_RECOVER)
 const PAINTERS = [
   // K4 2026-12-20: speed 420 -> 480, dmg 10 -> 11 (39% after every special got the 0.4 s floor)
+  // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 11 -> 10 (59% with combos: its point-blank comet always lands the follow-up)
   { id: 'swirl', name: 'Nocturne', cls: 'circle', color: '#386c9f', accent: '#dddc8e',
-    special: { kind: 'proj', shape: 'circle', startup: 16, recovery: 20, speed: 480, size: 22, dmg: 11, y: 60 },
-    defence: { kind: 'reflect', startup: 4, active: 30, recovery: 16 } },
+    special: { kind: 'proj', shape: 'circle', startup: 16, recovery: 20, speed: 480, size: 22, dmg: 10, y: 60 },
+    defence: { kind: 'reflect', startup: 4, active: 30, recovery: 16 },
+    air: { shape: 'circle', dx: 40, dy: 14, w: 60, h: 60 }, dash: 'smooth' },
   // leo 2026-12-20 "Quadra spams K and wins": bar reach 380 -> 320 (380 covered the whole camera view), -4 on block (blockRecover 14 vs BLOCKSTUN 10), cooldown 85; dmg stays 10 (12 won 70% once the CPU counters blocked hits)
   { id: 'grid', name: 'Quadra', cls: 'line', color: '#e03128', accent: '#f5d10e',
     special: { kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 320, h: 18, dmg: 10, y: 70, cd: 85, blockRecover: 14 },
-    defence: { kind: 'wall', startup: 6, active: 60, recovery: 14 } },
+    defence: { kind: 'wall', startup: 6, active: 60, recovery: 14 },
+    air: { shape: 'rect', dx: 56, dy: -10, w: 28, h: 100 }, dash: 'step' },
   // leo 2026-12-20 "Vektor spams K and wins": startup 16 -> 20 and speed 560 -> 500 (41% of hits came under 0.4 s warning), cooldown 80; K4: the fan lands once (first triangle), so dmg per volley 12
+  // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 12 -> 11, cooldown 80 -> 85 (54-55% with combos and motion specials)
   { id: 'constellation', name: 'Vektor', cls: 'point', color: '#a34928', accent: '#bf974d',
-    special: { kind: 'proj', shape: 'tri', startup: 20, recovery: 22, speed: 500, size: 14, dmg: 12, y: 60, count: 3, spread: 120, cd: 80 },
-    defence: { kind: 'reflect', startup: 4, active: 24, recovery: 18 } },
+    special: { kind: 'proj', shape: 'tri', startup: 20, recovery: 22, speed: 500, size: 14, dmg: 11, y: 60, count: 3, spread: 120, cd: 85 },
+    defence: { kind: 'reflect', startup: 4, active: 24, recovery: 18 },
+    air: { shape: 'circle', dx: 40, dy: 0, w: 60, h: 60 }, dash: 'sharp' },
   // K4 2026-12-20: cooldown 110 (hold back + K beat the in-game CPU 38% at 90, 32 seeds)
   // leo 2026-12-21 (F2 card, "go on"): special dmg 13 -> 12 (Gilda 56% overall, 65 vs Namiko; run-F2-fairness-120seeds)
   { id: 'mosaic', name: 'Gilda', cls: 'block', color: '#c9962b', accent: '#3b6e4a',
     special: { kind: 'proj', shape: 'circle', startup: 20, recovery: 20, speed: 300, size: 30, dmg: 12, y: 60, cd: 110 },
-    defence: { kind: 'armor', startup: 4, active: 40, recovery: 14 } },
+    defence: { kind: 'armor', startup: 4, active: 40, recovery: 14 },
+    air: { shape: 'rect', dx: 43, dy: 10, w: 54, h: 54 }, dash: 'slow' },
   // leo 2026-12-20 (option A follow-up): the armoured lunge is a big commitment, so it is -5 when blocked (blockRecover 15: too short for a poke to punish, but the turn is lost); dmg 11 -> 10
   // leo 2026-12-21 (F2 card, "go on"): special dmg 10 -> 11 (Namiko 44% overall, 35 vs Quadra and Gilda)
+  // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 11 -> 12, cooldown 110 -> 100, curl centre y 120 -> 100 so the crash also hits a crouch (40-42%)
   { id: 'wave', name: 'Namiko', cls: 'circle', color: '#1e2a43', accent: '#d9d4b3',
-    special: { kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 22, reach: 140, h: 120, dmg: 11, y: 120, lunge: 120, blockRecover: 15, cd: 110 },
-    defence: { kind: 'wall', startup: 6, active: 50, recovery: 16 } },
+    special: { kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 22, reach: 140, h: 120, dmg: 12, y: 100, lunge: 120, blockRecover: 15, cd: 100 },
+    defence: { kind: 'wall', startup: 6, active: 50, recovery: 16 },
+    air: { shape: 'circle', dx: 40, dy: 20, w: 60, h: 60 }, dash: 'surge' },
   // K4 2026-12-20: cooldown 90, dmg 12 -> 11 (59% after the K4 fixes)
+  // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): cooldown stays 90 (100 tried while tuning)
   { id: 'howl', name: 'Wail', cls: 'line', color: '#c3561e', accent: '#2e372e',
     special: { kind: 'proj', shape: 'rect', startup: 18, recovery: 18, speed: 360, size: 34, dmg: 11, y: 0, ground: true, cd: 90 },
-    defence: { kind: 'wall', startup: 6, active: 50, recovery: 16 } },
+    defence: { kind: 'wall', startup: 6, active: 50, recovery: 16 },
+    air: { shape: 'rect', dx: 30, dy: 10, w: 80, h: 35 }, dash: 'smooth' },
   // leo 2026-12-20 (option A follow-up): dot rush -5 on block (blockRecover 15), cooldown 90
+  // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): cooldown 110 -> 90, blockRecover 15 -> 14 (-4 on block; 40-46% once the CPU ducks pokes)
   { id: 'dot', name: 'Pointelle', cls: 'point', color: '#2d4f8a', accent: '#e8d26a',
-    special: { kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 20, reach: 150, h: 90, dmg: 2, y: 55, multi: 6, lunge: 100, cd: 110, blockRecover: 15 },
-    defence: { kind: 'reflect', startup: 4, active: 28, recovery: 18 } },
+    special: { kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 20, reach: 150, h: 90, dmg: 2, y: 55, multi: 6, lunge: 100, cd: 90, blockRecover: 14 },
+    defence: { kind: 'reflect', startup: 4, active: 28, recovery: 18 },
+    air: { shape: 'rect', dx: 43, dy: 6, w: 54, h: 54 }, dash: 'stipple' },
 ];
 // ===================== end CONFIG =====================
 
 const DT = 1 / CONFIG.HZ;
-const ST = { IDLE: 0, MOVE: 1, HITSTUN: 2, BLOCKSTUN: 3, KO: 4 };
-const MV = { NONE: 0, LIGHT: 1, SPECIAL: 2, DEFENCE: 3, SUPER: 4 };
-const MOVE_NAMES = ['none', 'light', 'special', 'defence', 'super'];
+const ST = { IDLE: 0, MOVE: 1, HITSTUN: 2, BLOCKSTUN: 3, KO: 4, DASH: 5, GRABBED: 6, DOWN: 7 };
+const MV = { NONE: 0, LIGHT: 1, SPECIAL: 2, DEFENCE: 3, SUPER: 4, AIR: 5, THROW: 6 };
+const MOVE_NAMES = ['none', 'light', 'special', 'defence', 'super', 'air', 'throw'];
+
+// dash position tables (share of the distance done after frame i), one per motion style; plain arithmetic only, so every browser gets the same bits (rollback)
+function easeAt(name, t) {
+  if (name === 'sharp') return 1 - (1 - t) * (1 - t);
+  if (name === 'slow') return t * t * t * (t * (t * 6 - 15) + 10);
+  if (name === 'surge') { if (t < 0.8) { const u = t / 0.8; return 1.1 * u * u * (3 - 2 * u); } const v = (t - 0.8) / 0.2; return 1.1 - 0.1 * v * v * (3 - 2 * v); }
+  return t * t * (3 - 2 * t);
+}
+function heldSteps(F, n) {
+  // n held steps: each step moves on its first 2 frames, then holds (grid: 3 dead stops; dots: 4 dabs)
+  const P = new Float64Array(F + 1), L = F / n; let sum = 0;
+  for (let i = 1; i <= F; i++) { const k = Math.floor((i - 1) / L), o = (i - 1) - k * L; if (o < 2) sum += 1; P[i] = sum; }
+  for (let i = 1; i <= F; i++) P[i] /= sum;
+  return P;
+}
+function dashTable(name, F) {
+  if (name === 'step') return heldSteps(F, 3);
+  if (name === 'stipple') return heldSteps(F, 4);
+  const P = new Float64Array(F + 1);
+  for (let i = 1; i <= F; i++) P[i] = easeAt(name, i / F);
+  P[F] = 1;
+  return P;
+}
+const DASH_E = {}, BACK_E = {};
+for (let i = 0; i < PAINTERS.length; i++) { const n = PAINTERS[i].dash; DASH_E[n] = dashTable(n, CONFIG.DASH_F); BACK_E[n] = dashTable(n, CONFIG.BACKDASH_F); }
 
 function makeFighter(side) {
   return { side, p: null, x: 0, y: 0, vx: 0, vy: 0, face: 1, hp: 0, st: ST.IDLE, stun: 0,
     mv: MV.NONE, mf: 0, hitDone: 0, multiLeft: 0, cd: 0, blocking: false, defOn: false,
-    moveStart: 0, wins: 0 };
+    moveStart: 0, wins: 0,
+    crouch: false, airT: 0, airUsed: false, airSu: 0, landed: 0, grab: 0, protect: 0, combo: 0, comboUntil: -1,
+    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, motion: 0 };
 }
 
 function makeGame() {
@@ -135,13 +216,15 @@ function resetRound(g, p0, p1) {
     a.p = PAINTERS[ps[i]]; a.x = i ? CONFIG.ARENA_W * 0.7 : CONFIG.ARENA_W * 0.3; a.y = 0; a.vx = 0; a.vy = 0;
     a.face = i ? -1 : 1; a.hp = CONFIG.HP; a.st = ST.IDLE; a.stun = 0; a.mv = MV.NONE; a.mf = 0;
     a.hitDone = 0; a.multiLeft = 0; a.cd = 0; a.blocking = false; a.defOn = false; a.moveStart = 0;
+    a.crouch = false; a.airT = 0; a.airUsed = false; a.airSu = 0; a.landed = 0; a.grab = 0; a.protect = 0; a.combo = 0; a.comboUntil = -1;
+    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.motion = 0;
   }
   for (let i = 0; i < g.proj.length; i++) g.proj[i].on = false;
   g.tiles.fill(-1); g.frame = 0; g.over = false; g.winner = -1;
 }
 
-// input object per fighter, reused every frame: {left,right,up,light,special,defence,super}
-function makeInput() { return { left: false, right: false, up: false, light: false, special: false, defence: false, sup: false }; }
+// input object per fighter, reused every frame: {left,right,up,down,light,special,defence,super}; throw = light + defence together
+function makeInput() { return { left: false, right: false, up: false, down: false, light: false, special: false, defence: false, sup: false }; }
 
 function shareOf(g, side) {
   let n = 0; for (let i = 0; i < CONFIG.TILES; i++) if (g.tiles[i] === side) n++;
@@ -166,7 +249,7 @@ function paint(g, side, x, n) {
 function actionable(a) { return a.st === ST.IDLE && a.y === 0; }
 
 function startMove(g, a, mv) {
-  a.st = ST.MOVE; a.mv = mv; a.mf = 0; a.hitDone = 0; a.moveStart = g.frame; a.vx = 0;
+  a.st = ST.MOVE; a.mv = mv; a.mf = 0; a.hitDone = 0; a.moveStart = g.frame; a.vx = 0; a.crouch = false; a.combo = 0; a.grab = 0; a.motion = 0;
   a.multiLeft = mv === MV.SPECIAL || mv === MV.SUPER ? (a.p.special.multi || 1) : 1;
   if (mv === MV.SPECIAL || mv === MV.SUPER) a.cd = a.p.special.cd || CONFIG.SPECIAL_CD;
 }
@@ -176,11 +259,13 @@ function moveData(a) {
   const L = CONFIG.LIGHT, s = a.p.special, d = a.p.defence;
   if (a.mv === MV.LIGHT) return T3(L.startup, L.active, L.recovery);
   if (a.mv === MV.DEFENCE) return T3(d.startup, d.active, d.recovery);
+  if (a.mv === MV.AIR) return T3(a.airSu, CONFIG.AIR.active, CONFIG.AIR.land);
+  if (a.mv === MV.THROW) { const T = CONFIG.THROW; return T3(T.startup, T.active, a.grab ? T.hold + T.after : T.recovery); }
   const sup = a.mv === MV.SUPER;
   // every special obeys the tell floor: a projectile fired point blank has no travel time to add warning
   const startup = sup ? Math.max(CONFIG.TELL_MIN, s.startup + 10) : Math.max(CONFIG.TELL_MIN, s.startup);
   const active = s.kind === 'proj' ? 1 : s.active;
-  return T3(startup, active, s.recovery + (sup ? 10 : 0));
+  return T3(startup, active, s.recovery + (sup ? 10 : 0) + (a.combo ? CONFIG.COMBO_END : 0));
 }
 const _t3 = [0, 0, 0];
 function T3(a, b, c) { _t3[0] = a; _t3[1] = b; _t3[2] = c; return _t3; }
@@ -194,19 +279,21 @@ function spawnProj(g, a, sup) {
     const ang = n > 1 ? (k - (n - 1) / 2) * (s.spread || 0) / 400 : 0;
     pr.on = true; pr.owner = a.side; pr.x = a.x + a.face * 40; pr.y = s.y;
     pr.vx = a.face * s.speed; pr.vy = ang * s.speed; pr.size = s.size * (sup ? 1.6 : 1);
-    pr.shape = s.shape; pr.cls = a.p.cls; pr.dmg = s.dmg * (sup ? 2 : 1); pr.born = g.frame;
+    pr.shape = s.shape; pr.cls = a.p.cls; pr.dmg = s.dmg * (sup ? 2 : 1) * (a.combo ? comboScale(a.p) : a.motion ? CONFIG.MOTION_DMG : 1); pr.born = g.frame;
     pr.moveStart = a.moveStart; pr.ground = !!s.ground; pr.mv = sup ? MV.SUPER : MV.SPECIAL; pr.hold = 0;
   }
 }
 
 // --- collision (simple shapes only) ---
+function bodyH(b) { return b.crouch ? CONFIG.CROUCH_H : CONFIG.BODY_H; }
 function hurtOverlap(b, cx, cy, hw, hh) {
-  // rect vs fighter hurtbox
-  return Math.abs(cx - b.x) < hw + CONFIG.BODY_W / 2 && Math.abs(cy - (b.y + CONFIG.BODY_H / 2)) < hh + CONFIG.BODY_H / 2;
+  // rect vs fighter hurtbox (lower while crouching)
+  const h = bodyH(b);
+  return Math.abs(cx - b.x) < hw + CONFIG.BODY_W / 2 && Math.abs(cy - (b.y + h / 2)) < hh + h / 2;
 }
 function hurtCircle(b, cx, cy, r) {
   const qx = Math.max(b.x - CONFIG.BODY_W / 2, Math.min(cx, b.x + CONFIG.BODY_W / 2));
-  const qy = Math.max(b.y, Math.min(cy, b.y + CONFIG.BODY_H));
+  const qy = Math.max(b.y, Math.min(cy, b.y + bodyH(b)));
   const dx = cx - qx, dy = cy - qy; return dx * dx + dy * dy < r * r;
 }
 function projHits(pr, b) {
@@ -218,6 +305,11 @@ function projHits(pr, b) {
 // melee hitbox of the current active move, written into _box: [cx, cy, halfW, halfH, isCircle]
 const _box = [0, 0, 0, 0, 0];
 function meleeBox(a) {
+  if (a.mv === MV.AIR) {
+    const A = a.p.air;
+    _box[0] = a.x + a.face * A.dx; _box[1] = a.y + A.dy; _box[2] = A.w / 2; _box[3] = A.h / 2; _box[4] = A.shape === 'circle' ? 1 : 0;
+    return _box;
+  }
   if (a.mv === MV.LIGHT) {
     const L = CONFIG.LIGHT;
     _box[0] = a.x + a.face * (CONFIG.BODY_W / 2 + L.reach / 2); _box[1] = a.y + 70; _box[2] = L.reach / 2; _box[3] = 14; _box[4] = 0;
@@ -231,7 +323,7 @@ function meleeBox(a) {
 
 function applyHit(g, att, def, dmg, mv, x, isProj, start) {
   // returns true if the hit connected (blocked or not)
-  if (def.st === ST.KO) return false;
+  if (def.st === ST.KO || def.st === ST.GRABBED || def.st === ST.DOWN) return false;
   const back = (att.x < def.x) ? 1 : -1;
   if (def.mv === MV.DEFENCE && def.st === ST.MOVE && def.defOn) {
     const k = def.p.defence.kind;
@@ -247,12 +339,18 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start) {
     if (def.hp <= 0) { def.hp = 0; def.st = ST.KO; g.over = true; g.winner = att.side; }
     return true;
   }
-  const blocked = def.blocking;
+  // air attacks are overheads: a crouching guard does not stop them
+  const blocked = def.blocking && !(mv === MV.AIR && def.crouch);
   const d = blocked ? dmg * CONFIG.CHIP : dmg;
   def.hp -= d;
   logHit(g, att, def, mv, d, blocked, isProj, start);
   def.st = blocked ? ST.BLOCKSTUN : ST.HITSTUN; def.stun = blocked ? CONFIG.BLOCKSTUN : CONFIG.HITSTUN;
-  def.mv = MV.NONE; def.vx = back * CONFIG.KNOCK * (blocked ? 0.6 : 1);
+  if (!blocked) def.crouch = false;
+  // a poke that hits opens the combo window (light into special)
+  if (!blocked && !isProj && mv === MV.LIGHT && CONFIG.MOVES2) att.comboUntil = g.frame + CONFIG.COMBO_WIN;
+  def.mv = MV.NONE; def.defOn = false; def.grab = 0;
+  def.vx = back * CONFIG.KNOCK * (blocked ? 0.6 : 1);
+  if (!blocked && att.combo) def.vx *= CONFIG.COMBO_KNOCK;
   if (blocked && !isProj && (mv === MV.SPECIAL || mv === MV.SUPER) && att.st === ST.MOVE) {
     // melee specials are safe on block: the attacker recovers in SAFE_RECOVER frames
     const md = moveData(att), end = md[0] + md[1] + md[2], keep = att.p.special.blockRecover || CONFIG.SAFE_RECOVER;
@@ -271,17 +369,36 @@ function logHit(g, att, def, mv, dmg, blocked, isProj, start) {
 
 function stepFighter(g, a, b, inp) {
   if (a.cd > 0) a.cd--;
+  if (a.protect > 0) a.protect--;
   // a fighter in blockstun keeps its guard: the rest of a blocked string is blocked too
   a.blocking = a.st === ST.BLOCKSTUN;
+  // fresh presses (rollback-safe: kept in the fighter, saved with every snapshot)
+  const right = a.face === 1, fwdHeld = right ? inp.right : inp.left, backHeld = right ? inp.left : inp.right;
+  // a dash tap is a plain left/right press (with down held it is part of a motion, not a dash)
+  const fwdTap = fwdHeld && !a.pFwd && !inp.down, backTap = backHeld && !a.pBack && !inp.down, defTap = inp.defence && !a.pDef;
+  a.pFwd = fwdHeld; a.pBack = backHeld; a.pDef = inp.defence;
+  if (CONFIG.MOVES2) readMotion(g, a, inp.down ? (fwdHeld ? 2 : backHeld ? 0 : 1) : fwdHeld ? 3 : 0);
   if (a.st === ST.KO) return;
   if (a.st === ST.HITSTUN || a.st === ST.BLOCKSTUN) {
-    a.vx *= 0.85; if (--a.stun <= 0) { a.st = ST.IDLE; a.vx = 0; }
+    // crouch or stand while guarding
+    if (a.st === ST.BLOCKSTUN && CONFIG.MOVES2) a.crouch = !!inp.down;
+    a.vx *= 0.85; if (--a.stun <= 0) { a.st = ST.IDLE; a.vx = 0; a.protect = CONFIG.THROW.protect; }
+  } else if (a.st === ST.GRABBED) {
+    // held by a throw: L within the hold breaks it (0.4 s window); the thrower's toss ends it otherwise
+    if (defTap && b.st === ST.MOVE && b.mv === MV.THROW && b.grab) breakThrow(a, b);
+    else if (--a.stun <= 0) { a.st = ST.IDLE; a.protect = CONFIG.THROW.protect; }
+  } else if (a.st === ST.DOWN) {
+    a.vx *= 0.85; if (--a.stun <= 0) { a.st = ST.IDLE; a.vx = 0; a.protect = CONFIG.THROW.protect; }
+  } else if (a.st === ST.DASH) {
+    stepDash(a);
   } else if (a.st === ST.MOVE) {
     const md = moveData(a), su = md[0], ac = md[1], re = md[2];
     a.mf++;
     const activeNow = a.mf > su && a.mf <= su + ac;
     if ((a.mv === MV.SPECIAL || a.mv === MV.SUPER) && a.p.special.lunge && a.mf <= su) a.x += a.face * Math.min(a.p.special.lunge, CONFIG.LUNGE_MAX) / su;
     if (a.mv === MV.DEFENCE) a.defOn = activeNow;
+    else if (a.mv === MV.THROW) stepThrow(g, a, b, su, ac);
+    else if (a.mv === MV.AIR) stepAir(g, a, b, su, ac);
     else if (activeNow) {
       const s = a.p.special;
       if ((a.mv === MV.SPECIAL || a.mv === MV.SUPER) && s.kind === 'proj') {
@@ -291,34 +408,118 @@ function stepFighter(g, a, b, inp) {
         if (a.mv !== MV.LIGHT) cutProj(g, a, bx);
         const hit = bx[4] ? hurtCircle(b, bx[0], bx[1], Math.min(bx[2], bx[3])) : hurtOverlap(b, bx[0], bx[1], bx[2], bx[3]);
         if (hit) {
-          const dmg = a.mv === MV.LIGHT ? CONFIG.LIGHT.dmg : s.dmg * (a.mv === MV.SUPER ? 2 : 1);
+          const dmg = a.mv === MV.LIGHT ? CONFIG.LIGHT.dmg : s.dmg * (a.mv === MV.SUPER ? 2 : 1) * (a.combo ? comboScale(a.p) : a.motion ? CONFIG.MOTION_DMG : 1);
           if (applyHit(g, a, b, dmg, a.mv, b.x, false, a.moveStart)) a.hitDone++;
           if (a.mv === MV.LIGHT) a.hitDone = a.multiLeft;
         }
       }
     }
-    if (a.mf >= su + ac + re) { a.st = ST.IDLE; a.mv = MV.NONE; a.defOn = false; }
+    // combo: a poke that hit cancels into the special (genre rule); the defender is held in hitstun until the special can land
+    if (a.st === ST.MOVE && a.mv === MV.LIGHT && CONFIG.MOVES2 && inp.special && a.cd === 0 && g.frame <= a.comboUntil && b.st === ST.HITSTUN) {
+      startMove(g, a, MV.SPECIAL); a.combo = 1; a.comboUntil = -1;
+      const hold = moveData(a)[0] + CONFIG.COMBO_HOLD; if (b.stun < hold) b.stun = hold;
+    } else if (a.st === ST.MOVE && a.mf >= su + ac + re && (a.mv !== MV.AIR || a.landed)) { a.st = ST.IDLE; a.mv = MV.NONE; a.defOn = false; a.grab = 0; a.combo = 0; a.landed = 0; }
   } else if (a.y === 0) {
     // grounded and idle: face the opponent, read input
     a.face = b.x >= a.x ? 1 : -1;
     const back = a.face === 1 ? inp.left : inp.right, fwd = a.face === 1 ? inp.right : inp.left;
+    const M2 = CONFIG.MOVES2;
+    a.crouch = false;
+    const mOk = M2 && g.frame - a.mqF <= CONFIG.MOTION_WIN;
     if (inp.sup && shareOf(g, a.side) >= CONFIG.SUPER_SHARE) {
-      startMove(g, a, MV.SUPER); wipe(g, a.side);
-    } else if (inp.special && a.cd === 0) startMove(g, a, MV.SPECIAL);
+      startMove(g, a, MV.SUPER); wipe(g, a.side); if (mOk && a.mq >= 6) { a.motion = 1; a.mq = 0; }
+    } else if (inp.special && a.cd === 0) { startMove(g, a, MV.SPECIAL); if (mOk && a.mq >= 3) { a.motion = 1; a.mq = 0; } }
+    else if (M2 && inp.light && inp.defence) startMove(g, a, MV.THROW);
     else if (inp.defence) startMove(g, a, MV.DEFENCE);
     else if (inp.light) startMove(g, a, MV.LIGHT);
-    else if (inp.up) { a.vy = CONFIG.JUMP_V; a.vx = (fwd ? 1 : back ? -1 : 0) * a.face * CONFIG.WALK; a.y = 0.01; }
+    else if (inp.up) { a.vy = CONFIG.JUMP_V; a.vx = (fwd ? 1 : back ? -1 : 0) * a.face * CONFIG.WALK; a.y = 0.01; a.airT = 0; a.airUsed = false; }
+    else if (M2 && fwdTap && g.frame - a.tapF <= CONFIG.DASH_TAP) startDash(a, 1);
+    else if (M2 && backTap && g.frame - a.tapB <= CONFIG.DASH_TAP) startDash(a, -1);
+    else if (M2 && inp.down) { a.crouch = true; a.vx = 0; a.blocking = back; }
     else {
       // proximity block (genre convention): holding back while an attack is coming holds ground instead of walking away
       const guard = back && threatNear(g, a, b);
       a.vx = guard ? 0 : (fwd ? 1 : back ? -0.7 : 0) * a.face * CONFIG.WALK * (a.p.special.kind === 'melee' ? CONFIG.MELEE_WALK : 1);
       a.blocking = back;
     }
+  } else if (CONFIG.MOVES2 && inp.light && !a.airUsed && a.st === ST.IDLE) {
+    // air attack: once per jump; it cannot be active before AIR.tell frames after take-off
+    a.st = ST.MOVE; a.mv = MV.AIR; a.mf = 0; a.hitDone = 0; a.landed = 0; a.multiLeft = 1; a.moveStart = g.frame - a.airT; a.airUsed = true;
+    a.airSu = Math.max(CONFIG.AIR.startup, CONFIG.AIR.tell - a.airT);
   }
+  if (fwdTap) a.tapF = g.frame;
+  if (backTap) a.tapB = g.frame;
   // physics
-  if (a.y > 0 || a.vy > 0) { a.vy -= CONFIG.GRAVITY * DT; a.y += a.vy * DT; if (a.y <= 0) { a.y = 0; a.vy = 0; a.vx = 0; } }
+  if (a.y > 0 || a.vy > 0) {
+    a.airT++;
+    a.vy -= CONFIG.GRAVITY * DT; a.y += a.vy * DT;
+    if (a.y <= 0) {
+      a.y = 0; a.vy = 0; a.vx = 0;
+      // landing during an air attack: short landing recovery
+      if (a.st === ST.MOVE && a.mv === MV.AIR) { const su = a.airSu + CONFIG.AIR.active; if (a.mf < su) a.mf = su; a.landed = 1; }
+    }
+  }
   a.x += a.vx * DT;
   clampX(a);
+}
+function readMotion(g, a, d) {
+  // quarter-circle forward, read from this fighter's own input steps (rollback-safe, no clock):
+  // d = 1 down, 2 down-forward, 3 forward, 0 other/none. a.mq = steps done (3 = one motion, 6 = two), a.mqF = frame of the last step
+  if (a.mq > 0 && g.frame - a.mqF > CONFIG.MOTION_WIN) a.mq = 0;
+  if (d === 0) return;
+  const want = (a.mq % 3) + 1;
+  if (a.mq < 6 && d === want) { a.mq++; a.mqF = g.frame; }
+  else if (a.mq > 0 && d === ((a.mq - 1) % 3) + 1) a.mqF = g.frame;
+  else if (d === 1) { a.mq = 1; a.mqF = g.frame; }
+  else a.mq = 0;
+}
+function comboScale(p) {
+  // a combo follow-up deals COMBO_TOTAL in all (multi-stab moves split it; a volley lands once)
+  return CONFIG.COMBO_TOTAL / (p.special.dmg * (p.special.multi || 1));
+}
+function startDash(a, dir) {
+  a.st = ST.DASH; a.mf = 0; a.dashDir = dir; a.dashX0 = a.x; a.vx = 0; a.crouch = false; a.blocking = false;
+}
+function stepDash(a) {
+  // the dash moves along the painter's style table (held steps, snap, surge...); can be hit and thrown, cannot block
+  const fwd = a.dashDir > 0, F = fwd ? CONFIG.DASH_F : CONFIG.BACKDASH_F, E = fwd ? DASH_E[a.p.dash] : BACK_E[a.p.dash];
+  a.mf++;
+  const prev = E[a.mf - 1], now = E[a.mf];
+  a.x += a.dashDir * a.face * (fwd ? CONFIG.DASH_PX : CONFIG.BACKDASH_PX) * (now - prev);
+  if (a.mf >= F) { a.st = ST.IDLE; a.dashDir = 0; }
+}
+function canGrab(b) {
+  return b.y === 0 && b.protect === 0 && (b.st === ST.IDLE || b.st === ST.MOVE || b.st === ST.DASH) && !(b.st === ST.MOVE && b.mv === MV.AIR);
+}
+function stepThrow(g, a, b, su, ac) {
+  const T = CONFIG.THROW;
+  if (!a.grab && a.mf > su && a.mf <= su + ac) {
+    if (Math.abs(b.x - a.x) <= CONFIG.BODY_W + T.reach && canGrab(b)) {
+      // throw against a throw: both let go (tech)
+      if (b.st === ST.MOVE && b.mv === MV.THROW && !b.grab) { breakThrow(b, a); return; }
+      a.grab = 1; a.mf = su + ac;
+      b.st = ST.GRABBED; b.stun = T.hold + 2; b.mv = MV.NONE; b.vx = 0; b.crouch = false; b.blocking = false; b.defOn = false; b.grab = 0;
+    }
+  } else if (a.grab && a.mf === su + ac + T.hold && b.st === ST.GRABBED) {
+    // the toss: unblockable, shown for T.hold frames first (0.4 s), then a knockdown
+    logHit(g, a, b, MV.THROW, T.dmg, false, false, a.moveStart);
+    b.hp -= T.dmg; paint(g, a.side, b.x, CONFIG.PAINT_HIT);
+    b.st = ST.DOWN; b.stun = CONFIG.KNOCKDOWN; b.vx = a.face * CONFIG.TOSS;
+    if (b.hp <= 0) { b.hp = 0; b.st = ST.KO; g.over = true; g.winner = a.side; }
+  }
+}
+function breakThrow(d, a) {
+  // d broke a's grab: both pushed apart, nobody hurt
+  const s = a.x < d.x ? 1 : -1;
+  d.st = ST.HITSTUN; d.stun = CONFIG.BREAK_F; d.vx = s * CONFIG.KNOCK; d.mv = MV.NONE;
+  a.st = ST.HITSTUN; a.stun = CONFIG.BREAK_F; a.vx = -s * CONFIG.KNOCK; a.mv = MV.NONE; a.grab = 0;
+}
+function stepAir(g, a, b, su, ac) {
+  if (a.mf > su && a.mf <= su + ac && a.hitDone < 1) {
+    const bx = meleeBox(a);
+    const hit = bx[4] ? hurtCircle(b, bx[0], bx[1], bx[2]) : hurtOverlap(b, bx[0], bx[1], bx[2], bx[3]);
+    if (hit && applyHit(g, a, b, CONFIG.AIR.dmg, MV.AIR, b.x, false, a.moveStart)) a.hitDone = 1;
+  }
 }
 function threatNear(g, a, b) {
   if (b.st === ST.MOVE && b.mv !== MV.DEFENCE && Math.abs(b.x - a.x) < CONFIG.GUARD_R) return true;
@@ -367,6 +568,8 @@ function stepProj(g) {
     p.x += p.vx * DT; p.y += p.vy * DT;
     if (p.x < 0 || p.x > CONFIG.ARENA_W || p.y < -20 || p.y > 400) { p.on = false; continue; }
     const def = g.f[1 - p.owner], att = g.f[p.owner];
+    // a held or knocked-down fighter cannot be hit: shots pass over
+    if (def.st === ST.GRABBED || def.st === ST.DOWN) continue;
     // defence: reflect sends it back as the defender's; wall stops it
     if (def.mv === MV.DEFENCE && def.defOn && p.y < def.y + CONFIG.BODY_H + 30) {
       const k = def.p.defence.kind, dx = Math.abs(p.x - def.x);
@@ -411,6 +614,6 @@ function step(g, in0, in1) {
   if (!g.over && g.frame >= CONFIG.ROUND_FRAMES) { g.over = true; g.winner = a.hp > b.hp ? 0 : b.hp > a.hp ? 1 : -1; }
 }
 
-const API = { CONFIG, PAINTERS, ST, MV, MOVE_NAMES, makeGame, resetRound, makeInput, step, shareOf, meleeBox, moveData, DT };
+const API = { CONFIG, PAINTERS, ST, MV, MOVE_NAMES, makeGame, resetRound, makeInput, step, shareOf, meleeBox, moveData, bodyH, DASH_E, BACK_E, DT };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ShapeSim = API;
 })(this);
