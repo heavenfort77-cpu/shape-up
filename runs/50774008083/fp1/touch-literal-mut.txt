@@ -1,0 +1,26 @@
+MUT applied: cardOpen = false; if (!cardFromPause) scene = 'men
+MUT applied: DASH_TAP: 10,
+MUT applied: if (A.mode === 'training' && (c === 'Escape' || c 
+MUT applied: </head>
+OK   opening: prompt "Press Enter or tap" opens the controls card  [scene controls mode cpu]
+OK   card-page: Enter/tap turns to MORE MOVES (card still open)  [scene controls mode cpu]
+OK   card-close: second Enter/tap closes the card and shows the menu  [scene menu mode cpu]
+MISS touch-difficulty: a touch player can change CPU difficulty ("left/right to change")  [scene menu mode cpu]
+MISS menu-tap-once-training: one tap on a menu row starts it (no text says tap twice)  [scene menu mode cpu]
+OK   select-tap-once: one tap on the highlighted painter card starts the fight  [scene fight mode training]
+OK   training-start: training fight starts  [scene fight mode training]
+MISS lesson-combo: literal: "Combo: press J, then K as the poke hits" ticks within 3 tries  [scene fight mode training]
+MISS lesson-combo-fallback: lesson ticks when done the expert way (walk close, faster taps, face right)  [scene fight mode training]
+MISS lesson-crouch: literal: "Combo: press J, then K as the poke hits" ticks within 3 tries  [scene fight mode training]
+MISS lesson-crouch-fallback: lesson ticks when done the expert way (walk close, faster taps, face right)  [scene fight mode training]
+MISS lesson-dash: literal: "Combo: press J, then K as the poke hits" ticks within 3 tries  [scene fight mode training]
+MISS lesson-dash-fallback: lesson ticks when done the expert way (walk close, faster taps, face right)  [scene fight mode training]
+MISS lesson-air: literal: "Combo: press J, then K as the poke hits" ticks within 3 tries  [scene fight mode training]
+MISS lesson-air-fallback: lesson ticks when done the expert way (walk close, faster taps, face right)  [scene fight mode training]
+MISS lesson-throw: literal: "Combo: press J, then K as the poke hits" ticks within 3 tries  [scene fight mode training]
+MISS lesson-throw-fallback: lesson ticks when done the expert way (walk close, faster taps, face right)  [scene fight mode training]
+FAIL crash cdpSession.send: Protocol error (Input.dispatchTouchEvent): Must send a TouchStart first to start a new touch.
+    at tup (/home/runner/work/shape-up/shape-up/game/reports/fp1/fp1-journey.js:47:84)
+    at release (/home/runner/work/shape-up/shape-up/game/reports/fp1/fp1-journey.js:52:89)
+    at Object.motion (/home/runner/work/shape-up/shape-up/game/reports/fp1/fp1-journey.js:109:329)
+    at async /home/runner/work/shape-up/shape-up/game/reports/fp1/fp1-journey.js:124:83
