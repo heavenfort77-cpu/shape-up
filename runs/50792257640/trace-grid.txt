@@ -1,0 +1,8 @@
+grid: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 2.7 ms
+grid rAF events 965 gaps>30ms 0
+JOB SECONDS 10
+5d38a3bbbf288d2ebd66b9488a1f4974  index.html
+232820a11a32b8d9fc6de1f410d32981  audio.js
+587b8fdf89c10750f0f3ce9eb8939b32  sim.js
+f33aa102e3e54fda40f61359d6c6ee69  arcade.js
+77d25ccbae42a17052ad376e2c017911  build/shape-up.html

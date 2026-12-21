@@ -1,0 +1,14 @@
+allchecks run 50792257640 commit c75765a4b22a068629b9a2ea74dbe1f865525e06 ref ci/allchecks-s1b
+FAIL touch-run (181 s)
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+    TOUCH CHECKS: 11 of 11 PASS
+MEASURE trace-grid (10 s)
+    grid: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 2.7 ms
+    grid rAF events 965 gaps>30ms 0
+ALLCHECKS: 0 PASS, 1 FAIL, 1 MEASURE of 2 jobs (expected 29 jobs)
