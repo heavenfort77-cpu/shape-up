@@ -1,0 +1,17 @@
+MARK opening 0.00
+PASS short: full opening recorded
+MARK title 19.59
+MARK menu 20.61
+MARK select 20.61
+MARK vs_swirl 25.68
+MARK fight_swirl 27.12
+MARK end_swirl 111.38
+MARK endhold_swirl 113.88
+MARK vs_wave 113.88
+MARK fight_wave 115.31
+MARK end_wave 200.48
+MARK endhold_wave 202.98
+PASS short: no errors (0)
+PASS short: 200 s of capture
+RESULT PASS
+JOB SECONDS 207

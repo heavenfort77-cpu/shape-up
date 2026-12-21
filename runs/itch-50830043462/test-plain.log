@@ -1,0 +1,13 @@
+PASS game boots inside the cross-origin iframe
+PASS opening -> controls card -> menu with Enter
+PASS menu Enter -> arcade select
+PASS pick swirl -> ladder
+PASS ladder -> VS card -> fight (1.5 s)
+PASS fight runs: hp 100,100 -> 65,64, round 1, scene fight
+PASS no errors (scene fight, 0 errors)
+PASS canvas not blank (luminance spread 37.2)
+PASS the blocked file was the player's stage layer (none)
+PASS no failed requests (0)
+INFO VS card capped 0, stage far px 1431, near px 1745
+RESULT PASS
+JOB SECONDS 24
