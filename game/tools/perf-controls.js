@@ -55,7 +55,7 @@ const T0 = Date.now();
     ['3 game menu', async () => { await load(); await toMenu(); }],
     ['4 fight, art off', async () => { await pg.evaluate(() => { VIEW.STAGE_ART = false; ShapeArcade.A.mode = 'cpu'; scene = 'select'; pick = 0; }); await pg.keyboard.press('Enter'); }],
     // heaviest scene: art on, both fighters played by bots (P1 = expert bot through readPlayer), rounds never end the match
-    ['5 fight, art on, bots', async () => { await load(); await toMenu(); await pg.evaluate(() => { ShapeModes.MODES_CONFIG.ROUNDS_TO_WIN = 99; ShapeArcade.A.mode = 'cpu'; scene = 'select'; pick = 4; let pb = null, rd = -1; readPlayer = function (i) { const m = ShapeArcade.A.m; if (m.round !== rd) { rd = m.round; pb = B.makeBot(B.PROFILES.expert, B.rng(rd + 7)); } B.botInput(g, g.f[0], g.f[1], pb, i); }; }); await pg.keyboard.press('Enter'); }],
+    ['5 fight, art on, bots', async () => { await load(); await toMenu(); await pg.evaluate(() => { ShapeModes.MODES_CONFIG.ROUNDS_TO_WIN = 99; VIEW.ROUNDS_TO_WIN = 99; ShapeArcade.A.mode = 'cpu'; scene = 'select'; pick = 4; let pb = null, rd = -1; readPlayer = function (i) { const m = ShapeArcade.A.m; if (m.round !== rd) { rd = m.round; pb = B.makeBot(B.PROFILES.expert, B.rng(rd + 7)); } B.botInput(g, g.f[0], g.f[1], pb, i); }; }); await pg.keyboard.press('Enter'); }],
   ];
   await pg.goto(base + '/blank.html');
   console.log('GPU renderer: ' + await pg.evaluate(() => { const c = document.createElement('canvas').getContext('webgl'); if (!c) return 'no webgl'; const e = c.getExtension('WEBGL_debug_renderer_info'); return e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : c.getParameter(c.RENDERER); }));
@@ -68,7 +68,7 @@ const T0 = Date.now();
       const line = await Promise.race([cap, (async () => {
         await go(); say(`${name}: on scene, measuring ${SETTLE / 1000}+${TIMED / 1000} s`);
         const r = await measure();
-        const st = await pg.evaluate(() => typeof g === 'object' && scene === 'fight' ? ` | fight: round ${ShapeArcade.A.m.round}, hp ${g.f[0].hp}/${g.f[1].hp}` : '');
+        const st = await pg.evaluate(() => typeof g !== 'object' ? '' : scene === 'fight' ? ` | fight: round ${ShapeArcade.A.m.round}, hp ${g.f[0].hp}/${g.f[1].hp}` : ` | scene ${scene} (not in the fight at the end of the window)`);
         return `${name.padEnd(22)} ${r}${st}`;
       })()]);
       console.log(line);
