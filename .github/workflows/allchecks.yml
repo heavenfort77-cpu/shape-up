@@ -1,0 +1,103 @@
+# Full check round (integrator list, tools/allchecks/allchecksS1.sh) split into parallel Linux jobs, one check or stage per job.
+# Dispatch on the branch that holds the build to check. Results go to the ci-out branch under runs/<run id>/ with SUMMARY.txt (N of N).
+name: allchecks
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: static-check, cmd: "node tools/static-check.js", browser: false }
+          - { name: controls-audit, cmd: "node tools/controls-audit.js", browser: true }
+          - { name: audio-check+band, cmd: "node tools/audio-check.js && python3 tools/audio-band.py", browser: true }
+          - { name: frames-check, cmd: "node tools/frames-check.js", browser: true }
+          - { name: title-check, cmd: "node tools/title-check.js", browser: true }
+          - { name: flow-check, cmd: "node tools/flow-check.js", browser: true }
+          - { name: ladder-check, cmd: "node tools/ladder-check.js", browser: false }
+          - { name: net-check, cmd: "node tools/net-check.js", browser: false }
+          - { name: blockout-check, cmd: "mkdir -p reports/b2 reports/m1 && node tools/blockout-check.js", browser: true }
+          - { name: spam-check, cmd: "node tools/spam-check.js", browser: false }
+          - { name: win-slice-check, cmd: "node tools/win-slice-check.js", browser: true }
+          - { name: moves2-check, cmd: "node tools/moves2-check.js", browser: false }
+          - { name: lesson-check, cmd: "node tools/lesson-check.js", browser: true }
+          - { name: touch-pause-gaps, cmd: "node tools/touch-pause-gaps.js", browser: true }
+          - { name: key-pause-check, cmd: "node tools/key-pause-check.js", browser: true }
+          - { name: touch-run, cmd: "cd .. && bash fixes/touch/run-touch.sh game", browser: true }
+          - { name: touch-check-build, cmd: "node tools/touch-check.js . build/shape-up.html", browser: true }
+          - { name: frames-build, cmd: "node tools/frames-check.js build/shape-up.html", browser: true }
+          - { name: mutation-test, cmd: "bash tools/mutation-test.sh", browser: false }
+          - { name: net-mutation, cmd: "bash tools/net-mutation.sh", browser: false }
+          - { name: longframe-real, cmd: "SETTLE=0 node tools/longframe-profile.js swirl,grid,constellation,mosaic,wave,howl,dot 8", browser: true }
+          - { name: trace-swirl, stage: swirl, browser: true }
+          - { name: trace-grid, stage: grid, browser: true }
+          - { name: trace-constellation, stage: constellation, browser: true }
+          - { name: trace-mosaic, stage: mosaic, browser: true }
+          - { name: trace-wave, stage: wave, browser: true }
+          - { name: trace-howl, stage: howl, browser: true }
+          - { name: trace-dot, stage: dot, browser: true }
+          - { name: stage-perf, cmd: "node tools/stage-perf.js", browser: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: python deps
+        run: pip install numpy scipy pillow >/dev/null
+      - name: playwright
+        run: npm i --no-save playwright@1 >/dev/null && if [ "${{ matrix.browser }}" = "true" ]; then npx playwright install --with-deps chromium >/dev/null; fi
+      - name: run
+        working-directory: game
+        env: { NODE_PATH: "${{ github.workspace }}/node_modules" }
+        run: |
+          mkdir -p ../out reports /tmp/claude-0/sm && cp tools/allchecks/tr.py /tmp/claude-0/sm/
+          python3 tools/build_single.py > /dev/null
+          set -o pipefail
+          T0=$(date +%s)
+          if [ -n "${{ matrix.stage }}" ]; then
+            ( OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js ${{ matrix.stage }} 8 && cd /tmp/claude-0/sm && python3 tr.py ${{ matrix.stage }} ) 2>&1 | tee ../out/${{ matrix.name }}.txt
+          else
+            ( ${{ matrix.cmd }} ) 2>&1 | tee ../out/${{ matrix.name }}.txt
+          fi
+          echo "JOB SECONDS $(( $(date +%s) - T0 ))" >> ../out/${{ matrix.name }}.txt
+          md5sum index.html audio.js sim.js arcade.js build/shape-up.html >> ../out/${{ matrix.name }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.name }}", path: out/ }
+  collect:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl, pattern: "out-*", merge-multiple: true }
+      - name: summary to ci-out
+        run: |
+          R=runs/${{ github.run_id }}; S=$R/SUMMARY.txt
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          cp -r dl /tmp/dl
+          git fetch origin ci-out --depth 1 || true
+          if git rev-parse --verify origin/ci-out >/dev/null 2>&1; then git checkout -B ci-out origin/ci-out; else git checkout --orphan ci-out; git rm -rf . -q; fi
+          mkdir -p $R && cp /tmp/dl/*.txt $R/ 2>/dev/null || true
+          python3 - "$R" "${{ github.run_id }}" "${{ github.sha }}" "${{ github.ref_name }}" > $S.tmp <<'PY'
+          import sys, glob, os, re
+          R, rid, sha, ref = sys.argv[1:5]; out = [f"allchecks run {rid} commit {sha} ref {ref}"]; n = {'PASS': 0, 'FAIL': 0, 'MEASURE': 0}
+          for f in sorted(glob.glob(R + '/*.txt')):
+              name = os.path.basename(f)[:-4]
+              if name == 'SUMMARY': continue
+              L = [l for l in open(f, errors='replace').read().splitlines() if 'mutation caught' not in l]
+              sec = next((l.split()[2] for l in L if l.startswith('JOB SECONDS')), '?')
+              keep = [l for l in L if re.search(r'PASS|FAIL|gaps>30ms|frames, p50|^  gap', l)]
+              st = 'FAIL' if any('FAIL' in l for l in L) or sec == '?' else 'PASS' if any('PASS' in l for l in L) else 'MEASURE'
+              n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 29 jobs)")
+          print('\n'.join(out))
+          PY
+          mv $S.tmp $S; cat $S
+          git add runs && git commit -m "allchecks run ${{ github.run_id }}" -q && for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done
