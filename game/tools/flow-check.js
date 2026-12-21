@@ -63,6 +63,20 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
     check(await until(a, () => scene === 'fight' && ShapeArcade.A.mode === 'cpu'), 'versus CPU starts a fight');
     await a.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 0; });
     await until(a, () => scene === 'end'); await a.keyboard.press('Escape');
+    // training: a dummy that stands still, never KOs, never times out; Esc back to the menu; other modes get the normal round length back
+    await row(a, 'training'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
+    check(await until(a, () => scene === 'fight' && ShapeArcade.A.mode === 'training' && ShapeArcade.A.cpu === null), 'training starts a fight with no CPU');
+    await a.evaluate(() => { g.f[1].hp = 10; g.frame = 3700; });
+    await a.waitForTimeout(500);
+    const tr = await a.evaluate(() => ({ sc: scene, hp: g.f[1].hp, full: S.CONFIG.HP, over: g.over, idle: !(inp[1].left || inp[1].right || inp[1].up || inp[1].down || inp[1].light || inp[1].special || inp[1].defence || inp[1].sup) }));
+    check(tr.sc === 'fight' && tr.hp === tr.full && !tr.over && tr.idle, `training: dummy refilled (hp ${tr.hp}), past the normal clock with no time-out (over ${tr.over}), dummy idle ${tr.idle}`);
+    check(await a.evaluate(() => ShapeArcade.tag(1) === ShapeArcade.TEXT.TAG_DUMMY && ShapeArcade.tag(0) === ''), 'training: dummy tagged (dummy), not (CPU)');
+    await a.keyboard.press('Escape');
+    check(await until(a, () => scene === 'menu'), 'training: Esc -> menu');
+    await row(a, 'cpu'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
+    check(await until(a, () => scene === 'fight') && await a.evaluate(() => S.CONFIG.ROUND_FRAMES === 3600), 'after training, versus CPU has the normal round length (3600)');
+    await a.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 0; });
+    await until(a, () => scene === 'end'); await a.keyboard.press('Escape');
     // leo 2026-12-21: 2P is online only; shared-keyboard 2P is switched off and not in the menu
     check(await a.evaluate(() => !ShapeArcade.A.menuRows().includes('local') && ShapeArcade.AR_CONFIG.LOCAL_2P === false), 'menu: no shared-keyboard 2P (LOCAL_2P off)');
     await a.close();

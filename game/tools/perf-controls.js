@@ -13,6 +13,9 @@ const LAUNCH = process.env.CHANNEL ? { channel: process.env.CHANNEL, headless: !
   : process.env.REAL_GPU ? { channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] } : {};
 // settle and timed window (perf rule: 6 s settle, 20 s timed); env SETTLE_MS / TIME_MS
 const SETTLE = +process.env.SETTLE_MS || 3000, TIMED = +process.env.TIME_MS || 10000;
+// limit for one step (page load, reaching the menu) and for a whole rung; a stuck rung prints FAIL instead of hanging
+const STEP_MS = +process.env.STEP_MS || 30000, RUNG_MS = STEP_MS * 2 + SETTLE + TIMED + 30000;
+const T0 = Date.now();
 (async () => {
   const srv = http.createServer((q, r) => {
     const u = decodeURIComponent(q.url.split('?')[0]);
@@ -26,22 +29,51 @@ const SETTLE = +process.env.SETTLE_MS || 3000, TIMED = +process.env.TIME_MS || 1
   const pg = await br.newPage({ viewport: { width: 960, height: 540 } });
   const measure = async () => {
     await pg.evaluate(() => { if (window.__ftOn) return; window.__ftOn = true; window.__ft = []; let l = performance.now(); (function f(t) { window.__ft.push(t - l); l = t; requestAnimationFrame(f); })(l); });
-    await pg.waitForTimeout(SETTLE); await pg.evaluate(() => { window.__ft.length = 0; }); await pg.waitForTimeout(TIMED);
+    await pg.waitForTimeout(SETTLE); await pg.evaluate(() => { window.__ft.length = 0; }); const w0 = Date.now(); await pg.waitForTimeout(TIMED);
+    // the tool's own clock: a timed window that takes much longer than asked means the machine or browser is overloaded
+    const lag = Date.now() - w0 - TIMED;
     const ft = (await pg.evaluate(() => window.__ft.slice())).sort((a, b) => a - b);
     const q = p => ft[Math.min(ft.length - 1, Math.floor(ft.length * p))];
     const fps = ft.length / (ft.reduce((a, b) => a + b, 0) / 1000);
-    return `fps ${fps.toFixed(1)} p50 ${q(0.5).toFixed(1)} p95 ${q(0.95).toFixed(1)} worst ${ft[ft.length - 1].toFixed(0)} ms (${ft.length} frames)`;
+    return `fps ${fps.toFixed(1)} p50 ${q(0.5).toFixed(1)} p95 ${q(0.95).toFixed(1)} worst ${ft[ft.length - 1].toFixed(0)} ms (${ft.length} frames)${lag > 1000 ? ` | WARN timed window ran ${(lag / 1000).toFixed(1)} s late` : ''}`;
+  };
+  // progress on stderr so a stall shows where it stopped
+  const say = t => process.stderr.write(`[${((Date.now() - T0) / 1000).toFixed(1)} s] ${t}\n`);
+  // the game page: wait for its scripts, never for every image (waitUntil load can stall on a busy browser)
+  const load = async () => { await pg.goto(base + '/index.html', { waitUntil: 'domcontentloaded', timeout: STEP_MS }); await pg.waitForFunction(() => typeof ShapeArcade === 'object', null, { timeout: STEP_MS }); };
+  // opening -> title -> menu: press Enter until the scene is the menu, or fail with the scene it is stuck on
+  const toMenu = async () => {
+    const end = Date.now() + STEP_MS; let sc = '';
+    while (Date.now() < end) { sc = await pg.evaluate(() => scene); if (sc === 'menu') return; await pg.keyboard.press('Enter'); await pg.waitForTimeout(250); }
+    throw new Error(`still on scene '${sc}' after ${STEP_MS / 1000} s of Enter presses (menu never reached)`);
   };
   const rungs = [
     ['1 blank page', async () => { await pg.goto(base + '/blank.html'); }],
     ['2 canvas 200 rects', async () => { await pg.goto(base + '/canvas.html'); }],
-    ['3 game menu', async () => { await pg.goto(base + '/index.html'); await pg.waitForFunction(() => typeof ShapeArcade === 'object'); for (let i = 0; i < 20 && await pg.evaluate(() => scene !== 'menu'); i++) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(150); } }],
+    ['3 game menu', async () => { await load(); await toMenu(); }],
     ['4 fight, art off', async () => { await pg.evaluate(() => { VIEW.STAGE_ART = false; ShapeArcade.A.mode = 'cpu'; scene = 'select'; pick = 0; }); await pg.keyboard.press('Enter'); }],
     // heaviest scene: art on, both fighters played by bots (P1 = expert bot through readPlayer), rounds never end the match
-    ['5 fight, art on, bots', async () => { await pg.goto(base + '/index.html'); await pg.waitForFunction(() => typeof ShapeArcade === 'object'); await pg.evaluate(() => { ShapeModes.MODES_CONFIG.ROUNDS_TO_WIN = 99; ShapeArcade.A.mode = 'cpu'; scene = 'select'; pick = 4; let pb = null, rd = -1; readPlayer = function (i) { const m = ShapeArcade.A.m; if (m.round !== rd) { rd = m.round; pb = B.makeBot(B.PROFILES.expert, B.rng(rd + 7)); } B.botInput(g, g.f[0], g.f[1], pb, i); }; }); await pg.keyboard.press('Enter'); }],
+    ['5 fight, art on, bots', async () => { await load(); await toMenu(); await pg.evaluate(() => { ShapeModes.MODES_CONFIG.ROUNDS_TO_WIN = 99; ShapeArcade.A.mode = 'cpu'; scene = 'select'; pick = 4; let pb = null, rd = -1; readPlayer = function (i) { const m = ShapeArcade.A.m; if (m.round !== rd) { rd = m.round; pb = B.makeBot(B.PROFILES.expert, B.rng(rd + 7)); } B.botInput(g, g.f[0], g.f[1], pb, i); }; }); await pg.keyboard.press('Enter'); }],
   ];
   await pg.goto(base + '/blank.html');
   console.log('GPU renderer: ' + await pg.evaluate(() => { const c = document.createElement('canvas').getContext('webgl'); if (!c) return 'no webgl'; const e = c.getExtension('WEBGL_debug_renderer_info'); return e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : c.getParameter(c.RENDERER); }));
-  for (const [name, go] of rungs) { try { await go(); const r = await measure(); const st = await pg.evaluate(() => typeof g === 'object' && scene === 'fight' ? ` | fight: round ${ShapeArcade.A.m.round}, hp ${g.f[0].hp}/${g.f[1].hp}` : ''); console.log(`${name.padEnd(22)} ${r}${st}`); } catch (e) { console.log(`${name.padEnd(20)} ERROR ${e.message.split('\n')[0]}`); } }
+  let bad = 0;
+  for (const [name, go] of rungs) {
+    say(`${name}: start`);
+    let timer;
+    const cap = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`rung took over ${RUNG_MS / 1000} s`)), RUNG_MS); });
+    try {
+      const line = await Promise.race([cap, (async () => {
+        await go(); say(`${name}: on scene, measuring ${SETTLE / 1000}+${TIMED / 1000} s`);
+        const r = await measure();
+        const st = await pg.evaluate(() => typeof g === 'object' && scene === 'fight' ? ` | fight: round ${ShapeArcade.A.m.round}, hp ${g.f[0].hp}/${g.f[1].hp}` : '');
+        return `${name.padEnd(22)} ${r}${st}`;
+      })()]);
+      console.log(line);
+    } catch (e) { bad++; console.log(`${name.padEnd(22)} FAIL ${e.message.split('\n')[0]}`); }
+    clearTimeout(timer);
+  }
   await br.close(); srv.close();
+  console.log(bad ? `PERF CONTROLS: FAIL (${bad} of ${rungs.length} rungs did not measure)` : `PERF CONTROLS: ${rungs.length} of ${rungs.length} rungs measured`);
+  process.exit(bad ? 1 : 0);
 })();

@@ -61,6 +61,18 @@
     // gamepad line (local 2P): {up} etc. are filled from the real pad mapping
     PAD_LINE: 'Gamepads (pad 1 = Player 1, pad 2 = Player 2): {left} / {right} walk, {up} jump, {light} light, {special} special, {defence} defence, {sup} super.',
     PAUSE_TOUCH: 'Pause and see this card again: the ? button, top right.',
+    // N1 second page (new moves, 2026-12-21)
+    TITLE2: 'MORE MOVES',
+    CROUCH: 'Crouch: hold. Add AWAY for a low guard (block jump attacks standing)',
+    DASH: 'Dash: tap toward twice (away twice: back-dash)',
+    AIR: 'Air attack: light while in the air',
+    THROW: 'Throw: up close, beats any guard (or light + defence)',
+    BREAK: 'Break a throw: defence when grabbed',
+    COMBO: 'Combo: light, then special as the poke hits',
+    MOTION: 'Motion: down, down-forward, forward + special (stronger); twice + super',
+    PROMPT_MORE_KEYS: 'Enter: more moves',
+    PROMPT_MORE_TOUCH: 'Tap: more moves',
+    TWICE: 'x2',
     STRIP_MOVE: 'move', STRIP_JUMP: 'jump', STRIP_BLOCK: 'hold back: block', STRIP_LIGHT: 'light',
     STRIP_SPECIAL: 'special', STRIP_DEFENCE: 'defence', STRIP_SUPER: 'super (white bar)',
   };
@@ -118,7 +130,17 @@
     { text: 'DEFENCE', keys: b => b.defence },
     { text: 'SUPER', keys: b => b.sup },
   ];
-  const ACTIONS = ['left', 'right', 'up', 'light', 'special', 'defence', 'sup'];
+  // N1: page 2 rows (note = small text after the keycaps)
+  const ROWS2 = [
+    { text: 'CROUCH', keys: b => b.down, hold: true },
+    { text: 'DASH', keys: b => b.right, note: 'TWICE' },
+    { text: 'AIR', keys: b => b.up.concat(b.light) },
+    { text: 'THROW', keys: b => b.throw },
+    { text: 'BREAK', keys: b => b.defence },
+    { text: 'COMBO', keys: b => b.light.concat(b.special) },
+    { text: 'MOTION', keys: b => b.down.concat(b.right, b.special) },
+  ];
+  const ACTIONS = ['left', 'right', 'up', 'down', 'light', 'special', 'defence', 'sup', 'throw'];
 
   // binding sets: action -> keycap labels
   function keyBindings(keymap) {
@@ -205,6 +227,29 @@
     }
     const prompt = opts.touch ? CTRL_TEXT.PROMPT_TOUCH : CTRL_TEXT.PROMPT_KEYS;
     shown.push(prompt);
+    // ---- N1 page 2 (new moves), built once, same columns as page 1 ----
+    const card2 = makeCanvas(W, H), g2 = card2.getContext('2d');
+    g2.fillStyle = CTRL.BG; g2.fillRect(0, 0, W, H);
+    g2.strokeStyle = CTRL.EDGE; g2.lineWidth = 3; g2.strokeRect(14, 14, W - 28, H - 28);
+    g2.fillStyle = CTRL.TEXT; g2.font = CTRL.TITLE_FONT; g2.textAlign = 'center'; g2.fillText(CTRL_TEXT.TITLE2, W / 2, 66); g2.textAlign = 'left';
+    shown.push(CTRL_TEXT.TITLE2);
+    g2.font = CTRL.HEAD_FONT; g2.fillStyle = CTRL.GOLD;
+    sets.forEach((s, i) => g2.fillText(s.head, x0 + i * colW, 108));
+    ROWS2.forEach((r, ri) => {
+      const y = CTRL.ROW_Y0 + ri * CTRL.ROW_STEP;
+      sets.forEach((s, i) => {
+        const labels = r.keys(s.b).filter(Boolean);
+        const x = caps(g2, x0 + i * colW, y, CTRL.CAP, labels, CTRL.CAP_FONT);
+        shown.push(r.text + '#' + i + ':' + labels.join('|'));
+        const note = r.hold ? 'hold' : r.note ? CTRL_TEXT[r.note] : '';
+        if (note) { g2.fillStyle = CTRL.DIM; g2.font = CTRL.SMALL_FONT; g2.textBaseline = 'middle'; g2.fillText(note, x + 2, y); g2.textBaseline = 'alphabetic'; }
+      });
+      g2.fillStyle = CTRL.TEXT; g2.font = CTRL.ROW_FONT; g2.textBaseline = 'middle';
+      wrap(g2, CTRL_TEXT[r.text], textX, y - (g2.measureText(CTRL_TEXT[r.text]).width > W - 40 - textX ? 9 : 0), W - 40 - textX, 18); g2.textBaseline = 'alphabetic';
+      shown.push(CTRL_TEXT[r.text]);
+    });
+    const promptMore = opts.touch ? CTRL_TEXT.PROMPT_MORE_TOUCH : CTRL_TEXT.PROMPT_MORE_KEYS;
+    shown.push(promptMore);
 
     // ---- hint strip, built once (first binding set, first key per action) ----
     const strip = makeCanvas(W, 30), s2 = strip.getContext('2d'), b0 = sets[0].b;
@@ -225,7 +270,7 @@
       sx += s2.measureText(it[1]).width + 22;
     }
 
-    const st = { open: false, t: 0, hintA: 0, card, strip, shown, sets, helpBtn: null };
+    const st = { open: false, t: 0, hintA: 0, page: 0, card, card2, strip, shown, sets, helpBtn: null };
     // touch: a '?' button (pauses and opens this card), since phones have no pause key. Made once; the game passes onHelp.
     if (opts.touch && typeof document !== 'undefined') {
       const h = document.createElement('button');
@@ -236,18 +281,19 @@
       document.body.appendChild(h);
       st.helpBtn = h;
     }
-    st.show = function () { st.open = true; st.t = 0; };
+    st.show = function () { st.open = true; st.t = 0; st.page = 0; };
     st.step = function (dt) { if (st.open) st.t += dt; };
-    // returns 'close' when the card is dismissed, '' when the input is ignored
+    // returns 'close' when the card is dismissed, 'page' when it turns to page 2 (N1 new moves), '' when the input is ignored
     st.input = function () {
       if (!st.open || st.t < CTRL.INPUT_GRACE) return '';
+      if (st.page === 0) { st.page = 1; st.t = 0; return 'page'; }
       st.open = false; return 'close';
     };
     st.draw = function (cx) {
       cx.save();
-      cx.drawImage(card, 0, 0);
+      cx.drawImage(st.page ? card2 : card, 0, 0);
       cx.globalAlpha = 0.55 + 0.45 * Math.sin(st.t * 3.2);
-      cx.fillStyle = CTRL.TEXT; cx.font = CTRL.PROMPT_FONT; cx.textAlign = 'right'; cx.fillText(prompt, W - 40, H - 34);
+      cx.fillStyle = CTRL.TEXT; cx.font = CTRL.PROMPT_FONT; cx.textAlign = 'right'; cx.fillText(st.page ? prompt : promptMore, W - 40, H - 34);
       cx.restore();
     };
     // hint strip: on = (fight scene and first round). Fades; nothing drawn once faded.

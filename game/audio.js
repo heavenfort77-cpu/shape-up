@@ -34,6 +34,9 @@ const AUD_CONFIG = {
   // painter sound sets the game plays (others stay silent until Gemini says APPROVE; leo 2026-12-21 "if gemini approve it goes in")
   // 2026-12-21: Gemini APPROVE on all 7 sets (Nocturne pass 4, the other 6 pass 2; laptop shape-audio-a4 and a6 gemini-review.md)
   LIVE_SETS: ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'],
+  // A9: painters whose new-move sounds (dash, air, throw, get-up, combo, motion) play; empty until Gemini says APPROVE (same rule)
+  // 2026-12-21: Gemini APPROVE on all 7 (pass 3, laptop shape-audio-a11 status.txt)
+  MOVE_SETS: ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'],
   // menu theme tempo (3/4 night waltz) in beats per minute
   THEME_BPM: 96,
   // menu theme level of each layer: music box, pad, upright bass pluck, waltz pluck, star sparkle, B-section swirl counter-line, brushed percussion
@@ -54,13 +57,24 @@ const AUD_CONFIG = {
   SAT_LP: 1800,
   // menu theme peak after render (normalised)
   THEME_PEAK: 0.6,
+  // A10: voices added to an offline graph per main-thread task while baking (the theme's ~46 ms graph build was one task)
+  BAKE_VOICES: 24,
+  // A10: the theme reverb impulse is split into this many convolvers so no single main-thread set-up task is long
+  THEME_IR_PARTS: 4,
+  // A10: silence in seconds between sounds rendered together in one offline context (saturator lowpass tail dies out)
+  SET_GAP: 0.25,
 };
 // ===================== end AUDIO CONFIG =====================
 
 // Event ids (numbers, so per-event code does no string lookup)
-const EV = { LIGHT_HIT: 0, SPECIAL_TELL: 1, SPECIAL_HIT: 2, BLOCK: 3, DEFENCE: 4, SUPER_TELL: 5, SUPER_HIT: 6, KO: 7, UI_MOVE: 8, UI_OK: 9, ROUND: 10 };
-const EV_N = 11;
-const EV_NAMES = ['lightHit', 'specialTell', 'specialHit', 'block', 'defence', 'superTell', 'superHit', 'ko', 'uiMove', 'uiOk', 'round'];
+// A9: new moves (New-Moves-N1): dash, back-dash, crouch, air attack start/contact/landing, throw reach/grab/break/toss, get-up, combo and motion accents
+const EV = { LIGHT_HIT: 0, SPECIAL_TELL: 1, SPECIAL_HIT: 2, BLOCK: 3, DEFENCE: 4, SUPER_TELL: 5, SUPER_HIT: 6, KO: 7, UI_MOVE: 8, UI_OK: 9, ROUND: 10,
+  DASH: 11, BACKDASH: 12, CROUCH: 13, AIR_START: 14, AIR_HIT: 15, LAND: 16, THROW_START: 17, GRAB: 18, BREAK: 19, TOSS: 20, GETUP: 21, COMBO: 22, MOTION: 23 };
+const EV_N = 24;
+// first event id of the A9 move sounds (these play only for painters in CONFIG.MOVE_SETS)
+const EV_MOVES = 11;
+const EV_NAMES = ['lightHit', 'specialTell', 'specialHit', 'block', 'defence', 'superTell', 'superHit', 'ko', 'uiMove', 'uiOk', 'round',
+  'dash', 'backDash', 'crouch', 'airStart', 'airHit', 'land', 'throwStart', 'grab', 'break', 'toss', 'getUp', 'combo', 'motion'];
 
 // A recipe is a list of tonal voices, then its target peak. Voice: [wave, f0 Hz, f1 Hz, dur s, gain, delay s, attack s, vib Hz, vib depth]
 // Tonal only (no noise bursts): filtered noise read as crackle on phone speakers (Briar Prince, 2026-11-09).
@@ -166,6 +180,84 @@ POINTELLE[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 230, 170, 0.12, 
 POINTELLE[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 82, 165, 0.57, 0.2, 0, 0.5, 0, 0, 1], crack(0.54, 0.35)].concat(dots(0, 12, 0.2, 500, 1000, 0.12), dots(0.2, 14, 0.16, 900, 1900, 0.12), dotRun(0.38, 4, 0.05, 0.05, 2000, 3000, 0.15)) };
 POINTELLE[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), thud(0, 150, 45, 0.45, 0.6), ['sine', 330, 220, 0.4, 0.2, 0.03, 0.03, 0, 0]].concat(dots(0.01, 36, 0.6, 700, 3000, 0.12)) };
 POINTELLE[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.55), thud(0, 200, 60, 0.3, 0.5), ['triangle', 110, 110, 1.3, 0.3, 0, 0.002, 0, 0, 1]].concat(dots(0, 14, 0.3, 2000, 3600, 0.12), dots(0.3, 12, 0.4, 1000, 2000, 0.12), dotRun(0.75, 5, 0.1, 0.2, 1400, 700, 0.18)) };
+// ---------- A9: new-move sounds per painter (New-Moves-N1), drafts until Gemini says APPROVE ----------
+// Each painter gives a root note, a signature tone (its timbre) and a sweep (how its brush moves); one template builds the 13 move sounds
+// so every painter's dash, throw and get-up sounds like that painter. Times in s; frames from sim.js CONFIG (DASH_F 14, THROW.hold 24, KNOCKDOWN 40).
+// A11: level of the toss's mid/high layers against its floor boom (keeps it under the super hit on phone speakers)
+const AUDIO_TOSS_MID = 0.6;
+// A11: latest end in seconds of any grab voice (the 0.4 s warning plus a short release)
+const AUDIO_GRAB_END = 0.46;
+// tossK (A11): per-painter toss level, set so the toss sits about 3 dB under that painter's super hit above 500 Hz and A-weighted (audio-band.py)
+const MOVE_STYLE = {
+  // Nocturne: star bells, swirling vibrato sweeps, D
+  swirl: { root: 587, tossK: 1.25, tone: bell,
+    sweep: (f0, f1, d, g, t) => [['sine', f0, f1, d, g, t, 0.01, 14, 0.05], ['triangle', f0 / 2, f1 / 2, d, g * 0.4, t, 0.01, 14, 0.05], ['sine', f0 * 3, f1 * 3, d, g * 0.3, t, 0.01, 14, 0.04]] },
+  // Quadra: square blocks, the sweep moves in exact steps (no glide)
+  grid: { root: 523, tossK: 2.0, tone: (f, t, g, d) => [['square', f, f, d * 0.9, g * 0.5, t, 0.002, 0, 0], ['sine', f * 4, f * 4, d * 0.5, g * 0.5, t, 0.001, 0, 0]],
+    sweep: (f0, f1, d, g, t) => { const o = []; for (let i = 0; i < 4; i++) { const f = f0 * Math.pow(f1 / f0, i / 3); o.push(['square', f, f, d / 4 * 0.9, g * 0.5, t + i * d / 4, 0.002, 0, 0], ['sine', f * 4, f * 4, d / 8, g * 0.4, t + i * d / 4, 0.001, 0, 0]); } return o; } },
+  // Vektor: sharp triangle zaps, straight-line sweeps
+  constellation: { root: 880, tossK: 1.0, tone: (f, t, g, d) => [['triangle', f * 1.06, f, d, g, t, 0.001, 0, 0], ['sine', f * 2, f * 2, d * 0.5, g * 0.3, t, 0.001, 0, 0]],
+    sweep: (f0, f1, d, g, t) => [['triangle', f0, f1, d, g, t, 0.002, 0, 0], ['sine', f0 * 2, f1 * 2, d, g * 0.35, t, 0.002, 0, 0]] },
+  // Gilda: gold partials, slow heavy sweeps with clinks riding on top
+  mosaic: { root: 392, tossK: 1.05, tone: gold,
+    sweep: (f0, f1, d, g, t) => [['triangle', f0, f1, d, g, t, d * 0.4, 0, 0], ['sine', f0 * 4, f1 * 4, d, g * 0.25, t, d * 0.4, 0, 0]].concat(clinks(t + d * 0.5, 2, g * 0.35, d * 0.2)) },
+  // Namiko: koto plucks, surging sweeps with a slow swell
+  wave: { root: 587, tossK: 0.9, tone: (f, t, g) => koto(f, t, g),
+    sweep: (f0, f1, d, g, t) => [['sine', f0, f1, d, g, t, d * 0.3, 3, 0.03], ['sine', f0 * 2, f1 * 2, d, g * 0.4, t, d * 0.3, 3, 0.03], ['sine', f0 * 4, f1 * 4, d * 0.7, g * 0.2, t + d * 0.2, d * 0.2, 3, 0.03]] },
+  // Wail: wavering bent tones, howling vibrato sweeps
+  howl: { root: 622, tossK: 1.08, tone: (f, t, g, d) => [['sine', f, f * 0.9, d, g, t, 0.005, 5, 0.05], ['sine', f * 1.5, f * 1.35, d, g * 0.4, t, 0.005, 5, 0.05]],
+    sweep: (f0, f1, d, g, t) => [['sawtooth', f0, f1, d, g * 0.25, t, 0.02, 5, 0.06], ['sine', f0, f1, d, g, t, 0.02, 5, 0.06], ['sine', f0 * 2, f1 * 2, d, g * 0.35, t, 0.02, 5, 0.06]] },
+  // Pointelle: tones are three quick dots, sweeps are dot runs
+  dot: { root: 659, tossK: 1.04, tone: (f, t, g) => [['sine', f, f, 0.04, g, t, 0.001, 0, 0], ['sine', f * 1.5, f * 1.5, 0.04, g * 0.8, t + 0.03, 0.001, 0, 0], ['sine', f * 2, f * 2, 0.05, g * 0.7, t + 0.06, 0.001, 0, 0]],
+    sweep: (f0, f1, d, g, t) => { const n = Math.max(4, Math.round(d / 0.025)); return dotRun(t, n, d / n, d / n, f0, f1, g); } }
+};
+function addMoves(set, S) {
+  const r = S.root, tn = S.tone, sw = S.sweep;
+  // A10 = v2 after Gemini pass 1 (all 7 APPROVE WITH CHANGES, laptop shape-audio-a9) and the laptop measurements:
+  // grab warning held through 0.4 s, toss >= 2 dB under the super and painter-led, land/toss carry more of the painter, accents later and softer,
+  // dash / throw reach / air start / get-up each get their own gesture
+  // dash (14 frames = 0.23 s): soft rising swish only (no end tone), quieter than the light hit
+  set[EV.DASH] = { peak: 0.17, v: sw(r * 0.75, r * 1.5, 0.18, 0.25, 0).concat(sw(r * 2, r * 3, 0.14, 0.05, 0.02)) };
+  // back-dash: the same brush pulled back (falling), darker and softer
+  set[EV.BACKDASH] = { peak: 0.16, v: sw(r * 1.5, r * 0.6, 0.18, 0.25, 0).concat(sw(r * 3, r * 1.5, 0.14, 0.05, 0.02)) };
+  // crouch: quiet cloth tuck with a tiny 1.5 kHz tick so it reads on phones, tiny tone on top
+  set[EV.CROUCH] = { peak: 0.13, v: [['sine', 320, 220, 0.05, 0.3, 0, 0.003, 0, 0], ['sine', 1600, 1500, 0.015, 0.1, 0, 0.001, 0, 0]].concat(tn(r * 2, 0, 0.1, 0.06)) };
+  // air attack start: an upward leap, the swish climbs and the tone lands at the top (2-3 dB under v1)
+  set[EV.AIR_START] = { peak: 0.27, v: sw(r, r * 3, 0.1, 0.22, 0).concat(tn(r * 3, 0.08, 0.14, 0.18)) };
+  // air attack contact: an overhead strike, crack + falling body + the painter's tone dropping in pitch
+  set[EV.AIR_HIT] = { peak: 0.6, sat: 1, v: [crack(0, 0.5), thud(0, 260, 90, 0.08, 0.28), ['sine', r * 4, r * 2.5, 0.05, 0.3, 0, 0.001, 0, 0]].concat(tn(r * 2, 0.01, 0.2, 0.25), sw(r * 3, r * 1.5, 0.12, 0.1, 0.02)) };
+  // landing after an air attack: small thump, the painter's own brush settling (sweep + tone carry the identity), 1.5 kHz tick
+  set[EV.LAND] = { peak: 0.26, sat: 1, v: [thud(0, 180, 90, 0.05, 0.16), ['sine', 1500, 1200, 0.025, 0.12, 0, 0.001, 0, 0]].concat(sw(r * 2, r, 0.08, 0.2, 0), tn(r * 1.5, 0.01, 0.16, 0.12)) };
+  // throw reach: an inward pull (falling sweep) ending in a small grasp tick, unlike the rising dash
+  set[EV.THROW_START] = { peak: 0.22, v: sw(r * 2.5, r * 1.2, 0.07, 0.22, 0).concat([['triangle', 900, 860, 0.02, 0.18, 0.07, 0.001, 0, 0]]) };
+  // grab: firm low clasp, then the painter's tone pulsing upward and louder for 0.4 s (the warning before the toss and the break window),
+  // under a slow swell; the level holds to the toss (v1 faded to -80 dB by 0.4 s in 5 sets)
+  set[EV.GRAB] = { peak: 0.5, v: [crack(0, 0.25), thud(0, 320, 200, 0.06, 0.4), ['sine', r * 0.5, r, 0.42, 0.12, 0, 0.36, 6, 0.02], ['sine', r * 2, r * 3, 0.42, 0.04, 0, 0.36, 6, 0.01]]
+    .concat(tn(r, 0.08, 0.07, 0.1), tn(r * 1.19, 0.16, 0.09, 0.1), tn(r * 1.33, 0.24, 0.11, 0.1), tn(r * 1.5, 0.32, 0.13, 0.12), tn(r * 1.78, 0.38, 0.13, 0.1)) };
+  // A11: the grab ends with its warning (0.46 s): no voice rings on under the toss or the break (wave's koto rang 0.4 s longer)
+  for (const w of set[EV.GRAB].v) if (w[5] + w[3] > AUDIO_GRAB_END) w[3] = Math.max(0.02, AUDIO_GRAB_END - w[5]);
+  // throw break / tech: two woody knocks pushed apart, tones falling away from each other (no chime)
+  set[EV.BREAK] = { peak: 0.42, v: [crack(0, 0.15), ['triangle', 520, 500, 0.04, 0.35, 0, 0.002, 0, 0], ['triangle', 700, 680, 0.04, 0.3, 0.07, 0.002, 0, 0], ['sine', 1400, 1350, 0.02, 0.12, 0, 0.001, 0, 0], ['sine', 1800, 1750, 0.02, 0.1, 0.07, 0.001, 0, 0]].concat(tn(r * 1.5, 0, 0.1, 0.1), tn(r, 0.07, 0.1, 0.12)) };
+  // toss = knockdown slam: crack, a shorter floor boom, the painter's falling sweep and tone lead (>= 2 dB under the super hit)
+  // A11: toss mids lowered (phone check: it was 5-8 dB louder than the super above 500 Hz); TOSS_MID scales the crack, glint, sweep and tones
+  const m = AUDIO_TOSS_MID;
+  set[EV.TOSS] = { peak: 0.24 * (S.tossK || 1), sat: 1, v: [crack(0, 0.5 * m), ['sine', 2400, 1300, 0.04, 0.2 * m, 0, 0.001, 0, 0], thud(0, 150, 50, 0.22, 0.28), thud(0, 280, 110, 0.1, 0.14)].concat(sw(r * 3, r * 0.75, 0.28, 0.32 * m, 0), tn(r * 2, 0.02, 0.28 * m, 0.3), tn(r, 0.05, 0.26 * m, 0.45)) };
+  // get-up: two quick steps up (root, then a fifth), no sweep, quiet
+  set[EV.GETUP] = { peak: 0.22, v: tn(r, 0, 0.16, 0.12).concat(tn(r * 1.5, 0.09, 0.18, 0.18), [['triangle', 300, 360, 0.05, 0.15, 0, 0.003, 0, 0]]) };
+  // combo landed (layered on the special hit): starts 40 ms after the hit so it doesn't mask it, softer, root-third-fifth an octave up
+  set[EV.COMBO] = { peak: 0.32, v: tn(r * 2, 0.04, 0.16, 0.14).concat(tn(r * 2.52, 0.08, 0.16, 0.14), tn(r * 3, 0.12, 0.18, 0.25)) };
+  // motion special/super landed (layered on the hit): warmer shimmer one octave lower than v1, 45 ms late, soft attack
+  set[EV.MOTION] = { peak: 0.25, v: tn(r * 2, 0.045, 0.16, 0.35).concat([['sine', r * 2, r * 3, 0.25, 0.08, 0.05, 0.04, 6, 0.01], ['sine', r * 3, r * 4, 0.2, 0.04, 0.06, 0.04, 6, 0.01]]) };
+}
+for (let i = 0; i < 7; i++) { const id = ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'][i]; addMoves([NOCTURNE, QUADRA, VEKTOR, GILDA, NAMIKO, WAIL, POINTELLE][i], MOVE_STYLE[id]); }
+// A11 Gilda (Gemini pass 2, APPROVE WITH CHANGES): ceramic/gold double-clink break, gong-like grab pulses, tile clinks on land and toss,
+// combo softer above 3.5 kHz, motion centred on 1.3-1.8 kHz
+GILDA[EV.BREAK] = { peak: 0.42, v: [crack(0, 0.12), ['triangle', 520, 500, 0.035, 0.22, 0, 0.002, 0, 0]].concat(clinks(0, 2, 0.2, 0.012), clinks(0.07, 2, 0.17, 0.012), gold(588, 0, 0.1, 0.12), gold(392, 0.07, 0.1, 0.14)) };
+GILDA[EV.GRAB].v = [crack(0, 0.25), thud(0, 320, 200, 0.06, 0.4), ['sine', 196, 392, 0.42, 0.12, 0, 0.36, 4, 0.01]].concat(gold(196, 0.08, 0.1, 0.36), gold(233, 0.16, 0.12, 0.28), gold(261, 0.24, 0.13, 0.2), gold(294, 0.32, 0.15, 0.14), gold(349, 0.38, 0.15, 0.08), clinks(0.38, 2, 0.05, 0.02));
+GILDA[EV.LAND].v = GILDA[EV.LAND].v.concat(clinks(0.012, 2, 0.08, 0.018));
+GILDA[EV.TOSS].v = GILDA[EV.TOSS].v.concat(clinks(0.03, 6, 0.05, 0.022));
+GILDA[EV.COMBO] = { peak: 0.32, v: [0.04, 0.08, 0.12].map((t, i) => [['sine', 784 * [1, 1.26, 1.5][i], 784 * [1, 1.26, 1.5][i], 0.25, 0.18, t, 0.001, 0, 0], ['sine', 784 * [1, 1.26, 1.5][i] * 2.4, 784 * [1, 1.26, 1.5][i] * 2.4, 0.12, 0.06, t, 0.001, 0, 0]]).flat() };
+GILDA[EV.MOTION] = { peak: 0.25, v: [['sine', 1568, 1568, 0.35, 0.16, 0.045, 0.02, 0, 0], ['sine', 1318, 1318, 0.3, 0.1, 0.05, 0.02, 0, 0], ['sine', 1760, 1760, 0.25, 0.07, 0.06, 0.02, 0, 0], ['sine', 784, 784, 0.35, 0.08, 0.045, 0.02, 0, 0]] };
 // painter id -> recipe set. Nocturne only until leo approves this set; the other 6 painters follow.
 // A5: the other 6 sets are drafts until Gemini approves each; SETS_LIVE (CONFIG.LIVE_SETS) decides which ones the game plays
 const SETS = { swirl: NOCTURNE, grid: QUADRA, constellation: VEKTOR, mosaic: GILDA, wave: NAMIKO, howl: WAIL, dot: POINTELLE };
@@ -201,6 +293,11 @@ function renderVoices(oc, dest, v, t0, satDest) {
     o.connect(g); g.connect(w[9] && satDest ? satDest : dest); o.start(st); o.stop(end + 0.01);
   }
 }
+// A10: renderVoices in slices of BAKE_VOICES voices with a yield between (load-time graph building never blocks a frame)
+async function renderVoicesSliced(oc, dest, v, t0, satDest) {
+  const K = AUD_CONFIG.BAKE_VOICES;
+  for (let i = 0; i < v.length; i += K) { renderVoices(oc, dest, v.slice(i, i + K), t0, satDest); await yieldTask(); }
+}
 // yields the main thread between slices of load-time work
 function yieldTask() { return new Promise(r => setTimeout(r, 0)); }
 function normalise(buf, peak) {
@@ -214,8 +311,25 @@ async function renderSfx(r, sr) {
   const oc = new OfflineAudioContext(1, Math.ceil(recipeLen(r) * sr), sr);
   let sat = null;
   if (r.sat) { sat = oc.createWaveShaper(); sat.curve = satCurve(AUD_CONFIG.SAT_DRIVE); sat.oversample = '4x'; const sl = oc.createBiquadFilter(); sl.type = 'lowpass'; sl.frequency.value = AUD_CONFIG.SAT_LP; sat.connect(sl); sl.connect(oc.destination); }
-  renderVoices(oc, oc.destination, r.v, 0, sat);
+  await renderVoicesSliced(oc, oc.destination, r.v, 0, sat);
   return normalise(await oc.startRendering(), r.peak);
+}
+// A10: a painter's whole set in ONE offline context (77 contexts were 77 rounds of set-up, render and clean-up work on the main thread).
+// Each recipe gets its own time slot with a silent gap, then is copied out and normalised alone, so every buffer matches renderSfx.
+async function renderSet(rs, sr) {
+  const C = AUD_CONFIG, at = [], len = []; let t = 0;
+  for (let i = 0; i < rs.length; i++) { at.push(t); const n = Math.ceil(recipeLen(rs[i]) * sr); len.push(n); t += n + Math.ceil(C.SET_GAP * sr); t = Math.ceil(t / 128) * 128; }
+  // slots start on a 128-sample render quantum (mid-quantum slots changed oscillator phase); a voice can still start 1 sample (21 us) apart from renderSfx
+  // through float rounding of its start time: magnitude spectra of the 77 approved sounds stay within -28 dB, RMS within 0.003 dB (A10 measurement)
+  const oc = new OfflineAudioContext(1, t, sr);
+  const sat = oc.createWaveShaper(); sat.curve = satCurve(C.SAT_DRIVE); sat.oversample = '4x'; const sl = oc.createBiquadFilter(); sl.type = 'lowpass'; sl.frequency.value = C.SAT_LP; sat.connect(sl); sl.connect(oc.destination);
+  for (let i = 0; i < rs.length; i++) await renderVoicesSliced(oc, oc.destination, rs[i].v, at[i] / sr, rs[i].sat ? sat : null);
+  const full = await oc.startRendering(), src = full.getChannelData(0), out = [];
+  for (let i = 0; i < rs.length; i++) {
+    const b = new AudioBuffer({ length: len[i], numberOfChannels: 1, sampleRate: sr });
+    b.getChannelData(0).set(src.subarray(at[i], at[i] + len[i])); out.push(normalise(b, rs[i].peak)); await yieldTask();
+  }
+  return out;
 }
 // The theme is rendered loop length + a tail, then the tail is folded onto the start so the loop is seamless (reverb tail included).
 async function renderTheme(sr) {
@@ -223,10 +337,23 @@ async function renderTheme(sr) {
   const n = Math.ceil(L * sr), oc = new OfflineAudioContext(2, Math.ceil((L + tail) * sr), sr), M = C.THEME_MIX, R = rng32(1889);
   const lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.connect(oc.destination);
   // generated room impulse (decaying noise, darker as it fades) shared by every layer
-  const rv = oc.createConvolver(), irN = Math.ceil(C.THEME_RT60 * sr), ir = oc.createBuffer(2, irN, sr);
-  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lpS = 0; for (let i = 0; i < irN; i++) { const t = i / sr, k = 0.15 + 0.8 * t / C.THEME_RT60; lpS += (R() * 2 - 1 - lpS) * (1 - k); d[i] = lpS * Math.pow(10, -3 * t / C.THEME_RT60); } }
-  rv.buffer = ir; const wet = oc.createGain(); wet.gain.value = C.THEME_WET; rv.connect(wet); wet.connect(lp);
-  const bus = oc.createGain(); bus.connect(lp); bus.connect(rv);
+  // A10: built in slices (the IR loop and one convolver set were 13 ms and 10 ms main-thread tasks)
+  const irN = Math.ceil(C.THEME_RT60 * sr), ir = [new Float32Array(irN), new Float32Array(irN)], K0 = C.BAKE_SLICE >> 2;
+  let pw = 0;
+  for (let c = 0; c < 2; c++) { const d = ir[c]; let lpS = 0; for (let i0 = 0; i0 < irN; i0 += K0) { const i1 = Math.min(irN, i0 + K0); for (let i = i0; i < i1; i++) { const t = i / sr, k = 0.15 + 0.8 * t / C.THEME_RT60; lpS += (R() * 2 - 1 - lpS) * (1 - k); d[i] = lpS * Math.pow(10, -3 * t / C.THEME_RT60); pw += d[i] * d[i]; } await yieldTask(); } }
+  // the convolver's own normalisation (Chromium Reverb: 1/rms * -58 dB * 44100/sr), applied once here so the IR can be split
+  const irK = Math.pow(10, -58 * 0.05) * (44100 / sr) / Math.max(0.000125, Math.sqrt(pw / (2 * irN)));
+  const wet = oc.createGain(); wet.gain.value = C.THEME_WET; wet.connect(lp);
+  const bus = oc.createGain(); bus.connect(lp);
+  // the IR is split into THEME_IR_PARTS consecutive pieces, each a convolver delayed by its start (convolution is linear: same sum)
+  const P = C.THEME_IR_PARTS, seg = Math.ceil(irN / P);
+  for (let q = 0; q < P; q++) {
+    const a = q * seg, len = Math.min(seg, irN - a), pb = oc.createBuffer(2, len, sr);
+    for (let c = 0; c < 2; c++) { const d = pb.getChannelData(c), src = ir[c]; for (let i = 0; i < len; i++) d[i] = src[a + i] * irK; }
+    const cv = oc.createConvolver(); cv.normalize = false; cv.buffer = pb; cv.connect(wet);
+    if (a > 0) { const dl = oc.createDelay(a / sr + 0.01); dl.delayTime.value = a / sr; bus.connect(dl); dl.connect(cv); } else bus.connect(cv);
+    await yieldTask();
+  }
   const panL = oc.createStereoPanner(); panL.pan.value = -0.35; panL.connect(bus);
   const panR = oc.createStereoPanner(); panR.pan.value = 0.35; panR.connect(bus);
   const v = [];
@@ -240,7 +367,7 @@ async function renderTheme(sr) {
     // A3: B-section timpani on beats 1 and 3 (root, with 2x and 3x so phones hear it) for fighting-game tension
     if (b >= THEME_B) for (let bt = 0; bt < 3; bt += 2) v.push(['triangle', fb * 2, fb * 1.8, 0.35, M.timp, t + bt * beat, 0.003, 0, 0], ['sine', fb * 4, fb * 3.6, 0.2, M.timp * 0.4, t + bt * beat, 0.003, 0, 0]);
   }
-  renderVoices(oc, bus, v, 0, null);
+  await renderVoicesSliced(oc, bus, v, 0, null);
   // music box melody, left of centre, with seeded velocity and detune; partials 1, 3 and 4.2 like tuned steel
   const box = [];
   for (let b = 0; b < THEME_MEL.length; b++) {
@@ -251,13 +378,13 @@ async function renderTheme(sr) {
       t += beats * beat;
     }
   }
-  renderVoices(oc, panL, box, 0, null);
+  await renderVoicesSliced(oc, panL, box, 0, null);
   // star sparkle every second bar; B section: the swirl counter-line (chord tones up an octave, rising then falling, gentle vibrato)
   const star = [];
   for (let b = 1; b < THEME_CHORDS.length; b += 2) star.push(['sine', mtof(93), mtof(93), 0.9, M.star, b * bar + 2 * beat, 0.002, 5, 0.004], ['sine', mtof(100), mtof(100), 0.6, M.star * 0.5, b * bar + 2 * beat + 0.06, 0.002, 5, 0.004]);
   const ORDER = [1, 2, 3, 3, 2, 1];
   for (let b = THEME_B; b < THEME_CHORDS.length; b++) for (let e = 0; e < 6; e++) { const f = mtof(THEME_CHORDS[b][ORDER[e]] + 12 + (e === 2 || e === 3 ? 12 * (e === 3) : 0)); star.push(['sine', f, f, beat * 0.6, M.counter * (e === 0 ? 1.2 : 1), b * bar + e * beat / 2, 0.01, 6, 0.006]); }
-  renderVoices(oc, panR, star, 0, null);
+  await renderVoicesSliced(oc, panR, star, 0, null);
   // brushed percussion: soft swish on beat 1, light taps on beats 2 and 3 (noise through a highpass, slow attack so it never reads as a click)
   if (C.THEME_BRUSH) {
     const nb = oc.createBuffer(1, Math.ceil(0.4 * sr), sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = R() * 2 - 1;
@@ -269,6 +396,7 @@ async function renderTheme(sr) {
       s.start(t, R() * 0.05); s.stop(t + d + 0.01);
     }
   }
+  await yieldTask();
   const full = await oc.startRendering(), out = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: sr }), K = C.BAKE_SLICE;
   // copy, fold the tail and normalise in slices so no single main-thread task blocks a frame
   let m = 0;
@@ -285,7 +413,9 @@ async function renderTheme(sr) {
 
 // ---------- live chain (built once at unlock) ----------
 const A = { ctx: null, ready: false, mode: 0, intensity: AUD_CONFIG.INTENSITY, buf: [], theme: null, themeSrc: null, voices: [], vi: 0,
-  master: null, sfx: null, music: null, duck: null, lp: null, last: new Int8Array(4), lastMv: new Int8Array(2), lastSt: new Int8Array(2), silent: null };
+  master: null, sfx: null, music: null, duck: null, lp: null, last: new Int8Array(4), lastMv: new Int8Array(2), lastSt: new Int8Array(2), silent: null,
+  // A9: previous sim step's crouch / landed / grab flags per fighter (state changes drive the move sounds)
+  lastCr: new Int8Array(2), lastLd: new Int8Array(2), lastGr: new Int8Array(2) };
 function setMode(m) {
   A.mode = m;
   try { localStorage.setItem('shapeup.sound', String(m)); } catch (e) { /* storage blocked: keep the mode for this visit */ }
@@ -321,7 +451,8 @@ function unlock() {
   const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null;
   A.ctx = new AC();
   try { if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; } catch (e) { /* older iOS: silent <audio> below */ }
-  try { const s = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='); s.loop = true; s.volume = 0.01; s.play().catch(() => {}); A.silent = s; } catch (e) { /* no media element: Web Audio only */ }
+  // A12: the keep-alive WAV must hold real samples: a 0-sample WAV with loop = true replayed endlessly (2.8 cores, +115 MB per 10 s on leo's laptop). 100 ms of silence, 8 kHz 8-bit.
+  try { const s = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); s.loop = true; s.volume = 0.01; s.play().catch(() => {}); A.silent = s; } catch (e) { /* no media element: Web Audio only */ }
   A.ctx.resume().catch(() => {});
   buildChain();
   try { A.mode = +(localStorage.getItem('shapeup.sound') || 0) || 0; } catch (e) { A.mode = 0; }
@@ -331,10 +462,15 @@ function unlock() {
 }
 async function bake() {
   const sr = A.ctx.sampleRate;
+  // start in a later task than the tap that called unlock()
+  await yieldTask();
   A.theme = await renderTheme(sr);
   for (let p = 0; p < PAINTER_IDS.length; p++) {
     const set = AUD_CONFIG.LIVE_SETS.indexOf(PAINTER_IDS[p]) >= 0 ? SETS[PAINTER_IDS[p]] : null; A.buf[p] = [];
-    for (let e = 0; e < EV_N; e++) { const r = (set && set[e]) || UI[e]; A.buf[p][e] = r ? await renderSfx(r, sr) : null; }
+    const mv = AUD_CONFIG.MOVE_SETS.indexOf(PAINTER_IDS[p]) >= 0, rs = [], ev = [];
+    for (let e = 0; e < EV_N; e++) { const r = e >= EV_MOVES ? (mv && set ? set[e] : null) : (set && set[e]) || UI[e]; A.buf[p][e] = null; if (r) { rs.push(r); ev.push(e); } }
+    const bs = await renderSet(rs, sr);
+    for (let i = 0; i < ev.length; i++) A.buf[p][ev[i]] = bs[i];
   }
   A.ready = true;
 }
@@ -364,17 +500,27 @@ function painterIndex(a) { return a.p.aud; }
 
 // ---------- game hooks ----------
 // attach(g, sim, camRef): chain the sim's onHit. camRef() returns the camera x (view only).
-let SIM = null, CAMX = null;
+let SIM = null, CAMX = null, MOVES2 = false;
 function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
   const p = painterIndex(att), pan = panOf(def.x, CAMX ? CAMX() : def.x);
   if (blocked) play(p, EV.BLOCK, pan);
   else if (mv === SIM.MV.SUPER) play(p, EV.SUPER_HIT, pan);
   else if (mv === SIM.MV.SPECIAL) play(p, EV.SPECIAL_HIT, pan);
+  // air hit and toss fall back to the approved light hit while their own sounds are off (CONFIG.MOVE_SETS)
+  else if (MOVES2 && mv === SIM.MV.AIR && A.buf[p][EV.AIR_HIT]) play(p, EV.AIR_HIT, pan);
+  else if (MOVES2 && mv === SIM.MV.THROW && A.buf[p][EV.TOSS]) play(p, EV.TOSS, pan);
   else play(p, EV.LIGHT_HIT, pan);
-  if (def.hp <= 0) play(p, EV.KO, pan);
+  // A9: accents layered on a landed combo follow-up and on a motion special/super (+15% damage)
+  if (MOVES2 && !blocked) {
+    if (att.combo) play(p, EV.COMBO, pan);
+    if (att.motion && (mv === SIM.MV.SPECIAL || mv === SIM.MV.SUPER)) play(p, EV.MOTION, pan);
+  }
+  // KO plays from step() on the change to ST.KO: the toss and armour paths call onHit before the damage lands
+  if (!MOVES2 && def.hp <= 0) play(p, EV.KO, pan);
 }
 function attach(g, sim, camRef) {
-  SIM = sim; CAMX = camRef || null;
+  SIM = sim; CAMX = camRef || null; MOVES2 = sim.ST.DASH !== undefined && sim.MV.THROW !== undefined;
+  A.lastSt[0] = A.lastSt[1] = 0; A.lastMv[0] = A.lastMv[1] = 0; A.lastCr[0] = A.lastCr[1] = 0; A.lastLd[0] = A.lastLd[1] = 0; A.lastGr[0] = A.lastGr[1] = 0;
   for (const p of sim.PAINTERS) { const i = PAINTER_IDS.indexOf(p.id); p.aud = i < 0 ? 0 : i; }
   const prev = g.onHit;
   g.onHit = prev ? function (a, b, c, d, e, f, h, i) { prev(a, b, c, d, e, f, h, i); onHit(a, b, c, d, e, f, h, i); } : onHit;
@@ -389,8 +535,29 @@ function step(g) {
       if (a.mv === SIM.MV.SPECIAL) play(p, EV.SPECIAL_TELL, pan);
       else if (a.mv === SIM.MV.SUPER) play(p, EV.SUPER_TELL, pan);
       else if (a.mv === SIM.MV.DEFENCE) play(p, EV.DEFENCE, pan);
+      else if (MOVES2 && a.mv === SIM.MV.AIR) play(p, EV.AIR_START, pan);
+      else if (MOVES2 && a.mv === SIM.MV.THROW) play(p, EV.THROW_START, pan);
     }
   }
+  if (MOVES2) stepMoves(g);
+}
+// A9: move sounds from state changes since the last sim step (flags kept in preallocated Int8Arrays)
+function stepMoves(g) {
+  const ST = SIM.ST, MV = SIM.MV;
+  for (let i = 0; i < 2; i++) {
+    const a = g.f[i], o = g.f[1 - i], ps = A.lastSt[i], st = a.st, cr = a.crouch ? 1 : 0;
+    const p = painterIndex(a), pan = panOf(a.x, CAMX ? CAMX() : a.x);
+    if (st === ST.DASH && ps !== ST.DASH) play(p, a.dashDir > 0 ? EV.DASH : EV.BACKDASH, pan);
+    if (cr && !A.lastCr[i]) play(p, EV.CROUCH, pan);
+    if (a.landed && !A.lastLd[i]) play(p, EV.LAND, pan);
+    if (a.grab && !A.lastGr[i]) play(p, EV.GRAB, pan);
+    // break: the held fighter escapes (GRABBED -> HITSTUN); tech: both throws were live and both are pushed apart (played once, by side 0)
+    if (ps === ST.GRABBED && st === ST.HITSTUN) play(p, EV.BREAK, pan);
+    else if (i === 0 && st === ST.HITSTUN && o.st === ST.HITSTUN && A.lastMv[0] === MV.THROW && A.lastMv[1] === MV.THROW && ps === ST.MOVE && A.lastSt[1] === ST.MOVE) play(p, EV.BREAK, pan);
+    if (ps === ST.DOWN && st === ST.IDLE) play(p, EV.GETUP, pan);
+    if (st === ST.KO && ps !== ST.KO) play(painterIndex(o), EV.KO, pan);
+  }
+  for (let i = 0; i < 2; i++) { const a = g.f[i]; A.lastSt[i] = a.st; A.lastMv[i] = a.st === ST.MOVE ? a.mv : 0; A.lastCr[i] = a.crouch ? 1 : 0; A.lastLd[i] = a.landed ? 1 : 0; A.lastGr[i] = a.grab ? 1 : 0; }
 }
 function pause(on) { if (!A.ctx) return; if (on) A.ctx.suspend().catch(() => {}); else A.ctx.resume().catch(() => {}); }
 function cycleMode() { setMode((A.mode + 1) % AUD_CONFIG.MODES.length); return AUD_CONFIG.MODES[A.mode]; }
@@ -398,5 +565,5 @@ function cycleMode() { setMode((A.mode + 1) % AUD_CONFIG.MODES.length); return A
 root.ShapeAudio = { CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
-  renderSfx, renderTheme, SETS, UI, THEME_CHORDS, THEME_MEL, mtof };
+  renderSfx, renderSet, renderTheme, SETS, UI, THEME_CHORDS, THEME_MEL, mtof };
 })(typeof window !== 'undefined' ? window : globalThis);

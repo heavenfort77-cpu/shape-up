@@ -1,14 +1,16 @@
 // Audio check (batch A1). Prints PASS/FAIL lines only. Writes WAVs to reports/a1/wav/ for listening and the band check.
 // 1 static: per-event audio functions build no nodes (only createBufferSource), no new/array/object literals, no lookups
 // 2 render: every recipe renders in Chromium OfflineAudioContext, finite, peak <= 0.89
-// 3 live: unlock + bot-vs-bot fight with the real sim; events fire, nodes do not grow per event
+// 3 live (move sounds off, as shipped; A9: only special/super/defence tells sound, air and throw starts are move sounds): unlock + bot-vs-bot fight with the real sim; events fire, nodes do not grow per event
+// 3b A9 live: the same fight on the new-moves sim (SIM2 env = folder with that sim.js + bot.js), every painter, move sounds on;
+//    sources must equal the events counted here independently (hits, accents, tells, dash, crouch, land, grab, break, get-up, KO)
 // 4 band + loop seam: python (tools/audio-band.py) on the WAVs
 'use strict';
 const fs = require('fs'), path = require('path'), G = path.join(__dirname, '..');
 const SRC = fs.readFileSync(path.join(G, 'audio.js'), 'utf8');
 let fails = 0; const say = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) fails++; };
 // ---- 1 static
-const HOT = ['play', 'duck', 'onHit', 'step', 'panOf', 'painterIndex', 'pause'];
+const HOT = ['play', 'duck', 'onHit', 'step', 'stepMoves', 'panOf', 'painterIndex', 'pause'];
 const BAD = [[/\bnew\s+\w/, 'new object'], [/=\s*\[\s*\]|\(\s*\[|\[\s*\.\.\./, 'array literal'], [/[=(,]\s*\{\s*[\w'"]+\s*:/, 'object literal'], [/\.(map|filter|reduce|forEach|sort|slice|concat|splice|indexOf|find)\(/, 'array chain/lookup'], [/querySelector|getElementById/, 'name lookup'], [/\.push\(/, 'push'], [/\.create(?!BufferSource)\w+\(/, 'node creation']];
 let sbad = 0;
 for (const name of HOT) {
@@ -19,6 +21,12 @@ for (const name of HOT) {
   for (const line of SRC.slice(st, i - 1).split('\n')) { if (/^\s*\/\//.test(line)) continue; for (const [re, why] of BAD) if (re.test(line)) { say(false, `static ${name}: ${why}: ${line.trim()}`); sbad++; } }
 }
 if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
+// A12: every inline WAV the module loops must hold at least 50 ms of samples (a 0-sample looped WAV spins the media thread forever)
+{ const re = /new Audio\('data:audio\/wav;base64,([A-Za-z0-9+/=]+)'\)([^\n]*)/g; let m, n = 0;
+  while ((m = re.exec(SRC))) { n++; const b = Buffer.from(m[1], 'base64'); let i = 12, dur = 0, rate = 0;
+    while (i + 8 <= b.length) { const id = b.toString('ascii', i, i + 4), sz = b.readUInt32LE(i + 4); if (id === 'fmt ') rate = b.readUInt32LE(i + 16); if (id === 'data') dur = rate ? Math.min(sz, b.length - i - 8) / rate : 0; i += 8 + sz + (sz & 1); }
+    const loops = /\.loop\s*=\s*true/.test(m[2]); say(!loops || dur >= 0.05, `static: inline WAV #${n} ${(dur * 1000).toFixed(0)} ms of samples${loops ? ', looped' : ''}`); }
+  say(n > 0, `static: ${n} inline WAV(s) checked`); }
 // ---- 2-3 in Chromium
 (async () => {
   const { chromium } = require('playwright');
@@ -34,27 +42,29 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
     for (let e = 0; e < AU.EV_NAMES.length; e++) { const bf = AU.buffers[0][e]; out.sfx['swirl_' + AU.EV_NAMES[e]] = bf ? enc(bf.getChannelData(0)) : null; }
     // A5: every painter's draft set is rendered too (the game plays only CONFIG.LIVE_SETS)
     for (const id of AU.PAINTER_IDS) { if (id === 'swirl') continue; const set = AU.SETS[id]; for (let e = 0; e < 8; e++) out.sfx[id + '_' + AU.EV_NAMES[e]] = enc((await AU.renderSfx(set[e], sr)).getChannelData(0)); }
+    // A9: every painter's new-move drafts (ids 11-23)
+    for (const id of AU.PAINTER_IDS) { const set = AU.SETS[id]; for (let e = 11; e < AU.EV_NAMES.length; e++) out.sfx[id + '_' + AU.EV_NAMES[e]] = enc((await AU.renderSfx(set[e], sr)).getChannelData(0)); }
     out.theme = [enc(AU.theme.getChannelData(0)), enc(AU.theme.getChannelData(1))];
     // live: count sources created during a bot fight; the chain must not grow
     const S = ShapeSim, B = ShapeBot, ctx = AU.ctx; let made = 0; const orig = ctx.createBufferSource.bind(ctx);
     let other = 0; for (const k of ['createGain', 'createOscillator', 'createBiquadFilter', 'createStereoPanner', 'createDynamicsCompressor', 'createWaveShaper']) { const o = ctx[k].bind(ctx); ctx[k] = (...a) => { other++; return o(...a); }; }
     ctx.createBufferSource = () => { made++; return orig(); };
     // two Nocturnes, expert bots, 3 rounds at full sim speed; every hit and tell is one source, no other node is built
-    const g = S.makeGame(); let hits = 0, tells = 0;
+    const g = S.makeGame(); let hits = 0, tells = 0, kos = 0; const wasKO = [false, false];
     g.onHit = () => { hits++; };
     AU.attach(g, S, () => 480);
     const i0 = S.makeInput(), i1 = S.makeInput();
     for (let round = 0; round < 3; round++) {
-      S.resetRound(g, 0, 0);
+      S.resetRound(g, 0, 0); wasKO[0] = wasKO[1] = false;
       const b0 = B.makeBot(B.PROFILES.expert, B.rng(11 + round)), b1 = B.makeBot(B.PROFILES.average, B.rng(77 + round));
       for (let f = 0; f < 60 * 60 && !g.over; f++) {
         B.botInput(g, g.f[0], g.f[1], b0, i0); B.botInput(g, g.f[1], g.f[0], b1, i1);
         S.step(g, i0, i1);
-        for (let k = 0; k < 2; k++) { const a = g.f[k]; if (a.st === S.ST.MOVE && a.mf === 1 && a.mv !== S.MV.LIGHT) tells++; }
+        for (let k = 0; k < 2; k++) { const a = g.f[k]; if (a.st === S.ST.MOVE && a.mf === 1 && (a.mv === S.MV.SPECIAL || a.mv === S.MV.SUPER || a.mv === S.MV.DEFENCE)) tells++; if (a.st === S.ST.KO && !wasKO[k]) kos++; wasKO[k] = a.st === S.ST.KO; }
         AU.step(g);
       }
     }
-    out.live = { hits, tells, made, other };
+    out.live = { hits, tells, kos, made, other };
     return out;
   });
   const okRender = Object.entries(r.sfx).every(([k, d]) => d && d.every(Number.isFinite));
@@ -68,10 +78,56 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
   const wav = (chs, sr) => { const n = chs[0].length, c = chs.length, buf = Buffer.alloc(44 + n * c * 2); buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * c * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(c, 22); buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * c * 2, 28); buf.writeUInt16LE(c * 2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * c * 2, 40); for (let i = 0; i < n; i++) for (let k = 0; k < c; k++) buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, chs[k][i])) * 32767), 44 + (i * c + k) * 2); return buf; };
   for (const [k, d] of Object.entries(r.sfx)) fs.writeFileSync(path.join(dir, `${k.replace(/^swirl_/, 'nocturne_')}.wav`), wav([d], r.sr));
   fs.writeFileSync(path.join(dir, 'menu_theme_loop.wav'), wav(r.theme, r.sr));
-  const L = r.live, want = L.hits + L.tells;
+  const L = r.live, want = L.hits + L.tells + L.kos;
   say(L.hits > 10, `live: ${L.hits} hits and ${L.tells} tells in 3 bot rounds`);
-  say(L.made >= want && L.made <= want + L.hits, `live: ${L.made} sources for ${want} events (+ KOs)`);
+  say(L.made === want, `live: ${L.made} sources for ${want} events (hits + tells + ${L.kos} KOs, exact)`);
   say(L.other === 0, `live: ${L.other} other nodes built during the fight`);
+  for (const on of process.env.SIM2 ? [true, false] : []) {
+    const p2 = await b.newPage(); p2.on('pageerror', e => errs.push(String(e)));
+    await p2.setContent('<html><body></body></html>');
+    await p2.addScriptTag({ path: path.join(process.env.SIM2, 'sim.js') }); await p2.addScriptTag({ path: path.join(process.env.SIM2, 'bot.js') }); await p2.addScriptTag({ path: path.join(G, 'audio.js') });
+    const m = await p2.evaluate(async (on) => {
+      const AU = ShapeAudio, S = ShapeSim, B = ShapeBot, ST = S.ST, MV = S.MV;
+      AU.CONFIG.MOVE_SETS = on ? AU.PAINTER_IDS.slice() : [];
+      await AU.unlock(); const ctx = AU.ctx; let made = 0; const orig = ctx.createBufferSource.bind(ctx); ctx.createBufferSource = () => { made++; return orig(); };
+      let other = 0; for (const k of ['createGain', 'createOscillator', 'createBiquadFilter', 'createStereoPanner', 'createDynamicsCompressor', 'createWaveShaper']) { const o = ctx[k].bind(ctx); ctx[k] = (...a) => { other++; return o(...a); }; }
+      const nul = []; if (on) for (let p = 0; p < 7; p++) for (let e = 0; e < AU.EV_NAMES.length; e++) if (e < 8 || e > 10) { if (!AU.buffers[p][e]) nul.push(p + ':' + e); }
+      const c = { hit: 0, acc: 0, tell: 0, dash: 0, crouch: 0, land: 0, grab: 0, brk: 0, getup: 0, ko: 0, toss: 0, air: 0, tell3: 0 };
+      const g = S.makeGame(); g.onHit = (gg, att, def, mv, d, blocked) => { c.hit++; if (mv === MV.THROW) c.toss++; if (mv === MV.AIR) c.air++; if (!blocked) { if (att.combo) c.acc++; if (att.motion && (mv === MV.SPECIAL || mv === MV.SUPER)) c.acc++; } };
+      AU.attach(g, S, () => 480);
+      const i0 = S.makeInput(), i1 = S.makeInput(), pv = [{}, {}];
+      for (let round = 0; round < 7; round++) {
+        S.resetRound(g, round, (round + 3) % 7);
+        for (let k = 0; k < 2; k++) { const a = g.f[k]; pv[k] = { st: a.st, cr: !!a.crouch, ld: !!a.landed, gr: !!a.grab, mv: a.st === ST.MOVE ? a.mv : 0 }; }
+        const b0 = B.makeBot(B.PROFILES.expert, B.rng(11 + round)), b1 = B.makeBot(B.PROFILES.average, B.rng(77 + round));
+        for (let f = 0; f < 60 * 60 && !g.over; f++) {
+          B.botInput(g, g.f[0], g.f[1], b0, i0); B.botInput(g, g.f[1], g.f[0], b1, i1);
+          S.step(g, i0, i1);
+          for (let k = 0; k < 2; k++) {
+            const a = g.f[k], o = g.f[1 - k], q = pv[k];
+            if (a.st === ST.MOVE && a.mf === 1 && a.mv !== MV.LIGHT) { c.tell++; if (a.mv === MV.SPECIAL || a.mv === MV.SUPER || a.mv === MV.DEFENCE) c.tell3++; }
+            if (a.st === ST.DASH && q.st !== ST.DASH) c.dash++;
+            if (a.crouch && !q.cr) c.crouch++;
+            if (a.landed && !q.ld) c.land++;
+            if (a.grab && !q.gr) c.grab++;
+            if (q.st === ST.GRABBED && a.st === ST.HITSTUN) c.brk++;
+            else if (k === 0 && a.st === ST.HITSTUN && o.st === ST.HITSTUN && q.st === ST.MOVE && q.mv === MV.THROW && pv[1].st === ST.MOVE && pv[1].mv === MV.THROW) c.brk++;
+            if (q.st === ST.DOWN && a.st === ST.IDLE) c.getup++;
+            if (a.st === ST.KO && q.st !== ST.KO) c.ko++;
+          }
+          for (let k = 0; k < 2; k++) { const a = g.f[k]; pv[k] = { st: a.st, cr: !!a.crouch, ld: !!a.landed, gr: !!a.grab, mv: a.st === ST.MOVE ? a.mv : 0 }; }
+          AU.step(g);
+        }
+      }
+      return { c, made, other, nul };
+    }, on);
+    const c = m.c, want = on ? c.hit + c.acc + c.tell + c.dash + c.crouch + c.land + c.grab + c.brk + c.getup + c.ko : c.hit + c.tell3 + c.ko;
+    if (!on) { say(c.air > 0 && c.toss > 0, `moves off: ${c.air} air hits and ${c.toss} tosses happened`); say(m.made === want, `moves off (as shipped): ${m.made} sources for ${want} events, every hit sounds (air/toss fall back to the light hit)`); say(m.other === 0, `moves off: ${m.other} other nodes`); continue; }
+    say(!m.nul.length, `moves: all 7 painters baked the 13 move sounds with MOVE_SETS on${m.nul.length ? ' missing ' + m.nul.join(',') : ''}`);
+    say(c.dash > 0 && c.crouch > 0 && c.land > 0 && c.grab > 0 && c.toss > 0 && c.getup > 0 && c.air > 0 && c.ko > 0, `moves live: ${JSON.stringify(c)}`);
+    say(m.made === want, `moves live: ${m.made} sources for ${want} events`);
+    say(m.other === 0, `moves live: ${m.other} other nodes built during the fight`);
+  }
   say(!errs.length, `page errors: ${errs.length}${errs.length ? ' ' + errs[0] : ''}`);
   await b.close();
   console.log(fails ? `AUDIO CHECK: FAIL ${fails}` : 'AUDIO CHECK: PASS'); process.exitCode = fails ? 1 : 0;

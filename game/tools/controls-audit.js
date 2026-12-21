@@ -48,6 +48,10 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
     const cx = document.getElementById('c').getContext('2d');
     kb.show(); out.grace = kb.input() === '';
     for (let i = 0; i < 120; i++) { kb.step(1 / 60); kb.draw(cx); kb.hintStep(1 / 60, true); kb.hintDraw(cx); }
+    // N1: the first input turns to page 2 (new moves), the next one (after the grace) closes
+    out.page = kb.input() === 'page' && kb.open && kb.page === 1;
+    out.grace2 = kb.input() === '';
+    for (let i = 0; i < 30; i++) { kb.step(1 / 60); kb.draw(cx); }
     out.close = kb.input() === 'close' && !kb.open;
     for (let i = 0; i < 60; i++) kb.hintStep(1 / 60, false);
     out.hintGone = kb.hintA === 0;
@@ -59,6 +63,8 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
   chk(res.emptyText.length === 0, 'empty text keys ' + res.emptyText);
   chk(res.allocs === 0, 'allocations in card/strip draw: ' + res.allocs);
   chk(res.grace, 'card closed inside the input grace');
+  chk(res.page, 'card did not turn to the new-moves page on the first input');
+  chk(res.grace2, 'page 2 closed inside the input grace');
   chk(res.close, 'card did not close on input');
   chk(res.hintGone, 'hint strip did not fade out after round 1');
   chk(res.help.has && res.help.w >= 44 && res.help.h >= 44 && res.help.inView, 'touch ? button missing, under 44 px or off screen ' + JSON.stringify(res.help));
@@ -67,7 +73,7 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
   chk(res.tc.some(l => /\?/.test(l) && /again/.test(l)), 'touch card does not say how to reopen it');
 
   // literal reader: card rows -> key codes
-  const ROWACT = { MOVE: ['left', 'right'], JUMP: ['up'], BLOCK: ['left', 'right'], LIGHT: ['light'], SPECIAL: ['special'], DEFENCE: ['defence'], SUPER: ['sup'] };
+  const ROWACT = { MOVE: ['left', 'right'], JUMP: ['up'], BLOCK: ['left', 'right'], LIGHT: ['light'], SPECIAL: ['special'], DEFENCE: ['defence'], SUPER: ['sup'], CROUCH: ['down'], THROW: ['throw'] };
   const name2codes = {}; for (const c in res.pretty) (name2codes[res.pretty[c]] = name2codes[res.pretty[c]] || []).push(c);
   const read = {};
   for (const line of res.kb) {
@@ -90,7 +96,8 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
 
   // the fresh player plays with keys read from the card only
   const keyOf = (row, action) => read[row].find(c => KEYMAP[c] === action);
-  function press(inp, codes) { for (const k in inp) inp[k] = false; for (const c of codes) inp[KEYMAP[c]] = true; }
+  // the game's own mapping (index.html readPlayer): throw = light + defence
+  function press(inp, codes) { for (const k in inp) inp[k] = false; for (const c of codes) { const a = KEYMAP[c]; if (a === 'throw') { inp.light = true; inp.defence = true; } else inp[a] = true; } }
   const results = [];
   for (let pi = 0; pi < P.length; pi++) {
     const r = { name: P[pi].name };
@@ -131,6 +138,19 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
       if (g.f[1].hp <= 0 || g.over) { S.resetRound(g, pi, (pi + 1) % P.length); }
     }
     r.super = sup; r.whiteAt = white;
+    // N1: crouch from the card key; throw from the card key, up close to an idle rival
+    g = S.makeGame(); S.resetRound(g, pi, (pi + 1) % P.length); i0 = S.makeInput(); i1 = S.makeInput();
+    press(i0, [read.CROUCH[0]]); for (let f = 0; f < 5; f++) S.step(g, i0, i1);
+    r.crouch = g.f[0].crouch === true;
+    g = S.makeGame(); S.resetRound(g, pi, (pi + 1) % P.length); i0 = S.makeInput(); i1 = S.makeInput();
+    let held = false;
+    for (let f = 0; f < 600 && !held; f++) {
+      if (g.f[1].x - g.f[0].x > C.BODY_W + 20) press(i0, [keyOf('MOVE', 'right')]); else press(i0, f % 4 === 0 ? [read.THROW[0]] : []);
+      S.step(g, i0, i1); if (g.f[1].st === S.ST.GRABBED) held = true;
+    }
+    r.throw = held;
+    chk(r.crouch, `${r.name}: crouch key from the card did not crouch`);
+    chk(r.throw, `${r.name}: throw key from the card did not grab the rival`);
     results.push(r);
     chk(r.jump, `${r.name}: jump from the card key did not leave the ground`);
     chk(r.block, `${r.name}: holding AWAY did not block (${JSON.stringify(good)})`);

@@ -9,15 +9,18 @@ const AR_CONFIG = {
   // shared-keyboard 2P versus (leo 2026-12-21: "co op through IRT, not sharing a keyboard": off, online is the 2P mode)
   LOCAL_2P: false,
   // mode menu entries in order (labels are the keys of TEXT.MODES); 'local' shows only when LOCAL_2P is on
-  MODES: ['arcade', 'online', 'cpu', 'local'],
+  MODES: ['arcade', 'training', 'online', 'cpu', 'local'],
+  // training: round length in frames (never ends on the clock: 24 h at 60 Hz) and the dummy's HP share below which it is refilled
+  TRAIN_ROUND_FRAMES: 5184000,
+  TRAIN_REFILL: 0.5,
   // PeerJS (short room codes), loaded only when online play opens
   PEER_LIB: 'lib/peerjs-1.5.4.min.js',
   // P1 keys in local 2-player versus (left side of the keyboard)
   P1_KEYS: { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyF: 'light', KeyG: 'special', KeyH: 'defence', KeyR: 'sup' },
   // P2 keys in local 2-player versus (right side: arrows plus the keys under the right hand, or the number pad)
   P2_KEYS: { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', Comma: 'light', Period: 'special', Slash: 'defence', Semicolon: 'sup', Numpad1: 'light', Numpad2: 'special', Numpad3: 'defence', Numpad5: 'sup' },
-  // gamepad buttons (standard mapping): A jump, X light, Y special, B defence, RB super
-  PAD: { up: [0, 12], light: [2], special: [3], defence: [1], sup: [5, 7], left: [14], right: [15] },
+  // gamepad buttons (standard mapping): A jump, X light, Y special, B defence, RB super, d-pad down crouch, LB throw
+  PAD: { up: [0, 12], light: [2], special: [3], defence: [1], sup: [5, 7], left: [14], right: [15], down: [13], throw: [4] },
   // gamepad stick dead zone
   PAD_DEAD: 0.5,
   // seconds between room hello messages while waiting for the other player
@@ -27,8 +30,8 @@ const AR_CONFIG = {
 };
 // every string shown to the player
 const TEXT = {
-  MODES: { arcade: 'Arcade', cpu: 'Versus CPU', local: 'Versus 2P (same device)', online: 'Online versus (2 players)' },
-  MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', cpu: 'One match against a CPU painter.', local: 'P1: WASD + F G H, R super.  P2: arrows + , . /  ; super.  Gamepads work too.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
+  MODES: { arcade: 'Arcade', training: 'Training', cpu: 'Versus CPU', local: 'Versus 2P (same device)', online: 'Online versus (2 players)' },
+  MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'Learn combos and the new moves on a dummy', cpu: 'One match against a CPU painter.', local: 'P1: WASD + F G H, R super.  P2: arrows + , . /  ; super.  Gamepads work too.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
   DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: '   (left/right to change)',
   MENU_TITLE: 'SHAPE UP', MENU_SUB: 'There cannot be two bests.', MENU_KEYS: 'Up/down choose, Enter starts',
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
@@ -38,7 +41,7 @@ const TEXT = {
   WIN_CPU: ' shapes up!', WIN_P: ' wins', AGAIN: 'Enter or tap: choose again',
   ONLINE_AGAIN: 'Enter: rematch    Esc: pick again', ONLINE_WAIT_AGAIN: 'Waiting for the other player...',
   P2_PICK: 'P2 choose', P1_PICK: 'P1 choose', BOTH_READY: 'Enter to fight',
-  TAG_CPU: ' (CPU)', TAG_P1: ' (P1)', TAG_P2: ' (P2)', TAG_YOU: ' (you)', TAG_RIVAL: ' (rival)',
+  TAG_CPU: ' (CPU)', TAG_DUMMY: ' (dummy)', TAG_P1: ' (P1)', TAG_P2: ' (P2)', TAG_YOU: ' (you)', TAG_RIVAL: ' (rival)',
   NET_WAIT_PICK: 'Waiting for the other painter...', NET_LOST: 'Connection lost. Enter: menu', NET_PING: 'ping ', NET_MS: ' ms',
   NET_DESYNC: 'Out of sync: the match is stopped. Enter: menu',
   L_HOST: 'Host a game', L_JOIN: 'Join a game', L_CODE_IS: 'Your room code:', L_CODE_TELL: 'Tell it to your friend. The fight starts when they join.',
@@ -64,8 +67,11 @@ const DASH = [8, 6], NO_DASH = [];
 
 // ---------- match ----------
 function ensureMatch() { if (!A.m) { A.m = MO.makeMatch(S, g); MO.MODES_CONFIG.ROUNDS_TO_WIN = VIEW.ROUNDS_TO_WIN; wins = A.m.wins; } return A.m; }
+// round length of a normal fight, kept to restore after training
+const ROUND_F0 = root.ShapeSim.CONFIG.ROUND_FRAMES;
 function startFight(p0, p1, stageOf) {
   const m = ensureMatch();
+  root.ShapeSim.CONFIG.ROUND_FRAMES = A.mode === 'training' ? AR_CONFIG.TRAIN_ROUND_FRAMES : ROUND_F0;
   pick = p0; cpu = p1;
   loadStage(P[stageOf].id, P[p0].id, P[p1].id);
   MO.matchStart(m, p0, p1); A.seenRound = -1; A.prevKo = 0; A.endState = '';
@@ -76,6 +82,8 @@ function startMatch() {
   if (A.mode === 'arcade') { A.L = MO.makeLadder(P.length, pick, (Math.random() * 1e9) | 0, B.rng); scene = 'ladder'; return; }
   if (A.mode === 'local') { if (!A.p1Ready) { A.p1Ready = true; return; } startFight(pick, A.p2, pick); return; }
   if (A.mode === 'online') { netPick(); return; }
+  // training: the next painter stands still as a dummy, no CPU
+  if (A.mode === 'training') { A.cpu = null; startFight(pick, (pick + 1) % P.length, pick); return; }
   const c = (pick + 1 + Math.floor(Math.random() * (P.length - 1))) % P.length;
   const lv = MO.cpuLevel();
   A.cpu = CPU.makeCpu(lv, Math.max(lv, MO.ladderLevels()[MO.ladderLevels().length - 1]), (Math.random() * 1e9) | 0);
@@ -109,7 +117,10 @@ function one() {
     s.tick(NET.packInput(inp[0]), performance.now());
   } else {
     if (A.mode === 'local') { readMap(A.keys1, inp[0]); padRead(0, inp[0]); readMap(A.keys2, inp[1]); padRead(1, inp[1]); }
+    else if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); idle(inp[1]); }
     else { readPlayer(inp[0]); padRead(0, inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); }
+    // training dummy never goes down: refilled below TRAIN_REFILL of full HP, before the step so no single hit can KO it
+    if (A.mode === 'training' && g.f[1].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[1].hp = S.CONFIG.HP;
     MO.matchStep(m, inp[0], inp[1]);
   }
   bannerT = m.banner;
@@ -127,6 +138,7 @@ function finish() {
   if (A.mode === 'online') { A.net.again[0] = A.net.again[1] = false; }
   A.endState = 'done'; scene = 'end';
 }
+function idle(i) { i.left = i.right = i.up = i.down = i.light = i.special = i.defence = i.sup = false; }
 function readMap(k, i) { i.left = !!k.left; i.right = !!k.right; i.up = !!k.up; i.light = !!k.light; i.special = !!k.special; i.defence = !!k.defence; i.sup = !!k.sup; }
 // gamepads: pad n adds to player n's input (never clears keyboard input)
 function padRead(n, i) {
@@ -141,6 +153,9 @@ function padRead(n, i) {
   if (pb(bt, D.special)) i.special = true;
   if (pb(bt, D.defence)) i.defence = true;
   if (pb(bt, D.sup)) i.sup = true;
+  // N1: stick or d-pad down = crouch; LB = throw (light + defence, as on the keyboard)
+  if (ax[1] > dz || pb(bt, D.down)) i.down = true;
+  if (pb(bt, D.throw)) { i.light = true; i.defence = true; }
 }
 function pb(bt, list) { for (let k = 0; k < list.length; k++) { const b = bt[list[k]]; if (b && b.pressed) return true; } return false; }
 addEventListener('gamepadconnected', () => { A.pads = true; });
@@ -197,6 +212,8 @@ function key(e) {
   }
   if (scene === 'fight') {
     if (A.mode === 'local') { const a = AR_CONFIG.P1_KEYS[c], b = AR_CONFIG.P2_KEYS[c]; if (a) A.keys1[a] = true; if (b) A.keys2[b] = true; return !!(a || b) || c === 'KeyJ' || c === 'KeyK' || c === 'KeyL' || c === 'KeyI'; }
+    // training: Esc or P goes straight back to the menu
+    if (A.mode === 'training' && (c === 'Escape' || c === 'KeyP')) { back(); return true; }
     // online cannot pause: the other player's game would wait
     if (A.mode === 'online' && (c === 'Escape' || c === 'KeyP')) return true;
   }
@@ -329,6 +346,7 @@ function endText() {
 function tag(i) {
   if (A.mode === 'local') return i ? TEXT.TAG_P2 : TEXT.TAG_P1;
   if (A.mode === 'online') return (i === A.net.side) ? TEXT.TAG_YOU : TEXT.TAG_RIVAL;
+  if (A.mode === 'training') return i ? TEXT.TAG_DUMMY : '';
   return i ? TEXT.TAG_CPU : '';
 }
 // small online status line in the fight
