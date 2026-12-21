@@ -43,7 +43,8 @@ let shotN = 0;
   const tsend = async (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: Object.values(touches) });
   const tdown = async (id, xy) => { touches[id] = { x: xy[0], y: xy[1], id: Object.keys(touches).length + 1 }; await tsend('touchStart'); };
   const tmove = async (id, xy) => { touches[id].x = xy[0]; touches[id].y = xy[1]; await tsend('touchMove'); };
-  const tup = async (id) => { const t = touches[id]; delete touches[id]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: Object.values(touches) }); return t; };
+  // CDP touchEnd releases the points it lists (round 2 proved: listing the others released the wrong finger)
+  const tup = async (id) => { const t = touches[id]; delete touches[id]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [t] }); return t; };
   const ttap = async (xy, ms = 60) => { await tdown('t', xy); await wait(ms); await tup('t'); };
   const tapGame = async (x, y) => ttap(await toPage(x, y));
   const press = async (k, ms = 70) => { if (!touch) return tap(KEY[k], ms); const xy = await btnXY(k); if (!xy) return false; await ttap(xy, ms); return true; };
@@ -108,8 +109,7 @@ let shotN = 0;
     motion: async () => { log.motionKeys = log.motionKeys || []; await hold('down'); await wait(150); log.motionKeys.push(await keysNow()); await hold('right'); await wait(150); log.motionKeys.push(await keysNow()); await release('down'); await wait(150); log.motionKeys.push(await keysNow()); await press('special', 80); await release('right'); log.motionKeys.push(await keysNow() + ' mq=' + await ev(() => g.f[0].mq)); },
   };
   // touch motion as a thumb does it: one finger slides from the down button to the right button (no lift), then K
-  const keysNow0 = 0;
-  const keysNow = () => ev(() => Object.keys(keys).filter(k => keys[k]).join('+') || '-');
+    const keysNow = () => ev(() => Object.keys(keys).filter(k => keys[k]).join('+') || '-');
   const touchMotionSlide = async () => { const a = await btnXY('down'), c = await btnXY('right'); await tdown('m', a); await wait(150); log.slide = [await keysNow()]; for (let i = 1; i <= 4; i++) { await tmove('m', [a[0] + (c[0] - a[0]) * i / 4, a[1] + (c[1] - a[1]) * i / 4]); await wait(30); log.slide.push(await keysNow()); } await wait(150); await press('special', 80); await tup('m'); };
   const closeIn = async (d) => { for (let i = 0; i < 80 && await ev(() => Math.abs(g.f[1].x - g.f[0].x)) > d; i++) { await hold('right'); await wait(60); } await release('right'); await wait(150); };
   const ids = await ev(() => VIEW.LESSON_LIST.map(l => l[0]));
