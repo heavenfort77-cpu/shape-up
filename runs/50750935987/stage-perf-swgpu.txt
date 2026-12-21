@@ -1,0 +1,16 @@
+stage          art  p50ms p95ms worst  draws/f  heapMB start>end  decoded
+swirl          off   16.7  16.7    17      3.0  25.8>26.2  - fight
+swirl          on    16.7  16.8    17      6.6  26.1>26.1  4 fight
+grid           off   16.7  16.7    17      3.0  25.8>25.9  - fight
+grid           on    16.7  16.7    17      6.4  26.3>26.1  4 fight
+constellation  off   16.7  16.8    17      3.0  26.0>26.1  - fight
+constellation  on    16.7  16.7    17      6.4  26.1>26.9  4 fight
+mosaic         off   16.7  16.7    17      2.8  25.8>26.4  - fight
+mosaic         on    16.7  16.7    17      7.3  26.6>26.7  4 fight
+wave           off   16.7  16.8    17      2.4  25.6>26.5  - fight
+wave           on    16.7  16.7    17      6.6  26.4>26.8  4 fight
+howl           off   16.7  16.7    17      3.0  25.9>25.9  - fight
+howl           on    16.7  16.7    17      6.9  26.4>26.2  4 fight
+dot            off   16.7  16.7    17      2.9  25.7>26.4  - fight
+dot            on    16.7  16.7    17      7.3  26.3>26.3  4 fight
+STAGE PERF: PASS (7 stages, art on vs off)
