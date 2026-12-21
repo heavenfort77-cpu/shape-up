@@ -1,0 +1,62 @@
+itch-pack run 50832904093 commit f13753f3d2fff2f93deab6bdc99e3ddfd9eed2a5
+PASS short: full opening recorded
+PASS short: all 113 chunks in order
+PASS short: raw.webm starts with the WebM header
+PASS short: no errors (0)
+PASS short: 113 s of capture
+RESULT PASS
+JOB SECONDS 120
+PASS opening reached the title card
+PASS menu
+PASS shots: no errors (0)
+PASS shots: 744 fight candidates
+RESULT PASS
+JOB SECONDS 209
+PASS [blocked first-stage] game boots inside the cross-origin iframe
+PASS [blocked first-stage] opening -> controls card -> menu with Enter
+PASS [blocked first-stage] menu Enter -> arcade select
+PASS [blocked first-stage] pick swirl -> ladder
+PASS [blocked first-stage] ladder -> VS card -> fight (4.1 s)
+PASS [blocked first-stage] fight runs: hp 100,100 -> 100,100, round 2, scene fight
+PASS [blocked first-stage] no errors (scene fight, 0 errors)
+PASS [blocked first-stage] canvas not blank (luminance spread 32.9)
+PASS [blocked first-stage] blocked file dot_far.webp is this fight's stage layer (dot), drawn without it
+PASS [blocked first-stage] no failed requests (0)
+INFO [blocked first-stage] VS card capped 1, stage far px 0, near px 1745
+RESULT PASS
+JOB SECONDS 27
+PASS game boots inside the cross-origin iframe
+PASS opening -> controls card -> menu with Enter
+PASS menu Enter -> arcade select
+PASS pick swirl -> ladder
+PASS ladder -> VS card -> fight (1.4 s)
+PASS fight runs: hp 100,100 -> 100,100, round 2, scene fight
+PASS no errors (scene fight, 0 errors)
+PASS canvas not blank (luminance spread 29.5)
+PASS no failed requests (0)
+INFO VS card capped 0, stage far px 1431, near px 1745
+RESULT PASS
+JOB SECONDS 24
+INFO font /usr/share/fonts/truetype/msttcorefonts/Arial_Black.ttf
+PASS fight shots found: [('super', 'mosaic_157.png'), ('special', 'swirl_160.png'), ('defence', 'wave_170.png')]
+PASS screenshot 1 title from title.png (960, 540)
+PASS screenshot 2 select from select.png (960, 540)
+PASS screenshot 3 super from mosaic_157.png (960, 540)
+PASS screenshot 4 special from swirl_160.png (960, 540)
+PASS screenshot 5 defence from wave_170.png (960, 540)
+PASS cover 630x500
+PASS Short length 49.0 s (< 60)
+PASS ffmpeg Short encode
+PASS Short 1080x1920 60/1 fps
+PASS Short duration 49.10 s
+PASS Short audio: mean_volume: -18.6 dB
+INFO source capture frames 6742, capture length 114.6 s
+RESULT PASS
+ZIP 6190545 bytes, 46 files
+4ac10dbe0adc6e76f24eddebd0b636d3 index.html
+587b8fdf89c10750f0f3ce9eb8939b32 sim.js
+f930669199891dd2639d88608432be2c arcade.js
+7a115eb2b03e672667690eee35619bd3 audio.js
+d6b15eac6cb93b50952d16cf6ab77514 moves7.js
+ed784bb8d2883e461d6b192b5cc1618c build/shape-up.html
+PASS index.html at zip root

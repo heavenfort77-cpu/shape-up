@@ -1,0 +1,15 @@
+INFO font /usr/share/fonts/truetype/msttcorefonts/Arial_Black.ttf
+PASS fight shots found: [('super', 'mosaic_157.png'), ('special', 'swirl_160.png'), ('defence', 'wave_170.png')]
+PASS screenshot 1 title from title.png (960, 540)
+PASS screenshot 2 select from select.png (960, 540)
+PASS screenshot 3 super from mosaic_157.png (960, 540)
+PASS screenshot 4 special from swirl_160.png (960, 540)
+PASS screenshot 5 defence from wave_170.png (960, 540)
+PASS cover 630x500
+PASS Short length 49.0 s (< 60)
+PASS ffmpeg Short encode
+PASS Short 1080x1920 60/1 fps
+PASS Short duration 49.10 s
+PASS Short audio: mean_volume: -18.6 dB
+INFO source capture frames 6742, capture length 114.6 s
+RESULT PASS

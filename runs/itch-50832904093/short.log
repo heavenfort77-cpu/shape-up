@@ -1,0 +1,19 @@
+MARK opening 0.00
+PASS short: full opening recorded
+MARK title 19.51
+MARK menu 20.53
+MARK select 20.53
+MARK vs_swirl 25.60
+MARK fight_swirl 27.06
+MARK end_swirl 67.62
+MARK endhold_swirl 70.13
+MARK vs_wave 70.14
+MARK fight_wave 71.54
+MARK end_wave 112.08
+MARK endhold_wave 114.60
+PASS short: all 113 chunks in order
+PASS short: raw.webm starts with the WebM header
+PASS short: no errors (0)
+PASS short: 113 s of capture
+RESULT PASS
+JOB SECONDS 120
