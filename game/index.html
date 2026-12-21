@@ -26,9 +26,10 @@
 <script src="arcade.js"></script>
 <script src="cards.js"></script>
 <script src="sprites.js"></script>
-<script src="moves.js"></script>
+<script src="moves7.js"></script>
 <script src="title.js"></script>
 <script src="controls.js"></script>
+<script src="touchpad.js"></script>
 <script src="audio.js"></script>
 <script>
 'use strict';
@@ -90,6 +91,11 @@ const VIEW = {
   STYLE_MOVES: true,
   // batch M2 (leo approved the style motion 2026-12-21): painted frame per move and phase from the Pigment thread (off = one painted stance that tilts)
   MOVE_FRAMES: true,
+  // Q1 (M7, off until leo approves the sheet): moves7.js = painted walk x4, block, jump up/down and hit, plus the 8 move frames re-finished with the same lift (off = moves.js as shipped)
+  // leo approved the M7 sheet 2026-12-21 ("go", reports/q1/m7-sheet.png): also brings the re-finished attack frames
+  M7_FRAMES: true,
+  // world px walked per painted walk frame (4 frames = one stride), so the painted feet keep pace with the ground
+  WALK_FRAME_PX: 16,
   // share of startup shown as stance before the wind-up frame, and share of recovery that still shows the strike frame
   FRAME_WIND_AT: 0.35, FRAME_HIT_HOLD: 0.5,
   // I1 (leo: "i dont see them defend or jump"): guard shape drawn in front of a blocking painted fighter (style colour), alpha
@@ -111,7 +117,7 @@ const VIEW = {
   LESSONS: true,
   // lesson order and text ({light} etc. = the player's real keys or touch buttons)
   LESSON_LIST: [
-    ['combo', 'Combo: press {light}, then {special} as the poke hits'],
+    ['combo', 'Combo: walk up close, press {light}, then {special} as the poke hits'],
     ['crouch', 'Crouch: hold {down} (add away for a low guard)'],
     ['dash', 'Dash: tap {right} twice quickly'],
     ['air', 'Air attack: jump with {up}, then {light} in the air'],
@@ -120,9 +126,17 @@ const VIEW = {
   ],
   LESSON_HEAD: 'LESSON {n} of {total}',
   LESSON_DONE: 'Nice!',
-  LESSON_ALL: 'All moves learned! Keep practising, or press {pause} for the menu',
+  // FP1 m5/B2: short enough for the panel; touch has no Esc, so it names the ? button and the pause Menu zone
+  LESSON_ALL: 'All moves learned! Pause, then Q: menu',
+  LESSON_ALL_TOUCH: 'All moves learned! To leave: ?, then Menu',
   // seconds the 'Nice!' tick stays before the next lesson; panel colours
   LESSON_TICK: 0.9,
+  // P1 (FP1 B1/B2): pause overlay text per input; on touch two tap zones (canvas units x, y, w, h; 110 high = 47 css px in phone portrait)
+  // M3: keyboard pause line; Q leaves any paused fight for the menu (Training included, P and Esc only pause)
+  PAUSE_KEYS: 'Paused   P: resume   Q: menu   C: controls',
+  PAUSE_TOUCH: 'Paused',
+  PAUSE_RESUME: 'Resume', PAUSE_MENU: 'Menu',
+  PAUSE_RESUME_BOX: [250, 290, 210, 110], PAUSE_MENU_BOX: [500, 290, 210, 110],
   LESSON_BG: 'rgba(11,10,13,0.8)', LESSON_EDGE: '#f3d98b', LESSON_TEXT: '#f4ecd8', LESSON_OK: '#8fe08a',
   // batch S3 (leo 2026-12-21 "go"): painted neutral arena per painter (off = the old flat floor strip); fight on the player's painter's stage
   STAGE_ART: true,
@@ -265,16 +279,20 @@ const SPR = P.map(p => {
 // painted move frames (M2): one LOD size decoded once at load per painter and pose, plus a white silhouette for the hit flash.
 // MOVE_POSES order = frame index used per frame (no name lookups while drawing). Missing frames fall back to the stance sprite.
 const MOVE_POSES = ['stance', 'lightWind', 'lightHit', 'specWind', 'specHit', 'def', 'superWind', 'superHit',
-  'crouch', 'dash', 'airWind', 'airHit', 'throwGrab', 'throwToss', 'knockdown'];
+  'crouch', 'dash', 'airWind', 'airHit', 'throwGrab', 'throwToss', 'knockdown',
+  'walk0', 'walk1', 'walk2', 'walk3', 'block', 'jumpUp', 'jumpDown', 'hit'];
 // N1: frame used while a new pose (index 8 on) is not painted yet: crouch -> stance (squashed), dash -> light wind-up,
 // air -> super wind-up / light strike, throw -> light strike / special strike, knockdown -> stance laid down
-const FRAME_FB = [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 6, 2, 2, 4, 0];
+// Q1 (M7): walk -> stance, block -> defence, jump up -> super wind-up, jump down -> light wind-up, hit -> stance (as before M7)
+const FRAME_FB = [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 6, 2, 2, 4, 0, 0, 0, 0, 0, 5, 6, 1, 0];
 const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
 // I3 warm-up queue: every image gets its first draw here (2 px, covered), a few per frame in any scene, before a fight draws it
 const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
 function warmPush(im) { if (WARM.n < WARM.q.length) WARM.q[WARM.n++] = im; }
+// Q1: the frame set is chosen once at load; with M7_FRAMES off moves7.js is never decoded
+const MSRC = VIEW.M7_FRAMES && typeof MOVE_SRC7 !== 'undefined' ? MOVE_SRC7 : typeof MOVE_SRC !== 'undefined' ? MOVE_SRC : null;
 const MFR = P.map(p => MOVE_POSES.map(n => {
-  const set = typeof MOVE_SRC !== 'undefined' && MOVE_SRC[p.id] && MOVE_SRC[p.id][n], src = set ? (MOVE_SMALL ? set.h120 : set.h200) : null;
+  const set = MSRC && MSRC[p.id] && MSRC[p.id][n], src = set ? (MOVE_SMALL ? set.h120 : set.h200) : null;
   const o = { img: null, flash: null, w: src ? src.w : 0, h: src ? src.h : 0, ax: src ? src.ax : 0, ay: src ? src.ay : 0, k: 0 };
   if (!src) return o;
   const im = new Image();
@@ -421,7 +439,7 @@ const TOUCH = matchMedia('(pointer: coarse)').matches;
 // N1: the break-throw tell shows the real defence key (from KEYMAP)
 const TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', ShapeControls.keyName(Object.keys(KEYMAP).find(c => KEYMAP[c] === 'defence')));
 const CTL = ShapeControls.createControls({ keymap: KEYMAP, touch: TOUCH, touchButtons: [...document.querySelectorAll('#touch button')].map(b => ({ k: b.dataset.k, label: b.textContent })),
-  onHelp: () => { if (scene === 'fight') paused = true; cardFromPause = scene === 'fight'; cardOpen = true; CTL.show(); } });
+  onHelp: () => { if (scene === 'fight') { paused = true; SA.pause(true); } cardFromPause = scene === 'fight'; cardOpen = true; CTL.show(); } });
 // opening done: show the controls card once, then the mode menu
 function openingDone() { scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(); }
 function cardClose() { if (CTL.input() !== 'close') return; cardOpen = false; if (!cardFromPause) scene = 'menu'; }
@@ -441,7 +459,7 @@ function resize() {
 addEventListener('resize', resize); resize();
 if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').style.display = 'flex';
 
-function releaseAll() { for (const k in keys) keys[k] = false; }
+function releaseAll() { for (const k in keys) keys[k] = false; TP.release(); }
 addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', () => { paused = document.hidden; releaseAll(); SA.pause(document.hidden); });
 addEventListener('keydown', e => {
@@ -451,6 +469,8 @@ addEventListener('keydown', e => {
   if (cardOpen) { if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape' || e.code === 'KeyC') cardClose(); return; }
   if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
   if (paused && e.code === 'KeyC') { cardFromPause = true; cardOpen = true; CTL.show(); return; }
+  // M3: Q on the pause screen leaves the fight for the menu (same path as the touch Menu zone)
+  if (paused && e.code === 'KeyQ' && scene === 'fight') { paused = false; SA.pause(false); ShapeArcade.toMenu(); return; }
   // V1: menu, ladder, local 2P, online and end screens are handled in arcade.js first
   if (ShapeArcade.key(e)) return;
   if (scene === 'select') {
@@ -471,17 +491,19 @@ addEventListener('keydown', e => {
   const k = KEYMAP[e.code]; if (k) keys[k] = true;
 });
 addEventListener('keyup', e => { ShapeArcade.keyup(e); const k = KEYMAP[e.code]; if (k) keys[k] = false; });
-for (const b of document.querySelectorAll('#touch button')) {
-  const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); audioUnlock(); keys[k] = true; });
-  b.addEventListener('pointerup', () => { keys[k] = false; });
-  b.addEventListener('pointerleave', () => { keys[k] = false; });
-}
+// FP1 M2/M6/m8: touchpad.js lays the buttons out to fit portrait and landscape and follows sliding fingers (8-way d-pad)
+const TP = ShapeTouch.attach(document.getElementById('touch'), keys, audioUnlock);
 cv.addEventListener('pointerdown', e => {
   audioUnlock();
   if (cardOpen) { cardClose(); return; }
   if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 960, y = (e.clientY - r.top) / r.height * 540;
+  // P1: the paused fight's tap zones (Resume, Menu); any other tap while paused does nothing
+  if (paused && (scene === 'fight' || scene === 'end')) {
+    if (inBox(VIEW.PAUSE_RESUME_BOX, x, y)) { paused = false; SA.pause(false); }
+    else if (inBox(VIEW.PAUSE_MENU_BOX, x, y)) { paused = false; SA.pause(false); ShapeArcade.toMenu(); }
+    return;
+  }
   if (ShapeArcade.tap(x, y)) return;
   if (scene === 'select') { const i = cardAt(x, y); if (i >= 0) { if (i === pick) startMatch(); else { pick = i; SA.play(0, SA.EV.UI_MOVE, 0); } } }
   else if (scene === 'end') scene = 'select';
@@ -503,7 +525,7 @@ const LES = { i: 0, tick: 0, head: [], text: [], all: '' };
   const fill = t => t.replace(/\{(\w+)\}/g, (m, k) => sub[k] || m);
   const L = VIEW.LESSON_LIST;
   for (let i = 0; i < L.length; i++) { LES.text.push(fill(L[i][1])); LES.head.push(VIEW.LESSON_HEAD.replace('{n}', i + 1).replace('{total}', L.length)); }
-  LES.all = fill(VIEW.LESSON_ALL);
+  LES.all = fill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
 }
 // is lesson i done this frame (player 1's own state)
 function lessonDone(i) {
@@ -601,9 +623,20 @@ function draw() {
   CTL.hintDraw(cx);
   lessonDraw();
   if (scene === 'end') ShapeArcade.endText();
-  if (paused) { cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.font = '28px system-ui'; cx.fillText('Paused (P)   C: controls', 330, 270); }
+  if (paused) drawPause();
 }
 
+// P1: pause overlay. Keyboard: the key line. Touch: Resume and Menu tap zones (the ? card closes onto this)
+function drawPause() {
+  cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.textAlign = 'center';
+  if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; return; }
+  cx.font = 'bold 40px system-ui'; cx.fillText(VIEW.PAUSE_TOUCH, 480, 240);
+  const R = VIEW.PAUSE_RESUME_BOX, M = VIEW.PAUSE_MENU_BOX;
+  cx.fillStyle = '#f3d98b'; cx.fillRect(R[0], R[1], R[2], R[3]); cx.strokeStyle = '#f3d98b'; cx.lineWidth = 3; cx.strokeRect(M[0], M[1], M[2], M[3]);
+  cx.font = 'bold 30px system-ui'; cx.fillStyle = '#0b0a0d'; cx.fillText(VIEW.PAUSE_RESUME, R[0] + R[2] / 2, R[1] + R[3] / 2 + 10);
+  cx.fillStyle = '#fff'; cx.fillText(VIEW.PAUSE_MENU, M[0] + M[2] / 2, M[1] + M[3] / 2 + 10); cx.textAlign = 'left';
+}
+function inBox(b, x, y) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; }
 function drawSelect() {
   cx.fillStyle = '#fff'; cx.font = 'bold 30px system-ui'; cx.fillText('SHAPE UP: choose your painter', 60, 70);
   for (let i = 0; i < P.length; i++) {
@@ -988,6 +1021,8 @@ function frameIndex(a) {
   if (a.crouch && a.st !== ST.GRABBED) return 8;
   return 0;
 }
+// Q1 test hook (read-only for checks): the MOVE_POSES index each side drew last
+const LASTFI = [0, 0];
 function drawSprite(a, sp) {
   const o = POSE[a.side], f = a.face, fr = VIEW.MOVE_FRAMES ? MFR[a.side ? cpu : pick] : null, mfi = fr ? frameIndex(a) : 0;
   // N1: downed with no painted knockdown frame = laid down like a KO, rising over the last GETUP_F frames
@@ -996,14 +1031,16 @@ function drawSprite(a, sp) {
   // I1: until block and jump frames are painted, a guard shows the defence frame and a rising jump the super wind-up (arms up)
   const guard = a.st === S.ST.BLOCKSTUN || (a.blocking && a.vx === 0 && a.st === S.ST.IDLE), air = a.y > 0 && a.st !== S.ST.MOVE;
   // N1: a new pose that is not painted yet falls back (FRAME_FB); a crouch (or crouch guard) is squashed to CROUCH_SQUASH
-  let fi = guard ? (a.crouch ? 8 : 5) : air ? (a.vy > 0 ? 6 : 1) : mfi, sq = 1;
+  // Q1 (M7): standing guard -> block, rising/falling -> jumpUp/jumpDown, hitstun -> hit, walking -> walk0-3 by distance walked
+  const walk = mfi === 0 && a.st === S.ST.IDLE && a.vx !== 0 && a.y === 0;
+  let fi = guard ? (a.crouch ? 8 : 19) : air ? (a.vy > 0 ? 20 : 21) : a.st === S.ST.HITSTUN ? 22 : walk ? 15 + (Math.floor(Math.abs(a.x) / VIEW.WALK_FRAME_PX) & 3) : mfi, sq = 1;
   if (fr && !fr[fi].img) { if (fi === 8) sq = VIEW.CROUCH_SQUASH; fi = fi === 8 && guard ? 5 : FRAME_FB[fi]; }
-  const mo = fr ? fr[fi] : null;
+  const mo = fr ? fr[fi] : null; LASTFI[a.side] = fi;
   if (mo && mo.img && !ko) {
     // painted move frame: the pose is painted, so no extra tilt or lunge in moves; idle and walk keep the stance tilt and bob
     // N1: a held fighter shakes and flashes every 4 frames (the 0.4 s break window)
     const held = a.st === S.ST.GRABBED, shake = held ? ((a.stun & 2) ? VIEW.GRAB_SHAKE : -VIEW.GRAB_SHAKE) : 0;
-    const flash = (a.st === S.ST.HITSTUN && a.stun > C.HITSTUN - 4) || (held && (a.stun & 4) !== 0), inMove = a.st === S.ST.MOVE || a.st === S.ST.DASH, k = mo.k;
+    const flash = (a.st === S.ST.HITSTUN && a.stun > C.HITSTUN - 4) || (held && (a.stun & 4) !== 0), inMove = a.st === S.ST.MOVE || a.st === S.ST.DASH || (walk && fi >= 15), k = mo.k;
     cx.save();
     cx.translate(a.x + shake + (inMove ? 0 : f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE), sy(a.y) + o[PZ_DROP] * VIEW.SPRITE_BOB);
     if (!inMove) cx.rotate(f * o[PZ_LEAN] * VIEW.SPRITE_TILT * DEG);

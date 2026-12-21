@@ -33,11 +33,14 @@ const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
   const doLesson = {
     combo: async () => { await close(100); await tap('KeyJ', 40); await wait(70); await tap('KeyK', 120); },
     crouch: async () => { await K.down('KeyS'); await wait(250); await K.up('KeyS'); },
-    dash: async () => { await tap('KeyA', 40); await wait(400); await tap('KeyD', 40); await wait(50); await tap('KeyD', 40); },
+    dash: async () => { await tap('KeyA', 40); await wait(400); await tap('KeyD', 40); await wait(160); await tap('KeyD', 40); },
     air: async () => { await tap('KeyW', 60); await wait(150); await tap('KeyJ', 60); },
     throw: async () => { await close(80); await tap('KeyU', 60); },
     motion: async () => { await K.down('KeyS'); await wait(50); await K.down('KeyD'); await wait(50); await K.up('KeyS'); await wait(40); await tap('KeyK', 60); await K.up('KeyD'); },
   };
+  // FP1: every lesson line fits inside the 620 px panel (600 px text room) at the panel's font
+  const wide = await ev(() => { const c = document.createElement('canvas').getContext('2d'); c.font = 'bold 19px system-ui'; return LES.text.filter(t => c.measureText(t).width > 600); });
+  chk(wide.length === 0, 'lesson text wider than the panel: ' + wide.join(' | '));
   const ids = await ev(() => VIEW.LESSON_LIST.map(l => l[0]));
   for (let i = 0; i < ids.length; i++) {
     const shown = await ev(() => LES.text[LES.i]);

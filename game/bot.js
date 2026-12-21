@@ -60,6 +60,13 @@ function botInput(g, me, opp, bot, inp) {
     bot.pL = false; bot.pR = false;
     return;
   }
+  // a short unplanned step BACK is held on until DASH_HOLD frames (unless the bot turns or ducks), so sim never reads it as a first tap
+  // and the bot keeps its guard; forward steps keep the drop filter below (holding them on too moved fairness to 46-56)
+  if (!bot.dashStep && me.face === 1 && bot.pL && !inp.left && !inp.right && !inp.down && f - bot.tL <= C.DASH_HOLD) inp.left = true;
+  if (!bot.dashStep && me.face === -1 && bot.pR && !inp.right && !inp.left && !inp.down && f - bot.tR <= C.DASH_HOLD) inp.right = true;
+  // mirror sim DASH_HOLD: a long hold let go is not a first tap, so the next press is safe
+  if (bot.pL && !inp.left && f - bot.tL > C.DASH_HOLD) bot.tL = -99;
+  if (bot.pR && !inp.right && f - bot.tR > C.DASH_HOLD) bot.tR = -99;
   if (inp.left && !bot.pL && !inp.down) { if (!planned && f - bot.tL <= C.DASH_TAP) inp.left = false; else bot.tL = f; }
   if (inp.right && !bot.pR && !inp.down) { if (!planned && f - bot.tR <= C.DASH_TAP) inp.right = false; else bot.tR = f; }
   bot.pL = inp.left; bot.pR = inp.right;

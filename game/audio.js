@@ -35,7 +35,7 @@ const AUD_CONFIG = {
   // 2026-12-21: Gemini APPROVE on all 7 sets (Nocturne pass 4, the other 6 pass 2; laptop shape-audio-a4 and a6 gemini-review.md)
   LIVE_SETS: ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'],
   // A9: painters whose new-move sounds (dash, air, throw, get-up, combo, motion) play; empty until Gemini says APPROVE (same rule)
-  // 2026-12-21: Gemini APPROVE on all 7 (pass 3, laptop shape-audio-a11 status.txt)
+  // 2026-12-21: Gemini APPROVE on all 7 (pass 3, laptop shape-audio-a11 status.txt); A13 toss + Gilda grab/combo: Gemini APPROVE pass 4 (shape-audio-a13)
   MOVE_SETS: ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'],
   // menu theme tempo (3/4 night waltz) in beats per minute
   THEME_BPM: 96,
@@ -58,7 +58,9 @@ const AUD_CONFIG = {
   // menu theme peak after render (normalised)
   THEME_PEAK: 0.6,
   // A10: voices added to an offline graph per main-thread task while baking (the theme's ~46 ms graph build was one task)
-  BAKE_VOICES: 24,
+  BAKE_VOICES: 8,
+  // A16: main-thread ms of bake work per task before it yields (fixed-count yields cost 500 x 3.75 ms of timer clamping = 1.9 s)
+  BAKE_BUDGET: 6,
   // A10: the theme reverb impulse is split into this many convolvers so no single main-thread set-up task is long
   THEME_IR_PARTS: 4,
   // A10: silence in seconds between sounds rendered together in one offline context (saturator lowpass tail dies out)
@@ -184,31 +186,32 @@ POINTELLE[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.55), thud(0, 200, 60, 0.
 // Each painter gives a root note, a signature tone (its timbre) and a sweep (how its brush moves); one template builds the 13 move sounds
 // so every painter's dash, throw and get-up sounds like that painter. Times in s; frames from sim.js CONFIG (DASH_F 14, THROW.hold 24, KNOCKDOWN 40).
 // A11: level of the toss's mid/high layers against its floor boom (keeps it under the super hit on phone speakers)
-const AUDIO_TOSS_MID = 0.6;
+const AUDIO_TOSS_MID = 0.3;
 // A11: latest end in seconds of any grab voice (the 0.4 s warning plus a short release)
 const AUDIO_GRAB_END = 0.46;
-// tossK (A11): per-painter toss level, set so the toss sits about 3 dB under that painter's super hit above 500 Hz and A-weighted (audio-band.py)
+// tossK / tossMid (A13): per-painter toss level and mid/high share; the toss sits 2+ dB under that painter's super above 500 Hz and A-weighted (audio-band.py)
+// and about 3-6 dB under it full range (A13 laptop note: A11's toss was as quiet as a light hit)
 const MOVE_STYLE = {
   // Nocturne: star bells, swirling vibrato sweeps, D
-  swirl: { root: 587, tossK: 1.25, tone: bell,
+  swirl: { root: 587, tossK: 1.0, tone: bell,
     sweep: (f0, f1, d, g, t) => [['sine', f0, f1, d, g, t, 0.01, 14, 0.05], ['triangle', f0 / 2, f1 / 2, d, g * 0.4, t, 0.01, 14, 0.05], ['sine', f0 * 3, f1 * 3, d, g * 0.3, t, 0.01, 14, 0.04]] },
   // Quadra: square blocks, the sweep moves in exact steps (no glide)
-  grid: { root: 523, tossK: 2.0, tone: (f, t, g, d) => [['square', f, f, d * 0.9, g * 0.5, t, 0.002, 0, 0], ['sine', f * 4, f * 4, d * 0.5, g * 0.5, t, 0.001, 0, 0]],
+  grid: { root: 523, tossK: 1.0, tossMid: 0.6, tone: (f, t, g, d) => [['square', f, f, d * 0.9, g * 0.5, t, 0.002, 0, 0], ['sine', f * 4, f * 4, d * 0.5, g * 0.5, t, 0.001, 0, 0]],
     sweep: (f0, f1, d, g, t) => { const o = []; for (let i = 0; i < 4; i++) { const f = f0 * Math.pow(f1 / f0, i / 3); o.push(['square', f, f, d / 4 * 0.9, g * 0.5, t + i * d / 4, 0.002, 0, 0], ['sine', f * 4, f * 4, d / 8, g * 0.4, t + i * d / 4, 0.001, 0, 0]); } return o; } },
   // Vektor: sharp triangle zaps, straight-line sweeps
   constellation: { root: 880, tossK: 1.0, tone: (f, t, g, d) => [['triangle', f * 1.06, f, d, g, t, 0.001, 0, 0], ['sine', f * 2, f * 2, d * 0.5, g * 0.3, t, 0.001, 0, 0]],
     sweep: (f0, f1, d, g, t) => [['triangle', f0, f1, d, g, t, 0.002, 0, 0], ['sine', f0 * 2, f1 * 2, d, g * 0.35, t, 0.002, 0, 0]] },
   // Gilda: gold partials, slow heavy sweeps with clinks riding on top
-  mosaic: { root: 392, tossK: 1.05, tone: gold,
+  mosaic: { root: 392, tossK: 1.0, tone: gold,
     sweep: (f0, f1, d, g, t) => [['triangle', f0, f1, d, g, t, d * 0.4, 0, 0], ['sine', f0 * 4, f1 * 4, d, g * 0.25, t, d * 0.4, 0, 0]].concat(clinks(t + d * 0.5, 2, g * 0.35, d * 0.2)) },
   // Namiko: koto plucks, surging sweeps with a slow swell
-  wave: { root: 587, tossK: 0.9, tone: (f, t, g) => koto(f, t, g),
+  wave: { root: 587, tossK: 1.0, tone: (f, t, g) => koto(f, t, g),
     sweep: (f0, f1, d, g, t) => [['sine', f0, f1, d, g, t, d * 0.3, 3, 0.03], ['sine', f0 * 2, f1 * 2, d, g * 0.4, t, d * 0.3, 3, 0.03], ['sine', f0 * 4, f1 * 4, d * 0.7, g * 0.2, t + d * 0.2, d * 0.2, 3, 0.03]] },
   // Wail: wavering bent tones, howling vibrato sweeps
-  howl: { root: 622, tossK: 1.08, tone: (f, t, g, d) => [['sine', f, f * 0.9, d, g, t, 0.005, 5, 0.05], ['sine', f * 1.5, f * 1.35, d, g * 0.4, t, 0.005, 5, 0.05]],
+  howl: { root: 622, tossK: 0.85, tone: (f, t, g, d) => [['sine', f, f * 0.9, d, g, t, 0.005, 5, 0.05], ['sine', f * 1.5, f * 1.35, d, g * 0.4, t, 0.005, 5, 0.05]],
     sweep: (f0, f1, d, g, t) => [['sawtooth', f0, f1, d, g * 0.25, t, 0.02, 5, 0.06], ['sine', f0, f1, d, g, t, 0.02, 5, 0.06], ['sine', f0 * 2, f1 * 2, d, g * 0.35, t, 0.02, 5, 0.06]] },
   // Pointelle: tones are three quick dots, sweeps are dot runs
-  dot: { root: 659, tossK: 1.04, tone: (f, t, g) => [['sine', f, f, 0.04, g, t, 0.001, 0, 0], ['sine', f * 1.5, f * 1.5, 0.04, g * 0.8, t + 0.03, 0.001, 0, 0], ['sine', f * 2, f * 2, 0.05, g * 0.7, t + 0.06, 0.001, 0, 0]],
+  dot: { root: 659, tossK: 1.0, tone: (f, t, g) => [['sine', f, f, 0.04, g, t, 0.001, 0, 0], ['sine', f * 1.5, f * 1.5, 0.04, g * 0.8, t + 0.03, 0.001, 0, 0], ['sine', f * 2, f * 2, 0.05, g * 0.7, t + 0.06, 0.001, 0, 0]],
     sweep: (f0, f1, d, g, t) => { const n = Math.max(4, Math.round(d / 0.025)); return dotRun(t, n, d / n, d / n, f0, f1, g); } }
 };
 function addMoves(set, S) {
@@ -239,9 +242,10 @@ function addMoves(set, S) {
   // throw break / tech: two woody knocks pushed apart, tones falling away from each other (no chime)
   set[EV.BREAK] = { peak: 0.42, v: [crack(0, 0.15), ['triangle', 520, 500, 0.04, 0.35, 0, 0.002, 0, 0], ['triangle', 700, 680, 0.04, 0.3, 0.07, 0.002, 0, 0], ['sine', 1400, 1350, 0.02, 0.12, 0, 0.001, 0, 0], ['sine', 1800, 1750, 0.02, 0.1, 0.07, 0.001, 0, 0]].concat(tn(r * 1.5, 0, 0.1, 0.1), tn(r, 0.07, 0.1, 0.12)) };
   // toss = knockdown slam: crack, a shorter floor boom, the painter's falling sweep and tone lead (>= 2 dB under the super hit)
+  // A13: the floor boom is also a clean (unsaturated) sine pair under 300 Hz: weight on speakers without adding phone-band harmonics
   // A11: toss mids lowered (phone check: it was 5-8 dB louder than the super above 500 Hz); TOSS_MID scales the crack, glint, sweep and tones
-  const m = AUDIO_TOSS_MID;
-  set[EV.TOSS] = { peak: 0.24 * (S.tossK || 1), sat: 1, v: [crack(0, 0.5 * m), ['sine', 2400, 1300, 0.04, 0.2 * m, 0, 0.001, 0, 0], thud(0, 150, 50, 0.22, 0.28), thud(0, 280, 110, 0.1, 0.14)].concat(sw(r * 3, r * 0.75, 0.28, 0.32 * m, 0), tn(r * 2, 0.02, 0.28 * m, 0.3), tn(r, 0.05, 0.26 * m, 0.45)) };
+  const m = S.tossMid || AUDIO_TOSS_MID;
+  set[EV.TOSS] = { peak: Math.min(0.85, 0.7 * (S.tossK || 1)), sat: 1, v: [crack(0, 0.5 * m), ['sine', 2400, 1300, 0.04, 0.2 * m, 0, 0.001, 0, 0], ['sine', 150, 50, 0.26, 1.1, 0, 0.001, 0, 0], ['sine', 280, 110, 0.1, 0.4, 0, 0.001, 0, 0], thud(0, 150, 50, 0.22, 0.28 * m), thud(0, 280, 110, 0.1, 0.14 * m)].concat(sw(r * 3, r * 0.75, 0.28, 0.32 * m, 0), tn(r * 2, 0.02, 0.28 * m, 0.3), tn(r, 0.05, 0.26 * m, 0.45)) };
   // get-up: two quick steps up (root, then a fifth), no sweep, quiet
   set[EV.GETUP] = { peak: 0.22, v: tn(r, 0, 0.16, 0.12).concat(tn(r * 1.5, 0.09, 0.18, 0.18), [['triangle', 300, 360, 0.05, 0.15, 0, 0.003, 0, 0]]) };
   // combo landed (layered on the special hit): starts 40 ms after the hit so it doesn't mask it, softer, root-third-fifth an octave up
@@ -253,10 +257,12 @@ for (let i = 0; i < 7; i++) { const id = ['swirl', 'grid', 'constellation', 'mos
 // A11 Gilda (Gemini pass 2, APPROVE WITH CHANGES): ceramic/gold double-clink break, gong-like grab pulses, tile clinks on land and toss,
 // combo softer above 3.5 kHz, motion centred on 1.3-1.8 kHz
 GILDA[EV.BREAK] = { peak: 0.42, v: [crack(0, 0.12), ['triangle', 520, 500, 0.035, 0.22, 0, 0.002, 0, 0]].concat(clinks(0, 2, 0.2, 0.012), clinks(0.07, 2, 0.17, 0.012), gold(588, 0, 0.1, 0.12), gold(392, 0.07, 0.1, 0.14)) };
-GILDA[EV.GRAB].v = [crack(0, 0.25), thud(0, 320, 200, 0.06, 0.4), ['sine', 196, 392, 0.42, 0.12, 0, 0.36, 4, 0.01]].concat(gold(196, 0.08, 0.1, 0.36), gold(233, 0.16, 0.12, 0.28), gold(261, 0.24, 0.13, 0.2), gold(294, 0.32, 0.15, 0.14), gold(349, 0.38, 0.15, 0.08), clinks(0.38, 2, 0.05, 0.02));
+// A13: gong pulses back up an octave (392-698 Hz, partials to 3.6 kHz) so the break-free cue carries on phones (A11 had 92% of its energy under 500 Hz)
+GILDA[EV.GRAB].v = [crack(0, 0.25), thud(0, 320, 200, 0.06, 0.4), ['sine', 196, 392, 0.42, 0.12, 0, 0.36, 4, 0.01]].concat(gold(392, 0.08, 0.08, 0.36), gold(466, 0.16, 0.1, 0.28), gold(523, 0.24, 0.12, 0.2), gold(587, 0.32, 0.14, 0.14), gold(698, 0.38, 0.14, 0.08), clinks(0.38, 2, 0.05, 0.02));
 GILDA[EV.LAND].v = GILDA[EV.LAND].v.concat(clinks(0.012, 2, 0.08, 0.018));
 GILDA[EV.TOSS].v = GILDA[EV.TOSS].v.concat(clinks(0.03, 6, 0.05, 0.022));
-GILDA[EV.COMBO] = { peak: 0.32, v: [0.04, 0.08, 0.12].map((t, i) => [['sine', 784 * [1, 1.26, 1.5][i], 784 * [1, 1.26, 1.5][i], 0.25, 0.18, t, 0.001, 0, 0], ['sine', 784 * [1, 1.26, 1.5][i] * 2.4, 784 * [1, 1.26, 1.5][i] * 2.4, 0.12, 0.06, t, 0.001, 0, 0]]).flat() };
+// A13: the template's gold combo (A10) with the partials above 3.5 kHz 2.5 dB down
+GILDA[EV.COMBO] = { peak: 0.32, v: [[784, 0.04, 0.14], [988, 0.08, 0.14], [1176, 0.12, 0.25]].map(([f, t, d]) => GOLD.map((k, i) => ['sine', f * k, f * k, d / (1 + 0.6 * i), 0.16 / (1 + i) * (f * k > 3500 ? 0.6 : 1), t, 0.001, 0, 0])).flat() };
 GILDA[EV.MOTION] = { peak: 0.25, v: [['sine', 1568, 1568, 0.35, 0.16, 0.045, 0.02, 0, 0], ['sine', 1318, 1318, 0.3, 0.1, 0.05, 0.02, 0, 0], ['sine', 1760, 1760, 0.25, 0.07, 0.06, 0.02, 0, 0], ['sine', 784, 784, 0.35, 0.08, 0.045, 0.02, 0, 0]] };
 // painter id -> recipe set. Nocturne only until leo approves this set; the other 6 painters follow.
 // A5: the other 6 sets are drafts until Gemini approves each; SETS_LIVE (CONFIG.LIVE_SETS) decides which ones the game plays
@@ -296,10 +302,14 @@ function renderVoices(oc, dest, v, t0, satDest) {
 // A10: renderVoices in slices of BAKE_VOICES voices with a yield between (load-time graph building never blocks a frame)
 async function renderVoicesSliced(oc, dest, v, t0, satDest) {
   const K = AUD_CONFIG.BAKE_VOICES;
-  for (let i = 0; i < v.length; i += K) { renderVoices(oc, dest, v.slice(i, i + K), t0, satDest); await yieldTask(); }
+  for (let i = 0; i < v.length; i += K) { renderVoices(oc, dest, v.slice(i, i + K), t0, satDest); await maybeYield(); }
 }
 // yields the main thread between slices of load-time work
 function yieldTask() { return new Promise(r => setTimeout(r, 0)); }
+// A16: yield only once this task has used BAKE_BUDGET ms (keeps tasks short with far fewer clamped timer waits)
+let YT = 0;
+async function maybeYield() { const t = performance.now(); if (t - YT > AUDIO_BUDGET()) { await yieldTask(); YT = performance.now(); } }
+function AUDIO_BUDGET() { return AUD_CONFIG.BAKE_BUDGET; }
 function normalise(buf, peak) {
   let m = 0;
   for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > m) m = a; } }
@@ -327,7 +337,7 @@ async function renderSet(rs, sr) {
   const full = await oc.startRendering(), src = full.getChannelData(0), out = [];
   for (let i = 0; i < rs.length; i++) {
     const b = new AudioBuffer({ length: len[i], numberOfChannels: 1, sampleRate: sr });
-    b.getChannelData(0).set(src.subarray(at[i], at[i] + len[i])); out.push(normalise(b, rs[i].peak)); await yieldTask();
+    b.getChannelData(0).set(src.subarray(at[i], at[i] + len[i])); out.push(normalise(b, rs[i].peak)); await maybeYield();
   }
   return out;
 }
@@ -340,7 +350,7 @@ async function renderTheme(sr) {
   // A10: built in slices (the IR loop and one convolver set were 13 ms and 10 ms main-thread tasks)
   const irN = Math.ceil(C.THEME_RT60 * sr), ir = [new Float32Array(irN), new Float32Array(irN)], K0 = C.BAKE_SLICE >> 2;
   let pw = 0;
-  for (let c = 0; c < 2; c++) { const d = ir[c]; let lpS = 0; for (let i0 = 0; i0 < irN; i0 += K0) { const i1 = Math.min(irN, i0 + K0); for (let i = i0; i < i1; i++) { const t = i / sr, k = 0.15 + 0.8 * t / C.THEME_RT60; lpS += (R() * 2 - 1 - lpS) * (1 - k); d[i] = lpS * Math.pow(10, -3 * t / C.THEME_RT60); pw += d[i] * d[i]; } await yieldTask(); } }
+  for (let c = 0; c < 2; c++) { const d = ir[c]; let lpS = 0; for (let i0 = 0; i0 < irN; i0 += K0) { const i1 = Math.min(irN, i0 + K0); for (let i = i0; i < i1; i++) { const t = i / sr, k = 0.15 + 0.8 * t / C.THEME_RT60; lpS += (R() * 2 - 1 - lpS) * (1 - k); d[i] = lpS * Math.pow(10, -3 * t / C.THEME_RT60); pw += d[i] * d[i]; } await maybeYield(); } }
   // the convolver's own normalisation (Chromium Reverb: 1/rms * -58 dB * 44100/sr), applied once here so the IR can be split
   const irK = Math.pow(10, -58 * 0.05) * (44100 / sr) / Math.max(0.000125, Math.sqrt(pw / (2 * irN)));
   const wet = oc.createGain(); wet.gain.value = C.THEME_WET; wet.connect(lp);
@@ -352,7 +362,7 @@ async function renderTheme(sr) {
     for (let c = 0; c < 2; c++) { const d = pb.getChannelData(c), src = ir[c]; for (let i = 0; i < len; i++) d[i] = src[a + i] * irK; }
     const cv = oc.createConvolver(); cv.normalize = false; cv.buffer = pb; cv.connect(wet);
     if (a > 0) { const dl = oc.createDelay(a / sr + 0.01); dl.delayTime.value = a / sr; bus.connect(dl); dl.connect(cv); } else bus.connect(cv);
-    await yieldTask();
+    await maybeYield();
   }
   const panL = oc.createStereoPanner(); panL.pan.value = -0.35; panL.connect(bus);
   const panR = oc.createStereoPanner(); panR.pan.value = 0.35; panR.connect(bus);
@@ -396,18 +406,18 @@ async function renderTheme(sr) {
       s.start(t, R() * 0.05); s.stop(t + d + 0.01);
     }
   }
-  await yieldTask();
+  await maybeYield();
   const full = await oc.startRendering(), out = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: sr }), K = C.BAKE_SLICE;
   // copy, fold the tail and normalise in slices so no single main-thread task blocks a frame
   let m = 0;
   for (let c = 0; c < 2; c++) {
     const src = full.getChannelData(c), d = out.getChannelData(c);
-    for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) d[i] = src[i]; await yieldTask(); }
+    for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) d[i] = src[i]; await maybeYield(); }
     for (let i = n; i < src.length; i++) d[i - n] += src[i];
-    for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) { const a = Math.abs(d[i]); if (a > m) m = a; } await yieldTask(); }
+    for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) { const a = Math.abs(d[i]); if (a > m) m = a; } await maybeYield(); }
   }
   const k = m > 0 ? C.THEME_PEAK / m : 1;
-  for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) d[i] *= k; await yieldTask(); } }
+  for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) d[i] *= k; await maybeYield(); } }
   return out;
 }
 
@@ -464,7 +474,8 @@ async function bake() {
   const sr = A.ctx.sampleRate;
   // start in a later task than the tap that called unlock()
   await yieldTask();
-  A.theme = await renderTheme(sr);
+  // A16: the theme renders on its own audio thread while the painter sets are built and rendered (it was 3-4 s of the 8 s bake, run alone)
+  const themeP = renderTheme(sr);
   for (let p = 0; p < PAINTER_IDS.length; p++) {
     const set = AUD_CONFIG.LIVE_SETS.indexOf(PAINTER_IDS[p]) >= 0 ? SETS[PAINTER_IDS[p]] : null; A.buf[p] = [];
     const mv = AUD_CONFIG.MOVE_SETS.indexOf(PAINTER_IDS[p]) >= 0, rs = [], ev = [];
@@ -472,6 +483,7 @@ async function bake() {
     const bs = await renderSet(rs, sr);
     for (let i = 0; i < ev.length; i++) A.buf[p][ev[i]] = bs[i];
   }
+  A.theme = await themeP;
   A.ready = true;
 }
 // ---------- per-event playback (no graph building: one source into a pooled voice) ----------
@@ -507,8 +519,9 @@ function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
   else if (mv === SIM.MV.SUPER) play(p, EV.SUPER_HIT, pan);
   else if (mv === SIM.MV.SPECIAL) play(p, EV.SPECIAL_HIT, pan);
   // air hit and toss fall back to the approved light hit while their own sounds are off (CONFIG.MOVE_SETS)
-  else if (MOVES2 && mv === SIM.MV.AIR && A.buf[p][EV.AIR_HIT]) play(p, EV.AIR_HIT, pan);
-  else if (MOVES2 && mv === SIM.MV.THROW && A.buf[p][EV.TOSS]) play(p, EV.TOSS, pan);
+  // A15: A.buf[p] is undefined before the bake reaches painter p (or with sound never unlocked): guard it like play() does
+  else if (MOVES2 && mv === SIM.MV.AIR && A.buf[p] && A.buf[p][EV.AIR_HIT]) play(p, EV.AIR_HIT, pan);
+  else if (MOVES2 && mv === SIM.MV.THROW && A.buf[p] && A.buf[p][EV.TOSS]) play(p, EV.TOSS, pan);
   else play(p, EV.LIGHT_HIT, pan);
   // A9: accents layered on a landed combo follow-up and on a motion special/super (+15% damage)
   if (MOVES2 && !blocked) {

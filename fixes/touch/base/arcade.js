@@ -1,0 +1,546 @@
+// Shape Up game modes in the page: mode menu, arcade ladder (beat the other 6, be crowned best of the best),
+// versus CPU, local 2-player versus (one keyboard or two gamepads), and online 1v1 (rollback, WebRTC codes or the claude.ai room).
+// Loaded before the page's main script; it reads the page's globals (g, S, P, B, keys, scene, ...) only inside functions.
+'use strict';
+(function (root) {
+const MO = root.ShapeModes, NET = root.ShapeNet, CPU = root.ShapeCPU;
+
+const AR_CONFIG = {
+  // shared-keyboard 2P versus (leo 2026-12-21: "co op through IRT, not sharing a keyboard": off, online is the 2P mode)
+  LOCAL_2P: false,
+  // mode menu entries in order (labels are the keys of TEXT.MODES); 'local' shows only when LOCAL_2P is on
+  MODES: ['arcade', 'training', 'online', 'cpu', 'local'],
+  // training: round length in frames (never ends on the clock: 24 h at 60 Hz) and the dummy's HP share below which it is refilled
+  TRAIN_ROUND_FRAMES: 5184000,
+  TRAIN_REFILL: 0.5,
+  // tap buttons (x, y, w, h on the 960x540 canvas; 56+ px tall so a phone thumb hits them): arcade loss screen and ladder card
+  BTN_END_RETRY: [240, 340, 220, 64], BTN_END_MENU: [500, 340, 220, 64], BTN_END_MENU_ONLY: [370, 340, 220, 64],
+  BTN_LADDER_FIGHT: [560, 448, 160, 56], BTN_LADDER_MENU: [740, 448, 160, 56],
+  // PeerJS (short room codes), loaded only when online play opens
+  PEER_LIB: 'lib/peerjs-1.5.4.min.js',
+  // P1 keys in local 2-player versus (left side of the keyboard)
+  P1_KEYS: { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyF: 'light', KeyG: 'special', KeyH: 'defence', KeyR: 'sup' },
+  // P2 keys in local 2-player versus (right side: arrows plus the keys under the right hand, or the number pad)
+  P2_KEYS: { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', Comma: 'light', Period: 'special', Slash: 'defence', Semicolon: 'sup', Numpad1: 'light', Numpad2: 'special', Numpad3: 'defence', Numpad5: 'sup' },
+  // gamepad buttons (standard mapping): A jump, X light, Y special, B defence, RB super, d-pad down crouch, LB throw
+  PAD: { up: [0, 12], light: [2], special: [3], defence: [1], sup: [5, 7], left: [14], right: [15], down: [13], throw: [4] },
+  // gamepad stick dead zone
+  PAD_DEAD: 0.5,
+  // seconds between room hello messages while waiting for the other player
+  ROOM_HELLO_S: 1,
+  // menu colours: background, panel, text, dim text, highlight
+  COL_BG: '#16182a', COL_PANEL: '#24273d', COL_TEXT: '#ffffff', COL_DIM: '#a9acc4', COL_HI: '#ffd84a',
+};
+// every string shown to the player
+const TEXT = {
+  MODES: { arcade: 'Arcade', training: 'Training', cpu: 'Versus CPU', local: 'Versus 2P (same device)', online: 'Online versus (2 players)' },
+  MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'Learn combos and the new moves on a dummy', cpu: 'One match against a CPU painter.', local: 'P1: WASD + F G H, R super.  P2: arrows + , . /  ; super.  Gamepads work too.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
+  DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: '   (left/right to change)',
+  MENU_TITLE: 'SHAPE UP', MENU_SUB: 'There cannot be two bests.', MENU_KEYS: 'Up/down choose, Enter starts',
+  BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight',
+  LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
+  LADDER_STORY: ['Seven styles. One canvas.', 'Each painter swears their way of seeing is the best.', 'There cannot be two bests.'],
+  CHAMP_TITLE: 'Best of the Best', CHAMP_SUB: ' has out-painted every style.', CHAMP_KEYS: 'Enter: back to the menu',
+  LOST: ' wins this fight', RETRY: 'Enter: continue (retry this fight)    Esc: menu', OVER: 'Game over    Enter: menu',
+  WIN_CPU: ' shapes up!', WIN_P: ' wins', AGAIN: 'Enter or tap: choose again',
+  ONLINE_AGAIN: 'Enter: rematch    Esc: pick again', ONLINE_WAIT_AGAIN: 'Waiting for the other player...',
+  P2_PICK: 'P2 choose', P1_PICK: 'P1 choose', BOTH_READY: 'Enter to fight',
+  TAG_CPU: ' (CPU)', TAG_DUMMY: ' (dummy)', TAG_P1: ' (P1)', TAG_P2: ' (P2)', TAG_YOU: ' (you)', TAG_RIVAL: ' (rival)',
+  NET_WAIT_PICK: 'Waiting for the other painter...', NET_LOST: 'Connection lost. Enter: menu', NET_PING: 'ping ', NET_MS: ' ms',
+  NET_DESYNC: 'Out of sync: the match is stopped. Enter: menu',
+  L_HOST: 'Host a game', L_JOIN: 'Join a game', L_CODE_IS: 'Your room code:', L_CODE_TELL: 'Tell it to your friend. The fight starts when they join.',
+  L_CODE_ASK: 'Room code from your friend:', L_JOIN_GO: 'Join', L_ADV: 'No code server? Use copy-paste codes', L_ADV_HOST: 'Make the first code', L_ADV_JOIN: 'I got a code from my friend', L_LOADING: 'Connecting to the code server...',
+  L_BAD_CODE: 'No game with that code. Check the letters with your friend.', L_NO_SERVER: 'The code server cannot be reached. Try the copy-paste codes.', L_ROOM: 'Play inside claude.ai (room)', L_BACK: 'Back',
+  L_HOST_1: '1. Send this code to your friend:', L_HOST_2: '2. Paste the code your friend sends back:', L_CONNECT: 'Connect',
+  L_JOIN_1: '1. Paste the code your friend sent:', L_JOIN_2: '2. Send this code back to your friend:', L_MAKE: 'Make my code',
+  L_COPY: 'Copy', L_COPIED: 'Copied', L_WORKING: 'Making a code (a few seconds)...', L_WAITING: 'Waiting for the connection...',
+  L_ROOM_NAME: 'Room name (both players type the same):', L_ROOM_HOST: 'Host in this room', L_ROOM_JOIN: 'Join this room',
+  L_NO_RTC: 'Inside claude.ai only the room works (direct connections are blocked). For room codes, play the itch.io build.',
+  L_ROOM_DENIED: 'This page does not let you send moves. Ask the owner to share it with you as a contributor, or play the itch.io build.',
+  L_ERR: 'Could not connect: ',
+};
+
+const A = {
+  mode: 'cpu', menu: 0, m: null, L: null, seenRound: -1, prevKo: 0, cpu: null, p2: 1, p2Ready: false, p1Ready: false,
+  keys2: Object.create(null), keys1: Object.create(null), pads: false,
+  net: { link: null, sess: null, side: 0, myPick: -1, otherPick: -1, picked: false, again: [false, false], state: 'off', room: null, roomTried: false, helloT: 0, err: '' },
+  endState: '', ui: null,
+};
+// dash pattern of the P2 cursor (built once)
+const DASH = [8, 6], NO_DASH = [];
+
+// ---------- match ----------
+function ensureMatch() { if (!A.m) { A.m = MO.makeMatch(S, g); MO.MODES_CONFIG.ROUNDS_TO_WIN = VIEW.ROUNDS_TO_WIN; wins = A.m.wins; } return A.m; }
+// round length of a normal fight, kept to restore after training
+const ROUND_F0 = root.ShapeSim.CONFIG.ROUND_FRAMES;
+function startFight(p0, p1, stageOf) {
+  const m = ensureMatch();
+  root.ShapeSim.CONFIG.ROUND_FRAMES = A.mode === 'training' ? AR_CONFIG.TRAIN_ROUND_FRAMES : ROUND_F0;
+  pick = p0; cpu = p1;
+  loadStage(P[stageOf].id, P[p0].id, P[p1].id);
+  MO.matchStart(m, p0, p1); A.seenRound = -1; A.prevKo = 0; A.endState = '';
+  scene = 'fight'; acc = 0;
+}
+// page asks to start a match from the select screen
+function startMatch() {
+  if (A.mode === 'arcade') { A.L = MO.makeLadder(P.length, pick, (Math.random() * 1e9) | 0, B.rng); scene = 'ladder'; return; }
+  if (A.mode === 'local') { if (!A.p1Ready) { A.p1Ready = true; return; } startFight(pick, A.p2, pick); return; }
+  if (A.mode === 'online') { netPick(); return; }
+  // training: the next painter stands still as a dummy, no CPU
+  if (A.mode === 'training') { A.cpu = null; startFight(pick, (pick + 1) % P.length, pick); return; }
+  const c = (pick + 1 + Math.floor(Math.random() * (P.length - 1))) % P.length;
+  const lv = MO.cpuLevel();
+  A.cpu = CPU.makeCpu(lv, Math.max(lv, MO.ladderLevels()[MO.ladderLevels().length - 1]), (Math.random() * 1e9) | 0);
+  startFight(pick, c, pick);
+}
+function ladderFight() {
+  const o = MO.ladderOpponent(A.L), lv = MO.ladderLevels();
+  // the CPU of this fight, rubber-banded up to the difficulty's last-fight level at most
+  A.cpu = CPU.makeCpu(MO.ladderLevel(A.L), lv[lv.length - 1], (Math.random() * 1e9) | 0);
+  startFight(A.L.pick, o, o);
+}
+
+// one fixed step of the fight; called by the page's frame loop
+function steps(dt) {
+  acc += dt;
+  while (acc >= S.DT && scene === 'fight') { acc -= S.DT; one(); }
+}
+function one() {
+  const m = A.m;
+  if (m.round !== A.seenRound) {
+    A.seenRound = m.round;
+    if (A.cpu && (A.mode === 'cpu' || A.mode === 'arcade')) CPU.cpuRound(A.cpu, (Math.random() * 1e9) | 0);
+    newRound();
+  }
+  if (A.mode === 'online') {
+    const n = A.net, s = n.sess;
+    if (!s) return;
+    if (s.stats.lost) { A.endState = 'netlost'; scene = 'end'; return; }
+    if (s.stats.desyncs) { A.endState = 'desync'; scene = 'end'; return; }
+    readPlayer(inp[0]); padRead(0, inp[0]);
+    s.tick(NET.packInput(inp[0]), performance.now());
+  } else {
+    if (A.mode === 'local') { readMap(A.keys1, inp[0]); padRead(0, inp[0]); readMap(A.keys2, inp[1]); padRead(1, inp[1]); }
+    else if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); idle(inp[1]); }
+    else { readPlayer(inp[0]); padRead(0, inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); }
+    // training dummy never goes down: refilled below TRAIN_REFILL of full HP, before the step so no single hit can KO it
+    if (A.mode === 'training' && g.f[1].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[1].hp = S.CONFIG.HP;
+    MO.matchStep(m, inp[0], inp[1]);
+  }
+  bannerT = m.banner;
+  if (m.ko > 0 && A.prevKo === 0 && m.lastRound >= 0) STG.win = m.lastRound;
+  A.prevKo = m.ko;
+  if (m.done) finish();
+}
+function finish() {
+  const m = A.m, won = m.winner === 0;
+  if (A.mode === 'arcade') {
+    const r = MO.ladderResult(A.L, won);
+    A.endState = r; scene = r === 'next' ? 'ladder' : r === 'champion' ? 'champion' : 'end';
+    return;
+  }
+  if (A.mode === 'online') { A.net.again[0] = A.net.again[1] = false; }
+  A.endState = 'done'; scene = 'end';
+}
+function idle(i) { i.left = i.right = i.up = i.down = i.light = i.special = i.defence = i.sup = false; }
+function readMap(k, i) { i.left = !!k.left; i.right = !!k.right; i.up = !!k.up; i.light = !!k.light; i.special = !!k.special; i.defence = !!k.defence; i.sup = !!k.sup; }
+// gamepads: pad n adds to player n's input (never clears keyboard input)
+function padRead(n, i) {
+  if (!A.pads) return;
+  const ps = navigator.getGamepads ? navigator.getGamepads() : null, p = ps && ps[n];
+  if (!p || !p.connected) return;
+  const bt = p.buttons, ax = p.axes, D = AR_CONFIG.PAD, dz = AR_CONFIG.PAD_DEAD;
+  if (ax[0] < -dz || pb(bt, D.left)) i.left = true;
+  if (ax[0] > dz || pb(bt, D.right)) i.right = true;
+  if (ax[1] < -dz || pb(bt, D.up)) i.up = true;
+  if (pb(bt, D.light)) i.light = true;
+  if (pb(bt, D.special)) i.special = true;
+  if (pb(bt, D.defence)) i.defence = true;
+  if (pb(bt, D.sup)) i.sup = true;
+  // N1: stick or d-pad down = crouch; LB = throw (light + defence, as on the keyboard)
+  if (ax[1] > dz || pb(bt, D.down)) i.down = true;
+  if (pb(bt, D.throw)) { i.light = true; i.defence = true; }
+}
+function pb(bt, list) { for (let k = 0; k < list.length; k++) { const b = bt[list[k]]; if (b && b.pressed) return true; } return false; }
+addEventListener('gamepadconnected', () => { A.pads = true; });
+
+// ---------- keys ----------
+function release() { for (const k in A.keys1) A.keys1[k] = false; for (const k in A.keys2) A.keys2[k] = false; }
+addEventListener('blur', release);
+document.addEventListener('visibilitychange', release);
+// leave any fight or screen for the menu (touch pause overlay, Esc in training): the match is dropped, a new one starts fresh
+function toMenu() {
+  const m = A.m; if (m) { m.done = true; m.banner = 0; m.ko = 0; }
+  A.cpu = null; A.endState = ''; acc = 0;
+  root.ShapeSim.CONFIG.ROUND_FRAMES = ROUND_F0;
+  back();
+}
+function back() { A.p1Ready = false; A.p2Ready = false; scene = 'menu'; netClose(); }
+// returns true when the key was used here (the page then ignores it)
+function key(e) {
+  const c = e.code;
+  if (scene === 'menu') {
+    const n = MENU.length;
+    if (c === 'ArrowDown' || c === 'KeyS') A.menu = (A.menu + 1) % n;
+    else if (c === 'ArrowUp' || c === 'KeyW') A.menu = (A.menu + n - 1) % n;
+    else if (c === 'Enter' || c === 'Space' || c === 'KeyJ') chooseMode(MENU[A.menu]);
+    else if (c === 'ArrowLeft' || c === 'KeyA') setDiff(-1);
+    else if (c === 'ArrowRight' || c === 'KeyD') setDiff(1);
+    return true;
+  }
+  if (scene === 'ladder') { if (c === 'Enter' || c === 'Space' || c === 'KeyJ') ladderFight(); else if (c === 'Escape') back(); return true; }
+  if (scene === 'champion') { if (c === 'Enter' || c === 'Space') back(); return true; }
+  if (scene === 'lobby') { if (c === 'Escape') back(); return true; }
+  if (scene === 'select') {
+    if (c === 'Escape') { back(); return true; }
+    if (A.mode === 'online' && A.net.picked) return true;
+    if (A.mode === 'local' && A.p1Ready) {
+      const n = P.length;
+      if (c === 'ArrowRight' || c === 'KeyD') A.p2 = (A.p2 + 1) % n;
+      else if (c === 'ArrowLeft' || c === 'KeyA') A.p2 = (A.p2 + n - 1) % n;
+      else if (c === 'ArrowDown' || c === 'KeyS') A.p2 = A.p2 + 4 < n ? A.p2 + 4 : A.p2 % 4;
+      else if (c === 'ArrowUp' || c === 'KeyW') A.p2 = A.p2 >= 4 ? A.p2 - 4 : Math.min(A.p2 + 4, n - 1);
+      else if (c === 'Enter' || c === 'Space' || c === 'KeyJ' || c === 'Comma') startFight(pick, A.p2, pick);
+      return true;
+    }
+    return false;
+  }
+  if (scene === 'end') {
+    if (A.mode === 'arcade') {
+      if (A.endState === 'retry' && (c === 'Enter' || c === 'Space')) ladderFight();
+      else if (c === 'Escape' || ((c === 'Enter' || c === 'Space') && A.endState === 'over')) back();
+      return true;
+    }
+    if (A.mode === 'online') {
+      if (A.endState !== 'done') { if (c === 'Enter' || c === 'Escape') back(); return true; }
+      if (c === 'Enter' || c === 'Space') { A.net.again[A.net.side] = true; A.net.link.sendCtl({ t: 'again' }); netMaybeGo(); }
+      else if (c === 'Escape') { A.net.link.sendCtl({ t: 'repick' }); netRepick(); }
+      return true;
+    }
+    if (c === 'Enter' || c === 'Space') { A.p1Ready = false; scene = 'select'; }
+    else if (c === 'Escape') back();
+    return true;
+  }
+  if (scene === 'fight') {
+    if (A.mode === 'local') { const a = AR_CONFIG.P1_KEYS[c], b = AR_CONFIG.P2_KEYS[c]; if (a) A.keys1[a] = true; if (b) A.keys2[b] = true; return !!(a || b) || c === 'KeyJ' || c === 'KeyK' || c === 'KeyL' || c === 'KeyI'; }
+    // training: Esc or P goes straight back to the menu
+    if (A.mode === 'training' && (c === 'Escape' || c === 'KeyP')) { toMenu(); return true; }
+    // online cannot pause: the other player's game would wait
+    if (A.mode === 'online' && (c === 'Escape' || c === 'KeyP')) return true;
+  }
+  return false;
+}
+function keyup(e) {
+  const a = AR_CONFIG.P1_KEYS[e.code], b = AR_CONFIG.P2_KEYS[e.code];
+  if (a) A.keys1[a] = false; if (b) A.keys2[b] = false;
+  return false;
+}
+// CPU difficulty (easy / normal / hard), changed with left/right on the menu and remembered on this device
+const DIFFS = ['easy', 'normal', 'hard'];
+// menu rows: MODES minus local 2P while it is switched off (built once)
+const MENU = AR_CONFIG.MODES.filter(m => m !== 'local' || AR_CONFIG.LOCAL_2P);
+function setDiff(d) {
+  const i = Math.max(0, Math.min(DIFFS.length - 1, DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + d));
+  MO.MODES_CONFIG.DIFFICULTY = DIFFS[i];
+  try { localStorage.setItem('shapeup.difficulty', DIFFS[i]); } catch (e) { /* storage off */ }
+}
+try { const d = localStorage.getItem('shapeup.difficulty'); if (DIFFS.indexOf(d) >= 0) MO.MODES_CONFIG.DIFFICULTY = d; } catch (e) { /* storage off */ }
+function chooseMode(md) {
+  A.mode = md; A.p1Ready = false;
+  if (md === 'online') { scene = 'lobby'; lobbyShow('start'); return; }
+  scene = 'select';
+}
+// taps (canvas coordinates 960 x 540); returns true when used
+function inBtn(r, x, y) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }
+function button(r, label, hi) {
+  const K = AR_CONFIG;
+  cx.fillStyle = hi ? K.COL_HI : K.COL_PANEL; cx.fillRect(r[0], r[1], r[2], r[3]);
+  cx.strokeStyle = K.COL_HI; cx.lineWidth = 2; cx.strokeRect(r[0], r[1], r[2], r[3]);
+  cx.fillStyle = hi ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 24px system-ui'; cx.textAlign = 'center'; cx.fillText(label, r[0] + r[2] / 2, r[1] + r[3] / 2 + 8);
+}
+function tap(x, y) {
+  if (scene === 'menu') {
+    for (let i = 0; i < MENU.length; i++) { const y0 = 196 + i * 62; if (x > 300 && x < 660 && y > y0 && y < y0 + 50) { if (A.menu === i) chooseMode(MENU[i]); else A.menu = i; } }
+    return true;
+  }
+  if (scene === 'ladder') { if (inBtn(AR_CONFIG.BTN_LADDER_MENU, x, y)) back(); else ladderFight(); return true; }
+  if (scene === 'champion') { back(); return true; }
+  // arcade loss: Retry or Menu buttons (a tap elsewhere does nothing, so a stray tap never starts a fight)
+  if (scene === 'end' && A.mode === 'arcade') {
+    const K = AR_CONFIG;
+    if (A.endState === 'over') { if (inBtn(K.BTN_END_MENU_ONLY, x, y)) back(); }
+    else if (inBtn(K.BTN_END_MENU, x, y)) back();
+    else if (inBtn(K.BTN_END_RETRY, x, y)) key({ code: 'Enter' });
+    return true;
+  }
+  if (scene === 'end') { key({ code: 'Enter' }); return true; }
+  return false;
+}
+
+// ---------- drawing (scenes of this file) ----------
+// returns true when this file drew the whole screen
+function draw() {
+  if (scene === 'menu') { drawMenu(); return true; }
+  if (scene === 'ladder') { drawLadder(); return true; }
+  if (scene === 'champion') { drawChampion(); return true; }
+  if (scene === 'lobby') { cx.fillStyle = AR_CONFIG.COL_BG; cx.fillRect(0, 0, 960, 540); return true; }
+  return false;
+}
+function drawMenu() {
+  const K = AR_CONFIG;
+  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
+  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 64px system-ui'; cx.fillText(TEXT.MENU_TITLE, 480, 120);
+  cx.fillStyle = K.COL_DIM; cx.font = 'italic 20px system-ui'; cx.fillText(TEXT.MENU_SUB, 480, 160);
+  for (let i = 0; i < MENU.length; i++) {
+    const y0 = 196 + i * 62, on = i === A.menu;
+    cx.fillStyle = on ? K.COL_HI : K.COL_PANEL; cx.fillRect(300, y0, 360, 50);
+    cx.fillStyle = on ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 22px system-ui'; cx.fillText(TEXT.MODES[MENU[i]], 480, y0 + 33);
+  }
+  cx.fillStyle = K.COL_HI; cx.font = 'bold 17px system-ui'; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY] + TEXT.DIFF_KEYS, 480, 462);
+  cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.MODE_HINT[MENU[A.menu]], 480, 488);
+  cx.fillText(TEXT.MENU_KEYS, 480, 515); cx.textAlign = 'left';
+}
+function portrait(i, x, y, w, h, dim) {
+  const im = CARD_IMG[i];
+  cx.fillStyle = AR_CONFIG.COL_PANEL; cx.fillRect(x, y, w, h);
+  if (im && im.complete && im.naturalWidth) cx.drawImage(im, x, y, w, h);
+  else { cx.fillStyle = P[i].color; cx.fillRect(x + 8, y + 8, w - 16, h - 16); }
+  if (dim) { cx.fillStyle = '#000b'; cx.fillRect(x, y, w, h); }
+}
+function drawLadder() {
+  const K = AR_CONFIG, L = A.L;
+  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
+  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 34px system-ui';
+  cx.fillText(TEXT.LADDER_TITLE + (L.idx + 1) + TEXT.LADDER_OF + L.order.length, 480, 64);
+  cx.fillStyle = K.COL_DIM; cx.font = 'italic 17px system-ui';
+  if (L.idx === 0) for (let i = 0; i < TEXT.LADDER_STORY.length; i++) cx.fillText(TEXT.LADDER_STORY[i], 480, 100 + i * 24);
+  // the path: your painter on the left, the six rivals climbing to the right
+  const n = L.order.length, w = 104, h = 92, gap = 18, x0 = 480 - (n * (w + gap) - gap) / 2;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * (w + gap), y = 330 - i * 26;
+    portrait(L.order[i], x, y, w, h, i < L.idx);
+    if (i < L.idx) { cx.strokeStyle = K.COL_HI; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(x + 14, y + 14); cx.lineTo(x + w - 14, y + h - 14); cx.moveTo(x + w - 14, y + 14); cx.lineTo(x + 14, y + h - 14); cx.stroke(); }
+    if (i === L.idx) { cx.strokeStyle = K.COL_HI; cx.lineWidth = 4; cx.strokeRect(x - 4, y - 4, w + 8, h + 8); }
+    cx.fillStyle = i === L.idx ? K.COL_HI : K.COL_DIM; cx.font = (i === L.idx ? 'bold ' : '') + '14px system-ui'; cx.fillText(P[L.order[i]].name, x + w / 2, y + h + 20);
+  }
+  portrait(L.pick, 40, 430, 90, 80, false);
+  cx.textAlign = 'left'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 18px system-ui'; cx.fillText(P[L.pick].name, 142, 470);
+  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 20px system-ui';
+  cx.fillText(TEXT.LADDER_NEXT + ': ' + P[MO.ladderOpponent(L)].name, 730, 432);
+  button(K.BTN_LADDER_FIGHT, TEXT.BTN_FIGHT, true); button(K.BTN_LADDER_MENU, TEXT.BTN_MENU, false);
+  cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.textAlign = 'center'; cx.fillText(TEXT.LADDER_KEYS, 730, 528); cx.textAlign = 'left';
+}
+function drawChampion() {
+  const K = AR_CONFIG, i = A.L.pick, p = P[i];
+  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
+  portrait(i, 330, 150, 300, 262, false);
+  // crown of the painter's own colours over the portrait
+  cx.fillStyle = K.COL_HI; cx.beginPath(); cx.moveTo(400, 140); cx.lineTo(420, 80); cx.lineTo(450, 120); cx.lineTo(480, 64); cx.lineTo(510, 120); cx.lineTo(540, 80); cx.lineTo(560, 140); cx.closePath(); cx.fill();
+  cx.strokeStyle = p.accent; cx.lineWidth = 4; cx.stroke();
+  cx.textAlign = 'center'; cx.fillStyle = K.COL_HI; cx.font = 'bold 44px system-ui'; cx.fillText(TEXT.CHAMP_TITLE, 480, 460);
+  cx.fillStyle = K.COL_TEXT; cx.font = '20px system-ui'; cx.fillText(p.name + TEXT.CHAMP_SUB, 480, 492);
+  cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.CHAMP_KEYS, 480, 522); cx.textAlign = 'left';
+}
+// drawn over the select screen
+function selectOverlay() {
+  const K = AR_CONFIG;
+  cx.textAlign = 'center'; cx.font = 'bold 18px system-ui';
+  if (A.mode === 'local') {
+    if (A.p1Ready) {
+      const i = A.p2, x = 60 + (i % 4) * 215, y = 120 + Math.floor(i / 4) * 190;
+      cx.strokeStyle = K.COL_HI; cx.lineWidth = 3; cx.setLineDash(DASH); cx.strokeRect(x - 7, y - 7, 209, 184); cx.setLineDash(NO_DASH);
+      cx.fillStyle = K.COL_HI; cx.fillText(TEXT.P2_PICK + ': ' + P[A.p2].name + '  ·  ' + TEXT.BOTH_READY, 480, 520);
+    } else { cx.fillStyle = K.COL_TEXT; cx.fillText(TEXT.P1_PICK, 480, 520); }
+  } else if (A.mode === 'online' && A.net.picked) { cx.fillStyle = K.COL_HI; cx.fillText(TEXT.NET_WAIT_PICK, 480, 520); }
+  cx.textAlign = 'left';
+}
+// end-of-match text for the page's end screen
+function endText() {
+  const m = A.m, K = AR_CONFIG;
+  cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = K.COL_TEXT; cx.font = 'bold 40px system-ui'; cx.textAlign = 'center';
+  let t1 = '', t2 = '';
+  if (A.endState === 'netlost') { t1 = ''; t2 = TEXT.NET_LOST; }
+  else if (A.endState === 'desync') { t2 = TEXT.NET_DESYNC; }
+  else if (A.mode === 'arcade') { t1 = P[cpu].name + TEXT.LOST; t2 = A.endState === 'over' ? TEXT.OVER : TEXT.RETRY; }
+  else if (A.mode === 'online') {
+    t1 = P[m.winner === 0 ? m.p0 : m.p1].name + TEXT.WIN_P;
+    t2 = A.net.again[A.net.side] ? TEXT.ONLINE_WAIT_AGAIN : TEXT.ONLINE_AGAIN;
+  } else if (A.mode === 'local') { t1 = P[m.winner === 0 ? m.p0 : m.p1].name + (m.winner === 0 ? TEXT.TAG_P1 : TEXT.TAG_P2) + TEXT.WIN_P; t2 = TEXT.AGAIN; }
+  else { t1 = m.winner === 0 ? P[m.p0].name + TEXT.WIN_CPU : P[m.p1].name + TEXT.WIN_P; t2 = TEXT.AGAIN; }
+  cx.fillText(t1, 480, 250); cx.font = '18px system-ui'; cx.fillText(t2, 480, 300);
+  if (A.mode === 'arcade' && !A.endState.startsWith('net') && A.endState !== 'desync') {
+    if (A.endState === 'over') button(K.BTN_END_MENU_ONLY, TEXT.BTN_MENU, true);
+    else { button(K.BTN_END_RETRY, TEXT.BTN_RETRY, true); button(K.BTN_END_MENU, TEXT.BTN_MENU, false); }
+  }
+  cx.textAlign = 'left';
+}
+// name tag in the HUD for fighter i
+function tag(i) {
+  if (A.mode === 'local') return i ? TEXT.TAG_P2 : TEXT.TAG_P1;
+  if (A.mode === 'online') return (i === A.net.side) ? TEXT.TAG_YOU : TEXT.TAG_RIVAL;
+  if (A.mode === 'training') return i ? TEXT.TAG_DUMMY : '';
+  return i ? TEXT.TAG_CPU : '';
+}
+// small online status line in the fight
+function netHud() {
+  if (A.mode !== 'online' || !A.net.sess) return;
+  cx.fillStyle = AR_CONFIG.COL_DIM; cx.font = '12px system-ui'; cx.textAlign = 'center';
+  cx.fillText(TEXT.NET_PING + Math.round(A.net.sess.rttMs) + TEXT.NET_MS, 480, 72); cx.textAlign = 'left';
+}
+
+// ---------- online ----------
+// In online play the local player always uses inp[0] keys; the session maps them onto its side.
+function netStartLink(link, side) {
+  const n = A.net; n.link = link; n.side = side; n.state = 'linked';
+  link.onctl = o => netCtl(o);
+  link.onclose = () => { if (n.sess) n.sess.stats.lost = true; else if (scene === 'select' || scene === 'lobby') { back(); } };
+  link.onopen = null;
+  n.myPick = -1; n.otherPick = -1; n.picked = false;
+  lobbyHide(); pick = side === 0 ? 0 : 1; scene = 'select';
+}
+function netPick() { const n = A.net; if (n.picked) return; n.picked = true; n.myPick = pick; n.link.sendCtl({ t: 'pick', p: pick }); netMaybeGo(); }
+function netRepick() { const n = A.net; n.sess = null; n.picked = false; if (n.myPick >= 0) pick = n.myPick; n.myPick = -1; n.otherPick = -1; scene = 'select'; }
+function netCtl(o) {
+  const n = A.net;
+  if (!o || typeof o.t !== 'string') return;
+  if (o.t === 'pick' && (o.p | 0) === o.p && o.p >= 0 && o.p < P.length) { n.otherPick = o.p; netMaybeGo(); }
+  else if (o.t === 'go' && n.side === 1 && (o.p0 | 0) === o.p0 && (o.p1 | 0) === o.p1 && o.p0 >= 0 && o.p0 < P.length && o.p1 >= 0 && o.p1 < P.length) netGo(o.p0, o.p1);
+  else if (o.t === 'again') { n.again[1 - n.side] = true; netMaybeGo(); }
+  else if (o.t === 'repick') netRepick();
+}
+// the host decides when both have picked (or both asked for a rematch) and sends the start
+function netMaybeGo() {
+  const n = A.net;
+  if (n.side !== 0) return;
+  const rematch = scene === 'end' && n.again[0] && n.again[1];
+  if (rematch || (scene === 'select' && n.picked && n.otherPick >= 0)) {
+    const p0 = n.myPick, p1 = n.otherPick;
+    n.link.sendCtl({ t: 'go', p0, p1 }); netGo(p0, p1);
+  }
+}
+function netGo(p0, p1) {
+  const n = A.net;
+  n.again[0] = n.again[1] = false;
+  startFight(p0, p1, p0);
+  n.sess = NET.makeSession({ modes: MO, match: A.m, side: n.side, send: u8 => n.link.sendInput(u8) });
+  n.link.oninput = u8 => { if (n.sess) n.sess.receive(u8, performance.now()); };
+}
+function netClose() { const n = A.net; if (n.link) { try { n.link.close(); } catch (e) { /* closed */ } } n.link = null; n.sess = null; n.state = 'off'; n.picked = false; lobbyHide(); }
+
+// ---------- lobby panel (DOM, built once) ----------
+function el(tag, txt, cls) { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; }
+function lobbyBuild() {
+  if (A.ui) return A.ui;
+  const st = el('style');
+  st.textContent = '#lobby{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0009;z-index:5}' +
+    '#lobby .box{background:' + AR_CONFIG.COL_PANEL + ';color:#fff;padding:20px;border-radius:12px;width:min(560px,92vw);max-height:92vh;overflow:auto;font:16px system-ui}' +
+    '#lobby button{min-height:44px;margin:6px 6px 0 0;padding:0 16px;border-radius:8px;border:2px solid ' + AR_CONFIG.COL_HI + ';background:#0004;color:#fff;font:16px system-ui;cursor:pointer}' +
+    '#lobby textarea,#lobby input{width:100%;box-sizing:border-box;font:13px monospace;margin-top:6px;background:#111;color:#eee;border:1px solid #666;border-radius:6px;padding:8px}' +
+    '#lobby textarea{height:88px}#lobby p{margin:12px 0 4px}#lobby .msg{color:' + AR_CONFIG.COL_HI + ';min-height:1.2em}';
+  document.head.appendChild(st);
+  const wrap = el('div'); wrap.id = 'lobby'; const box = el('div', '', 'box'); wrap.appendChild(box);
+  document.body.appendChild(wrap);
+  // keys typed in the lobby stay in the lobby
+  wrap.addEventListener('keydown', e => { if (e.code !== 'Escape') e.stopPropagation(); });
+  A.ui = { wrap, box };
+  return A.ui;
+}
+function lobbyHide() { if (A.ui) A.ui.wrap.style.display = 'none'; }
+function btn(box, label, fn) { const b = el('button', label); b.addEventListener('click', fn); box.appendChild(b); return b; }
+function copyBtn(box, ta) { const b = btn(box, TEXT.L_COPY, () => { ta.select(); navigator.clipboard.writeText(ta.value).then(() => { b.textContent = TEXT.L_COPIED; }, () => { b.textContent = TEXT.L_COPY; }); }); return b; }
+function lobbyShow(view) {
+  const ui = lobbyBuild(), box = ui.box, hasRtc = typeof RTCPeerConnection !== 'undefined';
+  box.textContent = ''; ui.wrap.style.display = 'flex';
+  const msg = el('div', A.net.err, 'msg'); A.net.err = '';
+  box.appendChild(el('h2', TEXT.MODES.online));
+  if (view === 'start') {
+    box.appendChild(el('p', TEXT.MODE_HINT.online));
+    // inside claude.ai the page cannot reach the code server or make direct connections: only the room works there
+    const inClaude = !!(root.claude && typeof root.claude.use === 'function');
+    if (hasRtc && !inClaude) { btn(box, TEXT.L_HOST, () => lobbyShow('phost')); btn(box, TEXT.L_JOIN, () => lobbyShow('pjoin')); btn(box, TEXT.L_ADV, () => lobbyShow('adv')); }
+    else box.appendChild(el('p', TEXT.L_NO_RTC));
+    const rb = btn(box, TEXT.L_ROOM, () => lobbyShow('room')); rb.style.display = A.net.room ? '' : 'none';
+    roomProbe(() => { rb.style.display = A.net.room ? '' : 'none'; });
+    btn(box, TEXT.L_BACK, back);
+  } else if (view === 'adv') {
+    btn(box, TEXT.L_ADV_HOST, () => lobbyShow('host')); btn(box, TEXT.L_ADV_JOIN, () => lobbyShow('join')); btn(box, TEXT.L_BACK, () => lobbyShow('start'));
+  } else if (view === 'phost') {
+    box.appendChild(el('p', TEXT.L_CODE_IS)); const big = el('div', TEXT.L_LOADING); big.id = 'roomcode'; big.style.cssText = 'font:bold 44px monospace;letter-spacing:8px;margin:8px 0'; box.appendChild(big);
+    box.appendChild(el('p', TEXT.L_CODE_TELL)); btn(box, TEXT.L_BACK, back);
+    peerLib().then(Peer => {
+      if (scene !== 'lobby') return;
+      const code = NET.newRoomCode(Math.random), h = NET.makePeerHost(Peer, code);
+      A.net.link = h.link; h.link.onopen = () => netStartLink(h.link, 0);
+      h.ready.then(c => { big.textContent = c; }, () => { msg.textContent = TEXT.L_NO_SERVER; });
+    }, () => { msg.textContent = TEXT.L_NO_SERVER; });
+  } else if (view === 'pjoin') {
+    box.appendChild(el('p', TEXT.L_CODE_ASK)); const inp2 = el('input'); inp2.id = 'joincode'; inp2.maxLength = 5; inp2.autocapitalize = 'characters'; inp2.style.cssText = 'font:bold 32px monospace;letter-spacing:6px;text-transform:uppercase'; box.appendChild(inp2);
+    btn(box, TEXT.L_JOIN_GO, () => {
+      msg.textContent = TEXT.L_LOADING;
+      peerLib().then(Peer => {
+        const j = NET.makePeerJoin(Peer, inp2.value);
+        A.net.link = j.link; j.link.onopen = () => netStartLink(j.link, 1);
+        j.link.onerror = e => { msg.textContent = e && e.type === 'peer-unavailable' ? TEXT.L_BAD_CODE : TEXT.L_NO_SERVER; };
+        msg.textContent = TEXT.L_WAITING;
+      }, () => { msg.textContent = TEXT.L_NO_SERVER; });
+    });
+    btn(box, TEXT.L_BACK, back);
+  } else if (view === 'host') {
+    let h;
+    try { h = NET.makeRtcHost(); } catch (e) { A.net.err = TEXT.L_ERR + e.message; return lobbyShow('start'); }
+    A.net.link = h.link; h.link.onopen = () => netStartLink(h.link, 0);
+    box.appendChild(el('p', TEXT.L_HOST_1)); const ta = el('textarea'); ta.readOnly = true; ta.value = TEXT.L_WORKING; box.appendChild(ta); copyBtn(box, ta);
+    box.appendChild(el('p', TEXT.L_HOST_2)); const tb = el('textarea'); box.appendChild(tb);
+    btn(box, TEXT.L_CONNECT, () => { msg.textContent = TEXT.L_WAITING; h.accept(tb.value).catch(e => { msg.textContent = TEXT.L_ERR + e.message; }); });
+    btn(box, TEXT.L_BACK, back);
+    h.code.then(c => { ta.value = c; }, e => { msg.textContent = TEXT.L_ERR + e.message; });
+  } else if (view === 'join') {
+    box.appendChild(el('p', TEXT.L_JOIN_1)); const ta = el('textarea'); box.appendChild(ta);
+    const out = el('textarea'); out.readOnly = true;
+    btn(box, TEXT.L_MAKE, () => {
+      let gst; try { gst = NET.makeRtcGuest(ta.value); } catch (e) { msg.textContent = TEXT.L_ERR + e.message; return; }
+      A.net.link = gst.link; gst.link.onopen = () => netStartLink(gst.link, 1);
+      out.value = TEXT.L_WORKING;
+      gst.code.then(c => { out.value = c; msg.textContent = TEXT.L_WAITING; }, e => { msg.textContent = TEXT.L_ERR + e.message; });
+    });
+    box.appendChild(el('p', TEXT.L_JOIN_2)); box.appendChild(out); copyBtn(box, out);
+    btn(box, TEXT.L_BACK, back);
+  } else if (view === 'room') {
+    box.appendChild(el('p', TEXT.L_ROOM_NAME)); const inp1 = el('input'); inp1.id = 'roomname'; inp1.value = 'shape-up'; box.appendChild(inp1);
+    const go = side => {
+      const name = String(inp1.value || '').slice(0, 40), me = side + ':' + Math.random().toString(36).slice(2);
+      const link = NET.makeRoomLink(A.net.room, 'shape-up-' + name, me);
+      A.net.link = link; msg.textContent = TEXT.L_WAITING;
+      link.onerror = () => { clearInterval(A.net.helloT); msg.textContent = TEXT.L_ROOM_DENIED; };
+      link.onopen = () => { clearInterval(A.net.helloT); netStartLink(link, side); };
+      // the other side is known from its hello; hosts and guests both say hello until linked
+      clearInterval(A.net.helloT);
+      A.net.helloT = setInterval(() => link.sendCtl({ t: 'hello', side }), AR_CONFIG.ROOM_HELLO_S * 1000);
+      link.sendCtl({ t: 'hello', side });
+    };
+    btn(box, TEXT.L_ROOM_HOST, () => go(0)); btn(box, TEXT.L_ROOM_JOIN, () => go(1)); btn(box, TEXT.L_BACK, back);
+  }
+  box.appendChild(msg);
+}
+// PeerJS library, loaded once on first use (no network until online play opens)
+let peerP = null;
+function peerLib() {
+  if (root.Peer) return Promise.resolve(root.Peer);
+  if (!peerP) peerP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = AR_CONFIG.PEER_LIB; sc.onload = () => root.Peer ? res(root.Peer) : rej(new Error('no Peer')); sc.onerror = () => { peerP = null; rej(new Error('peer lib')); }; document.head.appendChild(sc); });
+  return peerP;
+}
+// the claude.ai room channel exists only inside an artifact that declares it
+function roomProbe(done) {
+  const n = A.net;
+  if (n.roomTried) { done(); return; }
+  n.roomTried = true;
+  const c = root.claude;
+  if (!c || typeof c.use !== 'function') { done(); return; }
+  c.use('room').then(r => { n.room = r || null; done(); }, () => done());
+}
+
+// read-only test hooks: menu rows and the highlighted row's mode
+A.menuRows = () => MENU.slice();
+A.menuMode = () => MENU[A.menu];
+root.ShapeArcade = { AR_CONFIG, TEXT, A, startMatch, toMenu, steps, key, keyup, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
+})(typeof window !== 'undefined' ? window : globalThis);

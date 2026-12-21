@@ -3,18 +3,30 @@
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path');
+const fs = require('fs');
+// Q1: M7=1 checks the M7 set (moves7.js) through a temp copy of the page with VIEW.M7_FRAMES on; the copy is removed at the end
+const M7 = process.env.M7 === '1';
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
-  await pg.goto('file://' + path.join(__dirname, '..', process.argv[2] || 'index.html'));
+  const src = path.join(__dirname, '..', process.argv[2] || 'index.html'); let page = src;
+  if (M7) {
+    const t = fs.readFileSync(src, 'utf8'); if (t.split('M7_FRAMES: false,').length !== 2 && t.split('M7_FRAMES: true,').length !== 2) { console.log('FAIL M7 switch not found once'); process.exit(1); }
+    if (t.includes('M7_FRAMES: false,')) { page = path.join(path.dirname(src), '.m7check_' + process.pid + '.html'); fs.writeFileSync(page, t.replace('M7_FRAMES: false,', 'M7_FRAMES: true,')); }
+  }
+  let r;
+  try {
+  await pg.goto('file://' + page);
   await pg.waitForFunction(() => MFR.every(fr => fr.every(o => o.img || !o.w)), null, { timeout: 60000 }).catch(() => {});
-  const r = await pg.evaluate(() => {
+  r = await pg.evaluate((m7) => {
+    // R1: with the switch on in the page itself (M7 shipped), the M7 checks always run
+    m7 = m7 || VIEW.M7_FRAMES;
     const fails = [], MV = S.MV, ST = S.ST; let loaded = 0, fallback = 0;
     for (let p = 0; p < P.length; p++) {
       // N1: poses 8 on (crouch ... knockdown) may be unpainted for now; then their fallback frame must decode. A painted one must decode.
       MFR[p].forEach((o, i) => {
         if (o.img) loaded++;
-        else if (i >= 8 && !o.w) { fallback++; if (!MFR[p][FRAME_FB[i]].img) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': fallback frame not decoded'); }
+        else if (i >= 8 && !o.w && !(m7 && i >= 15)) { fallback++; if (!MFR[p][FRAME_FB[i]].img) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': fallback frame not decoded'); }
         else fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': frame not decoded');
       });
       if (Math.abs(MFR[p][0].h * MFR[p][0].k - C.BODY_H) > 0.01) fails.push(P[p].id + ': stance not drawn BODY_H tall');
@@ -31,14 +43,25 @@ const path = require('path');
       a.y = 0; a.mv = MV.THROW; a.grab = 0; { const md = S.moveData(a); a.mf = 1; if (moveFrame(a) !== 12) fails.push(P[p].id + ' throw: no grab frame'); a.mf = md[0] + md[1] + 1; if (moveFrame(a) !== 0) fails.push(P[p].id + ' throw: whiff does not show stance'); a.grab = 1; a.mf = md[0] + md[1] + C.THROW.hold; if (moveFrame(a) !== 13) fails.push(P[p].id + ' throw: no toss frame'); draw(); a.grab = 0; }
       for (const [st, cr] of [[ST.IDLE, true], [ST.DASH, false], [ST.GRABBED, false], [ST.DOWN, false]]) { a.st = st; a.mv = MV.NONE; a.crouch = cr; a.stun = 20; draw(); }
       a.st = ST.IDLE; a.mv = MV.NONE; a.crouch = false;
+      if (m7) {
+        // Q1 (M7): standing guard -> block, rising -> jumpUp, falling -> jumpDown, hitstun -> hit, walking -> all 4 walk frames
+        const want = (n, i) => { if (LASTFI[0] !== i) fails.push(P[p].id + ' ' + n + ': drew ' + MOVE_POSES[LASTFI[0]] + ' not ' + MOVE_POSES[i]); };
+        a.blocking = true; a.vx = 0; a.y = 0; draw(); want('guard', 19); a.blocking = false;
+        a.y = 80; a.vy = 5; draw(); want('rising', 20); a.vy = -5; draw(); want('falling', 21); a.y = 0; a.vy = 0;
+        a.st = ST.HITSTUN; a.stun = 5; draw(); want('hitstun', 22); a.st = ST.IDLE; a.stun = 0;
+        const seen = new Set(); a.vx = 2; for (let x = 0; x < VIEW.WALK_FRAME_PX * 8; x += 4) { a.x = 300 + x; draw(); seen.add(LASTFI[0]); }
+        a.vx = 0; draw(); want('stand', 0);
+        for (let i = 15; i <= 18; i++) if (!seen.has(i)) fails.push(P[p].id + ': walk never drew ' + MOVE_POSES[i]);
+      }
       if (used.size !== 8) fails.push(P[p].id + ': uses ' + used.size + ' of 8 poses');
     }
-    return { fails, loaded, fallback };
-  });
+    return { fails, loaded, fallback, m7 };
+  }, M7);
   await b.close();
+  } finally { if (page !== src) fs.unlinkSync(page); }
   for (const f of r.fails) console.log('FAIL ' + f);
   for (const e of errs) console.log('FAIL page error: ' + e);
   const ok = !r.fails.length && !errs.length;
-  console.log(`FRAMES CHECK: ${ok ? 'PASS' : 'FAIL'} (${r.loaded} of 56 frames decoded, 7 painters x 4 moves; ${r.fallback} new-move poses not painted yet, stand-ins used)`);
+  console.log(`FRAMES CHECK: ${ok ? 'PASS' : 'FAIL'} (${r.m7 ? 'M7 set, ' : ''}${r.loaded} frames decoded, 7 painters x 4 moves; ${r.fallback} new-move poses not painted yet, stand-ins used)`);
   process.exitCode = ok ? 0 : 1;
 })();
