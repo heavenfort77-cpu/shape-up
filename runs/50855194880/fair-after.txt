@@ -1,0 +1,30 @@
+  mosaic.special+combo 11253  0.50    0%    0%
+  howl.special+combo   10945  0.52    0%    0%
+  constellation.special+combo 10675  0.52    0%    0%
+  wave.special+combo   10076  0.42    0%    0%
+  dot.super             4823  0.58    0%    0%
+  howl.air              2813  0.47    0%    0%
+  mosaic.air            2758  0.47    0%    0%
+  dot.air               2753  0.47    0%    0%
+  swirl.air             2650  0.47    0%    0%
+  grid.air              2260  0.47    0%    0%
+  constellation.air     2147  0.47    0%    0%
+  wave.air              2093  0.47    0%    0%
+  swirl.super           1246  0.57    0%    0%
+  howl.super             999  0.63    0%    0%
+  constellation.defence   948  0.90    0%    0%
+  constellation.super    907  0.68    0%    0%
+  grid.super             881  0.58    0%    0%
+  swirl.defence          789  1.00    0%    0%
+  mosaic.super           608  0.57    0%    0%
+  dot.defence            400  0.88    0%    0%
+  wave.super             368  0.58    0%    0%
+  wave.throw             273  0.50    0%    0%
+  dot.throw              253  0.50    0%    0%
+  grid.throw              60  0.50    0%    0%
+  howl.throw              56  0.50    0%    0%
+  constellation.throw     53  0.50    0%    0%
+  mosaic.throw            52  0.50    0%    0%
+  swirl.throw             51  0.50    0%    0%
+blocked hits 244965
+INVARIANTS: PASS
