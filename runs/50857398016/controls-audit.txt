@@ -1,0 +1,14 @@
+CONTROLS AUDIT: PASS, 119 of 119 checks
+  Nocturne   jump ok  block ok  toward-misread blocked no (good)  special ok  super ok at bar white f356  early super refused
+  Quadra     jump ok  block ok  toward-misread blocked no (good)  special ok  super ok at bar white f357  early super refused
+  Vektor     jump ok  block ok  toward-misread blocked no (good)  special ok  super ok at bar white f356  early super refused
+  Gilda      jump ok  block ok  toward-misread blocked no (good)  special ok  super ok at bar white f356  early super refused
+  Namiko     jump ok  block ok  toward-misread blocked no (good)  special ok  super ok at bar white f347  early super refused
+  Wail       jump ok  block ok  toward-misread blocked no (good)  special ok  super ok at bar white f356  early super refused
+  Pointelle  jump ok  block ok  toward-misread blocked no (good)  special ok  super ok at bar white f141  early super refused
+JOB SECONDS 1
+9446f27e0dba799b2fb631cbe43aad92  index.html
+7a115eb2b03e672667690eee35619bd3  audio.js
+7d25ff7ae08f7e6b305ceec256fd24de  sim.js
+f930669199891dd2639d88608432be2c  arcade.js
+220978c653eaecc99aaf5c4e195aa95d  build/shape-up.html

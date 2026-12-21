@@ -1,0 +1,23 @@
+SPAM vs expert bot, win % per pattern: K / K+fwd / K+back / J / J+fwd / J+back / L / L+back / JKLI / KI+back / jump+J / U / down+back / down+J / dash+U / J,K
+  Nocturne     0   0   4   0   0   0   0   0   0   6   0   0   0   0   0   2  PASS
+  Quadra       0   0   5   0   0   0   0   0   0   4   0   0   0   0   0   0  PASS
+  Vektor       1   0  21   0   0   0   0   0   0  21   0   0   0   0   0   1  PASS
+  Gilda        0   0   1   0   0   0   0   0   0   1   0   0   0   0   0   8  PASS
+  Namiko       0   0   2   0   0   0   0   0   1   2   0   0   0   0   0   8  PASS
+  Wail         0   0   6   0   0   0   0   0   0   5   0   0   0   0   0   0  PASS
+  Pointelle    0   0   1   0   0   0   0   0   1   0   0   0   0   0   0   2  PASS
+SPAM vs average bot, win % per pattern: K / K+fwd / K+back / J / J+fwd / J+back / L / L+back / JKLI / KI+back / jump+J / U / down+back / down+J / dash+U / J,K
+  Nocturne     5   0  14   0   0   0   0   0  10  21   0   0   0   0   0   7  PASS
+  Quadra       2   0  16   0   0   0   0   0   3  14   0   0   0   0   0   4  PASS
+  Vektor       7   0  29   0   0   0   0   0   6  30   0   0   0   0   0   5  PASS
+  Gilda        1   0  10   0   0   0   0   0   5  11   0   0   0   0   0  12  PASS
+  Namiko       0   0  21   0   0   0   0   0  14  21   0   0   0   0   0  21  PASS
+  Wail         3   0  27   0   0   0   0   0   3  27   0   0   0   0   0   5  PASS
+  Pointelle    0   0   7   0   0   0   0   0  18   6   0   0   0   0   0   8  PASS
+SPAM CHECK: PASS, 224 of 224 cells pass (pattern win <= 35%)
+JOB SECONDS 30
+9446f27e0dba799b2fb631cbe43aad92  index.html
+7a115eb2b03e672667690eee35619bd3  audio.js
+7d25ff7ae08f7e6b305ceec256fd24de  sim.js
+f930669199891dd2639d88608432be2c  arcade.js
+220978c653eaecc99aaf5c4e195aa95d  build/shape-up.html

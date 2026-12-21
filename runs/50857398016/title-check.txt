@@ -1,0 +1,7 @@
+opening check: PASS (10 checks, frames 1020, first draw 8.8 ms, max later draw 5.00 ms, software GPU, allocs 0) slow undefined
+JOB SECONDS 1
+9446f27e0dba799b2fb631cbe43aad92  index.html
+7a115eb2b03e672667690eee35619bd3  audio.js
+7d25ff7ae08f7e6b305ceec256fd24de  sim.js
+f930669199891dd2639d88608432be2c  arcade.js
+220978c653eaecc99aaf5c4e195aa95d  build/shape-up.html

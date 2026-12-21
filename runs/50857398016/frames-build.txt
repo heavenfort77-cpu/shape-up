@@ -1,0 +1,7 @@
+FRAMES CHECK: PASS (M7 set, 161 frames decoded, 7 painters x 4 moves; 0 new-move poses not painted yet, stand-ins used)
+JOB SECONDS 2
+9446f27e0dba799b2fb631cbe43aad92  index.html
+7a115eb2b03e672667690eee35619bd3  audio.js
+7d25ff7ae08f7e6b305ceec256fd24de  sim.js
+f930669199891dd2639d88608432be2c  arcade.js
+220978c653eaecc99aaf5c4e195aa95d  build/shape-up.html
