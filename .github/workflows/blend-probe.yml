@@ -1,0 +1,31 @@
+# Real-GPU probe of the first 'color' composite draw (macOS Metal and Windows) -> ci-out runs/<id>/
+name: blend-probe
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  probe:
+    strategy: { fail-fast: false, matrix: { os: [macos-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1
+      - run: npx playwright install chromium
+        if: runner.os == 'macOS'
+      - name: probe
+        shell: bash
+        run: |
+          mkdir -p out
+          if [ "$RUNNER_OS" = "macOS" ]; then export REAL_GPU=1; else export CHANNEL=msedge; fi
+          for i in 1 2 3; do node tools-ci/blend-probe.js 2>&1 | tee -a out/blend-probe-$RUNNER_OS.txt; done
+      - name: commit results to ci-out
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "heavenfort77-cpu"; git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          cp -r out /tmp/out; git fetch origin ci-out --depth 1 || true
+          git checkout -B ci-out origin/ci-out
+          mkdir -p runs/${{ github.run_id }} && cp /tmp/out/*.txt runs/${{ github.run_id }}/
+          git add runs && git commit -m "blend-probe ${{ github.run_id }} $RUNNER_OS" -q && for i in 1 2 3 4; do git push origin ci-out && break; git pull --rebase origin ci-out; done
