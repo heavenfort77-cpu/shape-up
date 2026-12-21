@@ -1,0 +1,120 @@
+allchecks run 50824700419 commit 21037a6957d1a940feb22cce1946e502b055d3ba ref ci/allchecks-s1b
+PASS audio-check+band (26 s)
+    PASS wave toss vs super (A): -4.1 dB
+    PASS howl toss vs super (hp500): -7.0 dB
+    PASS howl toss vs super (A): -3.7 dB
+    PASS dot toss vs super (hp500): -4.4 dB
+    PASS dot toss vs super (A): -3.4 dB
+    PASS loop seam ch0: 0.0002 vs 0.0426
+    PASS loop seam ch1: 0.0004 vs 0.0273
+    AUDIO BAND: PASS
+PASS blockout-check (1 s)
+    BLOCKOUT CHECK: PASS (1395 poses, 7 painters x 4 moves, 56 key poses in joint range, walk frames 161, max planted-foot slip 0.00 px/frame)
+PASS controls-audit (1 s)
+    CONTROLS AUDIT: PASS, 119 of 119 checks
+PASS flow-check (56 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 608/608, 21 checksums compared, 0 differ, desyncs 0, rollbacks 0/3, hp 88,90 / 88,90
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (22 of 22)
+PASS frames-build (2 s)
+    FRAMES CHECK: PASS (M7 set, 161 frames decoded, 7 painters x 4 moves; 0 new-move poses not painted yet, stand-ins used)
+PASS frames-check (2 s)
+    FRAMES CHECK: PASS (M7 set, 161 frames decoded, 7 painters x 4 moves; 0 new-move poses not painted yet, stand-ins used)
+PASS key-pause-check (15 s)
+    KEY PAUSE CHECK: PASS (26 of 26)
+PASS ladder-check (8 s)
+    PASS hard: human final 43% (<= 60, a real step up)
+    PASS normal: first-timer fight 1 76% (>= 60)
+    PASS easy: first-timer final 64% (>= 50)
+    PASS hard: human final 43% (>= 20)
+    PASS normal ladder runs, human-like: cleared 14/14, 7.7 fights per run (6 = no losses)
+    PASS normal: CPU visibly defends (defence moves 1.5 + blocks 4.6 per min, moves >= 1, total >= 3) and jumps 15.3/min (>= 2)
+    PASS every fight ended (stuck 0)
+    LADDER CHECK: PASS (12 of 12)
+PASS lesson-check (35 s)
+    LESSON CHECK: PASS (6 lessons, real key presses, build/shape-up.html)
+MEASURE longframe-real (95 s)
+    swirl: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.0 ms
+    grid: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 0.8 ms
+    constellation: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.8 ms
+    mosaic: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 0.5 ms
+    wave: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 0.5 ms
+    howl: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.2 ms
+    dot: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 3.4 ms
+PASS moves2-check (0 s)
+    MOVES2 CHECK: PASS (149 of 149)
+PASS mutation-test (5 s)
+    MUTATION TEST: PASS
+PASS net-check (2 s)
+    PASS lan                desyncs 0 replay-mismatch 0 compared 96 stalls 0.0% (max 2%) rollbacks/s 0.0 max depth 0 waits 0 rounds 6
+    PASS city 40ms          desyncs 0 replay-mismatch 0 compared 64 stalls 0.0% (max 3%) rollbacks/s 3.2 max depth 2 waits 17 rounds 6
+    PASS country 100ms      desyncs 0 replay-mismatch 0 compared 2 stalls 0.0% (max 6%) rollbacks/s 6.8 max depth 4 waits 25 rounds 6
+    PASS far 160ms          desyncs 0 replay-mismatch 0 compared 12 stalls 0.0% (max 15%) rollbacks/s 7.1 max depth 6 waits 109 rounds 6
+    PASS bad wifi 15% loss  desyncs 0 replay-mismatch 0 compared 12 stalls 0.0% (max 20%) rollbacks/s 5.7 max depth 7 waits 129 rounds 6
+    PASS determinism (4000 random-input frames twice)
+    PASS worst tick (save + 9 frames replayed) 0.025 ms in node (budget 2 ms)
+    NET CHECK: PASS (7 of 7)
+PASS net-mutation (5 s)
+    PASS rollback off: caught
+    PASS snapshot misses wins: caught
+    PASS snapshot misses tiles: caught
+    PASS prediction not stored: caught
+    NET MUTATION: PASS
+PASS spam-check (24 s)
+      Nocturne     5   0  15   0   0   0   0   0   6  20   0   0   0   0   0   4  PASS
+      Quadra       0   0  12   0   0   0   0   0   5  15   0   0   0   0   0   5  PASS
+      Vektor       3   0  29   0   0   0   0   0   2  31   0   0   0   0   0   4  PASS
+      Gilda        0   0  10   0   0   0   0   0   1  11   0   0   0   0   0   9  PASS
+      Namiko       1   1  15   0   0   0   0   0  23  15   0   0   0   0   0  17  PASS
+      Wail         1   0  24   0   0   0   0   0   3  24   0   0   0   0   0   3  PASS
+      Pointelle    0   0  10   0   0   0   0   0  27  15   0   0   0   0   0  10  PASS
+    SPAM CHECK: PASS, 224 of 224 cells pass (pattern win <= 35%)
+PASS stage-perf (371 s)
+    STAGE PERF: PASS (7 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (97 per-frame functions)
+PASS title-check (2 s)
+    opening check: PASS (10 checks, frames 1020, first draw 10.2 ms, max later draw 6.80 ms, software GPU, allocs 0) slow undefined
+PASS touch-check-build (26 s)
+    touch-check: 386 of 386  PASS
+PASS touch-pause-gaps (37 s)
+    TOUCH PAUSE CHECK+GAPS: PASS (50 of 50)
+PASS touch-run (182 s)
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+    TOUCH CHECKS: 11 of 11 PASS
+MEASURE trace-constellation (10 s)
+    constellation: 479 frames, p50 16.7 p95 16.7 worst 33 ms, long 1, max draw() JS 0.3 ms
+    constellation rAF events 964 gaps>30ms 1
+      gap 39.0 ms: CrRendererMain:RunTask 47.0, CrRendererMain:FireAnimationFrame 39.0, CrRendererMain:v8.callFunction 38.9, CrRendererMain:FunctionCall 38.9
+MEASURE trace-dot (9 s)
+    dot: 481 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 6.2 ms
+    dot rAF events 965 gaps>30ms 0
+MEASURE trace-grid (10 s)
+    grid: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.0 ms
+    grid rAF events 964 gaps>30ms 0
+MEASURE trace-howl (9 s)
+    howl: 481 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.4 ms
+    howl rAF events 964 gaps>30ms 0
+MEASURE trace-mosaic (9 s)
+    mosaic: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.5 ms
+    mosaic rAF events 963 gaps>30ms 0
+MEASURE trace-swirl (9 s)
+    swirl: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.8 ms
+    swirl rAF events 964 gaps>30ms 0
+MEASURE trace-wave (9 s)
+    wave: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 0.7 ms
+    wave rAF events 962 gaps>30ms 0
+PASS win-slice-check (122 s)
+    WIN SLICE: PASS (7 stages x 2 sizes)
+ALLCHECKS: 21 PASS, 0 FAIL, 8 MEASURE of 29 jobs (expected 29 jobs)

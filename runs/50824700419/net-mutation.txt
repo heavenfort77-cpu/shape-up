@@ -1,0 +1,11 @@
+PASS rollback off: caught
+PASS snapshot misses wins: caught
+PASS snapshot misses tiles: caught
+PASS prediction not stored: caught
+NET MUTATION: PASS
+JOB SECONDS 5
+4ac10dbe0adc6e76f24eddebd0b636d3  index.html
+7a115eb2b03e672667690eee35619bd3  audio.js
+587b8fdf89c10750f0f3ce9eb8939b32  sim.js
+f930669199891dd2639d88608432be2c  arcade.js
+ed784bb8d2883e461d6b192b5cc1618c  build/shape-up.html
