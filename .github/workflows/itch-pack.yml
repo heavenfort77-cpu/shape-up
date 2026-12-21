@@ -1,0 +1,91 @@
+# itch.io release package of game/ as it is (no game change): zip, itch-style serve test (plain + one asset blocked),
+# store screenshots, cover 630x500 and a 1080x1920 Short from real play of the unzipped zip. Results -> ci-out runs/itch-<run id>/.
+name: itch-pack
+on:
+  push:
+    branches: [claude/project-thread-ugi83n]
+    paths: ['tools-ci/itch/**', '.github/workflows/itch-pack.yml']
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools-ci/itch/pack.sh out
+      - uses: actions/upload-artifact@v4
+        with: { name: pkg, path: out/ }
+  run:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: test-plain, cmd: "node tools-ci/itch/itch.js test" }
+          - { name: test-blocked, cmd: "node tools-ci/itch/itch.js test first-stage" }
+          - { name: shots, cmd: "node tools-ci/itch/itch.js shots" }
+          - { name: short, cmd: "node tools-ci/itch/itch.js short" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: pkg, path: out/ }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: fonts (Arial Black / Impact as on Windows) for the media jobs
+        if: matrix.name == 'shots' || matrix.name == 'short'
+        run: |
+          echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
+          sudo apt-get install -y -q ttf-mscorefonts-installer >/dev/null 2>&1 || echo "WARN mscorefonts not installed"
+          fc-list | grep -ci "arial black" || true
+      - run: npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: run
+        env: { PKG: out/pkg, OUT: res, NODE_PATH: "${{ github.workspace }}/node_modules" }
+        run: |
+          mkdir -p res; set -o pipefail; T0=$(date +%s)
+          ( ${{ matrix.cmd }} ) 2>&1 | tee res/${{ matrix.name }}.log
+          echo "JOB SECONDS $(( $(date +%s) - T0 ))" >> res/${{ matrix.name }}.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "res-${{ matrix.name }}", path: res/ }
+  media:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: res, pattern: "res-*", merge-multiple: true }
+      - name: ffmpeg + fonts
+        run: |
+          echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q ffmpeg ttf-mscorefonts-installer >/dev/null 2>&1 || sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install pillow >/dev/null
+      - run: mkdir -p media; set -o pipefail; python3 tools-ci/itch/media.py res/shots res/short media 2>&1 | tee media/media.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: media-out, path: media/ }
+  collect:
+    needs: [pack, run, media]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - name: results to ci-out
+        run: |
+          R=runs/itch-${{ github.run_id }}
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          mkdir -p /tmp/r && cp dl/pkg/shape-up-itch.zip dl/pkg/pack.txt /tmp/r/ 2>/dev/null || true
+          for j in test-plain test-blocked shots short; do cp dl/res-$j/*.log /tmp/r/ 2>/dev/null || true; done
+          cp dl/res-shots/shots/cand/meta.json /tmp/r/shots-meta.json 2>/dev/null || true
+          cp dl/res-short/short/marks.json /tmp/r/ 2>/dev/null || true
+          mkdir -p /tmp/r/media && cp -r dl/media-out/* /tmp/r/media/ 2>/dev/null || true
+          git fetch origin ci-out --depth 1
+          git checkout -B ci-out origin/ci-out
+          mkdir -p $R && cp -r /tmp/r/* $R/
+          { echo "itch-pack run ${{ github.run_id }} commit ${{ github.sha }}"; grep -h "^PASS\|^FAIL\|^RESULT\|^INFO\|JOB SECONDS\|^ZIP\|md5\|^[0-9a-f]\{32\}" $R/*.log $R/media/media.log $R/pack.txt 2>/dev/null; } > $R/SUMMARY.txt
+          git add runs && git commit -qm "itch-pack run ${{ github.run_id }}" && for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done

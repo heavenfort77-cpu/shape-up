@@ -1,0 +1,25 @@
+SHAPE UP - credits
+
+Game by leo (studio mark: the V logo).
+
+Libraries shipped in this build
+- PeerJS 1.5.4 (lib/peerjs-1.5.4.min.js) - PeerJS contributors - https://github.com/peers/peerjs - MIT licence (lib/peerjs-LICENSE.txt). Used only for online versus room codes; loaded only when Online opens.
+- Online matches connect through the free public PeerJS server (0.peerjs.com) and public STUN servers for the handshake; the match itself runs player to player.
+
+Fonts
+- No font files are shipped. Text uses the player's system fonts (Arial Black / Impact / system-ui).
+
+Sound and music
+- Every sound effect and the menu theme are generated in code at run time (Web Audio). No sample files, no third-party sounds.
+
+Art
+- Fighters, select cards, stages, hit shapes, effects, the opening and the V logo were made for this game.
+- Fighter bodies: posed from leo's own VRoid character model in Blender, sketched in klad and painted in Pigment Studio, then colour-graded in code.
+- The fighters are original characters inspired by painting styles; they are not likenesses of any real painter.
+- Public-domain paintings were used only as style reference and are not included.
+
+AI and tools used
+- Claude (Anthropic): code, game design, art direction, sound design, testing.
+- Gemini (Google), through the Antigravity CLI: sound review.
+- Pigment Studio (painting), klad (sketching), Blender (posing and renders), VRoid Studio (base model).
+- Python, Pillow, NumPy, Playwright, Node.js, GitHub Actions (build tools and checks, not shipped).
