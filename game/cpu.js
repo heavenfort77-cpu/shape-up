@@ -46,6 +46,8 @@ function cpuRound(c, seed) { c.bot = B.makeBot(c.prof, B.rng(seed)); c.seenMs.fi
 // wins: [cpu rounds won, player rounds won]
 function cpuInput(g, me, opp, c, inp, myWins, oppWins) {
   const K = CPU_CONFIG;
+  // FEEL1: no new choices during the sim's hitstop freeze (see bot.js botInput)
+  if (me.hs > 0 || opp.hs > 0) { inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = false; return; }
   if (K.ON) {
     // rubber band, recomputed only when health or score changes
     const key = me.hp * 4096 + opp.hp * 16 + (myWins - oppWins + 8);
