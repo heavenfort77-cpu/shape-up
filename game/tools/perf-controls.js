@@ -68,7 +68,7 @@ const T0 = Date.now();
       const line = await Promise.race([cap, (async () => {
         await go(); say(`${name}: on scene, measuring ${SETTLE / 1000}+${TIMED / 1000} s`);
         const r = await measure();
-        const st = await pg.evaluate(() => typeof g !== 'object' ? '' : scene === 'fight' ? ` | fight: round ${ShapeArcade.A.m.round}, hp ${g.f[0].hp}/${g.f[1].hp}` : ` | scene ${scene} (not in the fight at the end of the window)`);
+        const st = await pg.evaluate(() => typeof g !== 'object' ? '' : scene === 'fight' ? ` | fight: round ${ShapeArcade.A.m.round}, hp ${g.f[0].hp}/${g.f[1].hp}` : scene === 'error' ? ` | FAIL game error screen: ${banner}` : ` | scene ${scene} (not in the fight at the end of the window)`);
         return `${name.padEnd(22)} ${r}${st}`;
       })()]);
       console.log(line);
