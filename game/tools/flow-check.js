@@ -72,11 +72,11 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
     check(await h.evaluate(() => scene === 'lobby' && document.getElementById('lobby').style.display === 'flex'), 'online -> lobby panel');
     if (PEER) {
       // short room code through the PeerJS broker (needs internet: CI runners)
-      await h.click('text=Host a game');
+      await h.click('#lobby button:text-is("Host a game")');
       const okc = await until(h, () => /^[A-Z2-9]{5}$/.test(document.getElementById('roomcode').textContent), null, 20000);
       const code = await h.evaluate(() => document.getElementById('roomcode').textContent);
       check(okc, `room code shown: ${code}`);
-      await j.click('text=Join a game'); await j.fill('#joincode', code.toLowerCase()); await j.click('text=Join');
+      await j.click('#lobby button:text-is("Join a game")'); await j.fill('#joincode', code.toLowerCase()); await j.click('#lobby button:text-is("Join")');
     } else {
     // copy-paste codes (no server)
     for (const p of [h, j]) await p.click('text=No code server? Use copy-paste codes');
