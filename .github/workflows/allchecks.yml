@@ -95,7 +95,12 @@ jobs:
               L = [l for l in open(f, errors='replace').read().splitlines() if 'mutation caught' not in l]
               sec = next((l.split()[2] for l in L if l.startswith('JOB SECONDS')), '?')
               keep = [l for l in L if re.search(r'PASS|FAIL|gaps>30ms|frames, p50|^  gap', l)]
-              st = 'FAIL' if any('FAIL' in l for l in L) or sec == '?' else 'PASS' if any('PASS' in l for l in L) else 'MEASURE'
+              # measurement jobs (frame times, trace gaps) report numbers; a check job's verdict is its LAST PASS/FAIL line (expected FAIL lines such as touch-run's baseline come before it)
+              meas = name.startswith('trace-') or name.startswith('longframe')
+              v = [l for l in L if re.search(r'PASS|FAIL', l) and not l.startswith('    ')]
+              if sec == '?': st = 'FAIL'
+              elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
+              else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
           out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 29 jobs)")
           print('\n'.join(out))
