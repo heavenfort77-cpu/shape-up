@@ -36,7 +36,9 @@ const srv = http.createServer((q, r) => {
     await pg.evaluate(() => { window.__lf.on = true; });
     await pg.evaluate(() => {
       const L = window.__lf; L.fr = [];
-      const ow = window.warmDraw; if (ow) window.warmDraw = function () { L.ev.push([performance.now(), 'warm pick ' + P[pick].id + ' cpu ' + P[cpu].id]); ow(); };
+      // I3: log every warm-up slice that still runs once the fight is on (queue should be empty by then, apart from the stage layers)
+      L.ev.push([performance.now(), 'fight start, warm drawn ' + WARM.drawn + ', queued ' + (WARM.n - WARM.i)]);
+      const ow = window.warmStep; if (ow) window.warmStep = function () { if (WARM.i !== WARM.n) { const d0 = WARM.drawn; ow(); L.ev.push([performance.now(), 'warm ' + (WARM.drawn - d0) + ' in ' + scene]); } else ow(); };
       const od = window.draw; window.draw = function () { const t = performance.now(); od(); L.drawMs += performance.now() - t; };
       const os = ShapeArcade.steps; L.drawMs = 0; L.stepMs = 0;
       let lastRound = -1, lastMv = [0, 0];

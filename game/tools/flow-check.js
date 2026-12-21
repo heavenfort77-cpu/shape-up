@@ -79,14 +79,17 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
       await j.click('#lobby button:text-is("Join a game")'); await j.fill('#joincode', code.toLowerCase()); await j.click('#lobby button:text-is("Join")');
     } else {
     // copy-paste codes (no server)
-    for (const p of [h, j]) await p.click('text=No code server? Use copy-paste codes');
-    await h.click('text=Make the first code'); await j.click('text=I got a code from my friend');
+    // DOM clicks here: on GitHub runners a pointer click on these buttons hangs in Playwright's scroll step (run 50744196562);
+    // the pointer route is covered by the room-code run (flow-roomcode job)
+    const press = (p, label) => p.evaluate(t => { for (const b of document.querySelectorAll('#lobby button')) if (b.textContent === t) { b.click(); return true; } return false; }, label);
+    for (const p of [h, j]) await press(p, 'No code server? Use copy-paste codes');
+    await press(h, 'Make the first code'); await press(j, 'I got a code from my friend');
     await until(h, () => { const t = document.querySelector('#lobby textarea'); return t && t.value.length > 100 && t.value[0] === 'Z'; });
     const offer = await h.evaluate(() => document.querySelector('#lobby textarea').value);
-    await j.fill('#lobby textarea >> nth=0', offer); await j.click('text=Make my code');
+    await j.fill('#lobby textarea >> nth=0', offer); await press(j, 'Make my code');
     await until(j, () => { const t = document.querySelectorAll('#lobby textarea')[1]; return t && t.value[0] === 'Z'; });
     const answer = await j.evaluate(() => document.querySelectorAll('#lobby textarea')[1].value);
-    await h.fill('#lobby textarea >> nth=1', answer); await h.click('text=Connect');
+    await h.fill('#lobby textarea >> nth=1', answer); await press(h, 'Connect');
     lines.push(`INFO copy-paste codes ${offer.length}/${answer.length} chars`);
     }
     const linked = await until(h, () => scene === 'select', null, 20000) && await until(j, () => scene === 'select', null, 20000);

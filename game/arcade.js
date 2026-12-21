@@ -48,7 +48,8 @@ const TEXT = {
   L_JOIN_1: '1. Paste the code your friend sent:', L_JOIN_2: '2. Send this code back to your friend:', L_MAKE: 'Make my code',
   L_COPY: 'Copy', L_COPIED: 'Copied', L_WORKING: 'Making a code (a few seconds)...', L_WAITING: 'Waiting for the connection...',
   L_ROOM_NAME: 'Room name (both players type the same):', L_ROOM_HOST: 'Host in this room', L_ROOM_JOIN: 'Join this room',
-  L_NO_RTC: 'Online play is not available on this page (claude.ai blocks direct connections). Use the room button, or the itch.io build.',
+  L_NO_RTC: 'Inside claude.ai only the room works (direct connections are blocked). For room codes, play the itch.io build.',
+  L_ROOM_DENIED: 'This page does not let you send moves. Ask the owner to share it with you as a contributor, or play the itch.io build.',
   L_ERR: 'Could not connect: ',
 };
 
@@ -404,7 +405,9 @@ function lobbyShow(view) {
   box.appendChild(el('h2', TEXT.MODES.online));
   if (view === 'start') {
     box.appendChild(el('p', TEXT.MODE_HINT.online));
-    if (hasRtc) { btn(box, TEXT.L_HOST, () => lobbyShow('phost')); btn(box, TEXT.L_JOIN, () => lobbyShow('pjoin')); btn(box, TEXT.L_ADV, () => lobbyShow('adv')); }
+    // inside claude.ai the page cannot reach the code server or make direct connections: only the room works there
+    const inClaude = !!(root.claude && typeof root.claude.use === 'function');
+    if (hasRtc && !inClaude) { btn(box, TEXT.L_HOST, () => lobbyShow('phost')); btn(box, TEXT.L_JOIN, () => lobbyShow('pjoin')); btn(box, TEXT.L_ADV, () => lobbyShow('adv')); }
     else box.appendChild(el('p', TEXT.L_NO_RTC));
     const rb = btn(box, TEXT.L_ROOM, () => lobbyShow('room')); rb.style.display = A.net.room ? '' : 'none';
     roomProbe(() => { rb.style.display = A.net.room ? '' : 'none'; });
@@ -458,6 +461,7 @@ function lobbyShow(view) {
       const name = String(inp1.value || '').slice(0, 40), me = side + ':' + Math.random().toString(36).slice(2);
       const link = NET.makeRoomLink(A.net.room, 'shape-up-' + name, me);
       A.net.link = link; msg.textContent = TEXT.L_WAITING;
+      link.onerror = () => { clearInterval(A.net.helloT); msg.textContent = TEXT.L_ROOM_DENIED; };
       link.onopen = () => { clearInterval(A.net.helloT); netStartLink(link, side); };
       // the other side is known from its hello; hosts and guests both say hello until linked
       clearInterval(A.net.helloT);

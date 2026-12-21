@@ -94,6 +94,8 @@ const VIEW = {
   FRAME_WIND_AT: 0.35, FRAME_HIT_HOLD: 0.5,
   // I1 (leo: "i dont see them defend or jump"): guard shape drawn in front of a blocking painted fighter (style colour), alpha
   GUARD_ALPHA: 0.55,
+  // I3 perf: pixels of queued images (fighter frames, stage layers) given their first draw per frame, from load on, so no first draw lands in a fight
+  WARM_PX_PER_FRAME: 150000,
   // batch S3 (leo 2026-12-21 "go"): painted neutral arena per painter (off = the old flat floor strip); fight on the player's painter's stage
   STAGE_ART: true,
   // stage layer files (game/stages/<id>_far.webp, _near.webp; _p = phone copies at STAGE_PHONE_SCALE)
@@ -236,6 +238,9 @@ const SPR = P.map(p => {
 // MOVE_POSES order = frame index used per frame (no name lookups while drawing). Missing frames fall back to the stance sprite.
 const MOVE_POSES = ['stance', 'lightWind', 'lightHit', 'specWind', 'specHit', 'def', 'superWind', 'superHit'];
 const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
+// I3 warm-up queue: every image gets its first draw here (2 px, covered), a few per frame in any scene, before a fight draws it
+const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
+function warmPush(im) { if (WARM.n < WARM.q.length) WARM.q[WARM.n++] = im; }
 const MFR = P.map(p => MOVE_POSES.map(n => {
   const set = typeof MOVE_SRC !== 'undefined' && MOVE_SRC[p.id] && MOVE_SRC[p.id][n], src = set ? (MOVE_SMALL ? set.h120 : set.h200) : null;
   const o = { img: null, flash: null, w: src ? src.w : 0, h: src ? src.h : 0, ax: src ? src.ax : 0, ay: src ? src.ay : 0, k: 0 };
@@ -246,7 +251,7 @@ const MFR = P.map(p => MOVE_POSES.map(n => {
     q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height);
     // I2 perf: the frame itself is also kept as a decoded canvas, so its first draw in a fight never decodes the WebP
     const d = document.createElement('canvas'); d.width = im.width; d.height = im.height; d.getContext('2d').drawImage(im, 0, 0);
-    o.flash = c; o.img = d;
+    o.flash = c; o.img = d; warmPush(d); warmPush(c);
   };
   im.src = src.src;
   return o;
@@ -261,7 +266,8 @@ const STG = { id: '', far: null, near: null, sc: 1, ready: 0, tiles: [null, null
   prev: new Int8Array(C.TILES), wipe: new Float32Array(C.TILES),
   // winner palette copies [side*2 + layer(0 far, 1 near)], built once per match one per frame; win = last round's winner
   winC: [null, null, null, null], winBuilt: 0, win: -1, winA: 0, pid: ['', ''], drawn: false, lum: null };
-function stageImg(src) { const im = new Image(); im.onload = () => { STG.ready++; }; im.src = src; return im; }
+// I3: a stage image counts as ready only after it is decoded and has had its warm-up draw (warmStep adds to STG.ready)
+function stageImg(src) { const im = new Image(); im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); }; im.src = src; return im; }
 function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
   const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, suf = small ? '_p' : '';
@@ -461,22 +467,19 @@ function newRound() {
   camUpdate(1);
   banner = 'Round ' + ShapeArcade.match.round; bannerT = ShapeArcade.match.banner;
   SA.play(0, SA.EV.ROUND, 0);
-  // I2 perf: every painted frame of both fighters is drawn once while the round banner is up, so none is first uploaded mid-fight
-  warmFrames = VIEW.MOVE_FRAMES ? 2 : 0;
 }
-let warmFrames = 0;
-// draws each move frame and flash of both fighters once, 2 px wide in the top-left corner, then covers it (under the banner)
-function warmDraw() {
-  const L0 = MFR[pick], L1 = MFR[cpu];
-  for (let i = 0; i < L0.length; i++) {
-    if (L0[i].img) { cx.drawImage(L0[i].img, 0, 0, 2, 2); cx.drawImage(L0[i].flash, 0, 0, 2, 2); }
-    if (L1[i].img) { cx.drawImage(L1[i].img, 0, 0, 2, 2); cx.drawImage(L1[i].flash, 0, 0, 2, 2); }
+// I3: first draws of queued images, up to WARM_PX_PER_FRAME pixels per frame (always at least one), 2 px in the corner, then covered
+function warmStep() {
+  if (WARM.i === WARM.n) return;
+  let px = 0;
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  while (WARM.i < WARM.n && (px === 0 || px < VIEW.WARM_PX_PER_FRAME)) {
+    const im = WARM.q[WARM.i]; WARM.q[WARM.i++] = null;
+    cx.drawImage(im, 0, 0, 2, 2); px += im.width * im.height; WARM.drawn++;
+    if (im === STG.far || im === STG.near || im === STG.tiles[0] || im === STG.tiles[1]) STG.ready++;
   }
-  // the painted floor tiles of both painters, which are otherwise first drawn on the first hit
-  if (STG.tiles[0] && STG.tiles[0].complete) cx.drawImage(STG.tiles[0], 0, 0, 2, 2);
-  if (STG.tiles[1] && STG.tiles[1].complete) cx.drawImage(STG.tiles[1], 0, 0, 2, 2);
   cx.fillStyle = '#000'; cx.fillRect(0, 0, 2, 2);
-  warmFrames--;
+  if (WARM.i === WARM.n) { WARM.i = 0; WARM.n = 0; }
 }
 
 function readPlayer(i) {
@@ -497,6 +500,7 @@ function frame(now) {
     CTL.hintStep(dt, scene === 'fight' && wins[0] + wins[1] === 0);
     if (scene === 'fight' || scene === 'end') { if (scene === 'fight') camUpdate(dt); if (VIEW.STAGE_ART && STG.cctx) stageTiles(dt); }
     draw();
+    warmStep();
   } catch (err) { scene = 'error'; banner = String(err && err.message || err); draw(); }
 }
 requestAnimationFrame(frame);
@@ -519,7 +523,6 @@ function draw() {
   if (scene === 'select') { drawSelect(); ShapeArcade.selectOverlay(); return; }
   if (scene === 'error') { cx.fillStyle = '#f66'; cx.font = '20px system-ui'; cx.fillText('Error: ' + banner, 40, 80); return; }
   drawFight();
-  if (warmFrames > 0) warmDraw();
   CTL.hintDraw(cx);
   if (scene === 'end') ShapeArcade.endText();
   if (paused) { cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.font = '28px system-ui'; cx.fillText('Paused (P)   C: controls', 330, 270); }

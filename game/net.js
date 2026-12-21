@@ -287,8 +287,12 @@ function makeRoomLink(room, roomName, myId) {
   const peers = new Set();
   r.on('ctl', (d, from) => { if (!d || d.from === myId) return; if (!peers.has(d.from)) { peers.add(d.from); if (link.onopen) link.onopen(); } if (link.onctl) link.onctl(d.o); });
   r.on('in', (d) => { if (!d || d.from === myId || !Array.isArray(d.b)) return; if (link.oninput) link.oninput(Uint8Array.from(d.b)); });
-  link.sendCtl = o => r.emit('ctl', { from: myId, o });
-  link.sendInput = u8 => r.emit('in', { from: myId, b: Array.from(u8) });
+  // a viewer without permission to send gets a refusal on emit: report it once instead of failing silently
+  let refused = false;
+  const fail = e => { if (refused) return; refused = true; if (link.onerror) link.onerror(e || new Error('room refused')); };
+  const emit = (t, d) => { try { const p = r.emit(t, d); if (p && typeof p.catch === 'function') p.catch(fail); } catch (e) { fail(e); } };
+  link.sendCtl = o => emit('ctl', { from: myId, o });
+  link.sendInput = u8 => emit('in', { from: myId, b: Array.from(u8) });
   link.close = () => { if (r.leave) r.leave(); };
   return link;
 }

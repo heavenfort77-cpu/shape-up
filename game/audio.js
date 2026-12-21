@@ -32,7 +32,8 @@ const AUD_CONFIG = {
   // sound mode cycle (M key): ON, MUSIC only, FX only, OFF
   MODES: ['ON', 'MUSIC', 'FX', 'OFF'],
   // painter sound sets the game plays (others stay silent until Gemini says APPROVE; leo 2026-12-21 "if gemini approve it goes in")
-  LIVE_SETS: ['swirl'],
+  // 2026-12-21: Gemini APPROVE on all 7 sets (Nocturne pass 4, the other 6 pass 2; laptop shape-audio-a4 and a6 gemini-review.md)
+  LIVE_SETS: ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'],
   // menu theme tempo (3/4 night waltz) in beats per minute
   THEME_BPM: 96,
   // menu theme level of each layer: music box, pad, upright bass pluck, waltz pluck, star sparkle, B-section swirl counter-line, brushed percussion
@@ -116,7 +117,7 @@ const VEKTOR = [];
 VEKTOR[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 260, 120, 0.04, 0.14), ['triangle', 1760, 2637, 0.04, 0.35, 0, 0.001, 0, 0], ['sine', 3136, 3136, 0.08, 0.12, 0.01, 0.002, 0, 0]] };
 VEKTOR[EV.SPECIAL_TELL] = { peak: 0.38, v: [thud(0, 220, 220, 0.33, 0.12)].concat(steps([1319, 1760, 2349], 0, 0.11, 'triangle', 0.22, 0)) };
 VEKTOR[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), thud(0, 240, 80, 0.15, 0.5), ['triangle', 2637, 1760, 0.06, 0.2, 0, 0.001, 0, 0], ['triangle', 3136, 2093, 0.06, 0.16, 0.05, 0.001, 0, 0], ['triangle', 2349, 1568, 0.09, 0.26, 0.11, 0.001, 0, 0]] };
-VEKTOR[EV.BLOCK] = { peak: 0.33, v: [['sine', 500, 490, 0.04, 0.5, 0, 0.001, 0, 0], ['triangle', 1600, 1580, 0.018, 0.12, 0, 0.001, 0, 0], ['sine', 1000, 990, 0.02, 0.12, 0, 0.001, 0, 0]] };
+VEKTOR[EV.BLOCK] = { peak: 0.33, v: [['sine', 500, 490, 0.04, 0.5, 0, 0.001, 0, 0], ['triangle', 1600, 1580, 0.025, 0.42, 0, 0.001, 0, 0], ['sine', 1000, 990, 0.025, 0.25, 0, 0.001, 0, 0]] };
 VEKTOR[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 220, 180, 0.12, 0.3), ['sine', 784, 784, 0.32, 0.2, 0, 0.01, 6, 0.06], ['sine', 1175, 1175, 0.32, 0.16, 0.04, 0.01, 6, 0.06], ['triangle', 392, 392, 0.32, 0.1, 0.02, 0.01, 6, 0.06]] };
 VEKTOR[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 110, 110, 0.5, 0.16, 0, 0.4, 0, 0, 1], crack(0.47, 0.35)].concat(steps([440, 659, 880, 1319, 1760], 0, 0.095, 'triangle', 0.16, 0.25)) };
 VEKTOR[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.6), thud(0, 160, 50, 0.4, 0.6), ['sine', 330, 220, 0.4, 0.2, 0.03, 0.03, 6, 0.05], ['triangle', 2349, 1568, 0.08, 0.14, 0.005, 0.001, 0, 0], ['triangle', 2093, 1397, 0.08, 0.13, 0.04, 0.001, 0, 0], ['triangle', 1760, 1175, 0.08, 0.12, 0.075, 0.001, 0, 0]].concat(bell(1319, 0.1, 0.12, 1.0)) };
@@ -138,7 +139,7 @@ const NAMIKO = [];
 NAMIKO[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 260, 110, 0.045, 0.32), ['sine', 2349, 2100, 0.05, 0.3, 0, 0.001, 0, 0]].concat(koto(1175, 0.005, 0.1)) };
 NAMIKO[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sine', 220, 660, 0.4, 0.15, 0, 0.3, 0, 0]].concat(koto(587, 0, 0.18), koto(698, 0.1, 0.18), koto(880, 0.2, 0.18), koto(1175, 0.3, 0.2)) };
 NAMIKO[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), thud(0, 240, 70, 0.25, 0.5), ['sine', 1760, 440, 0.4, 0.13, 0.03, 0.01, 0, 0]].concat(koto(1175, 0.0, 0.12)) };
-NAMIKO[EV.BLOCK] = { peak: 0.33, v: [['sine', 480, 460, 0.04, 0.5, 0, 0.002, 0, 0], ['triangle', 1200, 1150, 0.022, 0.18, 0, 0.001, 0, 0], ['sine', 800, 780, 0.025, 0.12, 0, 0.001, 0, 0]] };
+NAMIKO[EV.BLOCK] = { peak: 0.33, v: [['sine', 430, 410, 0.045, 0.6, 0, 0.002, 0, 0], ['triangle', 1150, 1100, 0.03, 0.52, 0, 0.001, 0, 0], ['sine', 800, 780, 0.025, 0.12, 0, 0.001, 0, 0]] };
 NAMIKO[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 260, 170, 0.12, 0.4), ['sine', 440, 880, 0.08, 0.15, 0, 0.02, 0, 0]].concat(koto(880, 0.06, 0.12), koto(587, 0.12, 0.14)) };
 NAMIKO[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 73, 147, 0.57, 0.2, 0, 0.5, 0, 0, 1], ['sine', 220, 880, 0.57, 0.12, 0, 0.5, 0, 0], crack(0.54, 0.4)].concat(koto(587, 0, 0.1), koto(698, 0.12, 0.1), koto(880, 0.24, 0.1), koto(1047, 0.36, 0.09), koto(1175, 0.48, 0.09)) };
 NAMIKO[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), thud(0, 140, 45, 0.5, 0.6), ['sine', 2093, 330, 0.7, 0.12, 0.03, 0.01, 0, 0], ['sine', 1319, 220, 0.7, 0.12, 0.03, 0.01, 0, 0]].concat(koto(587, 0, 0.14), koto(880, 0, 0.12), koto(1175, 0, 0.1)) };
