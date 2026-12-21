@@ -1,0 +1,2 @@
+shape cover: swirl light 0.39, swirl special 1.00, grid light 1.00, grid special 1.00, constellation light 0.59, constellation special 1.00, mosaic light 1.00, mosaic special 1.00, wave light 1.00, wave special 1.00, howl light 0.49, howl special 0.78, dot light 0.62, dot special 0.52
+BLOCKOUT CHECK: PASS (1395 poses, 7 painters x 4 moves, 56 key poses in joint range, walk frames 161, max planted-foot slip 0.00 px/frame)
