@@ -114,4 +114,6 @@ MEASURE trace-swirl (10 s)
 MEASURE trace-wave (10 s)
     wave: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 2.9 ms
     wave rAF events 964 gaps>30ms 0
-ALLCHECKS: 20 PASS, 0 FAIL, 8 MEASURE of 28 jobs (expected 29 jobs)
+PASS win-slice-check (124 s)
+    WIN SLICE: PASS (7 stages x 2 sizes)
+ALLCHECKS: 21 PASS, 0 FAIL, 8 MEASURE of 29 jobs (expected 29 jobs)
