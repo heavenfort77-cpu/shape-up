@@ -20,7 +20,7 @@ jobs:
           - { name: static-check, cmd: "node tools/static-check.js", browser: false }
           - { name: controls-audit, cmd: "node tools/controls-audit.js", browser: true }
           - { name: audio-check+band, cmd: "node tools/audio-check.js && python3 tools/audio-band.py", browser: true }
-          - { name: frames-check, cmd: "node tools/frames-check.js", browser: true }
+          - { name: frames-check, cmd: "ALL_PAINTED=1 node tools/frames-check.js", browser: true }
           - { name: title-check, cmd: "node tools/title-check.js", browser: true }
           - { name: flow-check, cmd: "node tools/flow-check.js", browser: true }
           - { name: ladder-check, cmd: "node tools/ladder-check.js", browser: false }
@@ -34,7 +34,7 @@ jobs:
           - { name: key-pause-check, cmd: "node tools/key-pause-check.js", browser: true }
           - { name: touch-run, cmd: "cd .. && bash fixes/touch/run-touch.sh game", browser: true }
           - { name: touch-check-build, cmd: "node tools/touch-check.js . build/shape-up.html", browser: true }
-          - { name: frames-build, cmd: "node tools/frames-check.js build/shape-up.html", browser: true }
+          - { name: frames-build, cmd: "ALL_PAINTED=1 node tools/frames-check.js build/shape-up.html", browser: true }
           - { name: mutation-test, cmd: "bash tools/mutation-test.sh", browser: false }
           - { name: net-mutation, cmd: "bash tools/net-mutation.sh", browser: false }
           - { name: longframe-real, cmd: "SETTLE=0 node tools/longframe-profile.js swirl,grid,constellation,mosaic,wave,howl,dot 8", browser: true }
