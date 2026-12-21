@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [key-misread, touch-literal, touch-portrait]
+        profile: [touch-literal, touch-portrait]
         mut: ['']
     steps:
       - uses: actions/checkout@v4

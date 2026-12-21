@@ -150,9 +150,12 @@ let shotN = 0;
     // "All moves learned! Keep practising, or press ? for the menu"
     const q = await btnXY('?');
     if (q) await ttap(q); await wait(800); await shot('training-after-help');
-    await step('training-exit-touch', 'pressing ? (as the panel says) reaches the menu', await ev(() => scene === 'menu'));
-    if (await ev(() => cardOpen)) { await tapGame(480, 270); await wait(400); await tapGame(480, 270); await wait(400); }
-    await step('training-exit-touch-any', 'a touch player can leave Training by any on-screen control', await ev(() => scene === 'menu'));
+    // P1 text: "All moves learned! To leave: ?, then Menu". Card says "Tap: continue"; then the pause screen shows Resume / Menu buttons
+    await step('training-exit-help-card', 'pressing ? opens the card (the panel says ?, then Menu)', await ev(() => cardOpen));
+    await tapGame(480, 270); await wait(500); await shot('training-pause-screen');
+    const mz = await ev(() => { const b = VIEW.PAUSE_MENU_BOX; return [b[0] + b[2] / 2, b[1] + b[3] / 2, VIEW.PAUSE_MENU]; });
+    await read(mz[2]); await tapGame(mz[0], mz[1]); await wait(500);
+    await step('training-exit-touch-any', 'tapping the button labelled Menu leaves Training', await ev(() => scene === 'menu' && !paused));
     if (await ev(() => scene !== 'menu')) { await ev(() => ShapeArcade.key({ code: 'Escape' })); await wait(300); }
   } else {
     await tap('Escape');
@@ -216,9 +219,15 @@ let shotN = 0;
   if (touch) {
     const q = await btnXY('?'); if (q) await ttap(q); await wait(600); await shot('cpu-help-card');
     await step('cpu-touch-help', '? pauses and shows the card', await ev(() => paused && cardOpen));
-    await tapGame(480, 270); await wait(300); await tapGame(480, 270); await wait(600);
-    await step('cpu-touch-resume', 'closing the card goes back to the fight running', await ev(() => scene === 'fight' && !cardOpen && !paused), { state: await state() });
-    if (await ev(() => paused)) { await shot('cpu-touch-still-paused'); await tapGame(480, 270); await wait(300); await step('cpu-touch-unpause', 'a tap resumes a paused fight', await ev(() => !paused)); if (await ev(() => paused)) await ev(() => { paused = false; }); }
+    // card: "Tap: continue" -> pause screen with Resume / Menu buttons; a literal player taps the one labelled Resume
+    await tapGame(480, 270); await wait(500); await shot('cpu-pause-screen');
+    await step('cpu-touch-card-closed', 'Tap: continue closes the card onto a pause screen', await ev(() => !cardOpen && paused));
+    await tapGame(480, 240); await wait(300);
+    await step('cpu-touch-stray', 'a tap on the Paused title does not drop the match', await ev(() => scene === 'fight' && paused));
+    const rz = await ev(() => { const b = VIEW.PAUSE_RESUME_BOX; return [b[0] + b[2] / 2, b[1] + b[3] / 2, VIEW.PAUSE_RESUME]; });
+    await read(rz[2]); await tapGame(rz[0], rz[1]); await wait(600);
+    await step('cpu-touch-unpause', 'tapping the button labelled Resume resumes the fight', await ev(() => scene === 'fight' && !paused), { state: await state() });
+    if (await ev(() => paused)) await ev(() => { paused = false; });
   } else {
     await tap('KeyP'); await wait(500); await shot('cpu-paused');
     await step('cpu-pause', 'P pauses', await ev(() => paused));
