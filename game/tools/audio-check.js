@@ -31,7 +31,9 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
     await AU.unlock();
     const sr = AU.ctx.sampleRate; out.sr = sr;
     const enc = d => Array.from(d);
-    for (let e = 0; e < AU.EV_NAMES.length; e++) { const bf = AU.buffers[0][e]; out.sfx[AU.EV_NAMES[e]] = bf ? enc(bf.getChannelData(0)) : null; }
+    for (let e = 0; e < AU.EV_NAMES.length; e++) { const bf = AU.buffers[0][e]; out.sfx['swirl_' + AU.EV_NAMES[e]] = bf ? enc(bf.getChannelData(0)) : null; }
+    // A5: every painter's draft set is rendered too (the game plays only CONFIG.LIVE_SETS)
+    for (const id of AU.PAINTER_IDS) { if (id === 'swirl') continue; const set = AU.SETS[id]; for (let e = 0; e < 8; e++) out.sfx[id + '_' + AU.EV_NAMES[e]] = enc((await AU.renderSfx(set[e], sr)).getChannelData(0)); }
     out.theme = [enc(AU.theme.getChannelData(0)), enc(AU.theme.getChannelData(1))];
     // live: count sources created during a bot fight; the chain must not grow
     const S = ShapeSim, B = ShapeBot, ctx = AU.ctx; let made = 0; const orig = ctx.createBufferSource.bind(ctx);
@@ -56,15 +58,15 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
     return out;
   });
   const okRender = Object.entries(r.sfx).every(([k, d]) => d && d.every(Number.isFinite));
-  say(okRender, `render: ${Object.keys(r.sfx).length} Nocturne/UI buffers finite`);
+  say(okRender, `render: ${Object.keys(r.sfx).length} buffers finite (7 painters + UI)`);
   const peaks = Object.entries(r.sfx).map(([k, d]) => [k, d.reduce((m, v) => Math.max(m, Math.abs(v)), 0)]);
-  say(peaks.every(([, p]) => p <= 0.89), `render: peaks <= 0.89 (${peaks.map(([k, p]) => k + ' ' + p.toFixed(2)).join(', ')})`);
+  say(peaks.every(([, p]) => p <= 0.89), `render: peaks <= 0.89 (max ${Math.max(...peaks.map(q => q[1])).toFixed(2)})`);
   let tp = 0; for (const ch of r.theme) for (const v of ch) if (Math.abs(v) > tp) tp = Math.abs(v);
   say(r.theme[0].every(Number.isFinite) && tp <= 0.89, `render: theme ${(r.theme[0].length / r.sr).toFixed(2)} s stereo, peak ${tp.toFixed(2)}`);
   // WAVs
   const dir = path.join(G, 'reports', 'a1', 'wav'); fs.mkdirSync(dir, { recursive: true });
   const wav = (chs, sr) => { const n = chs[0].length, c = chs.length, buf = Buffer.alloc(44 + n * c * 2); buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * c * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(c, 22); buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * c * 2, 28); buf.writeUInt16LE(c * 2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * c * 2, 40); for (let i = 0; i < n; i++) for (let k = 0; k < c; k++) buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, chs[k][i])) * 32767), 44 + (i * c + k) * 2); return buf; };
-  for (const [k, d] of Object.entries(r.sfx)) fs.writeFileSync(path.join(dir, `nocturne_${k}.wav`), wav([d], r.sr));
+  for (const [k, d] of Object.entries(r.sfx)) fs.writeFileSync(path.join(dir, `${k.replace(/^swirl_/, 'nocturne_')}.wav`), wav([d], r.sr));
   fs.writeFileSync(path.join(dir, 'menu_theme_loop.wav'), wav(r.theme, r.sr));
   const L = r.live, want = L.hits + L.tells;
   say(L.hits > 10, `live: ${L.hits} hits and ${L.tells} tells in 3 bot rounds`);

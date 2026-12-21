@@ -6,8 +6,12 @@
 const MO = root.ShapeModes, NET = root.ShapeNet, CPU = root.ShapeCPU;
 
 const AR_CONFIG = {
-  // mode menu entries in order (labels are the keys of TEXT.MODES)
-  MODES: ['arcade', 'cpu', 'local', 'online'],
+  // shared-keyboard 2P versus (leo 2026-12-21: "co op through IRT, not sharing a keyboard": off, online is the 2P mode)
+  LOCAL_2P: false,
+  // mode menu entries in order (labels are the keys of TEXT.MODES); 'local' shows only when LOCAL_2P is on
+  MODES: ['arcade', 'online', 'cpu', 'local'],
+  // PeerJS (short room codes), loaded only when online play opens
+  PEER_LIB: 'lib/peerjs-1.5.4.min.js',
   // P1 keys in local 2-player versus (left side of the keyboard)
   P1_KEYS: { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyF: 'light', KeyG: 'special', KeyH: 'defence', KeyR: 'sup' },
   // P2 keys in local 2-player versus (right side: arrows plus the keys under the right hand, or the number pad)
@@ -23,8 +27,8 @@ const AR_CONFIG = {
 };
 // every string shown to the player
 const TEXT = {
-  MODES: { arcade: 'Arcade', cpu: 'Versus CPU', local: 'Versus 2P (same device)', online: 'Online versus' },
-  MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', cpu: 'One match against a CPU painter.', local: 'P1: WASD + F G H, R super.  P2: arrows + , . /  ; super.  Gamepads work too.', online: 'Play a friend over the internet: share a code, then fight.' },
+  MODES: { arcade: 'Arcade', cpu: 'Versus CPU', local: 'Versus 2P (same device)', online: 'Online versus (2 players)' },
+  MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', cpu: 'One match against a CPU painter.', local: 'P1: WASD + F G H, R super.  P2: arrows + , . /  ; super.  Gamepads work too.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
   DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: '   (left/right to change)',
   MENU_TITLE: 'SHAPE UP', MENU_SUB: 'There cannot be two bests.', MENU_KEYS: 'Up/down choose, Enter starts',
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
@@ -37,7 +41,9 @@ const TEXT = {
   TAG_CPU: ' (CPU)', TAG_P1: ' (P1)', TAG_P2: ' (P2)', TAG_YOU: ' (you)', TAG_RIVAL: ' (rival)',
   NET_WAIT_PICK: 'Waiting for the other painter...', NET_LOST: 'Connection lost. Enter: menu', NET_PING: 'ping ', NET_MS: ' ms',
   NET_DESYNC: 'Out of sync: the match is stopped. Enter: menu',
-  L_HOST: 'Host a game', L_JOIN: 'Join a game', L_ROOM: 'Play inside claude.ai (room)', L_BACK: 'Back',
+  L_HOST: 'Host a game', L_JOIN: 'Join a game', L_CODE_IS: 'Your room code:', L_CODE_TELL: 'Tell it to your friend. The fight starts when they join.',
+  L_CODE_ASK: 'Room code from your friend:', L_JOIN_GO: 'Join', L_ADV: 'No code server? Use copy-paste codes', L_ADV_HOST: 'Make the first code', L_ADV_JOIN: 'I got a code from my friend', L_LOADING: 'Connecting to the code server...',
+  L_BAD_CODE: 'No game with that code. Check the letters with your friend.', L_NO_SERVER: 'The code server cannot be reached. Try the copy-paste codes.', L_ROOM: 'Play inside claude.ai (room)', L_BACK: 'Back',
   L_HOST_1: '1. Send this code to your friend:', L_HOST_2: '2. Paste the code your friend sends back:', L_CONNECT: 'Connect',
   L_JOIN_1: '1. Paste the code your friend sent:', L_JOIN_2: '2. Send this code back to your friend:', L_MAKE: 'Make my code',
   L_COPY: 'Copy', L_COPIED: 'Copied', L_WORKING: 'Making a code (a few seconds)...', L_WAITING: 'Waiting for the connection...',
@@ -147,10 +153,10 @@ function back() { A.p1Ready = false; A.p2Ready = false; scene = 'menu'; netClose
 function key(e) {
   const c = e.code;
   if (scene === 'menu') {
-    const n = AR_CONFIG.MODES.length;
+    const n = MENU.length;
     if (c === 'ArrowDown' || c === 'KeyS') A.menu = (A.menu + 1) % n;
     else if (c === 'ArrowUp' || c === 'KeyW') A.menu = (A.menu + n - 1) % n;
-    else if (c === 'Enter' || c === 'Space' || c === 'KeyJ') chooseMode(AR_CONFIG.MODES[A.menu]);
+    else if (c === 'Enter' || c === 'Space' || c === 'KeyJ') chooseMode(MENU[A.menu]);
     else if (c === 'ArrowLeft' || c === 'KeyA') setDiff(-1);
     else if (c === 'ArrowRight' || c === 'KeyD') setDiff(1);
     return true;
@@ -202,6 +208,8 @@ function keyup(e) {
 }
 // CPU difficulty (easy / normal / hard), changed with left/right on the menu and remembered on this device
 const DIFFS = ['easy', 'normal', 'hard'];
+// menu rows: MODES minus local 2P while it is switched off (built once)
+const MENU = AR_CONFIG.MODES.filter(m => m !== 'local' || AR_CONFIG.LOCAL_2P);
 function setDiff(d) {
   const i = Math.max(0, Math.min(DIFFS.length - 1, DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + d));
   MO.MODES_CONFIG.DIFFICULTY = DIFFS[i];
@@ -216,7 +224,7 @@ function chooseMode(md) {
 // taps (canvas coordinates 960 x 540); returns true when used
 function tap(x, y) {
   if (scene === 'menu') {
-    for (let i = 0; i < AR_CONFIG.MODES.length; i++) { const y0 = 196 + i * 62; if (x > 300 && x < 660 && y > y0 && y < y0 + 50) { if (A.menu === i) chooseMode(AR_CONFIG.MODES[i]); else A.menu = i; } }
+    for (let i = 0; i < MENU.length; i++) { const y0 = 196 + i * 62; if (x > 300 && x < 660 && y > y0 && y < y0 + 50) { if (A.menu === i) chooseMode(MENU[i]); else A.menu = i; } }
     return true;
   }
   if (scene === 'ladder') { ladderFight(); return true; }
@@ -239,13 +247,13 @@ function drawMenu() {
   cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
   cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 64px system-ui'; cx.fillText(TEXT.MENU_TITLE, 480, 120);
   cx.fillStyle = K.COL_DIM; cx.font = 'italic 20px system-ui'; cx.fillText(TEXT.MENU_SUB, 480, 160);
-  for (let i = 0; i < K.MODES.length; i++) {
+  for (let i = 0; i < MENU.length; i++) {
     const y0 = 196 + i * 62, on = i === A.menu;
     cx.fillStyle = on ? K.COL_HI : K.COL_PANEL; cx.fillRect(300, y0, 360, 50);
-    cx.fillStyle = on ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 22px system-ui'; cx.fillText(TEXT.MODES[K.MODES[i]], 480, y0 + 33);
+    cx.fillStyle = on ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 22px system-ui'; cx.fillText(TEXT.MODES[MENU[i]], 480, y0 + 33);
   }
   cx.fillStyle = K.COL_HI; cx.font = 'bold 17px system-ui'; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY] + TEXT.DIFF_KEYS, 480, 462);
-  cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.MODE_HINT[K.MODES[A.menu]], 480, 488);
+  cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.MODE_HINT[MENU[A.menu]], 480, 488);
   cx.fillText(TEXT.MENU_KEYS, 480, 515); cx.textAlign = 'left';
 }
 function portrait(i, x, y, w, h, dim) {
@@ -396,10 +404,33 @@ function lobbyShow(view) {
   box.appendChild(el('h2', TEXT.MODES.online));
   if (view === 'start') {
     box.appendChild(el('p', TEXT.MODE_HINT.online));
-    if (hasRtc) { btn(box, TEXT.L_HOST, () => lobbyShow('host')); btn(box, TEXT.L_JOIN, () => lobbyShow('join')); }
+    if (hasRtc) { btn(box, TEXT.L_HOST, () => lobbyShow('phost')); btn(box, TEXT.L_JOIN, () => lobbyShow('pjoin')); btn(box, TEXT.L_ADV, () => lobbyShow('adv')); }
     else box.appendChild(el('p', TEXT.L_NO_RTC));
     const rb = btn(box, TEXT.L_ROOM, () => lobbyShow('room')); rb.style.display = A.net.room ? '' : 'none';
     roomProbe(() => { rb.style.display = A.net.room ? '' : 'none'; });
+    btn(box, TEXT.L_BACK, back);
+  } else if (view === 'adv') {
+    btn(box, TEXT.L_ADV_HOST, () => lobbyShow('host')); btn(box, TEXT.L_ADV_JOIN, () => lobbyShow('join')); btn(box, TEXT.L_BACK, () => lobbyShow('start'));
+  } else if (view === 'phost') {
+    box.appendChild(el('p', TEXT.L_CODE_IS)); const big = el('div', TEXT.L_LOADING); big.id = 'roomcode'; big.style.cssText = 'font:bold 44px monospace;letter-spacing:8px;margin:8px 0'; box.appendChild(big);
+    box.appendChild(el('p', TEXT.L_CODE_TELL)); btn(box, TEXT.L_BACK, back);
+    peerLib().then(Peer => {
+      if (scene !== 'lobby') return;
+      const code = NET.newRoomCode(Math.random), h = NET.makePeerHost(Peer, code);
+      A.net.link = h.link; h.link.onopen = () => netStartLink(h.link, 0);
+      h.ready.then(c => { big.textContent = c; }, () => { msg.textContent = TEXT.L_NO_SERVER; });
+    }, () => { msg.textContent = TEXT.L_NO_SERVER; });
+  } else if (view === 'pjoin') {
+    box.appendChild(el('p', TEXT.L_CODE_ASK)); const inp2 = el('input'); inp2.id = 'joincode'; inp2.maxLength = 5; inp2.autocapitalize = 'characters'; inp2.style.cssText = 'font:bold 32px monospace;letter-spacing:6px;text-transform:uppercase'; box.appendChild(inp2);
+    btn(box, TEXT.L_JOIN_GO, () => {
+      msg.textContent = TEXT.L_LOADING;
+      peerLib().then(Peer => {
+        const j = NET.makePeerJoin(Peer, inp2.value);
+        A.net.link = j.link; j.link.onopen = () => netStartLink(j.link, 1);
+        j.link.onerror = e => { msg.textContent = e && e.type === 'peer-unavailable' ? TEXT.L_BAD_CODE : TEXT.L_NO_SERVER; };
+        msg.textContent = TEXT.L_WAITING;
+      }, () => { msg.textContent = TEXT.L_NO_SERVER; });
+    });
     btn(box, TEXT.L_BACK, back);
   } else if (view === 'host') {
     let h;
@@ -437,6 +468,13 @@ function lobbyShow(view) {
   }
   box.appendChild(msg);
 }
+// PeerJS library, loaded once on first use (no network until online play opens)
+let peerP = null;
+function peerLib() {
+  if (root.Peer) return Promise.resolve(root.Peer);
+  if (!peerP) peerP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = AR_CONFIG.PEER_LIB; sc.onload = () => root.Peer ? res(root.Peer) : rej(new Error('no Peer')); sc.onerror = () => { peerP = null; rej(new Error('peer lib')); }; document.head.appendChild(sc); });
+  return peerP;
+}
 // the claude.ai room channel exists only inside an artifact that declares it
 function roomProbe(done) {
   const n = A.net;
@@ -447,5 +485,8 @@ function roomProbe(done) {
   c.use('room').then(r => { n.room = r || null; done(); }, () => done());
 }
 
+// read-only test hooks: menu rows and the highlighted row's mode
+A.menuRows = () => MENU.slice();
+A.menuMode = () => MENU[A.menu];
 root.ShapeArcade = { AR_CONFIG, TEXT, A, startMatch, steps, key, keyup, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

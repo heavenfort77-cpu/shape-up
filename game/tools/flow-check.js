@@ -8,7 +8,9 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png' };
+// PEER_TEST=1: online through the PeerJS room-code broker (needs internet, run on CI); default: copy-paste codes, no server
+const PEER = !!process.env.PEER_TEST;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.txt': 'text/plain', '.webp': 'image/webp', '.png': 'image/png' };
 const lines = []; let fails = 0;
 const check = (ok, txt) => { if (!ok) fails++; lines.push(`${ok ? 'PASS' : 'FAIL'} ${txt}`); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -55,34 +57,40 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
     await a.keyboard.press('Enter');
     check(await a.evaluate(() => scene === 'menu'), 'champion Enter -> menu');
     // ---- 2 versus CPU and local 2P ----
-    await a.keyboard.press('ArrowDown'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
+    // rows come from the menu itself: walk to "Versus CPU" with keys
+    const row = async (p, mode) => { for (let i = 0; i < 8 && await p.evaluate(md => ShapeArcade.A.menuMode() !== md, mode); i++) await p.keyboard.press('ArrowDown'); };
+    await row(a, 'cpu'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
     check(await until(a, () => scene === 'fight' && ShapeArcade.A.mode === 'cpu'), 'versus CPU starts a fight');
     await a.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 0; });
     await until(a, () => scene === 'end'); await a.keyboard.press('Escape');
-    // the menu remembers its last row: walk to row 2 (local 2P) with keys
-    while (await a.evaluate(() => ShapeArcade.A.menu) !== 2) await a.keyboard.press('ArrowDown');
-    await a.keyboard.press('Enter');
-    await a.keyboard.press('Enter'); await a.keyboard.press('ArrowRight'); await a.keyboard.press('Enter');
-    check(await until(a, () => scene === 'fight' && ShapeArcade.A.mode === 'local' && cpu !== pick), 'local 2P: P1 and P2 pick, fight starts');
-    await until(a, () => ShapeArcade.A.m.banner === 0);
-    const x0 = await a.evaluate(() => [g.f[0].x, g.f[1].x]);
-    await a.keyboard.down('ArrowLeft'); await wait(500); await a.keyboard.up('ArrowLeft');
-    const x1 = await a.evaluate(() => [g.f[0].x, g.f[1].x]);
-    check(x1[1] < x0[1] - 20 && Math.abs(x1[0] - x0[0]) < 1, `local 2P: P2 arrow moves fighter 2 only (dx P1 ${(x1[0] - x0[0]).toFixed(0)}, P2 ${(x1[1] - x0[1]).toFixed(0)})`);
+    // leo 2026-12-21: 2P is online only; shared-keyboard 2P is switched off and not in the menu
+    check(await a.evaluate(() => !ShapeArcade.A.menuRows().includes('local') && ShapeArcade.AR_CONFIG.LOCAL_2P === false), 'menu: no shared-keyboard 2P (LOCAL_2P off)');
     await a.close();
     // ---- 3 online over WebRTC with the lobby ----
     const h = await page(), j = await page();
-    for (const p of [h, j]) { while (await p.evaluate(() => ShapeArcade.A.menu) !== 3) await p.keyboard.press('ArrowUp'); await p.keyboard.press('Enter'); }
+    for (const p of [h, j]) { for (let i = 0; i < 8 && await p.evaluate(() => ShapeArcade.A.menuMode() !== 'online'); i++) await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); }
     check(await h.evaluate(() => scene === 'lobby' && document.getElementById('lobby').style.display === 'flex'), 'online -> lobby panel');
-    await h.click('text=Host a game'); await j.click('text=Join a game');
+    if (PEER) {
+      // short room code through the PeerJS broker (needs internet: CI runners)
+      await h.click('text=Host a game');
+      const okc = await until(h, () => /^[A-Z2-9]{5}$/.test(document.getElementById('roomcode').textContent), null, 20000);
+      const code = await h.evaluate(() => document.getElementById('roomcode').textContent);
+      check(okc, `room code shown: ${code}`);
+      await j.click('text=Join a game'); await j.fill('#joincode', code.toLowerCase()); await j.click('text=Join');
+    } else {
+    // copy-paste codes (no server)
+    for (const p of [h, j]) await p.click('text=No code server? Use copy-paste codes');
+    await h.click('text=Make the first code'); await j.click('text=I got a code from my friend');
     await until(h, () => { const t = document.querySelector('#lobby textarea'); return t && t.value.length > 100 && t.value[0] === 'Z'; });
     const offer = await h.evaluate(() => document.querySelector('#lobby textarea').value);
     await j.fill('#lobby textarea >> nth=0', offer); await j.click('text=Make my code');
     await until(j, () => { const t = document.querySelectorAll('#lobby textarea')[1]; return t && t.value[0] === 'Z'; });
     const answer = await j.evaluate(() => document.querySelectorAll('#lobby textarea')[1].value);
     await h.fill('#lobby textarea >> nth=1', answer); await h.click('text=Connect');
-    const linked = await until(h, () => scene === 'select') && await until(j, () => scene === 'select');
-    check(linked, `online: codes (${offer.length}/${answer.length} chars) connect both pages to the select screen`);
+    lines.push(`INFO copy-paste codes ${offer.length}/${answer.length} chars`);
+    }
+    const linked = await until(h, () => scene === 'select', null, 20000) && await until(j, () => scene === 'select', null, 20000);
+    check(linked, `online (${PEER ? 'room code' : 'copy-paste codes'}): both pages linked to the select screen`);
     await h.keyboard.press('Enter'); await j.keyboard.press('ArrowRight'); await j.keyboard.press('ArrowRight'); await j.keyboard.press('Enter');
     const fighting = await until(h, () => scene === 'fight') && await until(j, () => scene === 'fight');
     const picks = await j.evaluate(() => [ShapeArcade.A.m.p0, ShapeArcade.A.m.p1]);

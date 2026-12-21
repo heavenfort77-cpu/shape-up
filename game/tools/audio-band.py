@@ -7,17 +7,19 @@ GAMEPLAY = ['lightHit', 'specialTell', 'specialHit', 'block', 'defence', 'superT
 def load(p):
     w = wave.open(p); n = w.getnframes(); c = w.getnchannels(); sr = w.getframerate()
     x = np.frombuffer(w.readframes(n), np.int16).astype(float).reshape(-1, c) / 32767; return x, sr
-for k in GAMEPLAY:
-    x, sr = load(f'{D}/nocturne_{k}.wav'); s = np.abs(np.fft.rfft(x[:, 0])) ** 2; f = np.fft.rfftfreq(len(x), 1 / sr)
+SETS = ['nocturne', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot']
+for k in [f'{p}_{g}' for p in SETS for g in GAMEPLAY]:
+    x, sr = load(f'{D}/{k}.wav'); s = np.abs(np.fft.rfft(x[:, 0])) ** 2; f = np.fft.rfftfreq(len(x), 1 / sr)
     db = 10 * np.log10(s[(f >= 1000) & (f <= 4000)].sum() / s.sum())
     ok = db >= -20; fails += not ok; print(('PASS' if ok else 'FAIL'), f'band {k}: 1-4 kHz {db:.1f} dB of total')
 # A2 (Gemini critic #1): hit vs block must differ by ear; block carries no sub (<200 Hz at or below -20 dB) and is darker than the light hit
 def spec(k):
-    x, sr = load(f'{D}/nocturne_{k}.wav'); s = np.abs(np.fft.rfft(x[:, 0])) ** 2; f = np.fft.rfftfreq(len(x), 1 / sr); return s, f
-s, f = spec('block'); low = 10 * np.log10(s[f < 200].sum() / s.sum()); cb = (s * f).sum() / s.sum()
-ok = low <= -20; fails += not ok; print(('PASS' if ok else 'FAIL'), f'block sub: <200 Hz {low:.1f} dB of total')
-s, f = spec('lightHit'); cl = (s * f).sum() / s.sum()
-ok = cl >= 1.3 * cb; fails += not ok; print(('PASS' if ok else 'FAIL'), f'hit vs block: centroid light {cl:.0f} Hz vs block {cb:.0f} Hz')
+    x, sr = load(f'{D}/{k}.wav'); s = np.abs(np.fft.rfft(x[:, 0])) ** 2; f = np.fft.rfftfreq(len(x), 1 / sr); return s, f
+for p in SETS:
+    s, f = spec(f'{p}_block'); low = 10 * np.log10(s[f < 200].sum() / s.sum()); cb = (s * f).sum() / s.sum()
+    ok = low <= -20; fails += not ok; print(('PASS' if ok else 'FAIL'), f'{p} block sub: <200 Hz {low:.1f} dB of total')
+    s, f = spec(f'{p}_lightHit'); cl = (s * f).sum() / s.sum()
+    ok = cl >= 1.3 * cb; fails += not ok; print(('PASS' if ok else 'FAIL'), f'{p} hit vs block: centroid light {cl:.0f} Hz vs block {cb:.0f} Hz')
 x, sr = load(f'{D}/menu_theme_loop.wav')
 for ch in range(2):
     step = np.abs(np.diff(x[:, ch])); seam = abs(x[0, ch] - x[-1, ch]); lim = np.percentile(step, 99.9)

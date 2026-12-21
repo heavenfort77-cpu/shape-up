@@ -25,6 +25,7 @@ jobs:
           - { name: mutation, cmd: "bash tools/mutation-test.sh", browser: false }
           - { name: flow, cmd: "node tools/flow-check.js", browser: true }
           - { name: net-rtc, cmd: "node tools/net-rtc-check.js", browser: true }
+          - { name: flow-roomcode, cmd: "PEER_TEST=1 node tools/flow-check.js", browser: true }
           - { name: blockout, cmd: "mkdir -p reports/b2 reports/m1 && node tools/blockout-check.js", browser: true }
           - { name: stage-perf-swgpu, cmd: "node tools/stage-perf.js", browser: true }
     steps:

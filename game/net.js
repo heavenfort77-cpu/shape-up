@@ -244,6 +244,42 @@ function makeRtcGuest(offer) {
   })();
   return { code, link, pc };
 }
+// short room codes through the free public PeerJS broker (0.peerjs.com) for the handshake only; play itself is direct WebRTC.
+// PeerJS (MIT) ships as lib/peerjs-1.5.4.min.js and is loaded only when online play opens.
+const PEER_PREFIX = 'shapeup-v' + NET_CONFIG.VERSION + '-';
+// 5 letters, no look-alikes (no I, O, 0, 1)
+function newRoomCode(rand) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 5; i++) c += A[Math.floor(rand() * A.length)]; return c; }
+function peerLink(peer) {
+  const link = {}; let opened = 0;
+  link.close = () => { try { peer.destroy(); } catch (e) { /* gone */ } };
+  link.sendCtl = o => { if (link._ctl && link._ctl.open) link._ctl.send(o); };
+  link.sendInput = u8 => { if (link._in && link._in.open) link._in.send(u8); };
+  link._take = (conn) => {
+    conn.on('open', () => { opened++; if (opened === 2 && link.onopen) link.onopen(); });
+    conn.on('close', () => { if (link.onclose) link.onclose(); });
+    if (conn.label === 'ctl') { link._ctl = conn; conn.on('data', d => { if (link.onctl && d && typeof d === 'object') link.onctl(d); }); }
+    else { link._in = conn; conn.on('data', d => { if (link.oninput) link.oninput(d instanceof ArrayBuffer ? new Uint8Array(d) : d instanceof Uint8Array ? d : new Uint8Array(0)); }); }
+  };
+  return link;
+}
+// host: makePeerHost(PeerCtor, code) -> { ready (promise of the code), link }
+function makePeerHost(PeerCtor, code) {
+  const peer = new PeerCtor(PEER_PREFIX + code), link = peerLink(peer);
+  peer.on('connection', conn => { if (conn.label === 'ctl' || conn.label === 'in') link._take(conn); });
+  peer.on('error', e => { if (link.onerror) link.onerror(e); });
+  const ready = new Promise((res, rej) => { peer.on('open', () => res(code)); peer.on('error', rej); });
+  return { ready, link, peer };
+}
+function makePeerJoin(PeerCtor, code) {
+  const peer = new PeerCtor(), link = peerLink(peer);
+  peer.on('error', e => { if (link.onerror) link.onerror(e); });
+  peer.on('open', () => {
+    const to = PEER_PREFIX + String(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    link._take(peer.connect(to, { label: 'ctl', reliable: true, serialization: 'json' }));
+    link._take(peer.connect(to, { label: 'in', reliable: false, serialization: 'raw' }));
+  });
+  return { link, peer };
+}
 // artifact room (claude.ai live channel): same link shape; messages may drop, which rollback already covers.
 // The room capability only sends JSON, so input packets travel as plain number arrays (an allocation per packet, room only).
 function makeRoomLink(room, roomName, myId) {
@@ -257,6 +293,6 @@ function makeRoomLink(room, roomName, myId) {
   return link;
 }
 
-const API = { NET_CONFIG, BIT, packInput, unpackInput, makeSnapLayout, makeSnap, saveSnap, loadSnap, checksum, makeSession, makeRtcHost, makeRtcGuest, makeRoomLink, packCode, unpackCode, HEAD };
+const API = { NET_CONFIG, BIT, packInput, unpackInput, makeSnapLayout, makeSnap, saveSnap, loadSnap, checksum, makeSession, makeRtcHost, makeRtcGuest, makeRoomLink, makePeerHost, makePeerJoin, newRoomCode, packCode, unpackCode, HEAD };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ShapeNet = API;
 })(typeof window !== 'undefined' ? window : globalThis);

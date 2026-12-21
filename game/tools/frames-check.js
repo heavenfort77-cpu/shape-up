@@ -13,7 +13,7 @@ const path = require('path');
     for (let p = 0; p < P.length; p++) {
       MFR[p].forEach((o, i) => { if (o.img) loaded++; else fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': frame not decoded'); });
       if (Math.abs(MFR[p][0].h * MFR[p][0].k - C.BODY_H) > 0.01) fails.push(P[p].id + ': stance not drawn BODY_H tall');
-      pick = p; cpu = (p + 1) % P.length; newRound(); scene = 'fight'; bannerT = 0;
+      pick = p; cpu = (p + 1) % P.length; S.resetRound(g, pick, cpu); newRound(); scene = 'fight'; bannerT = 0;
       const a = g.f[0], used = new Set();
       for (const mv of [MV.LIGHT, MV.SPECIAL, MV.DEFENCE, MV.SUPER]) {
         a.st = ST.MOVE; a.mv = mv; const md0 = S.moveData(a), md = [md0[0], md0[1], md0[2]], tot = md[0] + md[1] + md[2]; let firstHit = -1;

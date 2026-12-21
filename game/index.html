@@ -20,10 +20,16 @@
 </div>
 <script src="sim.js"></script>
 <script src="bot.js"></script>
+<script src="modes.js"></script>
+<script src="net.js"></script>
+<script src="cpu.js"></script>
+<script src="arcade.js"></script>
 <script src="cards.js"></script>
 <script src="sprites.js"></script>
 <script src="moves.js"></script>
 <script src="title.js"></script>
+<script src="controls.js"></script>
+<script src="audio.js"></script>
 <script>
 'use strict';
 // ===================== VIEW CONFIG =====================
@@ -86,17 +92,6 @@ const VIEW = {
   MOVE_FRAMES: true,
   // share of startup shown as stance before the wind-up frame, and share of recovery that still shows the strike frame
   FRAME_WIND_AT: 0.35, FRAME_HIT_HOLD: 0.5,
-  // batch I1 (leo 2026-12-21 "tune it like a rubber band"): the CPU's skill follows the fight. 0.5 = the 'average' profile;
-  // 0 = RUBBER_FLOOR, 0.5 = 'average', 1 = 'expert'. Skill = RUBBER_BASE + RUBBER_HP x (player hp - CPU hp) / HP + RUBBER_ROUND x (player rounds - CPU rounds). Off = fixed VIEW.BOT
-  RUBBER: true,
-  // skill shift per full health bar of lead, and per round of lead
-  RUBBER_HP: 1.5, RUBBER_ROUND: 0.35,
-  // skill when the fight is even (start of a match): below 0.5 so a new player meets a CPU a little under 'average'
-  RUBBER_BASE: 0.25,
-  // lowest and highest skill the rubber band may reach
-  RUBBER_MIN: 0, RUBBER_MAX: 1,
-  // the CPU at skill 0 (a player far behind): slower and more forgiving than 'newbie' (same fields as bot.js PROFILES); skill 0-0.5 blends this -> average
-  RUBBER_FLOOR: { react: 40, spread: 8, skip: 0.45, noise: 0.08, aggro: 0.07, punish: 0.05, read: 0.05, counter: 0.05, wary: 0.05 },
   // I1 (leo: "i dont see them defend or jump"): guard shape drawn in front of a blocking painted fighter (style colour), alpha
   GUARD_ALPHA: 0.55,
   // batch S3 (leo 2026-12-21 "go"): painted neutral arena per painter (off = the old flat floor strip); fight on the player's painter's stage
@@ -126,7 +121,7 @@ const VIEW = {
   WIN_SAT: { grid: 0.35 },
   // ramp order override per painter (Quadra: ink -> blue -> red -> yellow, so the big dark areas go muted blue, not red)
   WIN_ORDER_BY: { grid: [0, 3, 1, 2] },
-  // batch S5: colour field size as a share of the desktop layer (game/stages/<id>_lum.bin; hue only, light and shade stay full size)
+  // batch S5: colour field size as a share of the desktop layer (game/stages/<id>_lum.json, base64; hue only, light and shade stay full size)
   WIN_SCALE: 0.125,
 };
 // ---------- style movesets (batch M1; design: art-study/movesets/Style-Movesets.md) ----------
@@ -220,6 +215,10 @@ const EASE_ID = { smooth: 0, step: 1, sharp: 2, slow: 3, surge: 4, stipple: 5 };
 const S = ShapeSim, B = ShapeBot, C = S.CONFIG, P = S.PAINTERS;
 const cv = document.getElementById('c'), cx = cv.getContext('2d');
 const g = S.makeGame(), inp = [S.makeInput(), S.makeInput()];
+// A5 audio (audio thread owns audio.js): attach to the sim; SA.step runs after every logic step through the S.step wrapper below
+const SA = ShapeAudio; SA.attach(g, S, () => camX);
+const SIM_STEP = S.step;
+S.step = function (g0, i0, i1) { SIM_STEP(g0, i0, i1); SA.step(g0); };
 // painted fighters: both LOD sizes decoded once at load, plus a white silhouette per size for the hit flash
 const SPR = P.map(p => {
   const src = typeof SPRITE_SRC !== 'undefined' ? SPRITE_SRC[p.id] : null, o = { ax: src ? src.ax : 0.5, img: null, flash: null };
@@ -245,7 +244,9 @@ const MFR = P.map(p => MOVE_POSES.map(n => {
   im.onload = () => {
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const q = c.getContext('2d');
     q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height);
-    o.flash = c; o.img = im;
+    // I2 perf: the frame itself is also kept as a decoded canvas, so its first draw in a fight never decodes the WebP
+    const d = document.createElement('canvas'); d.width = im.width; d.height = im.height; d.getContext('2d').drawImage(im, 0, 0);
+    o.flash = c; o.img = d;
   };
   im.src = src.src;
   return o;
@@ -268,7 +269,7 @@ function loadStage(pid, p0, p1) {
     STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : 1;
     STG.far = stageImg(VIEW.STAGE_DIR + pid + '_far' + suf + '.webp'); STG.near = stageImg(VIEW.STAGE_DIR + pid + '_near' + suf + '.webp');
     // luminance map for the winner colour field (if it fails to load, the swap just stays off)
-    STG.lum = null; fetch(VIEW.STAGE_DIR + pid + '_lum.bin').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) STG.lum = new Uint8Array(b); }, () => {});
+    STG.lum = null; fetch(VIEW.STAGE_DIR + pid + '_lum.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; const t = atob(j.b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); STG.lum = u; }, () => {});
   }
   STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; WIN.step = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
   STG.tiles[0] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p0 + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p1 + '.webp');
@@ -311,7 +312,7 @@ function winLut(pid) {
     lut[v * 3] = grey + (R - grey) * sat; lut[v * 3 + 1] = grey + (G - grey) * sat; lut[v * 3 + 2] = grey + (B - grey) * sat;
   }
 }
-// one field: the stage's luminance map (stages/<id>_lum.bin, no pixel readback) through the LUT into the field canvas
+// one field: the stage's luminance map (stages/<id>_lum.json, no pixel readback) through the LUT into the field canvas
 function winField(k) {
   const L = k & 1, b = STG.lum, w0 = b[0] | (b[1] << 8), h0 = b[2] | (b[3] << 8), off = L ? 4 + w0 * h0 * 2 : 0;
   const w = b[off] | (b[off + 1] << 8), h = b[off + 2] | (b[off + 3] << 8), d = winImg(L, w, h), a = d.data, lut = WIN.lut;
@@ -374,9 +375,24 @@ let scene = 'opening', pick = 0, cpu = 1, wins = [0, 0], bot = null, banner = ''
 const keys = Object.create(null);
 // L1 opening (leo approved): studio ident, story, SHAPE UP title card; then the select screen
 const OPN = ShapeTitle.createOpening({ painters: P }); OPN.begin();
-// I1 rubber-band CPU: one profile object reused all match, its numbers rewritten each logic step by rubber() (no allocation)
-const RB = Object.assign({}, B.PROFILES.average), RB_KEYS = Object.keys(RB);
 const KEYMAP = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyJ: 'light', KeyK: 'special', KeyL: 'defence', KeyI: 'sup' };
+// C1 controls card + first-round key hints (controls thread owns controls.js). 2P is online only (leo 2026-12-21), so one card.
+// cardOpen: the card is up and nothing else steps; cardFromPause: closing returns to the paused fight
+let cardOpen = false, cardFromPause = false, lastScene = 'opening';
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const CTL = ShapeControls.createControls({ keymap: KEYMAP, touch: TOUCH, touchButtons: [...document.querySelectorAll('#touch button')].map(b => ({ k: b.dataset.k, label: b.textContent })),
+  onHelp: () => { if (scene === 'fight') paused = true; cardFromPause = scene === 'fight'; cardOpen = true; CTL.show(); } });
+// opening done: show the controls card once, then the mode menu
+function openingDone() { scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(); }
+function cardClose() { if (CTL.input() !== 'close') return; cardOpen = false; if (!cardFromPause) scene = 'menu'; }
+function audioUnlock() { const p = SA.unlock(); if (p && !audioUnlock.done) { audioUnlock.done = true; p.then(() => { if (scene !== 'fight') SA.startTheme(); }); } }
+// scene changes drive the music: theme on menus, off in fights
+function sceneAudio() {
+  if (scene === lastScene) return;
+  if (scene === 'fight') SA.stopTheme();
+  else if (lastScene === 'fight' || lastScene === 'end') { SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); }
+  lastScene = scene;
+}
 
 function resize() {
   const s = Math.min(innerWidth / 960, innerHeight / 540);
@@ -387,36 +403,47 @@ if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').st
 
 function releaseAll() { for (const k in keys) keys[k] = false; }
 addEventListener('blur', releaseAll);
-document.addEventListener('visibilitychange', () => { paused = document.hidden; releaseAll(); });
+document.addEventListener('visibilitychange', () => { paused = document.hidden; releaseAll(); SA.pause(document.hidden); });
 addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (scene === 'opening') { if (OPN.input() === 'start') scene = 'select'; return; }
+  audioUnlock();
+  if (e.code === 'KeyM') { SA.cycleMode(); return; }
+  if (cardOpen) { if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape' || e.code === 'KeyC') cardClose(); return; }
+  if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
+  if (paused && e.code === 'KeyC') { cardFromPause = true; cardOpen = true; CTL.show(); return; }
+  // V1: menu, ladder, local 2P, online and end screens are handled in arcade.js first
+  if (ShapeArcade.key(e)) return;
   if (scene === 'select') {
+    const was = pick;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') pick = (pick + 1) % P.length;
     else if (e.code === 'ArrowLeft' || e.code === 'KeyA') pick = (pick + P.length - 1) % P.length;
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') pick = pick + 4 < P.length ? pick + 4 : pick % 4;
     else if (e.code === 'ArrowUp' || e.code === 'KeyW') pick = pick >= 4 ? pick - 4 : Math.min(pick + 4, P.length - 1);
     else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyJ') startMatch();
+    if (pick !== was) SA.play(0, SA.EV.UI_MOVE, 0);
     return;
   }
   if (scene === 'end' && (e.code === 'Enter' || e.code === 'Space')) { scene = 'select'; return; }
-  if (e.code === 'Escape' || e.code === 'KeyP') paused = !paused;
+  if (e.code === 'Escape' || e.code === 'KeyP') { paused = !paused; SA.pause(paused); }
   if (e.code === 'KeyH') VIEW.HURTBOX = !VIEW.HURTBOX;
   // M1: B swaps painted fighters and the blockout puppet, to judge the style motion
   if (e.code === 'KeyB') VIEW.SPRITES = !VIEW.SPRITES;
   const k = KEYMAP[e.code]; if (k) keys[k] = true;
 });
-addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
+addEventListener('keyup', e => { ShapeArcade.keyup(e); const k = KEYMAP[e.code]; if (k) keys[k] = false; });
 for (const b of document.querySelectorAll('#touch button')) {
   const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); audioUnlock(); keys[k] = true; });
   b.addEventListener('pointerup', () => { keys[k] = false; });
   b.addEventListener('pointerleave', () => { keys[k] = false; });
 }
 cv.addEventListener('pointerdown', e => {
-  if (scene === 'opening') { if (OPN.input() === 'start') scene = 'select'; return; }
+  audioUnlock();
+  if (cardOpen) { cardClose(); return; }
+  if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 960, y = (e.clientY - r.top) / r.height * 540;
-  if (scene === 'select') { const i = cardAt(x, y); if (i >= 0) { if (i === pick) startMatch(); else pick = i; } }
+  if (ShapeArcade.tap(x, y)) return;
+  if (scene === 'select') { const i = cardAt(x, y); if (i >= 0) { if (i === pick) startMatch(); else { pick = i; SA.play(0, SA.EV.UI_MOVE, 0); } } }
   else if (scene === 'end') scene = 'select';
 });
 
@@ -425,29 +452,33 @@ function cardAt(x, y) {
   return -1;
 }
 
-function startMatch() {
-  cpu = (pick + 1 + Math.floor(Math.random() * (P.length - 1))) % P.length;
-  loadStage(P[pick].id, P[pick].id, P[cpu].id);
-  wins[0] = wins[1] = 0; newRound(); scene = 'fight';
-}
+// V1: match flow lives in modes.js / arcade.js (arcade ladder, versus CPU, local 2P, online)
+function startMatch() { SA.play(0, SA.EV.UI_OK, 0); ShapeArcade.startMatch(); }
+// view reset at the start of each round (arcade.js calls it when the match's round number changes)
 function newRound() {
-  S.resetRound(g, pick, cpu); stageResetTiles();
+  stageResetTiles();
   for (let i = 0; i < 2; i++) { VS[i].dist = 0; VS[i].lastX = g.f[i].x; }
   camUpdate(1);
-  if (VIEW.RUBBER) rubber();
-  bot = B.makeBot(VIEW.RUBBER ? RB : B.PROFILES[VIEW.BOT], B.rng((Math.random() * 1e9) | 0));
-  banner = 'Round ' + (wins[0] + wins[1] + 1); bannerT = 90;
+  banner = 'Round ' + ShapeArcade.match.round; bannerT = ShapeArcade.match.banner;
+  SA.play(0, SA.EV.ROUND, 0);
+  // I2 perf: every painted frame of both fighters is drawn once while the round banner is up, so none is first uploaded mid-fight
+  warmFrames = VIEW.MOVE_FRAMES ? 2 : 0;
+}
+let warmFrames = 0;
+// draws each move frame and flash of both fighters once, 2 px wide in the top-left corner, then covers it (under the banner)
+function warmDraw() {
+  const L0 = MFR[pick], L1 = MFR[cpu];
+  for (let i = 0; i < L0.length; i++) {
+    if (L0[i].img) { cx.drawImage(L0[i].img, 0, 0, 2, 2); cx.drawImage(L0[i].flash, 0, 0, 2, 2); }
+    if (L1[i].img) { cx.drawImage(L1[i].img, 0, 0, 2, 2); cx.drawImage(L1[i].flash, 0, 0, 2, 2); }
+  }
+  // the painted floor tiles of both painters, which are otherwise first drawn on the first hit
+  if (STG.tiles[0] && STG.tiles[0].complete) cx.drawImage(STG.tiles[0], 0, 0, 2, 2);
+  if (STG.tiles[1] && STG.tiles[1].complete) cx.drawImage(STG.tiles[1], 0, 0, 2, 2);
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, 2, 2);
+  warmFrames--;
 }
 
-// rubber band: CPU skill t from the fight state, then each profile number blended RUBBER_FLOOR (t 0) -> average (0.5) -> expert (1)
-function rubber() {
-  const PR = B.PROFILES;
-  let t = VIEW.RUBBER_BASE + VIEW.RUBBER_HP * (g.f[0].hp - g.f[1].hp) / C.HP + VIEW.RUBBER_ROUND * (wins[0] - wins[1]);
-  t = t < VIEW.RUBBER_MIN ? VIEW.RUBBER_MIN : t > VIEW.RUBBER_MAX ? VIEW.RUBBER_MAX : t;
-  const lo = t < 0.5 ? VIEW.RUBBER_FLOOR : PR.average, hi = t < 0.5 ? PR.average : PR.expert, u = t < 0.5 ? t * 2 : t * 2 - 1;
-  for (let i = 0; i < RB_KEYS.length; i++) { const k = RB_KEYS[i]; RB[k] = lo[k] + (hi[k] - lo[k]) * u; }
-  RB.t = t;
-}
 function readPlayer(i) {
   i.left = !!keys.left; i.right = !!keys.right; i.up = !!keys.up; i.light = !!keys.light;
   i.special = !!keys.special; i.defence = !!keys.defence; i.sup = !!keys.sup;
@@ -458,23 +489,12 @@ function frame(now) {
   requestAnimationFrame(frame);
   try {
     let dt = Math.min(VIEW.DT_MAX, (now - last) / 1000); last = now;
+    if (cardOpen) { CTL.step(dt); draw(); return; }
     if (paused) { draw(); return; }
+    sceneAudio();
     if (scene === 'opening') OPN.step(dt);
-    if (scene === 'fight') {
-      acc += dt;
-      while (acc >= S.DT) {
-        acc -= S.DT;
-        if (bannerT > 0) { bannerT--; continue; }
-        if (VIEW.RUBBER) rubber();
-        readPlayer(inp[0]); B.botInput(g, g.f[1], g.f[0], bot, inp[1]);
-        S.step(g, inp[0], inp[1]);
-        if (g.over) {
-          if (g.winner >= 0) { wins[g.winner]++; STG.win = g.winner; }
-          if (wins[0] >= VIEW.ROUNDS_TO_WIN || wins[1] >= VIEW.ROUNDS_TO_WIN) { scene = 'end'; break; }
-          newRound();
-        }
-      }
-    }
+    if (scene === 'fight') ShapeArcade.steps(dt);
+    CTL.hintStep(dt, scene === 'fight' && wins[0] + wins[1] === 0);
     if (scene === 'fight' || scene === 'end') { if (scene === 'fight') camUpdate(dt); if (VIEW.STAGE_ART && STG.cctx) stageTiles(dt); }
     draw();
   } catch (err) { scene = 'error'; banner = String(err && err.message || err); draw(); }
@@ -493,22 +513,20 @@ function sy(y) { return VIEW.GROUND_Y - y; }
 function draw() {
   cx.setTransform(1, 0, 0, 1, 0, 0);
   if (scene === 'opening') { OPN.draw(cx); return; }
+  if (cardOpen) { CTL.draw(cx); return; }
   cx.fillStyle = '#1b1d2e'; cx.fillRect(0, 0, 960, 540);
-  if (scene === 'select') return drawSelect();
+  if (ShapeArcade.draw()) return;
+  if (scene === 'select') { drawSelect(); ShapeArcade.selectOverlay(); return; }
   if (scene === 'error') { cx.fillStyle = '#f66'; cx.font = '20px system-ui'; cx.fillText('Error: ' + banner, 40, 80); return; }
   drawFight();
-  if (scene === 'end') {
-    cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.font = 'bold 40px system-ui'; cx.textAlign = 'center';
-    cx.fillText(wins[0] > wins[1] ? P[pick].name + ' shapes up!' : P[cpu].name + ' wins', 480, 250);
-    cx.font = '18px system-ui'; cx.fillText('Enter or tap: choose again', 480, 300); cx.textAlign = 'left';
-  }
-  if (paused) { cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.font = '28px system-ui'; cx.fillText('Paused (P)', 410, 270); }
+  if (warmFrames > 0) warmDraw();
+  CTL.hintDraw(cx);
+  if (scene === 'end') ShapeArcade.endText();
+  if (paused) { cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.font = '28px system-ui'; cx.fillText('Paused (P)   C: controls', 330, 270); }
 }
 
 function drawSelect() {
   cx.fillStyle = '#fff'; cx.font = 'bold 30px system-ui'; cx.fillText('SHAPE UP: choose your painter', 60, 70);
-  cx.font = '14px system-ui'; cx.fillStyle = '#aaa';
-  cx.fillText('Arrows/WASD pick, Enter starts. Fight: A/D move, W jump, hold back to block, J light, K special, L defence, I super, H hurtbox', 60, 98);
   for (let i = 0; i < P.length; i++) {
     const p = P[i], x = 60 + (i % 4) * 215, y = 120 + Math.floor(i / 4) * 190;
     cx.fillStyle = '#26283a'; cx.fillRect(x, y, 195, 170);
@@ -940,10 +958,11 @@ function drawHud() {
     cx.fillStyle = '#333'; cx.fillRect(x, 44, w, 8);
     cx.fillStyle = sh >= C.SUPER_SHARE ? '#fff' : a.p.accent; cx.fillRect(x, 44, w * Math.min(1, sh / C.SUPER_SHARE), 8);
     cx.fillStyle = '#ddd'; cx.font = '14px system-ui';
-    cx.fillText(a.p.name + (i ? ' (CPU)' : '') + '  ' + '●'.repeat(wins[i]) + (sh >= C.SUPER_SHARE ? '  SUPER ready (I)' : ''), x, 72);
+    cx.fillText(a.p.name + ShapeArcade.tag(i) + '  ' + '●'.repeat(wins[i]) + (sh >= C.SUPER_SHARE ? '  SUPER ready (I)' : ''), x, 72);
   }
   cx.fillStyle = '#fff'; cx.font = 'bold 22px system-ui'; cx.textAlign = 'center';
   cx.fillText(String(Math.ceil((C.ROUND_FRAMES - g.frame) / C.HZ)), 480, 36); cx.textAlign = 'left';
+  ShapeArcade.netHud();
 }
 </script>
 </body>

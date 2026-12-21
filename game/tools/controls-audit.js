@@ -13,11 +13,8 @@ const S = require(path.join(G, 'sim.js'));
 const { CONFIG: C, PAINTERS: P, ST, MV } = S;
 const html = fs.readFileSync(path.join(G, 'index.html'), 'utf8');
 const ctrlSrc = fs.readFileSync(path.join(G, 'controls.js'), 'utf8');
-const arcPath = path.join(G, 'arcade.js'), arcSrc = fs.existsSync(arcPath) ? fs.readFileSync(arcPath, 'utf8') : '';
-const arcCfg = arcSrc ? Function(arcSrc.match(/const AR_CONFIG = \{[\s\S]*?\n\};/)[0] + '; return AR_CONFIG;')() : null;
 const fails = []; let checks = 0;
 const chk = (ok, msg) => { checks++; if (!ok) fails.push(msg); };
-chk(!arcSrc || !!arcCfg, 'AR_CONFIG not readable in arcade.js');
 
 // real bindings from index.html
 const km = html.match(/const KEYMAP = (\{[^}]*\})/);
@@ -32,7 +29,7 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 960, height: 540 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.setContent(`<body style="margin:0"><canvas id=c width=960 height=540></canvas><script>${ctrlSrc}</script></body>`);
-  const res = await pg.evaluate(({ KEYMAP, TOUCH, ARC }) => {
+  const res = await pg.evaluate(({ KEYMAP, TOUCH }) => {
     const SC = ShapeControls, out = {};
     out.emptyText = Object.keys(SC.CTRL_TEXT).filter(k => !SC.CTRL_TEXT[k]);
     const kb = SC.createControls({ keymap: KEYMAP }), tc = SC.createControls({ touch: true, touchButtons: TOUCH, keymap: KEYMAP });
@@ -43,11 +40,6 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
     if (hb) hb.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     out.help = { has: !!hb, w: rr ? rr.width : 0, h: rr ? rr.height : 0, inView: rr ? rr.right <= innerWidth && rr.top >= 0 : false, helped, kbNone: kb.helpBtn === null };
     out.pretty = {}; for (const c in KEYMAP) out.pretty[c] = SC.keyName(c);
-    if (ARC) {
-      const two = SC.createControls({ keymap: ARC.P1_KEYS, keymap2: ARC.P2_KEYS, pad: ARC.PAD });
-      const pretty = {}; for (const c in ARC.P1_KEYS) pretty[c] = SC.keyName(c); for (const c in ARC.P2_KEYS) pretty[c] = SC.keyName(c);
-      out.two = { shown: two.shown, P1: ARC.P1_KEYS, P2: ARC.P2_KEYS, pretty };
-    }
     // per-frame allocation count
     let allocs = 0; const wrap = (o, k) => { const f = o[k]; o[k] = function () { allocs++; return f.apply(this, arguments); }; };
     wrap(document, 'createElement'); wrap(CanvasRenderingContext2D.prototype, 'createLinearGradient');
@@ -61,7 +53,7 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
     out.hintGone = kb.hintA === 0;
     out.allocs = allocs;
     return out;
-  }, { KEYMAP, TOUCH, ARC: arcCfg });
+  }, { KEYMAP, TOUCH });
   await b.close();
   chk(errs.length === 0, 'page errors ' + errs.join('|'));
   chk(res.emptyText.length === 0, 'empty text keys ' + res.emptyText);
@@ -92,23 +84,7 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
     chk(labels.length > 0, `touch row ${m[1]} has no button`);
     for (const l of labels) chk(TOUCH.some(t => t.label === l && ROWACT[m[1]].includes(t.k)), `touch row ${m[1]} shows ${l}, not a button for it`);
   }
-  // local 2P card (keys from arcade.js AR_CONFIG): each column's caps are real bindings of that player, every action shown
-  if (res.two) {
-    for (const [col, map] of [[0, res.two.P1], [1, res.two.P2]]) {
-      const n2c = {}; for (const c in map) (n2c[res.two.pretty[c]] = n2c[res.two.pretty[c]] || []).push(c);
-      const seen = new Set();
-      for (const line of res.two.shown) {
-        const m = line.match(new RegExp('^([A-Z]+)#' + col + ':(.*)$')); if (!m || !ROWACT[m[1]]) continue;
-        for (const n of m[2].split('|').filter(Boolean)) {
-          const cs = n2c[n] || [];
-          chk(cs.length && cs.every(c => ROWACT[m[1]].includes(map[c])), `2P card P${col + 1} row ${m[1]} shows ${n}, not bound to it`);
-          cs.forEach(c => seen.add(map[c]));
-        }
-      }
-      for (const act of new Set(Object.values(map))) chk(seen.has(act), `2P card P${col + 1} misses ${act}`);
-    }
-    chk(res.two.shown.some(l => /^Gamepads/.test(l) && !/\{/.test(l)), '2P card has no filled gamepad line');
-  }
+  // leo 2026-12-21: 2 players play online, each on their own device with the solo keys; no shared-keyboard card
   chk(res.kb.some(l => /AWAY/.test(l)), 'card does not say to hold AWAY to block');
   chk(res.kb.some(l => /white/.test(l)), 'card does not say when super works');
 
