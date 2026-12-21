@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => {
   for (const id of IDS) {
     const pg = await br.newPage({ viewport: { width: 960, height: 540 } });
     await pg.addInitScript(() => {
-      const P = window.__lf = { ev: [], seen: new WeakSet(), firsts: 0, on: false };
+      const P = window.__lf = { ev: [], seen: new WeakSet(), firsts: 0, on: true };
       const d = CanvasRenderingContext2D.prototype.drawImage;
       CanvasRenderingContext2D.prototype.drawImage = function (im) {
         if (P.on && !P.seen.has(im)) { P.seen.add(im); const t0 = performance.now(); const r = d.apply(this, arguments); P.ev.push([t0, 'first draw ' + (im.width + 'x' + im.height) + ' ' + (im.constructor.name) + ' ' + (performance.now() - t0).toFixed(1) + 'ms']); return r; }
@@ -27,7 +27,10 @@ const srv = http.createServer((q, r) => {
       };
     });
     await pg.goto('http://localhost:8766/index.html');
+    // real journey: the first key press lands on the opening (unlocks audio there), then the player reaches the fight
+    await pg.keyboard.press('Space'); await pg.waitForTimeout(+(process.env.OPENING_MS || 5000));
     await pg.evaluate(k => { if (window.ShapeArcade) { ShapeArcade.A.mode = 'cpu'; } scene = 'select'; pick = P.findIndex(p => p.id === k); }, id);
+    if (process.env.TRACE) await br.startTracing(pg, { path: '/tmp/claude-0/sm/trace_' + id + '.json', categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'v8', 'blink.user_timing'] });
     await pg.keyboard.press('Enter');
     const mash = setInterval(() => { const ks = ['KeyD', 'KeyA', 'KeyJ', 'KeyK', 'KeyL', 'KeyW', 'KeyI']; const k = ks[(Math.random() * ks.length) | 0]; pg.keyboard.down(k).then(() => setTimeout(() => pg.keyboard.up(k).catch(() => {}), 90)).catch(() => {}); }, 120);
     await pg.evaluate(() => { window.__lf.on = true; });
@@ -46,7 +49,8 @@ const srv = http.createServer((q, r) => {
     });
     await pg.waitForTimeout((SETTLE + TIMED) * 1000);
     clearInterval(mash);
-    const r = await pg.evaluate(() => ({ fr: window.__lf.fr.slice(1), ev: window.__lf.ev }));
+    const r = await pg.evaluate(() => ({ fr: window.__lf.fr.slice(1), ev: window.__lf.ev, origin: performance.timeOrigin }));
+    if (process.env.TRACE) { await br.stopTracing(); fs.writeFileSync('/tmp/claude-0/sm/long_' + id + '.json', JSON.stringify({ origin: r.origin, longs: r.fr.filter(x => x[1] > LONG) })); }
     const ints = r.fr.map(x => x[1]).sort((a, b) => a - b), q = p => ints[Math.floor(ints.length * p)];
     const longs = r.fr.filter(x => x[1] > LONG);
     console.log(`${id}: ${r.fr.length} frames, p50 ${q(.5).toFixed(1)} p95 ${q(.95).toFixed(1)} worst ${ints[ints.length - 1].toFixed(0)} ms, long ${longs.length}, max draw() JS ${Math.max(...r.fr.map(x => x[2])).toFixed(1)} ms`);

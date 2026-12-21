@@ -40,6 +40,8 @@ const AUD_CONFIG = {
   THEME_MIX: { box: 0.22, pad: 0.05, bass: 0.2, pluck: 0.06, star: 0.05, counter: 0.07, brush: 0.035, timp: 0.14 },
   // brushed percussion uses soft noise swishes (slow attack); off if phones report crackle
   THEME_BRUSH: true,
+  // A7 (index.html thread profile 2026-12-21: 36-43 ms main-thread blocks after the theme render): main-thread buffer work is done in slices of this many samples, yielding between slices
+  BAKE_SLICE: 65536,
   // reverb on the theme: decay seconds (RT60) and wet level
   THEME_RT60: 1.4, THEME_WET: 0.22,
   // music box humanising: velocity spread (share) and detune spread in cents, seeded so every load sounds the same
@@ -100,70 +102,69 @@ UI[EV.ROUND] = { peak: 0.55, sat: 1, v: [['sine', 400, 1600, 0.1, 0.2, 0, 0.015,
 function steps(fs, t0, each, wave, g, bright) { const o = []; for (let i = 0; i < fs.length; i++) { o.push([wave, fs[i], fs[i], each * 0.9, g, t0 + i * each, 0.002, 0, 0]); if (bright) o.push(['sine', fs[i] * 4, fs[i] * 4, each * 0.5, g * bright, t0 + i * each, 0.001, 0, 0]); } return o; }
 // Quadra (primary-colour grid): flat square blocks, exact steps in octaves and fifths, no vibrato, no blending
 const QUADRA = [];
-QUADRA[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), ['square', 1046, 1046, 0.04, 0.25, 0, 0.001, 0, 0], ['triangle', 262, 262, 0.05, 0.25, 0, 0.001, 0, 0, 1], ['sine', 2093, 2093, 0.05, 0.2, 0, 0.001, 0, 0]] };
+// A6: v2 of the 6 sets after Gemini pass 1 (shape-audio-a5\<id>\gemini-review.md). Each block gets its own material plus a dull 1.2-1.8 kHz knock so it survives phone speakers.
+function thud(t, f0, f1, d, g) { return ['triangle', f0, f1, d, g, t, 0.001, 0, 0, 1]; }
+QUADRA[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), ['square', 1046, 1046, 0.04, 0.22, 0, 0.001, 0, 0], thud(0, 262, 150, 0.04, 0.13), ['sine', 2093, 2093, 0.05, 0.2, 0, 0.001, 0, 0]] };
 QUADRA[EV.SPECIAL_TELL] = { peak: 0.38, v: steps([262, 392, 523, 784], 0, 0.1, 'square', 0.18, 0.5) };
-QUADRA[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['square', 196, 196, 0.12, 0.4, 0, 0.001, 0, 0, 1], ['triangle', 98, 98, 0.15, 0.3, 0, 0.001, 0, 0, 1], ['square', 1568, 1568, 0.08, 0.12, 0, 0.001, 0, 0], ['sine', 2093, 2093, 0.12, 0.15, 0.01, 0.001, 0, 0]] };
-QUADRA[EV.BLOCK] = { peak: 0.33, v: [['sine', 440, 440, 0.05, 0.5, 0, 0.001, 0, 0], ['sine', 1100, 1100, 0.03, 0.3, 0, 0.001, 0, 0], ['square', 880, 880, 0.02, 0.06, 0, 0.001, 0, 0]] };
-QUADRA[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), ['square', 262, 262, 0.3, 0.14, 0, 0.008, 0, 0], ['square', 392, 392, 0.3, 0.12, 0, 0.008, 0, 0], ['square', 523, 523, 0.3, 0.1, 0, 0.008, 0, 0], ['sine', 2093, 2093, 0.3, 0.08, 0, 0.008, 0, 0]] };
-QUADRA[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: steps([131, 196, 262, 392, 523, 784], 0, 0.095, 'square', 0.2, 0.9).concat([['triangle', 65, 131, 0.57, 0.2, 0, 0.5, 0, 0, 1], crack(0.54, 0.4)]) };
-QUADRA[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['square', 131, 131, 0.4, 0.5, 0, 0.001, 0, 0, 1], ['square', 262, 262, 0.3, 0.3, 0, 0.001, 0, 0, 1], ['sine', 1047, 1047, 0.6, 0.14, 0.02, 0.002, 0, 0], ['sine', 1568, 1568, 0.6, 0.12, 0.02, 0.002, 0, 0], ['sine', 2093, 2093, 0.6, 0.1, 0.02, 0.002, 0, 0]] };
-QUADRA[EV.KO] = { peak: 0.72, sat: 1, v: steps([1046, 784, 523, 392, 262], 0, 0.15, 'square', 0.16, 0.4).concat([['square', 65, 65, 0.9, 0.3, 0.6, 0.002, 0, 0, 1], ['sine', 1568, 1568, 0.5, 0.1, 0.6, 0.002, 0, 0]]) };
-// Vektor (geometric abstraction): triangle-wave shards, bright pinging intervals, orbiting wobble, volleys of three
+QUADRA[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['square', 196, 196, 0.12, 0.35, 0, 0.001, 0, 0, 1], thud(0, 120, 80, 0.15, 0.3), ['triangle', 1568, 1568, 0.1, 0.18, 0, 0.001, 0, 0], ['sine', 2349, 2349, 0.12, 0.18, 0.01, 0.001, 0, 0]] };
+QUADRA[EV.BLOCK] = { peak: 0.33, v: [['triangle', 420, 420, 0.04, 0.5, 0, 0.001, 0, 0], ['sine', 1500, 1500, 0.02, 0.14, 0, 0.001, 0, 0], ['sine', 840, 840, 0.03, 0.15, 0, 0.001, 0, 0]] };
+QUADRA[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.35), thud(0, 240, 170, 0.1, 0.3), ['triangle', 262, 262, 0.3, 0.16, 0.01, 0.008, 0, 0], ['triangle', 392, 392, 0.3, 0.14, 0.01, 0.008, 0, 0], ['triangle', 523, 523, 0.3, 0.12, 0.01, 0.008, 0, 0], ['sine', 1568, 1568, 0.3, 0.08, 0.01, 0.008, 0, 0]] };
+QUADRA[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: steps([131, 196, 262, 392, 523, 784], 0, 0.095, 'triangle', 0.2, 1.1).concat(steps([65, 98, 131, 196, 262, 392], 0, 0.095, 'square', 0.12, 0), [['triangle', 65, 131, 0.57, 0.2, 0, 0.5, 0, 0, 1], crack(0.54, 0.35)]) };
+QUADRA[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['square', 131, 131, 0.4, 0.5, 0, 0.001, 0, 0, 1], ['triangle', 262, 262, 0.3, 0.3, 0.02, 0.001, 0, 0, 1], ['sine', 1047, 1047, 0.6, 0.14, 0.03, 0.002, 0, 0], ['sine', 1568, 1568, 0.6, 0.11, 0.05, 0.002, 0, 0], ['sine', 2093, 2093, 0.6, 0.08, 0.07, 0.002, 0, 0]] };
+QUADRA[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.5), thud(0, 200, 70, 0.25, 0.5)].concat(steps([1046, 784, 523, 392, 262], 0.08, 0.15, 'triangle', 0.16, 0.4), [['square', 65, 65, 0.9, 0.25, 0.68, 0.002, 0, 0, 1], ['sine', 1568, 1568, 0.6, 0.14, 0.68, 0.002, 0, 0]]) };
 const VEKTOR = [];
-VEKTOR[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), ['triangle', 1760, 2637, 0.04, 0.4, 0, 0.001, 0, 0], ['triangle', 330, 200, 0.05, 0.25, 0, 0.001, 0, 0, 1], ['sine', 3136, 3136, 0.08, 0.12, 0.01, 0.002, 0, 0]] };
-VEKTOR[EV.SPECIAL_TELL] = { peak: 0.38, v: [['triangle', 440, 1320, 0.33, 0.25, 0, 0.02, 11, 0.03], ['sine', 1320, 2640, 0.33, 0.12, 0, 0.03, 11, 0.03], ['triangle', 880, 880, 0.05, 0.15, 0, 0.002, 0, 0]] };
-VEKTOR[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['triangle', 240, 80, 0.15, 0.5, 0, 0.002, 0, 0, 1], ['triangle', 2637, 1760, 0.06, 0.25, 0, 0.001, 0, 0], ['triangle', 3136, 2093, 0.06, 0.2, 0.05, 0.001, 0, 0], ['triangle', 3520, 2349, 0.06, 0.18, 0.1, 0.001, 0, 0]] };
-VEKTOR[EV.BLOCK] = { peak: 0.33, v: [['sine', 500, 490, 0.05, 0.5, 0, 0.001, 0, 0], ['sine', 1180, 1160, 0.03, 0.3, 0, 0.001, 0, 0], ['triangle', 1000, 980, 0.02, 0.1, 0, 0.001, 0, 0]] };
-VEKTOR[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), ['sine', 784, 784, 0.3, 0.2, 0, 0.01, 6, 0.08], ['sine', 1175, 1175, 0.3, 0.15, 0.03, 0.01, 6, 0.08], ['triangle', 220, 180, 0.12, 0.3, 0, 0.002, 0, 0]] };
-VEKTOR[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 110, 220, 0.5, 0.27, 0, 0.4, 5, 0.03, 1], ['triangle', 660, 1980, 0.5, 0.15, 0, 0.1, 9, 0.04], ['sine', 1320, 2640, 0.5, 0.08, 0, 0.1, 9, 0.04], crack(0.47, 0.4)].concat(steps([880, 1109, 1319, 1760], 0, 0.11, 'triangle', 0.12, 0)) };
-VEKTOR[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['triangle', 160, 50, 0.4, 0.6, 0, 0.002, 0, 0, 1], ['sine', 330, 220, 0.4, 0.2, 0.03, 0.03, 6, 0.05], ['triangle', 2637, 1760, 0.1, 0.2, 0.02, 0.001, 0, 0], ['triangle', 3136, 2093, 0.1, 0.18, 0.08, 0.001, 0, 0], ['triangle', 3520, 2349, 0.1, 0.16, 0.14, 0.001, 0, 0]].concat(bell(1319, 0.06, 0.14, 1.0)) };
-VEKTOR[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['triangle', 1760, 220, 0.9, 0.2, 0, 0.01, 6, 0.04], ['triangle', 110, 110, 1.2, 0.35, 0.05, 0.002, 0, 0, 1], ['sine', 1319, 1319, 0.6, 0.15, 0.05, 0.002, 0, 0]] };
-// Gilda (gold-leaf mosaic): rich metallic partials, tile clinks, a gong for the armour
+VEKTOR[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 260, 120, 0.04, 0.14), ['triangle', 1760, 2637, 0.04, 0.35, 0, 0.001, 0, 0], ['sine', 3136, 3136, 0.08, 0.12, 0.01, 0.002, 0, 0]] };
+VEKTOR[EV.SPECIAL_TELL] = { peak: 0.38, v: [thud(0, 220, 220, 0.33, 0.12)].concat(steps([1319, 1760, 2349], 0, 0.11, 'triangle', 0.22, 0)) };
+VEKTOR[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), thud(0, 240, 80, 0.15, 0.5), ['triangle', 2637, 1760, 0.06, 0.2, 0, 0.001, 0, 0], ['triangle', 3136, 2093, 0.06, 0.16, 0.05, 0.001, 0, 0], ['triangle', 2349, 1568, 0.09, 0.26, 0.11, 0.001, 0, 0]] };
+VEKTOR[EV.BLOCK] = { peak: 0.33, v: [['sine', 500, 490, 0.04, 0.5, 0, 0.001, 0, 0], ['triangle', 1600, 1580, 0.018, 0.12, 0, 0.001, 0, 0], ['sine', 1000, 990, 0.02, 0.12, 0, 0.001, 0, 0]] };
+VEKTOR[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 220, 180, 0.12, 0.3), ['sine', 784, 784, 0.32, 0.2, 0, 0.01, 6, 0.06], ['sine', 1175, 1175, 0.32, 0.16, 0.04, 0.01, 6, 0.06], ['triangle', 392, 392, 0.32, 0.1, 0.02, 0.01, 6, 0.06]] };
+VEKTOR[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 110, 110, 0.5, 0.16, 0, 0.4, 0, 0, 1], crack(0.47, 0.35)].concat(steps([440, 659, 880, 1319, 1760], 0, 0.095, 'triangle', 0.16, 0.25)) };
+VEKTOR[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.6), thud(0, 160, 50, 0.4, 0.6), ['sine', 330, 220, 0.4, 0.2, 0.03, 0.03, 6, 0.05], ['triangle', 2349, 1568, 0.08, 0.14, 0.005, 0.001, 0, 0], ['triangle', 2093, 1397, 0.08, 0.13, 0.04, 0.001, 0, 0], ['triangle', 1760, 1175, 0.08, 0.12, 0.075, 0.001, 0, 0]].concat(bell(1319, 0.1, 0.12, 1.0)) };
+VEKTOR[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), thud(0, 200, 70, 0.3, 0.4), ['triangle', 110, 110, 1.2, 0.3, 0.05, 0.002, 0, 0, 1], ['triangle', 2349, 2349, 0.12, 0.16, 0.05, 0.001, 0, 0], ['triangle', 1760, 1760, 0.14, 0.16, 0.2, 0.001, 0, 0], ['triangle', 1319, 1319, 0.2, 0.16, 0.4, 0.001, 0, 0], ['sine', 1319, 1319, 0.6, 0.1, 0.6, 0.002, 0, 0], ['sine', 659, 659, 0.8, 0.1, 0.6, 0.002, 0, 0]] };
 const GOLD = [1, 2.4, 3.9, 5.2];
 function gold(f, t, g, dur) { const o = []; for (let i = 0; i < 4; i++) o.push(['sine', f * GOLD[i], f * GOLD[i], dur / (1 + 0.6 * i), g / (1 + i), t, 0.001, 0, 0]); return o; }
-function clinks(t0, n, g) { const o = []; for (let i = 0; i < n; i++) o.push(['sine', 2200 + 370 * ((i * 7) % 5), 2200 + 370 * ((i * 7) % 5), 0.05, g, t0 + i * 0.03, 0.001, 0, 0]); return o; }
+function clinks(t0, n, g, gap) { const o = []; for (let i = 0; i < n; i++) o.push(['sine', 2200 + 370 * ((i * 7) % 5), 2200 + 370 * ((i * 7) % 5), 0.05, g, t0 + i * (gap || 0.03), 0.001, 0, 0]); return o; }
 const GILDA = [];
-GILDA[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), ['triangle', 280, 180, 0.05, 0.25, 0, 0.001, 0, 0, 1]].concat(gold(1175, 0, 0.3, 0.15)) };
-GILDA[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sine', 392, 784, 0.33, 0.2, 0, 0.05, 5, 0.01]].concat(clinks(0, 8, 0.1)) };
-GILDA[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['triangle', 200, 70, 0.2, 0.5, 0, 0.002, 0, 0, 1]].concat(gold(587, 0.01, 0.3, 0.7), clinks(0.02, 4, 0.08)) };
-GILDA[EV.BLOCK] = { peak: 0.33, v: [['sine', 460, 450, 0.05, 0.5, 0, 0.001, 0, 0], ['sine', 1120, 1100, 0.03, 0.3, 0, 0.001, 0, 0], ['triangle', 920, 900, 0.02, 0.1, 0, 0.001, 0, 0]] };
-GILDA[EV.DEFENCE] = { peak: 0.4, sat: 1, v: [crack(0, 0.3), ['sine', 196, 190, 0.5, 0.25, 0, 0.003, 0, 0, 1]].concat(gold(392, 0, 0.2, 0.5), clinks(0, 4, 0.12)) };
-GILDA[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 98, 196, 0.5, 0.25, 0, 0.4, 4, 0.02, 1], crack(0.47, 0.4)].concat(clinks(0, 14, 0.07), gold(1568, 0.47, 0.08, 0.2)) };
-GILDA[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['triangle', 130, 45, 0.45, 0.6, 0, 0.002, 0, 0, 1], ['sine', 330, 220, 0.45, 0.2, 0.03, 0.03, 5, 0.03]].concat(gold(392, 0.02, 0.3, 1.4), gold(587, 0.05, 0.2, 1.2), clinks(0.05, 6, 0.06)) };
-GILDA[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['sine', 98, 98, 1.8, 0.3, 0, 0.002, 0, 0, 1]].concat(gold(196, 0, 0.3, 1.6), gold(1175, 0, 0.12, 1.0)) };
-// Namiko (woodblock waves): koto plucks in a pentatonic scale, wave swells that rise and break, flat and dry
+GILDA[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 280, 120, 0.05, 0.3)].concat(gold(1175, 0.01, 0.25, 0.15)) };
+GILDA[EV.SPECIAL_TELL] = { peak: 0.38, sat: 1, v: [['triangle', 196, 392, 0.33, 0.2, 0, 0.1, 0, 0, 1], ['sine', 784, 1568, 0.33, 0.14, 0, 0.1, 0, 0]].concat(clinks(0.2, 3, 0.07)) };
+GILDA[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), thud(0, 200, 70, 0.2, 0.5)].concat(gold(587, 0.025, 0.28, 0.7), clinks(0.03, 3, 0.07)) };
+GILDA[EV.BLOCK] = { peak: 0.33, v: [['sine', 470, 450, 0.04, 0.5, 0, 0.002, 0, 0], ['sine', 1300, 1250, 0.02, 0.2, 0, 0.001, 0, 0], ['triangle', 760, 740, 0.025, 0.12, 0, 0.001, 0, 0]] };
+GILDA[EV.DEFENCE] = { peak: 0.4, sat: 1, v: [crack(0, 0.3), ['sine', 196, 190, 0.5, 0.2, 0.05, 0.01, 0, 0, 1], ['sine', 199, 193, 0.5, 0.15, 0.05, 0.01, 0, 0, 1]].concat(clinks(0, 3, 0.13, 0.015), gold(392, 0.05, 0.18, 0.5)) };
+GILDA[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 98, 196, 0.5, 0.17, 0, 0.4, 0, 0, 1], ['triangle', 196, 392, 0.5, 0.12, 0, 0.3, 0, 0], ['sine', 3136, 3136, 0.12, 0.12, 0.46, 0.002, 0, 0], crack(0.47, 0.35)].concat(clinks(0, 10, 0.06, 0.045)) };
+GILDA[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), thud(0, 130, 45, 0.45, 0.6), thud(0, 300, 110, 0.12, 0.3), ['sine', 330, 220, 0.45, 0.2, 0.03, 0.03, 5, 0.03]].concat(gold(392, 0.03, 0.24, 1.4), gold(587, 0.06, 0.15, 1.2), clinks(0.07, 4, 0.04)) };
+GILDA[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['sine', 98, 98, 1.8, 0.2, 0, 0.002, 0, 0, 1]].concat(gold(196, 0, 0.3, 1.6), [0.1, 0.22, 0.38, 0.58, 0.84].map((t, i) => ['sine', 2600 - 260 * i, 2600 - 260 * i, 0.08, 0.22, t, 0.001, 0, 0])) };
 function koto(f, t, g) { return [['triangle', f, f, 0.4, g, t, 0.001, 0, 0], ['sine', f * 2, f * 2, 0.25, g * 0.5, t, 0.001, 0, 0], ['sine', f * 3, f * 3, 0.12, g * 0.3, t, 0.001, 0, 0]]; }
 const NAMIKO = [];
-NAMIKO[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), ['triangle', 260, 170, 0.05, 0.25, 0, 0.001, 0, 0, 1], ['sine', 2349, 2100, 0.05, 0.3, 0, 0.001, 0, 0]].concat(koto(1175, 0.005, 0.12)) };
-NAMIKO[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sine', 220, 880, 0.4, 0.25, 0, 0.3, 3, 0.02], ['sine', 880, 2640, 0.4, 0.08, 0, 0.3, 3, 0.02]].concat(koto(587, 0, 0.12), koto(698, 0.1, 0.12), koto(880, 0.2, 0.12)) };
-NAMIKO[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['triangle', 240, 70, 0.25, 0.5, 0, 0.002, 0, 0, 1], ['sine', 1760, 440, 0.4, 0.15, 0.02, 0.01, 0, 0], ['sine', 3520, 880, 0.3, 0.06, 0.02, 0.01, 0, 0]].concat(koto(1175, 0.02, 0.12)) };
-NAMIKO[EV.BLOCK] = { peak: 0.33, v: [['sine', 470, 460, 0.05, 0.5, 0, 0.001, 0, 0], ['sine', 1140, 1120, 0.03, 0.3, 0, 0.001, 0, 0], ['triangle', 940, 920, 0.02, 0.1, 0, 0.001, 0, 0]] };
-NAMIKO[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), ['triangle', 230, 170, 0.15, 0.35, 0, 0.002, 0, 0], ['sine', 440, 1320, 0.35, 0.15, 0, 0.15, 0, 0], ['sine', 1320, 2640, 0.3, 0.06, 0, 0.15, 0, 0]] };
-NAMIKO[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 73, 147, 0.57, 0.35, 0, 0.5, 3, 0.02, 1], ['sine', 220, 1320, 0.57, 0.15, 0, 0.5, 3, 0.02], crack(0.54, 0.4)].concat(koto(587, 0, 0.1), koto(698, 0.12, 0.1), koto(880, 0.24, 0.1), koto(1047, 0.36, 0.1), koto(1175, 0.48, 0.12)) };
-NAMIKO[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['triangle', 140, 45, 0.5, 0.6, 0, 0.002, 0, 0, 1], ['sine', 2637, 330, 0.7, 0.14, 0.03, 0.01, 0, 0], ['sine', 1319, 220, 0.7, 0.14, 0.03, 0.01, 0, 0]].concat(koto(587, 0.05, 0.14), koto(880, 0.05, 0.12), koto(1175, 0.05, 0.1)) };
-NAMIKO[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['triangle', 110, 110, 1.4, 0.35, 0, 0.002, 0, 0, 1], ['sine', 1760, 220, 1.0, 0.15, 0.05, 0.02, 0, 0]].concat(koto(880, 0.05, 0.12), koto(698, 0.3, 0.12), koto(587, 0.55, 0.12), koto(440, 0.8, 0.14)) };
-// Wail (expressionist howl): long sliding cries, deep slow vibrato, tritones, waves of pitch like the bands
+NAMIKO[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 260, 110, 0.045, 0.32), ['sine', 2349, 2100, 0.05, 0.3, 0, 0.001, 0, 0]].concat(koto(1175, 0.005, 0.1)) };
+NAMIKO[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sine', 220, 660, 0.4, 0.15, 0, 0.3, 0, 0]].concat(koto(587, 0, 0.18), koto(698, 0.1, 0.18), koto(880, 0.2, 0.18), koto(1175, 0.3, 0.2)) };
+NAMIKO[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), thud(0, 240, 70, 0.25, 0.5), ['sine', 1760, 440, 0.4, 0.13, 0.03, 0.01, 0, 0]].concat(koto(1175, 0.0, 0.12)) };
+NAMIKO[EV.BLOCK] = { peak: 0.33, v: [['sine', 480, 460, 0.04, 0.5, 0, 0.002, 0, 0], ['triangle', 1200, 1150, 0.022, 0.18, 0, 0.001, 0, 0], ['sine', 800, 780, 0.025, 0.12, 0, 0.001, 0, 0]] };
+NAMIKO[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 260, 170, 0.12, 0.4), ['sine', 440, 880, 0.08, 0.15, 0, 0.02, 0, 0]].concat(koto(880, 0.06, 0.12), koto(587, 0.12, 0.14)) };
+NAMIKO[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 73, 147, 0.57, 0.2, 0, 0.5, 0, 0, 1], ['sine', 220, 880, 0.57, 0.12, 0, 0.5, 0, 0], crack(0.54, 0.4)].concat(koto(587, 0, 0.1), koto(698, 0.12, 0.1), koto(880, 0.24, 0.1), koto(1047, 0.36, 0.09), koto(1175, 0.48, 0.09)) };
+NAMIKO[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), thud(0, 140, 45, 0.5, 0.6), ['sine', 2093, 330, 0.7, 0.12, 0.03, 0.01, 0, 0], ['sine', 1319, 220, 0.7, 0.12, 0.03, 0.01, 0, 0]].concat(koto(587, 0, 0.14), koto(880, 0, 0.12), koto(1175, 0, 0.1)) };
+NAMIKO[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['triangle', 110, 110, 1.6, 0.22, 0, 0.002, 0, 0, 1]].concat(koto(880, 0.05, 0.2), koto(698, 0.33, 0.18), koto(587, 0.68, 0.16), koto(440, 1.1, 0.14)) };
 const WAIL = [];
-WAIL[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), ['triangle', 300, 180, 0.05, 0.25, 0, 0.001, 0, 0, 1], ['sawtooth', 1400, 1000, 0.05, 0.12, 0, 0.002, 18, 0.04], ['sine', 2600, 1900, 0.06, 0.25, 0, 0.001, 18, 0.04]] };
-WAIL[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sawtooth', 311, 622, 0.3, 0.12, 0, 0.05, 5, 0.06], ['sine', 440, 880, 0.3, 0.2, 0, 0.05, 5, 0.06], ['sine', 1245, 2489, 0.3, 0.1, 0, 0.05, 5, 0.06]] };
-WAIL[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['triangle', 220, 70, 0.2, 0.5, 0, 0.002, 0, 0, 1], ['sine', 1760, 880, 0.45, 0.2, 0.02, 0.01, 6, 0.05], ['sine', 1245, 622, 0.45, 0.14, 0.02, 0.01, 6, 0.05]] };
-WAIL[EV.BLOCK] = { peak: 0.33, v: [['sine', 450, 440, 0.05, 0.5, 0, 0.001, 0, 0], ['sine', 1090, 1070, 0.03, 0.3, 0, 0.001, 0, 0], ['triangle', 900, 880, 0.02, 0.1, 0, 0.001, 0, 0]] };
-WAIL[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), ['triangle', 230, 170, 0.15, 0.35, 0, 0.002, 0, 0], ['sine', 622, 622, 0.4, 0.18, 0, 0.02, 4, 0.05], ['sine', 880, 880, 0.4, 0.14, 0, 0.02, 4, 0.05], ['sine', 1760, 1760, 0.3, 0.06, 0, 0.02, 4, 0.05]] };
-WAIL[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 69, 139, 0.47, 0.27, 0, 0.4, 3, 0.04, 1], ['sawtooth', 311, 932, 0.47, 0.1, 0, 0.3, 5, 0.06], ['sine', 440, 1319, 0.47, 0.18, 0, 0.3, 5, 0.06], ['sine', 1245, 2489, 0.47, 0.07, 0, 0.3, 5, 0.06], crack(0.44, 0.4)] };
-WAIL[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['triangle', 140, 45, 0.45, 0.6, 0, 0.002, 0, 0, 1], ['sine', 1760, 440, 0.9, 0.2, 0.03, 0.01, 4, 0.06], ['sine', 1245, 311, 0.9, 0.16, 0.03, 0.01, 4, 0.06], ['sine', 2489, 622, 0.8, 0.07, 0.03, 0.01, 4, 0.06]] };
-WAIL[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['triangle', 104, 104, 1.4, 0.35, 0, 0.002, 0, 0, 1], ['sine', 1319, 330, 1.2, 0.2, 0.05, 0.02, 3, 0.05], ['sine', 932, 233, 1.2, 0.14, 0.05, 0.02, 3, 0.05], ['sine', 2637, 660, 1.0, 0.06, 0.05, 0.02, 3, 0.05]] };
-// Pointelle (pointillist dots): every sound is built from tiny separate pings that never blend; a seeded spray of dots
+WAIL[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 300, 150, 0.05, 0.25), ['sine', 2600, 1900, 0.04, 0.3, 0, 0.001, 0, 0], ['sine', 1480, 1047, 0.09, 0.16, 0.02, 0.005, 9, 0.03]] };
+WAIL[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sawtooth', 311, 622, 0.3, 0.1, 0, 0.05, 5, 0.06], ['sine', 440, 880, 0.3, 0.2, 0, 0.05, 5, 0.06], ['sine', 622, 1245, 0.3, 0.12, 0, 0.05, 5, 0.06], ['sine', 1245, 2489, 0.3, 0.08, 0, 0.05, 5, 0.06], ['sine', 880, 1760, 0.15, 0.1, 0.15, 0.05, 5, 0.06]] };
+WAIL[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['sine', 2200, 1600, 0.025, 0.3, 0, 0.001, 0, 0], thud(0, 220, 70, 0.2, 0.5), ['sine', 1760, 880, 0.45, 0.18, 0.02, 0.01, 6, 0.05], ['sine', 1245, 622, 0.45, 0.13, 0.02, 0.01, 6, 0.05]] };
+WAIL[EV.BLOCK] = { peak: 0.33, v: [['sine', 430, 430, 0.04, 0.5, 0, 0.001, 0, 0], ['sine', 1400, 1400, 0.022, 0.2, 0, 0.001, 0, 0], ['triangle', 860, 860, 0.025, 0.12, 0, 0.001, 0, 0]] };
+WAIL[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 230, 170, 0.15, 0.35), ['sine', 622, 622, 0.4, 0.18, 0, 0.02, 4, 0.05], ['sine', 880, 880, 0.4, 0.14, 0, 0.02, 4, 0.05], ['sine', 1760, 1760, 0.3, 0.06, 0, 0.02, 4, 0.05]] };
+WAIL[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['sine', 1800, 1200, 0.05, 0.2, 0, 0.003, 0, 0], ['triangle', 69, 139, 0.47, 0.2, 0, 0.4, 3, 0.04, 1], ['sawtooth', 311, 932, 0.47, 0.08, 0, 0.3, 5, 0.06], ['sine', 440, 1319, 0.47, 0.18, 0, 0.3, 5, 0.06], ['sine', 600, 1200, 0.47, 0.14, 0, 0.3, 5, 0.06], ['sine', 1245, 2489, 0.47, 0.04, 0, 0.3, 5, 0.06], crack(0.44, 0.35)] };
+WAIL[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['sine', 3000, 1500, 0.035, 0.4, 0, 0.001, 0, 0], thud(0, 140, 45, 0.45, 0.6), ['sine', 1760, 440, 0.9, 0.16, 0.07, 0.01, 4, 0.06], ['sine', 1245, 311, 0.9, 0.14, 0.09, 0.01, 3.4, 0.06], ['sine', 880, 220, 0.9, 0.14, 0.11, 0.01, 4.6, 0.06], ['sine', 2489, 622, 0.8, 0.05, 0.07, 0.01, 4, 0.06]] };
+WAIL[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['sine', 2000, 1500, 0.03, 0.3, 0, 0.001, 0, 0], ['triangle', 104, 104, 1.4, 0.35, 0, 0.002, 0, 0, 1], ['sine', 1319, 330, 1.2, 0.2, 0.05, 0.02, 3, 0.05], ['sine', 932, 233, 1.2, 0.14, 0.05, 0.02, 3, 0.05], ['sine', 1600, 1200, 1.2, 0.08, 0.05, 0.02, 3, 0.05]] };
 const DOTR = rng32(7);
 function dots(t0, n, span, lo, hi, g) { const o = []; for (let i = 0; i < n; i++) { const f = lo * Math.pow(hi / lo, DOTR()); o.push(['sine', f, f, 0.03 + 0.03 * DOTR(), g * (0.6 + 0.4 * DOTR()), t0 + span * DOTR(), 0.001, 0, 0]); } return o; }
+// evenly spaced dots with a gap that shrinks (accelerating) or grows (decelerating)
+function dotRun(t0, n, gap0, gap1, lo, hi, g) { const o = []; let t = t0; for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0, f = lo * Math.pow(hi / lo, u); o.push(['sine', f, f, 0.04, g, t, 0.001, 0, 0]); t += gap0 + (gap1 - gap0) * u; } return o; }
 const POINTELLE = [];
-POINTELLE[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), ['triangle', 280, 180, 0.05, 0.25, 0, 0.001, 0, 0, 1]].concat(dots(0, 6, 0.05, 1500, 3500, 0.2)) };
-POINTELLE[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sine', 330, 660, 0.4, 0.15, 0, 0.3, 0, 0]].concat(dots(0, 10, 0.12, 700, 1200, 0.15), dots(0.12, 12, 0.14, 1100, 2000, 0.15), dots(0.26, 14, 0.14, 1800, 3500, 0.15)) };
-POINTELLE[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['triangle', 220, 70, 0.2, 0.5, 0, 0.002, 0, 0, 1]].concat(dots(0, 22, 0.25, 900, 3800, 0.18)) };
-POINTELLE[EV.BLOCK] = { peak: 0.33, v: [['sine', 480, 470, 0.05, 0.5, 0, 0.001, 0, 0], ['sine', 1160, 1140, 0.03, 0.3, 0, 0.001, 0, 0], ['triangle', 960, 940, 0.02, 0.1, 0, 0.001, 0, 0]] };
-POINTELLE[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), ['triangle', 230, 170, 0.12, 0.35, 0, 0.002, 0, 0]].concat(dots(0, 24, 0.35, 1000, 2600, 0.14)) };
-POINTELLE[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 82, 165, 0.57, 0.35, 0, 0.5, 0, 0, 1], crack(0.54, 0.4)].concat(dots(0, 12, 0.2, 500, 1000, 0.12), dots(0.2, 16, 0.2, 900, 1900, 0.12), dots(0.4, 20, 0.15, 1700, 3800, 0.12)) };
-POINTELLE[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['triangle', 150, 45, 0.45, 0.6, 0, 0.002, 0, 0, 1], ['sine', 330, 220, 0.4, 0.2, 0.03, 0.03, 0, 0]].concat(dots(0.01, 40, 0.6, 700, 4000, 0.14)) };
-POINTELLE[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['triangle', 110, 110, 1.3, 0.35, 0, 0.002, 0, 0, 1]].concat(dots(0, 16, 0.3, 2000, 3800, 0.12), dots(0.3, 14, 0.4, 1000, 2000, 0.12), dots(0.7, 12, 0.5, 500, 1000, 0.12)) };
+POINTELLE[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 280, 110, 0.04, 0.3)].concat(dots(0, 6, 0.05, 1500, 3200, 0.2)) };
+POINTELLE[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sine', 330, 660, 0.4, 0.12, 0, 0.3, 0, 0]].concat(dotRun(0, 14, 0.045, 0.012, 800, 3000, 0.17)) };
+POINTELLE[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), thud(0, 240, 70, 0.2, 0.55)].concat(dots(0.005, 22, 0.25, 900, 3400, 0.17)) };
+POINTELLE[EV.BLOCK] = { peak: 0.33, v: [['sine', 460, 450, 0.04, 0.5, 0, 0.002, 0, 0], ['sine', 1700, 1700, 0.015, 0.2, 0, 0.001, 0, 0], ['sine', 720, 720, 0.02, 0.12, 0, 0.001, 0, 0]] };
+POINTELLE[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 230, 170, 0.12, 0.35)].concat(dots(0, 22, 0.3, 800, 2200, 0.14), [['triangle', 1100, 900, 0.03, 0.2, 0.32, 0.001, 0, 0]]) };
+POINTELLE[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 82, 165, 0.57, 0.2, 0, 0.5, 0, 0, 1], crack(0.54, 0.35)].concat(dots(0, 12, 0.2, 500, 1000, 0.12), dots(0.2, 14, 0.16, 900, 1900, 0.12), dotRun(0.38, 4, 0.05, 0.05, 2000, 3000, 0.15)) };
+POINTELLE[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), thud(0, 150, 45, 0.45, 0.6), ['sine', 330, 220, 0.4, 0.2, 0.03, 0.03, 0, 0]].concat(dots(0.01, 36, 0.6, 700, 3000, 0.12)) };
+POINTELLE[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.55), thud(0, 200, 60, 0.3, 0.5), ['triangle', 110, 110, 1.3, 0.3, 0, 0.002, 0, 0, 1]].concat(dots(0, 14, 0.3, 2000, 3600, 0.12), dots(0.3, 12, 0.4, 1000, 2000, 0.12), dotRun(0.75, 5, 0.1, 0.2, 1400, 700, 0.18)) };
 // painter id -> recipe set. Nocturne only until leo approves this set; the other 6 painters follow.
 // A5: the other 6 sets are drafts until Gemini approves each; SETS_LIVE (CONFIG.LIVE_SETS) decides which ones the game plays
 const SETS = { swirl: NOCTURNE, grid: QUADRA, constellation: VEKTOR, mosaic: GILDA, wave: NAMIKO, howl: WAIL, dot: POINTELLE };
@@ -199,6 +200,8 @@ function renderVoices(oc, dest, v, t0, satDest) {
     o.connect(g); g.connect(w[9] && satDest ? satDest : dest); o.start(st); o.stop(end + 0.01);
   }
 }
+// yields the main thread between slices of load-time work
+function yieldTask() { return new Promise(r => setTimeout(r, 0)); }
 function normalise(buf, peak) {
   let m = 0;
   for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > m) m = a; } }
@@ -265,9 +268,18 @@ async function renderTheme(sr) {
       s.start(t, R() * 0.05); s.stop(t + d + 0.01);
     }
   }
-  const full = await oc.startRendering(), out = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: sr });
-  for (let c = 0; c < 2; c++) { const s = full.getChannelData(c), d = out.getChannelData(c); for (let i = 0; i < n; i++) d[i] = s[i]; for (let i = n; i < s.length; i++) d[i - n] += s[i]; }
-  return normalise(out, C.THEME_PEAK);
+  const full = await oc.startRendering(), out = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: sr }), K = C.BAKE_SLICE;
+  // copy, fold the tail and normalise in slices so no single main-thread task blocks a frame
+  let m = 0;
+  for (let c = 0; c < 2; c++) {
+    const src = full.getChannelData(c), d = out.getChannelData(c);
+    for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) d[i] = src[i]; await yieldTask(); }
+    for (let i = n; i < src.length; i++) d[i - n] += src[i];
+    for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) { const a = Math.abs(d[i]); if (a > m) m = a; } await yieldTask(); }
+  }
+  const k = m > 0 ? C.THEME_PEAK / m : 1;
+  for (let c = 0; c < 2; c++) { const d = out.getChannelData(c); for (let i0 = 0; i0 < n; i0 += K) { const i1 = Math.min(n, i0 + K); for (let i = i0; i < i1; i++) d[i] *= k; await yieldTask(); } }
+  return out;
 }
 
 // ---------- live chain (built once at unlock) ----------

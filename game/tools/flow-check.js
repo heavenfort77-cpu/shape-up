@@ -110,7 +110,7 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
     await h.keyboard.press('Enter');
     check(await h.evaluate(() => scene === 'menu'), 'connection lost Enter -> menu');
     await h.close();
-  } catch (e) { check(false, 'exception: ' + e.message.split('\n')[0]); }
+  } catch (e) { check(false, 'exception: ' + e.message.split('\n').slice(0, 8).join(' | ')); }
   check(errs.length === 0, `page errors ${errs.length}${errs.length ? ': ' + errs[0] : ''}`);
   await browser.close(); srv.close();
   for (const l of lines) console.log(l);
