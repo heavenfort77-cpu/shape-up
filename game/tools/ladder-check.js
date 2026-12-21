@@ -6,8 +6,9 @@
 'use strict';
 const S = require('../sim.js'), B = require('../bot.js'), MO = require('../modes.js'), CPU = require('../cpu.js');
 const SEEDS = +process.argv[2] || 2;
-const HUMAN = { react: 15, spread: 6, skip: 0.25, noise: 0.08, aggro: 0.2, punish: 0.3, read: 0.2, counter: 0.25, wary: 0.3 };
-const FIRST = { react: 25, spread: 8, skip: 0.4, noise: 0.12, aggro: 0.15, punish: 0.1, read: 0.05, counter: 0.1, wary: 0.15 };
+// N1 2026-12-21: players use the new moves at human rates too (duck pokes, jump in, throw, dash, combos, air attacks)
+const HUMAN = { react: 15, spread: 6, skip: 0.25, noise: 0.08, aggro: 0.2, punish: 0.3, read: 0.2, counter: 0.25, wary: 0.3, duck: 0.3, jumpIn: 0.003, grab: 0.03, dash: 0.008, combo: 0.4, air: 1, duckPoke: 0 };
+const FIRST = { react: 25, spread: 8, skip: 0.4, noise: 0.12, aggro: 0.15, punish: 0.1, read: 0.05, counter: 0.1, wary: 0.15, duck: 0.1, jumpIn: 0.002, grab: 0.01, dash: 0.003, combo: 0.1, air: 1, duckPoke: 0 };
 const MAX_FRAMES = 60 * 60 * 6;
 let stuck = 0;
 // stats of the last batch of fights: close matches, CPU defences and jumps per minute

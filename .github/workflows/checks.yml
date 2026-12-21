@@ -23,6 +23,8 @@ jobs:
           - { name: botpanel, cmd: "node tools/botpanel.js 10", browser: false }
           - { name: spam, cmd: "node tools/spam-check.js", browser: false }
           - { name: mutation, cmd: "bash tools/mutation-test.sh", browser: false }
+          - { name: moves2, cmd: "node tools/moves2-check.js", browser: false }
+          - { name: fairness120, cmd: "node tools/botpanel.js 120", browser: false }
           - { name: flow, cmd: "node tools/flow-check.js", browser: true }
           - { name: net-rtc, cmd: "node tools/net-rtc-check.js", browser: true }
           - { name: flow-roomcode, cmd: "PEER_TEST=1 node tools/flow-check.js", browser: true }
