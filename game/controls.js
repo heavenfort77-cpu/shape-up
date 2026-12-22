@@ -85,7 +85,7 @@
     MOTION: 'Special: down, down-forward, forward + LP or HP (stronger than SP)',
     SUPMOTION: 'Super: the special motion twice + LP or HP',
     PROMPT_MORE_KEYS: 'Enter: more moves',
-    PROMPT_KEYS_PAGE: 'Enter: change keys    Esc: play',
+    PROMPT_KEYS_PAGE: 'Enter: play    R: change keys',
     // key page (keyboard only)
     TITLE3: 'CHANGE KEYS',
     KEY_HELP: 'Up / Down arrows: choose.  Enter: change.  Esc: done.',
@@ -441,9 +441,10 @@
       }
       if (st.t < CTRL.INPUT_GRACE) return '';
       if (code === 'Escape' || code === 'KeyC') { st.open = false; return 'close'; }
+      // the key page opens only on its own key, so a returning player mashing Enter goes straight to play (flow-check 12-22)
+      if (st.page === 1 && st.keysPage && code === 'KeyR') { st.page = 2; st.t = 0; st.sel = 0; st.wait = false; st.msg = ''; buildKeys(); return 'page'; }
       if (code !== 'Enter' && code !== 'Space') return '';
       if (st.page === 0) { st.page = 1; st.t = 0; return 'page'; }
-      if (st.page === 1 && st.keysPage) { st.page = 2; st.t = 0; st.sel = 0; st.wait = false; st.msg = ''; buildKeys(); return 'page'; }
       st.open = false; return 'close';
     };
     st.draw = function (cx) {
