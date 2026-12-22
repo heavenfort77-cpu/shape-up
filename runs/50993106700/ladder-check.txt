@@ -1,0 +1,25 @@
+INFO easy   close matches 55% (3 rounds or winner under 30% HP), CPU defence moves 1.0/min, blocks 3.9/min, jumps 18.1/min
+PASS easy   CPU reaction ramp 1.14x (frames 42 41 40 39 38 37, cap 1.4x)
+INFO easy   win% per fight  human 86 90 89 86 90 88  first-timer 73 74 67 70 70 57  | versus CPU match: human 88 first-timer 57
+INFO normal close matches 69% (3 rounds or winner under 30% HP), CPU defence moves 1.4/min, blocks 5.2/min, jumps 13.8/min
+PASS normal CPU reaction ramp 1.38x (frames 36 34 32 30 28 26, cap 1.4x)
+INFO normal win% per fight  human 94 89 87 77 75 70  first-timer 73 55 52 49 44 36  | versus CPU match: human 83 first-timer 51
+INFO hard   close matches 76% (3 rounds or winner under 30% HP), CPU defence moves 3.0/min, blocks 7.0/min, jumps 9.1/min
+PASS hard   CPU reaction ramp 1.39x (frames 25 24 22 21 19 18, cap 1.4x)
+INFO hard   win% per fight  human 75 67 51 55 50 40  first-timer 35 36 23 21 21 13  | versus CPU match: human 40 first-timer 13
+PASS normal: human fight 1 94% (>= 80), final 70% (40-85)
+PASS normal: first-timer final 36% (>= 35, below fight 1)
+PASS hard: human final 40% (<= 60, a real step up)
+PASS normal: first-timer fight 1 73% (>= 60)
+PASS easy: first-timer final 57% (>= 50)
+PASS hard: human final 40% (>= 20)
+PASS normal ladder runs, human-like: cleared 14/14, 8.2 fights per run (6 = no losses)
+PASS normal: CPU visibly defends (defence moves 1.4 + blocks 5.2 per min, moves >= 1, total >= 3) and jumps 13.8/min (>= 2)
+PASS every fight ended (stuck 0)
+LADDER CHECK: PASS (12 of 12)
+JOB SECONDS 11
+727645d961ab11281e2342beaa4c977c  index.html
+7a115eb2b03e672667690eee35619bd3  audio.js
+881210990135f4a2095137da3dade7cc  sim.js
+1a1fd06cb492fac17f88068d2c67214b  arcade.js
+d96ff4d873a48736b7dd92536702d019  build/shape-up.html
