@@ -1,0 +1,18 @@
+nocturne per position 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83 83
+grid per position 93 93 93 93 94 93 94 94 93 94 94 93 93 93 94 93 93
+constellation per position 93 93 93 93 93 92 92 93 92 93 93 92 92 92 92 93 93
+mosaic per position 94 94 94 94 94 94 94 94 94 94 94 94 94 94 94 94 94
+wave per position 94 94 94 93 94 94 94 94 94 94 94 94 94 94 94 94 94
+howl per position 96 95 96 95 95 95 96 95 96 96 95 96 96 95 95 95 96
+dot per position 92 92 91 91 91 91 92 91 91 92 92 92 91 92 91 91 92
+stage constellation: fighter-zone lum p5/p50/p95 0.11/0.16/0.20  chroma mean 37.4 p95 45.2
+fighter     worst  mean | flat neutral  flat night | gate
+Nocturne      83    83 |           75          82 | PASS
+Quadra        93    93 |           91          93 | PASS
+Vektor        92    93 |           77          91 | PASS
+Gilda         94    94 |           84          93 | PASS
+Namiko        93    94 |           82          93 | PASS
+Wail          95    95 |           81          95 | PASS
+Pointelle     91    91 |           29          90 | PASS
+GATE 7 of 7 PASS
+frames written

@@ -1,9 +1,15 @@
-# COLOR1 (2026-12-22, leo: "color is lacking"). SAMPLE, waiting on leo's yes. Not wired, not published.
-Base: branch claude/project-thread-feynpg bae95a9 (FEEL1 on). Originals untouched.
-- Cause (tools/measure.py, 7 matchups x 6 frames): 6.5% of the screen has Lab chroma > 25; the arena fills about 88%.
-- stages/swirl_c_*: Nocturne arena, same composition, full-colour palette (tools/stage_color.py). gate.txt: stage_check 7 of 7 PASS.
-- moves7_color.js: Nocturne and Quadra frames regraded (tools/sprite_color.py); the other 5 painters byte-identical. Replaces moves7.js.
-- tools/wire_color.py <index.html>: 13 edits, VIEW.COLOR switch (stage files, attack palettes, tell opacity, health bars, name plate). The switch does not cover moves7_color.js (file swap).
-- Rule change: the old "fighter zone chroma < 8" goes to about 25-28; the luminance rule (median 0.17) and the edge gate stay.
-- Attack palettes per painter: COLOR_FX in tools/wire_color.py [ink, 1, 2, 3].
-- Not run: allchecks round, stage-perf, real-GPU timing (after approval, in the shared round).
+# COLOR1 (leo 2026-12-22 "color is lacking"; card 04:31 UTC "Yes, do them all"). Ready to wire, not published.
+Base: branch claude/project-thread-feynpg bae95a9 (FEEL1 on).
+Order for the integrator:
+1. python3 fixes/color/tools/wire_color.py game/index.html (after FEEL1; 14 edits, each must match once). VIEW.COLOR false = grey arenas and old effect colours.
+   The HUD thread (hud.js) takes over the drawHud edits: use its wiring for those lines.
+2. copy fixes/color/stages/* to game/stages/ (7 arenas x far/near x desktop/phone + _lum.json). The grey files stay as the fallback.
+3. moves7_color.js replaces game/moves7.js. If moves7.js gets new frames first (heavy, low), regrade it instead:
+   python3 -I fixes/color/tools/sprite_color.py game/moves7.js out.js swirl,grid,constellation,mosaic,wave,howl,dot
+   Always from ungraded frames; never grade twice. Wail: chroma and darks untouched, brighter outline only (leo).
+4. publish the 35 new stage files with index.html.
+Results: gates/*.txt stage_check 7 of 7 fighters PASS on 7 of 7 arenas; static-check PASS (111); frames-check PASS (161 frames).
+Jump peaks (tools/jump_check.py, not a gate): light-only edge read is lower against the bright skies (Pointelle 45-82, was 77-87);
+light+hue read 88-100 on every arena (was 84-99).
+Rule change: "fighter zone chroma < 8" dropped, luminance median 0.17 and the edge gate kept.
+Not run: allchecks round, stage-perf, laptop real-GPU timing.

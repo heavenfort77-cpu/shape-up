@@ -6,7 +6,9 @@ from scipy import ndimage
 from concurrent.futures import ProcessPoolExecutor
 # ===================== CONFIG =====================
 # per painter: chroma gain, black point in L (0-100) pulled to 0, chroma gain on skin hues
-GRADE = {'swirl': (1.75, 14, 1.15), 'grid': (1.3, 8, 1.1)}
+GRADE = {'swirl': (1.75, 14, 1.15), 'grid': (1.3, 8, 1.1), 'constellation': (1.35, 6, 1.1), 'mosaic': (1.3, 8, 1.1), 'wave': (1.4, 8, 1.1),
+         # Wail (leo): the body stays dark and unchanged, only the outline is brighter
+         'howl': (1, 0, 1), 'dot': (1.45, 8, 1.1)}
 # outline ring: width in px at 200 px height, target L, and share pulled toward it (pixels with L above 30 only)
 RING, RING_L, RING_K = 3, 88, .5
 # Lab hue range (degrees) and chroma range treated as skin or cream
