@@ -1,0 +1,48 @@
+name: audition
+on:
+  push:
+    branches: [claude/project-thread-ctynuj]
+    paths: ['voices/AUDITION']
+permissions:
+  contents: write
+env:
+  HF_HUB_DISABLE_XET: '1'
+  UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+  UV_INDEX_STRATEGY: unsafe-best-match
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { f: [wave, howl], b: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q uv
+          uv venv -q --python 3.11 q && uv pip install -q --python q/bin/python qwen-tts==0.1.1 soundfile torch==2.6.0+cpu torchaudio==2.6.0+cpu &
+          uv venv -q --python 3.11 c && uv pip install -q --python c/bin/python chatterbox-tts==0.1.7 soundfile 'setuptools<80' torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python faster-whisper librosa soundfile torch==2.6.0+cpu torchvision==0.21.0+cpu 'transformers<5'
+          wait
+      - run: |
+          q/bin/python voices/tools/audition.py qwen o ${{ matrix.f }} ${{ matrix.b }} 4 2>&1 | tail -1
+          k/bin/python voices/tools/audition.py pick o ${{ matrix.f }} ${{ matrix.b }} 2>&1 | grep "'f'"
+      - run: |
+          c/bin/python voices/tools/gen_cb.py o ${{ matrix.f }} 3 $(cat o/top) 'sp2;sup' 2>&1 | grep done
+          k/bin/python voices/tools/judge.py o 2>&1 | tail -4
+          D=s/${{ matrix.f }}/b${{ matrix.b }}; mkdir -p $D; mv o/* $D/
+      - uses: actions/upload-artifact@v4
+        with: { name: 'aud-${{ matrix.f }}-${{ matrix.b }}', path: s, retention-days: 7 }
+  collect:
+    needs: voice
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: ci-out, path: out }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'aud-*', path: s, merge-multiple: true }
+      - run: |
+          D=out/runs/voices-${{ github.run_id }}; mkdir -p $D
+          (cd s && zip -qr - .) > $D/takes.zip; ls -la $D
+          cd out; git config user.name heavenfort77-cpu; git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add runs/voices-${{ github.run_id }}; git commit -qm "voices run ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done

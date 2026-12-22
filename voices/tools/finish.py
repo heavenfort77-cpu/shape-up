@@ -44,8 +44,9 @@ def dot(x): # the end scatters into a few small dots
     for k in range(4):
         s = max(0, n - int((.16 - .02 * k) * SR)); p = n + int((.02 + .062 * k) * SR); y[p:p + g] += FX * (.34 * .7 ** k) * x[s:s + g] * w
     return y
-# pack 2: a bigger throat. 0.85 = the voice sounds 15 percent larger and lower at the same speed (Namiko and Wail read as children without it)
-SIZE = dict(grid=.86, wave=.84, howl=.78, dot=.97)
+# no pitch shift as a cure for a young voice (Gemini, pack 2a: Namiko at 0.84 and Wail at 0.78 were heard as "tape-slowed"). Only Quadra keeps the 0.86 that Gemini approved, so the redone clip matches the other three
+SIZE = dict(grid=.86)
+assert all(f == 'grid' or abs(k - 1) < .001 for f, k in SIZE.items()), 'pitch shift is not allowed'
 # Gilda warmer and drier (Gemini, pack 1): less 1.8 to 4.5 kHz lift, some 180 to 450 Hz body
 PRES_F = dict(mosaic=1.0); WARM = dict(mosaic=.35)
 STYLE = dict(swirl=swirl, grid=grid, constellation=constellation, mosaic=mosaic, wave=wave, howl=howl, dot=dot)
@@ -68,7 +69,7 @@ def tighten(w, sr, most=.11, keep=.08):
         i = j
     return np.concatenate(out + [w[last:]])
 def finish(w, sr, f, sl, big=None):
-    big = SIZE.get(f, 1) if big is None else big; w = trim2(w, sr); w = tighten(w, sr) if f in SIZE else w; x = librosa.resample(w.astype(np.float64), orig_sr=int(sr * big), target_sr=SR); k = max(len(x) / SR / MAX_S[sl], 1 / big)
+    big = SIZE.get(f, 1) if big is None else big; w = trim2(w, sr); w = tighten(w, sr) if f in NEW else w; x = librosa.resample(w.astype(np.float64), orig_sr=int(sr * big), target_sr=SR); k = max(len(x) / SR / MAX_S[sl], 1 / big)
     if k > 1.001: x = tempo(x, k)
     x = hp(x / np.abs(x).max(), 120)
     x = comp(x); x = x + (10 ** (PRES_F.get(f, PRES) / 20) - 1) * band(x, 1800, 4500, 1) + WARM.get(f, 0) * band(x, 180, 450, 1); x = STYLE[f](x); m = int(.03 * SR)

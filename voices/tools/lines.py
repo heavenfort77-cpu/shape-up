@@ -74,3 +74,23 @@ EXAG2 = dict(grid=[.9, .9, .9, 1.0], wave=[.9, .9, .9, 1.0], howl=[1.0, 1.0, 1.0
 GATE = dict(shout=8, adult=-11, gap=210)
 # a fighter's four clips together must shout as hard as the approved fighters (averages 14 to 16)
 GATE_MEAN = 12
+
+# ---- audition (Gemini, pack 2a: the adult sound must be in the source voice, no pitch shift). Worded like the briefs of the approved fighters: age, register and weight, no "scream", because screaming pushed the pitch up and made the voices young
+VOICE3 = {
+  'wave': ['A woman in her forties, strong mezzo, weathered and fierce, a veteran sea captain. Every shout starts low in the chest, swells and crashes down hard on the last word.',
+           'A woman of fifty, dark husky alto, a martial arts grandmaster. Every shout is a deep kiai from the belly, rolling and heavy.',
+           'A woman in her late thirties, full rich mezzo with grit, a warrior leading a charge. Every shout surges forward and breaks like a wave.',
+           'A mature woman with a broad powerful chest voice, a dramatic stage actress playing a warrior queen of the sea. Rolling, weighty, fierce.',
+           'A woman in her forties, low smoky voice, hard and commanding, never bright. Every shout rises once and lands with full weight.',
+           'A tall strong woman of forty-five, resonant contralto, a taiko master shouting on the beat. Open vowels, deep breath, powerful.',
+           'A grown woman, seasoned soldier, rough warm alto. Every shout is forceful and wide, building to the last word.',
+           'A woman in her fifties, deep dramatic mezzo with an edge of gravel, stern and dangerous. Every shout crests and falls.'],
+  'howl': ['A woman in her fifties, hoarse smoky contralto, worn and haunted. Every shout is dragged out of a raw throat, low and ragged.',
+           'A woman of sixty, cracked gravelly voice, desperate and bitter. Every shout is rough, breathy and torn.',
+           'A gaunt man in his forties, ragged hoarse tenor, tormented. Every shout is strained and cracks with anguish.',
+           'A man in his fifties, broken raspy voice, haunted and desperate. Every shout tears at the throat, bending down in pain.',
+           'A mature woman, dark damaged alto with heavy vocal fry, grieving and furious. Every shout is a torn groan turned into a cry.',
+           'An androgynous adult of about forty-five, dry hoarse mid-low voice, on the edge of madness. Every shout wavers and breaks.',
+           'A tragic stage actress in her fifties, deep hoarse voice, harrowing and raw. Every shout is anguish pressed out of the chest.',
+           'A thin man in his late thirties, high strained raspy voice, terrified and raging. Every shout is raw and uncontrolled.'] }
+EXAG2.update({'wave': [.8, .85, .8, 1.0], 'howl': [.9, .9, .9, 1.1]})
