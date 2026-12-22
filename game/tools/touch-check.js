@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => {
 }).listen(PORT);
 const fails = []; let checks = 0;
 const chk = (c, m) => { checks++; if (!c) fails.push(m); };
-const KEYS = ['left', 'up', 'down', 'right', 'light', 'special', 'defence', 'sup', 'throw'];
+const KEYS = ['left', 'up', 'down', 'right', 'lp', 'hp', 'lk', 'hk', 'df', 'throw'];
 // phones: the FP1 Pixel 7 both ways, plus a small 360 x 740 phone both ways
 const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pixel 7 landscape']],
   ['Galaxy S8', devices['Galaxy S8']], ['Galaxy S8 landscape', devices['Galaxy S8 landscape']]];
@@ -35,7 +35,8 @@ const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pi
     });
     const ov = (a, c) => a[0] < c[0] + c[2] && c[0] < a[0] + a[2] && a[1] < c[1] + c[3] && c[1] < a[1] + a[3];
     const toPage = bx => [L.cv[0] + bx[0] / 960 * L.cv[2], L.cv[1] + bx[1] / 540 * L.cv[3], bx[2] / 960 * L.cv[2], bx[3] / 540 * L.cv[3]];
-    chk(L.bs.length === 9, dev + ': expected 9 touch buttons, found ' + L.bs.length);
+    chk(L.bs.length === 10, dev + ': expected 10 touch buttons (no SP: motions only), found ' + L.bs.length);
+    chk(await ev(() => document.querySelectorAll('#touch .tp-diag').length) === 4, dev + ': the D-pad does not show its 4 diagonal cells');
     for (const x of L.bs) {
       const [l, t, w, h] = x.r;
       chk(w > 0 && l >= 0 && t >= 0 && l + w <= L.vw + 0.5 && t + h <= L.vh + 0.5, dev + ': ' + x.k + ' off screen ' + x.r.map(Math.round));
@@ -62,33 +63,58 @@ const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pi
     const tup = id => { const t = pts[id]; delete pts[id]; return cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [t] }); };
     const xy = k => { const x = L.bs.find(q => q.k === k).r; return [x[0] + x[2] / 2, x[1] + x[3] / 2]; };
     const held = () => ev(K => K.filter(k => keys[k]).join('+') || '-', KEYS);
-    // ---- 3. thumb slide down -> right, straight line in 4 moves (as FP1), then K with a second finger (M6) ----
+    // ---- 3. thumb slide down -> right, straight line in 4 moves (as FP1), then LP with a second finger (M6; B1: a motion + punch is the special) ----
     await ev(() => { g.f[0].cd = 0; });
     const a = xy('down'), c = xy('right'), seq = [];
     await tdown('m', 1, a); await wait(60); seq.push(await held());
     for (let i = 1; i <= 4; i++) { await tmove('m', [a[0] + (c[0] - a[0]) * i / 4, a[1] + (c[1] - a[1]) * i / 4]); await wait(40); seq.push(await held()); }
     const face = await ev(() => g.f[0].face);
-    await tdown('k', 2, xy('special')); await wait(60); seq.push(await held()); await tup('k'); await wait(50); await tup('m');
+    await tdown('k', 2, xy('lp')); await wait(60); seq.push(await held()); await tup('k'); await wait(50); await tup('m');
     const iD = seq.indexOf('down'), iDR = seq.indexOf('down+right'), iR = seq.indexOf('right');
     chk(iD >= 0 && iDR > iD && iR > iDR, dev + ': slide gave ' + seq.join(' > ') + ' (want down > down+right > right)');
-    chk(seq[seq.length - 1] === 'right+special', dev + ': second finger K while sliding thumb holds right gave ' + seq[seq.length - 1]);
-    const mot = await pg.waitForFunction(() => g.f[0].motion === 1, null, { timeout: 1500 }).then(() => true, () => false);
-    chk(face !== 1 || mot, dev + ': slide + K did not make a motion special (face ' + face + ', mq ' + await ev(() => g.f[0].mq) + ')');
+    chk(seq[seq.length - 1] === 'right+lp', dev + ': second finger LP while sliding thumb holds right gave ' + seq[seq.length - 1]);
     chk(face === 1, dev + ': player not facing right at the start (slide test assumes it)');
+    // leo 12-22 (motions only): a thumb rolls 236, 623 and 214 on the D-pad, both facings, and a second finger ends it on the move's own
+    // button; the move must start, and the diagonal cell under the thumb must light. Path: through the cell centres, 4 moves per leg.
+    const P0 = await ev(() => { const r = document.querySelector('#touch .tp-pad').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, ShapeTouch.TOUCH_CFG.CELL]; });
+    const at = (dx, dy) => [P0[0] + dx * P0[2] * (dx && dy ? 0.85 : 1), P0[1] + dy * P0[2] * (dx && dy ? 0.85 : 1)];
+    const ROLL = { special: [[0, 1], [1, 1], [1, 0]], rise: [[1, 0], [0, 1], [1, 1]], back: [[0, 1], [-1, 1], [-1, 0]] };
+    const MVS = { special: 'SPECIAL', rise: 'RISE', back: 'BACK' };
+    for (const fc of [1, -1]) {
+      if (fc === -1) { await ev(() => { g.f[0].x = 640; g.f[1].x = 300; }); await pg.waitForFunction(() => g.f[0].face === -1, null, { timeout: 3000 }).catch(() => {}); }
+      for (const slot of ['special', 'rise', 'back']) {
+        await ev(() => { const a = g.f[0]; a.cd = 0; a.mq = 0; a.m6 = 0; a.m4 = 0; });
+        await pg.waitForFunction(() => g.f[0].st === S.ST.IDLE, null, { timeout: 3000 }).catch(() => {});
+        const way = ROLL[slot].map(([dx, dy]) => at(dx * fc, dy));
+        let litDiag = 0;
+        await tdown('m', 1, way[0]); await wait(30);
+        for (let w = 1; w < way.length; w++) for (let i = 1; i <= 4; i++) {
+          await tmove('m', [way[w - 1][0] + (way[w][0] - way[w - 1][0]) * i / 4, way[w - 1][1] + (way[w][1] - way[w - 1][1]) * i / 4]); await wait(16);
+          if (i === 4 && ROLL[slot][w][0] && ROLL[slot][w][1]) litDiag = await ev(() => document.querySelectorAll('#touch .tp-diag.tp-on').length);
+        }
+        const btn = await ev(sl => g.f[0].p[sl].btn === 'k' ? 'lk' : 'lp', slot);
+        await tdown('k', 2, xy(btn)); await wait(50); await tup('k'); await wait(30); await tup('m');
+        const ok = await pg.waitForFunction(m => g.f[0].mv === S.MV[m], MVS[slot], { timeout: 1500 }).then(() => true, () => false);
+        chk(ok, dev + ': thumb roll ' + slot + ' facing ' + fc + ' + ' + btn + ' did not start it (mv ' + await ev(() => g.f[0].mv) + ')');
+        chk(litDiag === 1, dev + ': ' + slot + ' facing ' + fc + ': diagonal cell under the thumb not lit (' + litDiag + ')');
+        await pg.waitForFunction(() => g.f[0].st === S.ST.IDLE, null, { timeout: 3000 }).catch(() => {});
+        await wait(200);
+      }
+    }
     await wait(400);
     chk(await held() === '-', dev + ': keys still held after both fingers lifted: ' + await held());
-    // ---- 4. hold down with one finger, tap J with another; lifting J keeps down ----
-    await tdown('d', 3, xy('down')); await wait(50); await tdown('j', 4, xy('light')); await wait(50);
+    // ---- 4. hold down with one finger, tap LP with another; lifting LP keeps down ----
+    await tdown('d', 3, xy('down')); await wait(50); await tdown('j', 4, xy('lp')); await wait(50);
     const two = await held(); await tup('j'); await wait(50); const one = await held(); await tup('d'); await wait(50);
-    chk(two === 'down+light' && one === 'down', dev + ': two fingers gave ' + two + ', then ' + one + ' (want down+light, then down)');
+    chk(two === 'down+lp' && one === 'down', dev + ': two fingers gave ' + two + ', then ' + one + ' (want down+lp, then down)');
     // ---- 5. blur with a finger still down (its lift is lost): a later tap must not bring the old key back ----
     await tdown('r', 5, xy('right')); await wait(50);
     await ev(() => dispatchEvent(new Event('blur'))); await wait(30);
     // the old finger keeps moving (onto down): it must press nothing and nothing may stay lit, until it is lifted
     await tmove('r', xy('down')); await wait(50); const moved = await held(); const lit = await ev(() => document.querySelectorAll('#touch .tp-on').length);
-    await tdown('j2', 6, xy('light')); await wait(50); const afterBlur = await held(); await tup('j2'); await tup('r'); await wait(30);
+    await tdown('j2', 6, xy('lp')); await wait(50); const afterBlur = await held(); await tup('j2'); await tup('r'); await wait(30);
     chk(moved === '-' && lit === 0, dev + ': after blur the old finger still steers: ' + moved + ', lit buttons ' + lit + ' (want -, 0)');
-    chk(afterBlur === 'light', dev + ': after blur a new tap gave ' + afterBlur + ' (want light only)');
+    chk(afterBlur === 'lp', dev + ': after blur a new tap gave ' + afterBlur + ' (want lp only)');
     chk(errs.length === 0, dev + ': page errors: ' + errs.slice(0, 2).join(' | '));
     await ctx.close();
   }

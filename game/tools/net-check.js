@@ -99,7 +99,7 @@ for (const link of LINKS) {
   const m = MO.makeMatch(S); MO.matchStart(m, 0, 1); m.banner = 0;
   const L = N.makeSnapLayout(m), sn = N.makeSnap(L), i0 = S.makeInput(), i1 = S.makeInput();
   const t0 = process.hrtime.bigint(); const reps = 2000;
-  for (let r = 0; r < reps; r++) { N.saveSnap(L, m, sn); for (let f = 0; f <= N.NET_CONFIG.MAX_ROLLBACK; f++) { i0.light = f & 1; MO.matchStep(m, i0, i1); } if (m.done) MO.matchStart(m, 0, 1); N.loadSnap(L, m, sn); }
+  for (let r = 0; r < reps; r++) { N.saveSnap(L, m, sn); for (let f = 0; f <= N.NET_CONFIG.MAX_ROLLBACK; f++) { i0.lp = f & 1; MO.matchStep(m, i0, i1); } if (m.done) MO.matchStart(m, 0, 1); N.loadSnap(L, m, sn); }
   const ms = Number(process.hrtime.bigint() - t0) / 1e6 / reps;
   const ok = ms < 2;
   if (!ok) fails++;

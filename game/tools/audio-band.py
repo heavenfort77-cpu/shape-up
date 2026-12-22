@@ -7,21 +7,23 @@ GAMEPLAY = ['lightHit', 'specialTell', 'specialHit', 'block', 'defence', 'superT
 def load(p):
     w = wave.open(p); n = w.getnframes(); c = w.getnchannels(); sr = w.getframerate()
     x = np.frombuffer(w.readframes(n), np.int16).astype(float).reshape(-1, c) / 32767; return x, sr
-SETS = ['nocturne', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot']
+SETS = ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot']
 for k in [f'{p}_{g}' for p in SETS for g in GAMEPLAY]:
     x, sr = load(f'{D}/{k}.wav'); s = np.abs(np.fft.rfft(x[:, 0])) ** 2; f = np.fft.rfftfreq(len(x), 1 / sr)
     db = 10 * np.log10(s[(f >= 1000) & (f <= 4000)].sum() / s.sum())
     ok = db >= -20; fails += not ok; print(('PASS' if ok else 'FAIL'), f'band {k}: 1-4 kHz {db:.1f} dB of total')
-# A2 (Gemini critic #1): hit vs block must differ by ear; block carries no sub (<200 Hz at or below -20 dB) and is darker than the light hit
+# A2 (Gemini critic #1): hit vs block must differ by ear. v1 (code-made) met it with a sub-free block darker than the hit; the F2 sampled
+# sets (Gemini-directed, 2026-12-22) make the block a dry brush/wood clack instead, so the test is the contrast itself: spectral centroids
+# of the light hit and the block at least 1.3x apart, in either direction (the v1 'no sub, darker' form no longer describes the design)
 def spec(k):
     x, sr = load(f'{D}/{k}.wav'); s = np.abs(np.fft.rfft(x[:, 0])) ** 2; f = np.fft.rfftfreq(len(x), 1 / sr); return s, f
 for p in SETS:
-    s, f = spec(f'{p}_block'); low = 10 * np.log10(s[f < 200].sum() / s.sum()); cb = (s * f).sum() / s.sum()
-    ok = low <= -20; fails += not ok; print(('PASS' if ok else 'FAIL'), f'{p} block sub: <200 Hz {low:.1f} dB of total')
+    s, f = spec(f'{p}_block'); cb = (s * f).sum() / s.sum()
     s, f = spec(f'{p}_lightHit'); cl = (s * f).sum() / s.sum()
-    ok = cl >= 1.3 * cb; fails += not ok; print(('PASS' if ok else 'FAIL'), f'{p} hit vs block: centroid light {cl:.0f} Hz vs block {cb:.0f} Hz')
-# A9: new-move sounds (all 7 painters): the same 1-4 kHz rule on every one, crouch included
-MOVES = ['dash', 'backDash', 'crouch', 'airStart', 'airHit', 'land', 'throwStart', 'grab', 'break', 'toss', 'getUp', 'combo', 'motion']
+    ok = max(cl, cb) >= 1.3 * min(cl, cb); fails += not ok; print(('PASS' if ok else 'FAIL'), f'{p} hit vs block: centroid light {cl:.0f} Hz vs block {cb:.0f} Hz ({max(cl, cb) / min(cl, cb):.2f}x)')
+# A9 + F2: move sounds (all 7 painters, the heavy, low and sweep moves too): the same 1-4 kHz rule on every one, crouch included
+MOVES = ['dash', 'backDash', 'crouch', 'airStart', 'airHit', 'land', 'throwStart', 'grab', 'break', 'toss', 'getUp', 'combo', 'motion',
+  'heavyStart', 'heavyHit', 'lowHit', 'sweepStart', 'sweepHit']
 for k in [f'{p}_{g}' for p in SETS for g in MOVES]:
     x, sr = load(f'{D}/{k}.wav'); s = np.abs(np.fft.rfft(x[:, 0])) ** 2; f = np.fft.rfftfreq(len(x), 1 / sr)
     db = 10 * np.log10(s[(f >= 1000) & (f <= 4000)].sum() / s.sum())

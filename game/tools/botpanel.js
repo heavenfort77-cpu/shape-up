@@ -15,7 +15,10 @@ function play(p0, p1, prof0, prof1, seed, stats) {
     if (!stats) return;
     const w = g.frame - start;
     if (!isProj && !(att.st === ST.MOVE)) stats.inv.push(`hit outside a move by ${att.p.id} f${g.frame}`);
-    if (!blocked && def.st === ST.BLOCKSTUN) stats.inv.push(`unblocked hit during blockstun by ${att.p.id} f${g.frame}`);
+    // B2: a guard-height mixup in blockstun is a real hit (a low special on a standing guard, an overhead on a crouching one); any other is a bug
+    const hl = (mv === MV.RISE || mv === MV.BACK) ? (S.specOf(att, mv).hl || 0) : mv === MV.LOW || mv === MV.SWEEP ? 1 : mv === MV.AIR ? 2 : 0;
+    const mix = (hl === 1 && !def.crouch) || (hl === 2 && def.crouch);
+    if (!blocked && def.st === ST.BLOCKSTUN && !mix) stats.inv.push(`unblocked hit during blockstun by ${att.p.id} f${g.frame}`);
     // N1: a held (grabbed) or knocked-down fighter can only take the throw's own toss
     if (mv !== MV.THROW && (def.st === ST.GRABBED || def.st === ST.DOWN)) stats.inv.push(`hit on a ${def.st === ST.DOWN ? 'downed' : 'held'} fighter by ${att.p.id} f${g.frame}`);
     if (blocked) { stats.blocked++; return; }

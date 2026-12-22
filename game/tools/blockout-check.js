@@ -90,35 +90,6 @@ const path = require('path');
     }
     return out;
   });
-  // 3) pose sheet at play size: Van Gogh (projectile, reflect), Mondrian (melee, wall), Klimt (armour)
-  await page.evaluate(() => {
-    VIEW.SPRITES = false;
-    const sheet = document.createElement('canvas'); sheet.width = 1500; sheet.height = P.length * 170 + 30; sheet.id = 'sheet';
-    const sc = sheet.getContext('2d'); sc.fillStyle = '#1b1d2e'; sc.fillRect(0, 0, sheet.width, sheet.height);
-    const ST = S.ST, MV = S.MV, rows = P.map((_, i) => i);
-    const cols = [['stance'], ['walk', 0.0], ['walk', 0.25], ['walk', 0.75], ['jump'], ['block'], ['light', 'w'], ['light', 'h'], ['special', 'w'], ['special', 'h'], ['defence', 'h'], ['super', 'w'], ['super', 'h'], ['hit']];
-    sc.font = '11px system-ui'; sc.fillStyle = '#ccc';
-    cols.forEach((c, i) => sc.fillText(c[0] + (c[1] === 'w' ? ' wind-up' : c[1] === 'h' ? ' strike' : ''), 8 + i * 100, 16));
-    rows.forEach((p, r) => {
-      pick = p; cpu = (p + 1) % P.length; S.resetRound(g, pick, cpu); newRound(); scene = 'fight'; bannerT = 0;
-      const a = g.f[0];
-      cols.forEach((c, i) => {
-        a.st = ST.IDLE; a.mv = MV.NONE; a.y = 0; a.vy = 0; a.vx = 0; a.blocking = false; a.x = 480; VS[0].lastX = 480; g.f[1].x = 2000;
-        if (c[0] === 'walk') { a.vx = 210; VS[0].dist = c[1] * VIEW.WALK_CYCLE; }
-        if (c[0] === 'jump') { a.y = 30; a.vy = 300; }
-        if (c[0] === 'block') a.blocking = true;
-        if (c[0] === 'hit') { a.st = ST.HITSTUN; a.stun = 10; }
-        const mvMap = { light: MV.LIGHT, special: MV.SPECIAL, defence: MV.DEFENCE, super: MV.SUPER };
-        if (mvMap[c[0]] !== undefined) { a.st = ST.MOVE; a.mv = mvMap[c[0]]; const md = S.moveData(a); a.mf = c[1] === 'w' ? md[0] : md[0] + Math.min(3, md[1]); }
-        draw();
-        camX = 480; camY = 0; const z = VIEW.ZOOM, sx0 = 480 - 50 * z, sy0 = VIEW.GROUND_SCREEN - 150 * z - (c[0] === 'jump' ? 30 * z : 0);
-        sc.drawImage(cv, sx0, sy0, 100 * z, 170 * z, i * 100, 24 + r * 170, 100, 170);
-      });
-      sc.fillStyle = '#fff'; sc.fillText(P[p].name, 1490 - 90, 40 + r * 170);
-    });
-    document.body.appendChild(sheet);
-  });
-  await page.locator('#sheet').screenshot({ path: path.join(__dirname, '..', 'reports', 'b2', '..', 'm1', 'style-moveset-sheet.png') });
   await browser.close();
   console.log('shape cover: ' + res.cover.join(', '));
   for (const f of res.fails) console.log('FAIL ' + f);
