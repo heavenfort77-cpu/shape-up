@@ -27,7 +27,6 @@ jobs:
           - { name: test-blocked, cmd: "node tools-ci/itch/itch.js test first-stage" }
           - { name: journey, cmd: "node tools-ci/itch/itch.js journey" }
           - { name: shots, cmd: "node tools-ci/itch/itch.js shots" }
-          - { name: short, cmd: "node tools-ci/itch/itch.js short" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

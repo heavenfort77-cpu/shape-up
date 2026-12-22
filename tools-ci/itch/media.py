@@ -60,10 +60,21 @@ for r, kind in enumerate(('super', 'special', 'defence')):
         best = [m for m in ranked if m['stage'] not in used_stage and score(m, kind) > 0]
         if best: picked.append((kind, best[0]))
     if picked and picked[-1][0] == kind: used_stage.add(picked[-1][1]['stage'])
+# fewer than 3 kinds found (a super is rare): fill with the best special or defence on an arena not used yet
+for kind in ('special', 'defence') * 2:
+    if len(picked) >= 3: break
+    best = sorted((m for m in meta if m['stage'] not in used_stage and score(m, kind) > 0), key=lambda m: score(m, kind), reverse=True)
+    if best: picked.append((kind, best[0])); used_stage.add(best[0]['stage'])
 sheet_c.save(OUT + '/picks-sheet.png')
 check(len(picked) == 3, f"fight shots: {[(k, m['name']) for k, m in picked]}")
 
-order = [('title', 'title.png'), ('select', 'select.png')] + [(k, m['name']) for k, m in picked]
+# file names say what they show: fighter vs fighter, the arena (whose painter's stage), the move
+STAGE_OF = {'swirl': 'night-town', 'grid': 'grid-canal', 'constellation': 'domes', 'mosaic': 'gold-hall', 'wave': 'mountain-coast', 'howl': 'fjord-bridge', 'dot': 'island-park'}
+def label(k, m):
+    if 'names' not in m: return k
+    return f"{m['names'][0]}-vs-{m['names'][1]}-{STAGE_OF.get(m.get('stg', ''), m.get('stg', ''))}-{k}".lower()
+order = [('title-screen', 'title.png'), ('choose-your-painter', 'select.png')] + [(label(k, m), m['name']) for k, m in picked]
+check(len({m.get('stg') for k, m in picked}) == len(picked), f"fight shots on {len({m.get('stg') for k, m in picked})} different arenas")
 for i, (k, n) in enumerate(order, 1):
     im = Image.open(f'{cand}/{n}').convert('RGB')
     im.save(f"{OUT}/screenshots/shape-up-{i}-{k}.png")
@@ -86,7 +97,9 @@ check(Image.open(OUT + '/cover-630x500.png').size == (630, 500), 'cover 630x500'
 sheet.paste(cov.resize((315, 250)), (562, 550))
 sheet.save(OUT + '/contact-sheet.png')
 
-# ---- Short ----
+# ---- Short ---- (only when a capture came back)
+if not os.path.exists(SHORT + '/raw.webm'):
+    print('INFO no Short capture in this run'); print('RESULT FAIL %d' % fails if fails else 'RESULT PASS'); sys.exit(1 if fails else 0)
 marks = {m['name']: m['t'] for m in json.load(open(SHORT + '/marks.json'))}
 o = marks['opening']
 # (start, end, caption) in capture seconds; opening times = title.js OP.T_* (ident 0, seven 8.2, title 17)

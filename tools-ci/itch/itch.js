@@ -35,8 +35,22 @@ const INIT = () => { window.__errs = []; addEventListener('error', e => window._
 // canvas not blank: luminance spread over a coarse grid
 const SPREAD = () => { const c = document.getElementById('c'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, s = 0, s2 = 0; for (let i = 0; i < x.length; i += 4 * 97) { const l = x[i] * .3 + x[i + 1] * .59 + x[i + 2] * .11; s += l; s2 += l * l; n++; } return Math.sqrt(s2 / n - (s / n) ** 2); };
 
-async function toMenu(fr, pg) {
-  for (let i = 0; i < 40 && await fr.evaluate(() => scene !== 'menu'); i++) { await pg.keyboard.press('Enter'); await wait(200); }
+// opening -> (new player) "choose your controls" page -> controls card -> menu. A new player's Enter alone must pick nothing
+// (EASY1); then Left = Easy, Enter. Sets CHOICE for the report.
+let CHOICE = '';
+async function toMenu(fr, pg, mode = 'easy') {
+  for (let i = 0; i < 60 && await fr.evaluate(() => scene !== 'menu'); i++) {
+    if (await fr.evaluate(() => cardOpen && CTL.page === 4 && !CTLMODE.known)) {
+      await wait(400); await pg.keyboard.press('Enter'); await wait(250);
+      const none = await fr.evaluate(() => cardOpen && CTL.page === 4 && !CTLMODE.known);
+      await pg.keyboard.press(mode === 'easy' ? 'ArrowLeft' : 'ArrowRight'); await wait(150); await pg.keyboard.press('Enter'); await wait(250);
+      const got = await fr.evaluate(() => CTLMODE.known ? (CTLMODE.easy ? 'easy' : 'classic') : 'none');
+      CHOICE = `controls choice: Enter alone picked nothing ${none}, then Left+Enter -> ${got}`;
+      if (!none || got !== mode) return false;
+      continue;
+    }
+    await pg.keyboard.press('Enter'); await wait(200);
+  }
   return fr.evaluate(() => scene === 'menu');
 }
 
@@ -57,7 +71,7 @@ async function test() {
   const fr = await (await pg.waitForSelector('#game_drop')).contentFrame();
   check(await until(fr, () => typeof ShapeArcade === 'object' && typeof scene === 'string', null, 20000), tag + 'game boots inside the cross-origin iframe');
   await pg.click('#game_drop', { position: { x: 480, y: 270 } });
-  check(await toMenu(fr, pg), tag + 'opening -> controls card -> menu with Enter');
+  check(await toMenu(fr, pg), tag + 'opening -> controls choice -> card -> menu (' + CHOICE + ')');
   await pg.keyboard.press('Enter');
   check(await until(fr, () => scene === 'select' && ShapeArcade.A.mode === 'arcade', null, 5000), tag + 'menu Enter -> arcade select');
   const pid = await fr.evaluate(() => P[pick].id);
@@ -113,15 +127,32 @@ async function journey() {
   const op = await fr.evaluate(() => ({ cue: !!ShapeAudio.opening.buf, voice: !!ShapeAudio.opening.voice }));
   const lvO2 = await loud(fr, 2000);
   check(op.cue && op.voice && Math.max(lvO, lvO2) > -45, `journey: opening cue ${op.cue}, narrator ${op.voice}, loudest ${Math.max(lvO, lvO2).toFixed(1)} dBFS`);
-  check(await toMenu(fr, pg), 'journey: menu');
-  await pg.keyboard.press('Enter'); await until(fr, () => scene === 'select', null, 5000);
+  check(await toMenu(fr, pg), 'journey: new player menu (' + CHOICE + ')');
+  // Training: the Easy lesson order, the first lesson (the one button alone, with down, with away) done with real keys
+  await pg.keyboard.press('ArrowDown'); await wait(150); await pg.keyboard.press('Enter');
+  await until(fr, () => scene === 'select', null, 5000); await pg.keyboard.press('Enter');
+  const tr = await until(fr, () => scene === 'fight' && ShapeArcade.A.mode === 'training', null, 30000);
+  await until(fr, () => bannerT <= 0, null, 10000); await wait(500);
+  const ids = await fr.evaluate(() => LES.ids.join(','));
+  for (const d of [null, 'KeyS', 'KeyA']) {
+    if (d) { await pg.keyboard.down(d); await wait(80); }
+    await pg.keyboard.press('KeyO'); await wait(80); if (d) await pg.keyboard.up(d);
+    await until(fr, () => g.f[0].cd === 0 && g.f[0].st === S.ST.IDLE, null, 8000); await wait(150);
+  }
+  const les = await until(fr, () => LES.i >= 1 || LES.tick > 0, null, 6000);
+  check(tr && ids.startsWith('easy,') && les, `journey: Training lessons (${ids}); first lesson done with O, S+O, A+O: ${les}`);
+  await fr.evaluate(() => ShapeArcade.toMenu()); await until(fr, () => scene === 'menu', null, 5000);
+  await pg.keyboard.press('ArrowUp'); await wait(150);
+  await pg.keyboard.press('Enter'); await until(fr, () => scene === 'select' && ShapeArcade.A.mode === 'arcade', null, 5000);
   await pg.keyboard.press('Enter'); await until(fr, () => scene === 'ladder', null, 5000);
   await pg.keyboard.press('Enter');
   check(await until(fr, () => scene === 'fight', null, 30000), 'journey: arcade fight 1 starts');
-  const ks = ['KeyD', 'KeyA', 'KeyJ', 'KeyK', 'KeyJ', 'KeyL', 'KeyW', 'KeyI', 'KeyS']; let i = 0; let lvF = -120;
+  await fr.evaluate(() => { window.__ez = 0; (function w() { if (g.f[0].ez) window.__ez++; requestAnimationFrame(w); })(); });
+  const ks = ['KeyD', 'KeyA', 'KeyJ', 'KeyO', 'KeyK', 'KeyU', 'KeyL', 'KeyW', 'KeyI', 'KeyO', 'KeyS']; let i = 0; let lvF = -120;
   const tEnd = Date.now() + 15000;
   while (Date.now() < tEnd) { const k = ks[(i++ * 7) % ks.length]; await pg.keyboard.down(k); await wait(90); await pg.keyboard.up(k); lvF = Math.max(lvF, await fr.evaluate(() => window.__rms())); }
-  const fa = await fr.evaluate(() => ({ on: ShapeAudio.fightOn, prep: ShapeAudio.prepared(), hp: [g.f[0].hp, g.f[1].hp] }));
+  const fa = await fr.evaluate(() => ({ ez: window.__ez, on: ShapeAudio.fightOn, prep: ShapeAudio.prepared(), hp: [g.f[0].hp, g.f[1].hp] }));
+  check(fa.ez > 0, `journey: Easy specials (O) used in the fight: ${fa.ez} frames`);
   check(fa.on && lvF > -45, `journey: fight music on ${fa.on}, painters prepared ${fa.prep.join(',')}, loudest ${lvF.toFixed(1)} dBFS, hp ${fa.hp}`);
   // ladder won the quick way (flow-check's route): each fight ends as a win after real frames
   let ok = true;
@@ -178,7 +209,7 @@ async function shots() {
     await startCpuFight(pg, a);
     const tEnd = Date.now() + 45000; let n = 0;
     while (Date.now() < tEnd && await pg.evaluate(() => scene === 'fight' || scene === 'end')) {
-      const s = await pg.evaluate(() => ({ scene, banner: bannerT > 0, wins: ShapeArcade.match.wins.slice(), f: g.f.map(x => ({ st: x.st, mv: x.mv, mf: x.mf, hp: x.hp, x: x.x })) }));
+      const s = await pg.evaluate(() => ({ scene, banner: bannerT > 0, wins: ShapeArcade.match.wins.slice(), stg: STG.id, names: g.f.map(x => x.p.name), f: g.f.map(x => ({ st: x.st, mv: x.mv, mf: x.mf, hp: x.hp, x: x.x })) }));
       const name = `${a}_${String(n++).padStart(3, '0')}.png`; await snap(OUT + '/shots/cand/' + name);
       meta.push({ name, stage: a, ...s }); await wait(200);
       if (s.scene === 'end') break;
