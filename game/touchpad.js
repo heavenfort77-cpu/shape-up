@@ -30,6 +30,8 @@ const TOUCH_CFG = {
   SMALL_FONT: 11,
   // button fill
   FILL: '#0008',
+  // edge of the Easy special button
+  EASY_EDGE: '#f3d98b',
   // button edge
   EDGE: '#888',
   // fill of a held button
@@ -47,23 +49,26 @@ const TOUCH_CFG = {
 };
 // key name -> bit (d-pad first, then actions)
 // B1 2026-12-22 (leo: four attack buttons): lp, hp, lk, hk, df = own defence, throw = LP+LK in one touch (no special button: motions only)
-const NAMES = ['left', 'up', 'down', 'right', 'lp', 'lk', 'hp', 'hk', 'df', 'throw'];
+const NAMES = ['left', 'up', 'down', 'right', 'lp', 'lk', 'hp', 'hk', 'df', 'throw', 'ez'];
 const BIT = Object.create(null); for (let i = 0; i < NAMES.length; i++) BIT[NAMES[i]] = 1 << i;
 // d-pad cell of each direction (col, row in a 3 x 3 cross)
 const PAD_CELL = { up: [1, 0], left: [0, 1], right: [2, 1], down: [1, 2] };
 // the four diagonal cells (drawn only: the 8-way read comes from the thumb's angle): cell, arrow, the two direction bits
 const DIAG_CELL = [[0, 0, '\u2196', 'up', 'left'], [2, 0, '\u2197', 'up', 'right'], [0, 2, '\u2199', 'down', 'left'], [2, 2, '\u2198', 'down', 'right']];
 // action grid like the keyboard's 2x2 block: punches over kicks, light left, heavy right; DEF and THROW on the right
-const ACT_AREA = { lp: 'lp', hp: 'hp', lk: 'lk', hk: 'hk', df: 'df', throw: 'throw' };
+const ACT_AREA = { lp: 'lp', hp: 'hp', lk: 'lk', hk: 'hk', df: 'df', throw: 'throw', ez: 'ez' };
 
 function css(C) {
   const pad = 3 * C.CELL, act = 3 * C.CELL + 2 * C.GAP;
   return '#touch.tp{left:0;right:0;bottom:' + C.BOTTOM + 'px;padding:0 ' + C.SIDE + 'px;justify-content:space-between;align-items:flex-end;pointer-events:none}' +
     '#touch.tp .tp-pad{position:relative;display:block;width:' + pad + 'px;height:' + pad + 'px;pointer-events:auto;touch-action:none}' +
     '#touch.tp .tp-act{display:grid;grid-template-columns:repeat(3,' + C.CELL + 'px);grid-auto-rows:' + C.CELL + 'px;gap:' + C.GAP + 'px;width:' + act + 'px;' +
+    // EASY1: the special button is a wide bar over the block, shown only with Easy controls
     'grid-template-areas:"lp hp df" "lk hk throw";pointer-events:auto;touch-action:none}' +
+    '#touch.tp.tp-easy .tp-act{grid-template-areas:"ez ez ez" "lp hp df" "lk hk throw"}' +
     '#touch.tp button{box-sizing:border-box;width:' + C.CELL + 'px;height:' + C.CELL + 'px;padding:0;margin:0;border-radius:12px;border:2px solid ' + C.EDGE +
     ';background:' + C.FILL + ';color:#fff;font:bold ' + C.FONT + 'px system-ui,sans-serif;overflow:hidden;white-space:nowrap;touch-action:none;pointer-events:none}' +
+    '#touch.tp .tp-act button[data-k=ez]{width:100%;display:none;border-color:' + C.EASY_EDGE + '}#touch.tp.tp-easy .tp-act button[data-k=ez]{display:block}' +
     '#touch.tp .tp-pad button{position:absolute}' +
     '#touch.tp .tp-base{position:absolute;left:0;top:0;width:' + pad + 'px;height:' + pad + 'px;border-radius:50%;background:' + C.PAD_BASE + ';border:2px solid ' + C.EDGE + ';box-sizing:border-box}' +
     '#touch.tp .tp-diag{position:absolute;box-sizing:border-box;width:' + Math.round(C.CELL * C.DIAG_SIZE) + 'px;height:' + Math.round(C.CELL * C.DIAG_SIZE) + 'px;border-radius:50%;border:2px solid ' + C.EDGE +
@@ -100,7 +105,7 @@ function attach(el, keys, onFirst, cfg) {
   // fixed state, no allocation per event
   const MAXP = C.MAX_POINTERS;
   const pid = new Float64Array(MAXP).fill(-1), pmask = new Uint16Array(MAXP);
-  const ACT_KEYS = ['lp', 'lk', 'hp', 'hk', 'df', 'throw'];
+  const ACT_KEYS = ['lp', 'lk', 'hp', 'hk', 'df', 'throw', 'ez'];
   const padR = new Float64Array(4), actR = new Float64Array(ACT_KEYS.length * 4);
   const btnList = NAMES.map(k => btn[k] || null);
   let applied = 0, dirty = true;
@@ -110,7 +115,9 @@ function attach(el, keys, onFirst, cfg) {
     padR[0] = r.left; padR[1] = r.top; padR[2] = r.width; padR[3] = r.height;
     for (let i = 0; i < ACT_KEYS.length; i++) {
       const b = btn[ACT_KEYS[i]]; const q = b ? b.getBoundingClientRect() : null;
-      actR[i * 4] = q ? q.left : -1e9; actR[i * 4 + 1] = q ? q.top : -1e9; actR[i * 4 + 2] = q ? q.width : 0; actR[i * 4 + 3] = q ? q.height : 0;
+      // a hidden button (Easy off) has no size and catches nothing
+      const shown = q && q.width > 0;
+      actR[i * 4] = shown ? q.left : -1e9; actR[i * 4 + 1] = shown ? q.top : -1e9; actR[i * 4 + 2] = shown ? q.width : 0; actR[i * 4 + 3] = shown ? q.height : 0;
     }
     dirty = false; return true;
   }
@@ -164,7 +171,8 @@ function attach(el, keys, onFirst, cfg) {
   el.addEventListener('pointerup', up);
   el.addEventListener('pointercancel', up);
   if (typeof addEventListener === 'function') { addEventListener('resize', () => { dirty = true; }); addEventListener('orientationchange', () => { dirty = true; }); }
-  return { release, held: () => applied, hit, CFG: C };
+  function setEasy(on) { el.classList.toggle('tp-easy', on); dirty = true; }
+  return { release, setEasy, held: () => applied, hit, CFG: C };
 }
 
 const api = { attach, TOUCH_CFG, NAMES };

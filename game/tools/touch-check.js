@@ -21,21 +21,25 @@ const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pi
 (async () => {
   const b = await chromium.launch();
   for (const [dev, opt] of DEVS) {
-    const portrait = opt.viewport.height > opt.viewport.width;
+    let ezR = null; const portrait = opt.viewport.height > opt.viewport.width;
     const ctx = await b.newContext({ ...opt }); const pg = await ctx.newPage();
     const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('http://localhost:' + PORT + '/'); await pg.waitForTimeout(1200);
     const ev = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms);
     // ---- 1. layout: every button on screen, >= 44 px, not overlapping, label not clipped (M2, m8) ----
-    const L = await ev(() => {
+    // EASY1 (leo 12-22 "player choose"): once with Classic (10 buttons, SP hidden) and once with Easy (11, SP over the block)
+    let L = null;
+    for (const easy of [true, false]) {
+    await ev(e => { CTLMODE.easy = e; keysChanged(); }, easy);
+    L = await ev(() => {
       const r = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; };
-      const bs = [...document.querySelectorAll('#touch button')].map(e => ({ k: e.dataset.k, r: r(e), clip: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1, vis: getComputedStyle(e).visibility !== 'hidden' }));
+      const bs = [...document.querySelectorAll('#touch button')].filter(e => e.offsetWidth > 0).map(e => ({ k: e.dataset.k, r: r(e), clip: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1, vis: getComputedStyle(e).visibility !== 'hidden' }));
       const help = CTL.helpBtn ? r(CTL.helpBtn) : null, cv = r(document.getElementById('c'));
       return { bs, help, cv, vw: innerWidth, vh: innerHeight, pr: VIEW.PAUSE_RESUME_BOX, pm: VIEW.PAUSE_MENU_BOX };
     });
     const ov = (a, c) => a[0] < c[0] + c[2] && c[0] < a[0] + a[2] && a[1] < c[1] + c[3] && c[1] < a[1] + a[3];
     const toPage = bx => [L.cv[0] + bx[0] / 960 * L.cv[2], L.cv[1] + bx[1] / 540 * L.cv[3], bx[2] / 960 * L.cv[2], bx[3] / 540 * L.cv[3]];
-    chk(L.bs.length === 10, dev + ': expected 10 touch buttons (no SP: motions only), found ' + L.bs.length);
+    chk(L.bs.length === (easy ? 11 : 10) && L.bs.some(x => x.k === 'ez') === easy, dev + (easy ? ' Easy' : ' Classic') + ': found ' + L.bs.length + ' touch buttons');
     chk(await ev(() => document.querySelectorAll('#touch .tp-diag').length) === 4, dev + ': the D-pad does not show its 4 diagonal cells');
     for (const x of L.bs) {
       const [l, t, w, h] = x.r;
@@ -47,6 +51,9 @@ const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pi
       if (portrait) chk(!ov(x.r, L.cv), dev + ': ' + x.k + ' covers the game in portrait');
     }
     for (let i = 0; i < L.bs.length; i++) for (let j = i + 1; j < L.bs.length; j++) chk(!ov(L.bs[i].r, L.bs[j].r), dev + ': ' + L.bs[i].k + ' overlaps ' + L.bs[j].k);
+    if (easy) L.ez = L.bs.find(x => x.k === 'ez').r;
+    if (easy) ezR = L.ez;
+    }
 
     // ---- 2. fight: Training by a state jump (this check is about touch input, not menus) ----
     await ev(() => { cardOpen = false; paused = false; ShapeArcade.A.mode = 'training'; scene = 'select'; pick = 0; startMatch(); });
@@ -103,6 +110,18 @@ const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pi
     }
     await wait(400);
     chk(await held() === '-', dev + ': keys still held after both fingers lifted: ' + await held());
+    // ---- 3b. EASY1: SP alone, with down, with away: the three specials, by touch ----
+    await ev(() => { CTLMODE.easy = true; keysChanged(); });
+    for (const [dir, mv] of [['', 'SPECIAL'], ['down', 'RISE'], ['left', 'BACK']]) {
+      await pg.waitForFunction(() => g.f[0].cd === 0 && g.f[0].st === S.ST.IDLE && g.f[1].st === S.ST.IDLE, null, { timeout: 8000 }).catch(() => {});
+      await ev(() => { g.f[0].x = 300; g.f[1].x = 560; g.f[0].face = 1; });
+      if (dir) { await tdown('m', 1, xy(dir)); await wait(60); }
+      await tdown('k', 2, [ezR[0] + ezR[2] / 2, ezR[1] + ezR[3] / 2]); await wait(60); await tup('k');
+      const ok = await pg.waitForFunction(m => g.f[0].mv === S.MV[m] && g.f[0].ez === 1, mv, { timeout: 2000 }).then(() => true, () => false);
+      if (dir) await tup('m');
+      chk(ok, dev + ': SP ' + (dir || 'alone') + ' did not start ' + mv);
+    }
+    await ev(() => { CTLMODE.easy = false; keysChanged(); }); await wait(400);
     // ---- 4. hold down with one finger, tap LP with another; lifting LP keeps down ----
     await tdown('d', 3, xy('down')); await wait(50); await tdown('j', 4, xy('lp')); await wait(50);
     const two = await held(); await tup('j'); await wait(50); const one = await held(); await tup('d'); await wait(50);

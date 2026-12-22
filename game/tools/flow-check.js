@@ -25,7 +25,7 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e))); await p.goto(url);
     await until(p, () => typeof ShapeArcade === 'object');
     // skip the opening with Enter, as a returning player would
-    for (let i = 0; i < 20 && await p.evaluate(() => scene !== 'menu'); i++) { await p.keyboard.press('Enter'); await wait(150); }
+    for (let i = 0; i < 20 && await p.evaluate(() => scene !== 'menu'); i++) { if (await p.evaluate(() => cardOpen && CTL.page === 4)) await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter'); await wait(150); }
     return p;
   };
   try {

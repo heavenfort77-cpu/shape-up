@@ -15,8 +15,11 @@ const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
   const tap = async (k, ms = 50) => { await K.down(k); await wait(ms); await K.up(k); };
   // opening -> controls card (2 pages) -> menu
   await tap('Space'); await pg.waitForFunction(() => scene !== 'opening', null, { timeout: 15000 }).catch(() => {});
-  // EASY1: the choice page comes first on a new visit; LESSON_MODE=classic picks Classic, else Easy (what a new player starts on)
-  if (process.env.LESSON_MODE === 'classic') { for (let i = 0; i < 40 && await ev(() => scene === 'opening'); i++) { await tap('Space'); await wait(250); } await pg.waitForFunction(() => cardOpen && CTL.page === 4 && CTL.t > ShapeControls.CTRL.INPUT_GRACE); await tap('ArrowRight'); }
+  // EASY1: a new visit asks for the controls first and Enter alone picks nothing; LESSON_MODE=easy|classic (default classic) picks one
+  for (let i = 0; i < 40 && await ev(() => scene === 'opening'); i++) { await tap('Space'); await wait(250); }
+  await pg.waitForFunction(() => cardOpen && CTL.page === 4 && CTL.t > ShapeControls.CTRL.INPUT_GRACE);
+  await tap('Enter'); chk(await ev(() => CTL.page === 4 && !CTLMODE.known), 'Enter picked a control choice nobody made');
+  await tap(process.env.LESSON_MODE === 'easy' ? 'ArrowLeft' : 'ArrowRight');
   for (let i = 0; i < 6 && await ev(() => scene !== 'menu'); i++) { await wait(400); await tap('Enter'); }
   chk(await ev(() => scene === 'menu'), 'menu not reached');
   // the menu lists Training: walk down to it with real keys
@@ -49,7 +52,14 @@ const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
     dash: async () => { await tap(KC.left, 40); await wait(400); await tap(KC.right, 40); await wait(160); await tap(KC.right, 40); },
     air: async () => { await tap(KC.up, 60); await wait(150); await tap(KC.lp, 60); },
     throw: async () => { await close(80); await K.down(KC.lp); await K.down(KC.lk); await wait(60); await K.up(KC.lp); await K.up(KC.lk); },
-    defence: async () => { await tap(KC.df, 60); },
+// TEACH1 floor: poke until the bar is full, then the super the way the panel says (Easy: the one button; Classic: the roll twice)
+    floor: async () => {
+      for (let i = 0; i < 40 && await ev(() => g.tiles.reduce((n, v) => n + (v === 0), 0) < 16); i++) { await close(85); await tap(KC.lp, 40); await wait(420); }
+      await wait(300); if (await ev(() => CTLMODE.easy)) { await tap(KC.ez, 60); return; }
+      for (let i = 0; i < 2; i++) { await K.down(KC.down); await wait(60); await K.down(KC.right); await wait(60); await K.up(KC.down); await wait(60); if (i) await tap(await ev(() => g.f[0].p.sup.btn === 'k') ? KC.lk : KC.lp, 50); await K.up(KC.right); }
+    },
+    // TEACH1 guard: press the guard as the line enters the green (the page's own strike count), as the panel says
+    guard: async () => { await pg.waitForFunction(() => COACH.gT >= COACH.COACH_CFG.G_LEAD + COACH.COACH_CFG.G_HIT - COACH.COACH_CFG.G_FRESH[0], null, { polling: 'raf', timeout: 30000 }).catch(() => {}); await tap(KC.df, 60); await wait(500); },
     // the heavy special: the same motion ended on the heavy button of the move's family, as the panel says
     heavy: async () => { await wait(300); await roll(fam.h); },
   };

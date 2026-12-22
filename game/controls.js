@@ -34,14 +34,15 @@
     SEL_BG: '#3a2f1a', MSG_COL: '#ffb36b',
     // localStorage key of the saved keyboard map (v1 = LP HP LK HK actions)
     STORE: 'shapeup.keys.v1',
-    // EASY1 (leo 2026-12-22): localStorage key of the chosen controls ('easy' or 'classic'), and what a new player starts on
-    STORE_MODE: 'shapeup.controls.v1', START_MODE: 'easy',
+    // EASY1 (leo 2026-12-22): localStorage key of the chosen controls ('easy' or 'classic'), and the page asks a new player, with neither one marked
+    // (leo 2026-12-22 "player choose"). Until the answer the game behaves as Classic
+    STORE_MODE: 'shapeup.controls.v1',
     // choice page: the two panels [x, y, w, h], and the colours of the damage lines (less, full)
     CH_BOX: [[40, 104, 430, 340], [490, 104, 430, 340]], CH_LESS: '#ffb36b', CH_FULL: '#8fe08a',
     // the line on the cards that shows the chosen controls; clicking or tapping it opens the choice page [x, y, w, h]
     MODE_BOX: [36, 486, 440, 34],
-    // hint strip: y of its centre line, background, fade time (s)
-    STRIP_Y: 522, STRIP_BG: 'rgba(11,10,13,0.72)', STRIP_FADE: 0.6,
+    // hint strip: y of its centre line in a fight and in Training (under the hint chip / the lesson card: at the bottom it covered the floor tiles), background, fade time (s)
+    STRIP_Y: 149, STRIP_Y_TRAIN: 249, STRIP_BG: 'rgba(11,10,13,0.72)', STRIP_FADE: 0.6,
     // inputs ignored for this long after the card opens (so the key that opened it does not close it)
     INPUT_GRACE: 0.25,
     // the meter picture on the card: health, meter and ready colours (match the HUD)
@@ -87,10 +88,10 @@
     CH_LESS_1: 'Specials and super do {pct}% less damage.', CH_LESS_2: 'Rolling them works too, at full damage.',
     CH_R1: 'hold', CH_R2: 'add, both held', CH_R3: 'let go of the first', CH_R4: 'press an attack',
     CH_FULL_1: 'Specials and super do full damage.', CH_FULL_2: 'Training shows the roll step by step.',
-    CH_PROMPT: 'Left / Right: choose    Enter: OK', CH_PROMPT_TOUCH: 'Tap one', CH_LATER: 'You can change this later: pause, C, then E.', CH_LATER_TOUCH: 'You can change this later on the ? card.',
+    CH_PROMPT: 'Left / Right: choose    Enter: OK', CH_PROMPT_NONE: 'Press Left for Easy or Right for Classic', CH_NUDGE: 'Nothing picked yet: press Left for Easy or Right for Classic', CH_PROMPT_TOUCH: 'Tap one', CH_LATER: 'You can change this later in the menu, or in a fight: pause, C, then E.', CH_LATER_TOUCH: 'You can change this later in the menu, or on the ? card.',
     MODE_EASY: 'Easy controls: specials do {pct}% less damage', MODE_CLASSIC: 'Classic controls: full damage', MODE_KEY: 'E: change', MODE_TAP: 'Tap: change',
     CMD_EASY: 'Easy: {pct}% less damage. Roll the arrows instead for full damage.', CMD_OR: 'or roll',
-    SUPER_EASY: 'Super: when the bar is READY', COMBO_EASY: 'Chain: LP, then HP as it hits, then the special',
+    SUPER_EASY: 'Special. With the bar READY it is your super', COMBO_EASY: 'Chain: LP, then HP as it hits, then the special',
     CROUCH: 'Crouch: hold. Add AWAY for a low guard (block jump attacks standing)',
     DASH: 'Dash: tap toward twice (away twice: back-dash)',
     AIR: 'Air attack: any attack while in the air',
@@ -134,7 +135,7 @@
     KEY_UNSAVED: 'Changed, but this browser could not save it',
     PROMPT_MORE_TOUCH: 'Tap: more moves',
     TWICE: 'x2',
-    STRIP_MOVE: 'move', STRIP_JUMP: 'jump', STRIP_BLOCK: 'hold back: block', STRIP_LP: 'LP', STRIP_HP: 'HP', STRIP_LK: 'LK', STRIP_HK: 'HK', STRIP_DF: 'DEF',
+    STRIP_MOVE: 'move', STRIP_JUMP: 'jump', STRIP_BLOCK: 'hold back: block', STRIP_LP: 'LP', STRIP_HP: 'HP', STRIP_LK: 'LK', STRIP_HK: 'HK', STRIP_DF: 'Wash Guard',
     STRIP_SPECIAL: 'special', STRIP_SUPER: 'super (bar READY)', STRIP_MOTION: '\u2193\u2198\u2192',
   };
   // keys that are not game actions but appear on the card (the game handles these in index.html)
@@ -150,7 +151,7 @@
   // the key page lists these, in this order, with these names
   const KEY_ROWS = ['left', 'right', 'up', 'down', 'lp', 'hp', 'lk', 'hk', 'df', 'throw', 'ez'];
   const ACT_NAME = { left: 'Left', right: 'Right', up: 'Jump', down: 'Crouch', lp: 'LP light punch', hp: 'HP heavy punch', lk: 'LK light kick', hk: 'HK heavy kick',
-    df: 'DEF own defence', throw: 'Throw in one key (optional)', ez: 'Special button (Easy only)' };
+    df: 'DEF Wash Guard', throw: 'Throw in one key (optional)', ez: 'Special button (Easy only)' };
   // ===================== end CONTROLS CONFIG =====================
 
   const PRETTY = { ArrowLeft: '\u2190', ArrowRight: '\u2192', ArrowUp: '\u2191', ArrowDown: '\u2193', Escape: 'Esc', Enter: 'Enter', Space: 'Space',
@@ -272,7 +273,7 @@
     if (mode) return mode;
     let v = null;
     try { v = localStorage.getItem(CTRL.STORE_MODE); } catch (e) { v = null; }
-    mode = { known: v === 'easy' || v === 'classic', easy: (v === 'easy' || v === 'classic' ? v : CTRL.START_MODE) === 'easy' };
+    mode = { known: v === 'easy' || v === 'classic', easy: v === 'easy' };
     return mode;
   }
   function saveMode(m) { m.known = true; try { localStorage.setItem(CTRL.STORE_MODE, m.easy ? 'easy' : 'classic'); } catch (e) { return false; } return true; }
@@ -416,13 +417,16 @@
 
       if (opts.mode) { modeLine(g); modeLine(g2); buildChoice(); }
 
-      // ---- hint strip, built once (first binding set, first key per action) ----
-      const s2 = strip.getContext('2d'), b0 = sets[0].b; s2.clearRect(0, 0, W, 30);
+      buildStrip();
+    }
+    // ---- hint strip, built on change (first binding set, first key per action). The special shows the played painter's own two buttons ----
+    function buildStrip() {
+      const s2 = strip.getContext('2d'), b0 = st.sets[0].b, easy = !!opts.mode && opts.mode.easy, kick = st.fam === 'k'; s2.clearRect(0, 0, W, 30);
       s2.fillStyle = CTRL.STRIP_BG; s2.fillRect(0, 0, W, 30);
       const items = [
         [[b0.left[0], b0.right[0]], CTRL_TEXT.STRIP_MOVE], [[b0.up[0]], CTRL_TEXT.STRIP_JUMP], [[], CTRL_TEXT.STRIP_BLOCK],
         [[b0.lp[0]], CTRL_TEXT.STRIP_LP], [[b0.hp[0]], CTRL_TEXT.STRIP_HP], [[b0.lk[0]], CTRL_TEXT.STRIP_LK], [[b0.hk[0]], CTRL_TEXT.STRIP_HK],
-        [[b0.df[0]], CTRL_TEXT.STRIP_DF], [easy ? [b0.ez[0]] : [CTRL_TEXT.STRIP_MOTION, b0.lp[0] + '/' + b0.lk[0]], CTRL_TEXT.STRIP_SPECIAL],
+        [[b0.df[0]], CTRL_TEXT.STRIP_DF], [easy ? [b0.ez[0]] : [CTRL_TEXT.STRIP_MOTION, kick ? b0.lk[0] + '/' + b0.hk[0] : b0.lp[0] + '/' + b0.hp[0]], CTRL_TEXT.STRIP_SPECIAL],
       ];
       // measure, then centre
       let total = 0;
@@ -434,8 +438,8 @@
         s2.fillStyle = CTRL.TEXT; s2.font = CTRL.STRIP_FONT; s2.textBaseline = 'middle'; s2.fillText(it[1], sx + 2, 16); s2.textBaseline = 'alphabetic';
         sx += s2.measureText(it[1]).width + 22;
       }
-
     }
+    st.forPainter = function (p) { const f = p && p.special.btn === 'k' ? 'k' : 'p'; if (f !== st.fam) { st.fam = f; buildStrip(); } };
     // EASY1: the chosen controls, with what they cost, on every card (bottom left)
     function pct(t) { return fill(t, { pct: String(opts.easyLess) }); }
     function modeLine(k) {
@@ -452,7 +456,7 @@
       k.strokeStyle = CTRL.EDGE; k.lineWidth = 3; k.strokeRect(14, 14, W - 28, H - 28);
       k.fillStyle = CTRL.TEXT; k.font = CTRL.TITLE_FONT; k.textAlign = 'center'; k.fillText(T.CH_TITLE, W / 2, 72);
       for (let i = 0; i < 2; i++) {
-        const B = CTRL.CH_BOX[i], on = (i === 0) === st.pickEasy, x = B[0] + 24;
+        const B = CTRL.CH_BOX[i], on = st.pick === i + 1, x = B[0] + 24;
         k.fillStyle = on ? CTRL.SEL_BG : CTRL.PANEL; k.fillRect(B[0], B[1], B[2], B[3]);
         k.strokeStyle = on ? CTRL.GOLD : CTRL.CAP_BG; k.lineWidth = on ? 4 : 2; k.strokeRect(B[0], B[1], B[2], B[3]);
         k.textAlign = 'left'; k.fillStyle = on ? CTRL.GOLD : CTRL.TEXT; k.font = CTRL.TITLE_FONT; k.fillText(i ? T.CH_CLASSIC : T.CH_EASY, x, B[1] + 44);
@@ -468,17 +472,20 @@
         k.fillStyle = CTRL.TEXT; k.font = CTRL.ROW_FONT; k.fillText(i ? T.CH_FULL_2 : T.CH_LESS_2, x, B[1] + 316);
       }
       k.textAlign = 'center'; k.fillStyle = CTRL.DIM; k.font = CTRL.ROW_FONT; k.fillText(opts.touch ? T.CH_LATER_TOUCH : T.CH_LATER, W / 2, 474);
-      k.fillStyle = CTRL.TEXT; k.font = CTRL.PROMPT_FONT; k.fillText(opts.touch ? T.CH_PROMPT_TOUCH : T.CH_PROMPT, W / 2, 504); k.textAlign = 'left';
+      k.fillStyle = st.nudge && !st.pick ? CTRL.GOLD : CTRL.TEXT; k.font = CTRL.PROMPT_FONT; k.fillText(opts.touch ? T.CH_PROMPT_TOUCH : st.pick ? T.CH_PROMPT : st.nudge ? T.CH_NUDGE : T.CH_PROMPT_NONE, W / 2, 504); k.textAlign = 'left';
     }
-    function openChoice(back) { st.back = back; st.page = 4; st.t = 0; st.pickEasy = opts.mode.easy; buildChoice(); return 'page'; }
+    // back: the page to return to, -1 = close the card. pick: 0 nothing marked (a new player), 1 Easy, 2 Classic
+    function openChoice(back) { st.back = back; st.page = 4; st.t = 0; st.nudge = false; st.pick = opts.mode.known ? (opts.mode.easy ? 1 : 2) : 0; buildChoice(); return 'page'; }
     // the choice is made: save it, redraw every card with it, go back to the page it was opened from
     function choose() {
-      opts.mode.easy = st.pickEasy; saveMode(opts.mode);
+      if (!st.pick) { st.nudge = true; buildChoice(); return ''; }
+      opts.mode.easy = st.pick === 1; saveMode(opts.mode);
       build(); if (st.cmdFor) buildCmd(st.cmdFor);
       if (opts.onKeys) opts.onKeys();
+      if (st.back < 0) { st.open = false; return 'close'; }
       st.page = st.back; st.t = 0; return 'page';
     }
-    st.pickEasy = !!(opts.mode && opts.mode.easy); st.back = 0;
+    st.pick = 0; st.back = 0;
     build();
     // ---- page 3: command list of painter p, drawn into card4 when it opens (an event, never per frame) ----
     function buildCmd(p) {
@@ -514,7 +521,7 @@
       st.helpBtn = h;
     }
     // p (a painter, when a fight is on): open on that painter's command list; without one, on how to fight
-    st.show = function (p, ask) { st.open = true; st.t = 0; st.page = p ? 3 : 0; st.wait = false; st.msg = ''; if (p) buildCmd(p); if (ask) openChoice(0); };
+    st.show = function (p, ask) { st.open = true; st.t = 0; st.page = p ? 3 : 0; st.wait = false; st.msg = ''; if (p) buildCmd(p); if (ask) openChoice(ask === 'menu' ? -1 : 0); };
     st.step = function (dt) { if (st.open) st.t += dt; };
     // a tap (touch, mouse): page 1 -> page 2 -> close. Returns 'close', 'page' or '' (ignored)
     // x, y: where on the 960x540 card (choice page and the controls line need it)
@@ -522,7 +529,7 @@
       if (!st.open || st.t < CTRL.INPUT_GRACE) return '';
       const inB = B => x >= B[0] && x <= B[0] + B[2] && y >= B[1] && y <= B[1] + B[3];
       if (st.page === 4) {
-        for (let i = 0; i < 2; i++) if (inB(CTRL.CH_BOX[i])) { st.pickEasy = i === 0; return choose(); }
+        for (let i = 0; i < 2; i++) if (inB(CTRL.CH_BOX[i])) { st.pick = i + 1; return choose(); }
         return '';
       }
       if (opts.mode && st.page !== 2 && inB(CTRL.MODE_BOX)) return openChoice(st.page);
@@ -596,7 +603,7 @@
       if (st.t < CTRL.INPUT_GRACE) return '';
       if (st.page === 4) {
         const l = code === 'ArrowLeft' || act(code) === 'left', r = code === 'ArrowRight' || act(code) === 'right';
-        if (l || r) { st.pickEasy = l; buildChoice(); return ''; }
+        if (l || r) { st.pick = l ? 1 : 2; buildChoice(); return ''; }
         return code === 'Enter' || code === 'Space' ? choose() : '';
       }
       if (opts.mode && code === 'KeyE') return openChoice(st.page);
@@ -622,9 +629,9 @@
       const k = dt / CTRL.STRIP_FADE;
       st.hintA = on ? Math.min(1, st.hintA + k) : Math.max(0, st.hintA - k);
     };
-    st.hintDraw = function (cx) {
+    st.hintDraw = function (cx, training) {
       if (st.hintA <= 0) return;
-      cx.save(); cx.globalAlpha = st.hintA; cx.drawImage(strip, 0, CTRL.STRIP_Y - 15); cx.restore();
+      cx.save(); cx.globalAlpha = st.hintA; cx.drawImage(strip, 0, (training ? CTRL.STRIP_Y_TRAIN : CTRL.STRIP_Y) - 15); cx.restore();
     };
     return st;
   }
