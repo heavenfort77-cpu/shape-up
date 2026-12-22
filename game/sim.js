@@ -119,7 +119,8 @@ const CONFIG = {
   // per-move knockback on/off (off = KNOCK for every hit)
   KNOCK_MV_ON: true,
   // knockback factor on KNOCK per move kind (a poke nudges, a special shoves)
-  KNOCK_MV: { light: 0.8, special: 1.7, super: 2.2, air: 1.2 },
+  // proj = any shot (spam-check run 50855131441: a big shove on shots gave Vektor's back-off K spam 38-41%, so shots keep the old push)
+  KNOCK_MV: { light: 0.8, special: 1.7, super: 2.2, air: 1.2, proj: 1 },
   // a super that hits clean launches into a knockdown: on/off, upward speed px/s, sideways speed px/s
   SUPER_LAUNCH_ON: true,
   SUPER_LAUNCH_VY: 620,
@@ -364,7 +365,7 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start) {
   // a poke that hits opens the combo window (light into special)
   if (!blocked && !isProj && mv === MV.LIGHT && CONFIG.MOVES2) att.comboUntil = g.frame + CONFIG.COMBO_WIN;
   def.mv = MV.NONE; def.defOn = false; def.grab = 0;
-  def.vx = back * CONFIG.KNOCK * (blocked ? 0.6 : 1) * knockOf(mv);
+  def.vx = back * CONFIG.KNOCK * (blocked ? 0.6 : 1) * knockOf(mv, isProj);
   if (!blocked && att.combo) def.vx *= CONFIG.COMBO_KNOCK;
   // FEEL1: a clean super launches into a knockdown (same floor time and no-hit rule as a throw)
   if (!blocked && mv === MV.SUPER && CONFIG.SUPER_LAUNCH_ON) { def.st = ST.DOWN; def.stun = CONFIG.KNOCKDOWN + Math.round(2 * CONFIG.SUPER_LAUNCH_VY / CONFIG.GRAVITY * CONFIG.HZ); def.vy = CONFIG.SUPER_LAUNCH_VY; def.y = def.y > 0.01 ? def.y : 0.01; def.vx = back * CONFIG.SUPER_LAUNCH_VX; }
@@ -387,9 +388,10 @@ function stopOf(att, mv, isProj) {
   if (!isProj && att.multiLeft > 1) return H.multi;
   return mv === MV.LIGHT ? H.light : mv === MV.SUPER ? H.super : mv === MV.AIR ? H.air : mv === MV.THROW ? H.throw : H.special;
 }
-function knockOf(mv) {
+function knockOf(mv, isProj) {
   if (!CONFIG.KNOCK_MV_ON) return 1;
   const K = CONFIG.KNOCK_MV;
+  if (isProj) return K.proj;
   return mv === MV.LIGHT ? K.light : mv === MV.SUPER ? K.super : mv === MV.AIR ? K.air : K.special;
 }
 // both fighters freeze for n frames (the longer freeze wins if two hits land together)
