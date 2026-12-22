@@ -6,8 +6,8 @@ NREF = int(os.environ.get('NREF', 3)); os.makedirs(out, exist_ok=True)
 m = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign', device_map='cpu', dtype=torch.bfloat16 if os.environ.get('BF16') else torch.float32)
 for f in ids:
     F = FIGHTERS[f]
-    # one passage holding the character's own words and all four lines, so the voice is one person; whole passage is the Chatterbox reference
-    text = F['ref'] + ' ' + ' '.join(F['lines'])
+    # the reference is the fighter yelling the four move names twice (6-10 s), so Chatterbox copies a shout, not speech; it is never shipped
+    text = ' '.join(F['lines'] * 2)
     for s in range(NREF):
         torch.manual_seed(100 + s); t = time.time()
         w, sr = m.generate_voice_design(text=text, language='English', instruct=F['voice'] + ' ' + SHOUT, max_new_tokens=400)

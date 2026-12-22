@@ -8,5 +8,5 @@ for f in ids:
     p = pipes.setdefault(lead, KPipeline(lang_code=lead, repo_id='hexgrad/Kokoro-82M'))
     # a blend of stock voices makes a voice of its own; bundling the short lines avoids Kokoro's weakness on short text
     v = sum(p.load_single_voice(k) * w for k, w in F['kokoro'].items())
-    a = np.concatenate([np.asarray(r.audio) for r in p(F['ref'] + ' ' + ' '.join(F['lines']), voice=v, speed=F['speed'])])
+    a = np.concatenate([np.asarray(r.audio) for r in p(' '.join(F['lines'] * 2), voice=v, speed=F['speed'])])
     sf.write(f'{out}/{f}_kokoro_ref0.wav', a, 24000); print(f, 'kokoro', round(len(a) / 24000, 2), flush=True)
