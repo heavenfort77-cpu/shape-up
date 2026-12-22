@@ -326,7 +326,7 @@ function loadStage(pid, p0, p1) {
     STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : 1;
     STG.far = stageImg(VIEW.STAGE_DIR + art + '_far' + suf + '.webp'); STG.near = stageImg(VIEW.STAGE_DIR + art + '_near' + suf + '.webp');
     // luminance map for the winner colour field (if it fails to load, the swap just stays off)
-    STG.lum = null; fetch(VIEW.STAGE_DIR + art + '_lum.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; const t = atob(j.b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); STG.lum = u; winPrep(); }, () => {});
+    STG.lum = null; fetch(VIEW.STAGE_DIR + art + '_lum.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; const t = atob(j.b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); STG.lum = u; }, () => {});
   }
   STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; WIN.step = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
   STG.tiles[0] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p0 + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p1 + '.webp');
@@ -381,19 +381,6 @@ function winField(k) {
   let c = STG.winC[k]; if (!c) c = STG.winC[k] = document.createElement('canvas');
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   c.getContext('2d').putImageData(d, 0, 0);
-}
-// R3 2026-12-22 (win-slice run 51068804143: a field step 7.5 ms; locally the FIRST field step is always the slowest, 1.2-3.2 ms,
-// the same field later 0.1-0.4 ms: first-run cost of the field loop and canvas): when the stage's map arrives (under the VS card)
-// the 4 field canvases are made and the whole build runs there; the per-frame slices stay only for a map that arrives late
-function winPrep() {
-  const b = STG.lum, w0 = b[0] | (b[1] << 8), h0 = b[2] | (b[3] << 8), o = 4 + w0 * h0 * 2, w1 = b[o] | (b[o + 1] << 8), h1 = b[o + 2] | (b[o + 3] << 8);
-  for (let k = 0; k < 4; k++) {
-    const L = k & 1, w = L ? w1 : w0, h = L ? h1 : h0;
-    let c = STG.winC[k]; if (!c) c = STG.winC[k] = document.createElement('canvas');
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    c.getContext('2d').putImageData(winImg(L, w, h), 0, 0);
-  }
-  if (VIEW.STAGE_WIN_SWAP && STG.pid[0] && STG.pid[1]) while (STG.winBuilt < 4) stageBuildStep();
 }
 // one frame's share of the build: one step (LUT, then its 2 fields), 2 painters
 function stageBuildStep() {
