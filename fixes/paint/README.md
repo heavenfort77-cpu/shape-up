@@ -17,5 +17,6 @@
 - paint-check PASS (desktop, phone), paint-moves PASS 7 of 7 fighters, static-check PASS 126.
 - hud-check on half-painted arenas PASS (23 backgrounds), run before the two fixes.
 - Fighter stand-out on 84 painted mixes, fixed version: see full3: 84 of 84.
-- Laptop timing (Radeon 780M, 165 Hz), run by leo on dfa92f5, the version BEFORE the fixes: fps 165 off and on, p95 6.2 ms both, no long frames, but one ON run painted nothing, so NOT a pass. The fixed version has not been timed on the laptop.
+- Laptop timing (Radeon 780M, 165 Hz), run by leo on dfa92f5, the version BEFORE the fixes: fps 165 off and on, p95 6.2 ms both, no long frames, but one ON run painted nothing, so NOT a pass.
+- Laptop timing of the FIXED version 1ed0f6b (Radeon 780M, 165 Hz, 6 s settle + 20 s, 3 runs each, run by leo 14:39-14:42 local): PASS. fps 165.0 off and on, p95 6.2 ms both, median worst frame 6.6 off / 6.4 on, long frames 0, load 555 / 551 ms, all 3 ON runs painted (342, 482, 453 steps), draws per frame +1. At the screen's cap, so a small cost could be hidden; no phone timing. CLEARED for the shared update.
 - Software GPU, fixed version, 1 run each: fps 59.8 off, 58.4 on, no frame over 34 ms.
