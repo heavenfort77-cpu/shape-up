@@ -1,0 +1,12 @@
+allchecks run 51113074260 commit d276df729fc1e19a2fc64602bbaba2a6e11d4e5d ref claude/project-thread-ied1nw
+PASS coach-check-classic (43 s)
+    COACH CHECK: PASS (29 of 29)
+PASS coach-check-easy (40 s)
+    COACH CHECK: PASS (26 of 26)
+PASS lesson-check-easy (63 s)
+    LESSON CHECK: PASS (10 lessons, real key presses, build/shape-up.html)
+PASS lesson-check (57 s)
+    LESSON CHECK: PASS (9 lessons, real key presses, build/shape-up.html)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (142 per-frame functions)
+ALLCHECKS: 5 PASS, 0 FAIL, 0 MEASURE of 5 jobs (expected 56 jobs)
