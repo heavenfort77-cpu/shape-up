@@ -2,6 +2,17 @@ SHAPE UP - credits
 
 Game by leo (studio mark: the V logo).
 
+Music and sound
+- VSCO 2 Community Edition samples (strings, brass, woodwinds, harp, organ, mallets, timpani, gong, percussion) - Versilian Studios; upright piano by Simon Dalzell (Ivy Audio) - https://github.com/sgossner/VSCO-2-CE - CC0 1.0. Used in the fight music and hit sounds (audio-kit*.mp3).
+- MuldjordKit v1.0 drum samples - Lars Muldjord (sfz mapping by kinwie) - https://github.com/sfzinstruments/DrumGizmo.MuldjordKit - CC BY 4.0. Used in the fight music drums and hit sounds.
+- Fight music arrangements, the opening cue, the winner's ending music and the hit-sound designs: made for this game, played from the samples above.
+- Menu theme, UI sounds and the defeat chiptune: generated in code (Web Audio), no samples.
+
+Voices (AI-generated)
+- The seven fighters' shouted move names, the opening narrator and the ending narrator are AI-generated voices, each designed from a written description. They are not any real person's voice.
+- Qwen3-TTS-12Hz-1.7B-VoiceDesign - Qwen team, Alibaba Cloud - https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign - Apache-2.0 (voice design).
+- Chatterbox (chatterbox-tts 0.1.7) - Resemble AI - https://github.com/resemble-ai/chatterbox - MIT (speech with raised emotion). Its inaudible AI watermark is left in the clips.
+
 Libraries shipped in this build
 - PeerJS 1.5.4 (lib/peerjs-1.5.4.min.js) - PeerJS contributors - https://github.com/peers/peerjs - MIT licence (lib/peerjs-LICENSE.txt). Used only for online versus room codes; loaded only when Online opens.
 - Online matches connect through the free public PeerJS server (0.peerjs.com) and public STUN servers for the handshake; the match itself runs player to player.
@@ -9,11 +20,8 @@ Libraries shipped in this build
 Fonts
 - No font files are shipped. Text uses the player's system fonts (Arial Black / Impact / system-ui).
 
-Sound and music
-- Every sound effect and the menu theme are generated in code at run time (Web Audio). No sample files, no third-party sounds.
-
 Art
-- Fighters, select cards, stages, hit shapes, effects, the opening and the V logo were made for this game.
+- Fighters, select cards, stages, hit shapes, effects, the opening, the endings and the V logo were made for this game.
 - Fighter bodies: posed from leo's own VRoid character model in Blender, sketched in klad and painted in Pigment Studio, then colour-graded in code.
 - The fighters are original characters inspired by painting styles; they are not likenesses of any real painter.
 - Public-domain paintings were used only as style reference and are not included.
@@ -21,5 +29,6 @@ Art
 AI and tools used
 - Claude (Anthropic): code, game design, art direction, sound design, testing.
 - Gemini (Google), through the Antigravity CLI: sound review.
+- Qwen3-TTS and Chatterbox: character and narrator voices (see above).
 - Pigment Studio (painting), klad (sketching), Blender (posing and renders), VRoid Studio (base model).
 - Python, Pillow, NumPy, Playwright, Node.js, GitHub Actions (build tools and checks, not shipped).

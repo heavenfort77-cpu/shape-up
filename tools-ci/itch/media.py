@@ -73,20 +73,14 @@ sheet = Image.new('RGB', (960, 810), '#222')
 for i, (k, n) in enumerate(order):
     sheet.paste(Image.open(f'{cand}/{n}').convert('RGB').resize((480, 270)), ((i % 2) * 480, (i // 2) * 270))
 
-# cover: the super shot (or first pick), centre crop 680x540 -> 630x500, dark band at the top, the game's own title lettering
-cov_name = PK.get('cover') or next((m['name'] for k, m in picked if k == 'special'), picked[0][1]['name'] if picked else 'title.png')
-print('INFO cover from', cov_name)
-base = Image.open(f'{cand}/{cov_name}').convert('RGB')
-# crop below the HUD bars and above the hint strip (y 64..514), aspect 630:500, centred (the camera centres the fighters)
-ch = 450; cw = ch * 630 // 500; x0 = (960 - cw) // 2
-cov = base.crop((x0, 64, x0 + cw, 64 + ch)).resize(CFG['COVER'], Image.LANCZOS)
-shade = Image.new('L', CFG['COVER'], 0); d = ImageDraw.Draw(shade)
-for y in range(170): d.line([(0, y), (630, y)], fill=int(190 * (1 - y / 170) ** 1.4))
-cov = Image.composite(Image.new('RGB', CFG['COVER'], CFG['INK']), cov, shade)
-d = ImageDraw.Draw(cov)
-ft = ImageFont.truetype(CFG['FONT'], 78); fs = ImageFont.truetype(CFG['FONT_TEXT'], 22)
-d.text((315, 70), 'SHAPE UP', font=ft, fill=CFG['TEXT_COL'], anchor='mm', stroke_width=8, stroke_fill=CFG['INK'])
-d.text((315, 128), 'There cannot be two bests.', font=fs, fill=CFG['GOLD'], anchor='mm', stroke_width=3, stroke_fill=CFG['INK'])
+# cover = the game's title screen (leo 2026-12-21 "cover page should be title page"): its content, whole, centred on the title's own dark
+import numpy as np
+t = Image.open(f'{cand}/title.png').convert('RGB'); a = np.asarray(t); bgc = tuple(int(v) for v in a[5, 5])
+ys, xs = np.where(np.abs(a.astype(int) - bgc).sum(axis=2) > 30)
+c = t.crop((max(0, xs.min() - 30), max(0, ys.min() - 30), min(960, xs.max() + 30), min(540, ys.max() + 30)))
+k = min(600 / c.width, 470 / c.height); c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+cov = Image.new('RGB', CFG['COVER'], bgc); cov.paste(c, ((630 - c.width) // 2, (500 - c.height) // 2))
+print('INFO cover = title screen, content', xs.min(), xs.max(), ys.min(), ys.max())
 cov.save(OUT + '/cover-630x500.png')
 check(Image.open(OUT + '/cover-630x500.png').size == (630, 500), 'cover 630x500')
 sheet.paste(cov.resize((315, 250)), (562, 550))

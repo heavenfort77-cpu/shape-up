@@ -25,6 +25,7 @@ jobs:
         include:
           - { name: test-plain, cmd: "node tools-ci/itch/itch.js test" }
           - { name: test-blocked, cmd: "node tools-ci/itch/itch.js test first-stage" }
+          - { name: journey, cmd: "node tools-ci/itch/itch.js journey" }
           - { name: shots, cmd: "node tools-ci/itch/itch.js shots" }
           - { name: short, cmd: "node tools-ci/itch/itch.js short" }
     steps:
@@ -61,7 +62,7 @@ jobs:
         run: |
           echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
           sudo apt-get update -q >/dev/null && sudo apt-get install -y -q ffmpeg ttf-mscorefonts-installer >/dev/null 2>&1 || sudo apt-get install -y -q ffmpeg >/dev/null
-          pip install pillow >/dev/null
+          pip install pillow numpy >/dev/null
       - name: picks from ci-out (written by the lead after looking at picks-sheet.png; a job re-run then uses them)
         run: git fetch -q origin ci-out --depth 1 && git show origin/ci-out:runs/itch-${{ github.run_id }}/picks.json > picks.json 2>/dev/null || rm -f picks.json
       - run: mkdir -p media; set -o pipefail; PICKS=picks.json python3 tools-ci/itch/media.py res/shots res/short media 2>&1 | tee media/media.log
@@ -82,7 +83,7 @@ jobs:
           git config user.name "heavenfort77-cpu"
           git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
           mkdir -p /tmp/r && cp dl/pkg/shape-up-itch.zip dl/pkg/pack.txt /tmp/r/ 2>/dev/null || true
-          for j in test-plain test-blocked shots short; do cp dl/res-$j/*.log /tmp/r/ 2>/dev/null || true; done
+          for j in test-plain test-blocked journey shots short; do cp dl/res-$j/*.log /tmp/r/ 2>/dev/null || true; done
           cp dl/res-shots/shots/cand/meta.json /tmp/r/shots-meta.json 2>/dev/null || true
           cp dl/res-short/short/marks.json /tmp/r/ 2>/dev/null || true
           mkdir -p /tmp/r/media && cp -r dl/media-out/* /tmp/r/media/ 2>/dev/null || true

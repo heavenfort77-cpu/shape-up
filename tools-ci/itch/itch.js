@@ -85,6 +85,61 @@ async function test() {
   await br.close(); gs.close(); ps.close();
 }
 
+// journey: the itch-style iframe with sound: full opening (cue + narrator), one real arcade fight, the ladder won, the winner's
+// ending. Loudness from an analyser tapped on the page's AudioContext (test only; what the player hears is unchanged).
+const TAP = () => {
+  const AC = window.AudioContext;
+  window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__an = this.createAnalyser(); window.__an.fftSize = 2048; window.__anCtx = this; } };
+  if (window.webkitAudioContext) window.webkitAudioContext = window.AudioContext;
+  const oc = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (d, ...r) { const res = oc.call(this, d, ...r); if (d instanceof AudioDestinationNode && d.context === window.__anCtx) oc.call(this, window.__an); return res; };
+  window.__rms = () => { const a = window.__an; if (!a) return -120; const b = new Float32Array(a.fftSize); a.getFloatTimeDomainData(b); let s = 0; for (let i = 0; i < b.length; i++) s += b[i] * b[i]; return 10 * Math.log10(s / b.length + 1e-12); };
+};
+async function loud(fr, ms) { let mx = -120; const t = Date.now() + ms; while (Date.now() < t) { mx = Math.max(mx, await fr.evaluate(() => window.__rms())); await wait(150); } return mx; }
+async function journey() {
+  const gs = serveGame(), ps = serveParent(gs.address().port);
+  const br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const pg = await br.newPage({ viewport: { width: 1280, height: 720 } });
+  await pg.addInitScript(INIT); await pg.addInitScript(TAP);
+  const bad = [], got = new Set();
+  pg.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); else got.add(r.url().split('/').pop()); });
+  await pg.goto(`http://127.0.0.1:${ps.address().port}/`);
+  const fr = await (await pg.waitForSelector('#game_drop')).contentFrame();
+  check(await until(fr, () => typeof ShapeArcade === 'object' && typeof ShapeAudio === 'object', null, 20000), 'journey: game boots in the iframe');
+  await pg.click('#game_drop', { position: { x: 480, y: 270 } });
+  // opening with sound: let it play to the title card (no skip)
+  const lvO = await loud(fr, 4000);
+  check(await until(fr, () => scene === 'opening' && OPN.t >= ShapeTitle.OP.T_TITLE, null, 40000), 'journey: opening played to the title card');
+  const op = await fr.evaluate(() => ({ cue: !!ShapeAudio.opening.buf, voice: !!ShapeAudio.opening.voice }));
+  const lvO2 = await loud(fr, 2000);
+  check(op.cue && op.voice && Math.max(lvO, lvO2) > -45, `journey: opening cue ${op.cue}, narrator ${op.voice}, loudest ${Math.max(lvO, lvO2).toFixed(1)} dBFS`);
+  check(await toMenu(fr, pg), 'journey: menu');
+  await pg.keyboard.press('Enter'); await until(fr, () => scene === 'select', null, 5000);
+  await pg.keyboard.press('Enter'); await until(fr, () => scene === 'ladder', null, 5000);
+  await pg.keyboard.press('Enter');
+  check(await until(fr, () => scene === 'fight', null, 30000), 'journey: arcade fight 1 starts');
+  const ks = ['KeyD', 'KeyA', 'KeyJ', 'KeyK', 'KeyJ', 'KeyL', 'KeyW', 'KeyI', 'KeyS']; let i = 0; let lvF = -120;
+  const tEnd = Date.now() + 15000;
+  while (Date.now() < tEnd) { const k = ks[(i++ * 7) % ks.length]; await pg.keyboard.down(k); await wait(90); await pg.keyboard.up(k); lvF = Math.max(lvF, await fr.evaluate(() => window.__rms())); }
+  const fa = await fr.evaluate(() => ({ on: ShapeAudio.fightOn, prep: ShapeAudio.prepared(), hp: [g.f[0].hp, g.f[1].hp] }));
+  check(fa.on && lvF > -45, `journey: fight music on ${fa.on}, painters prepared ${fa.prep.join(',')}, loudest ${lvF.toFixed(1)} dBFS, hp ${fa.hp}`);
+  // ladder won the quick way (flow-check's route): each fight ends as a win after real frames
+  let ok = true;
+  for (let n = 0; n < 6 && ok; n++) {
+    if (n > 0) { ok = await until(fr, () => scene === 'ladder', null, 30000); await pg.keyboard.press('Enter'); ok = ok && await until(fr, () => scene === 'fight', null, 30000); await wait(800); }
+    await fr.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 0; });
+  }
+  check(ok && await until(fr, () => scene === 'champion', null, 30000), 'journey: ladder of 6 won -> champion');
+  check(await until(fr, () => ShapeArcade.A.ending && ShapeArcade.A.ending.started, null, 30000), 'journey: winner ending starts');
+  const lvE = await loud(fr, 12000);
+  const en = await fr.evaluate(() => ({ voice: !!ShapeAudio.ending.voice, err: ShapeAudio.kit.err || '', errs: window.__errs, scene }));
+  check(en.voice && lvE > -45, `journey: ending narrator ${en.voice}, loudest ${lvE.toFixed(1)} dBFS`);
+  check(!en.err && en.errs.length === 0 && en.scene !== 'error', `journey: no errors (kit '${en.err}', page ${en.errs.length}${en.errs.length ? ': ' + en.errs.slice(0, 2).join(' | ') : ''})`);
+  check(bad.length === 0, `journey: no failed requests (${bad.length}${bad.length ? ': ' + bad.slice(0, 3).join(' | ') : ''})`);
+  console.log('INFO files loaded: ' + [...got].filter(n => /^audio-|\.webp$|_lum\.json$/.test(n)).sort().join(' '));
+  await br.close(); gs.close(); ps.close();
+}
+
 // CPU plays side 0 too (capture harness only, game code untouched): the game's own CPU at level lv drives readPlayer
 const CPU_BOTH = lv => {
   const c0 = ShapeCPU.makeCpu(lv, lv, 4242); let seen = -1;
@@ -201,7 +256,7 @@ async function short() {
 }
 
 (async () => {
-  try { await ({ test, shots, short })[MODE](); } catch (e) { check(false, 'crash ' + (e && e.stack || e)); }
+  try { await ({ test, shots, short, journey })[MODE](); } catch (e) { check(false, 'crash ' + (e && e.stack || e)); }
   fs.mkdirSync(OUT, { recursive: true });
   fs.appendFileSync(OUT + `/itch-${MODE}${BLOCK ? '-blocked' : ''}.txt`, lines.join('\n') + '\n');
   console.log(fails ? `RESULT FAIL ${fails}` : 'RESULT PASS'); process.exit(fails ? 1 : 0);
