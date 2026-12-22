@@ -1,0 +1,97 @@
+MATCHUPS expert v expert, 5880 rounds, 120 seeds per side; median round 30.9 s; timeouts 0
+row win % vs column (mirror = 50 ideal)
+            swirl   grid conste mosaic   wave   howl    dot
+swirl          50     64     50     43     53     45     52
+grid           36     50     50     48     50     46     43
+constellation     50     50     50     50     61     38     49
+mosaic         57     52     50     50     65     46     59
+wave           48     50     39     35     50     48     43
+howl           55     54     63     54     52     50     45
+dot            48     57     51     41     57     55     50
+OVERALL win %: swirl 51, grid 46, constellation 50, mosaic 54, wave 45, howl 53, dot 51
+SKILL SWEEP vs average bot (all painters, random pairs)
+  expert   wins 72% of 3840
+  average  wins 49% of 3840
+  newbie   wins 16% of 3840
+  masher   wins 1% of 3840
+CAUSES (unblocked hits): cause, count, median warning s, % <0.25 s, % <0.4 s
+  mosaic.light         12795  0.10  100%  100%
+  wave.light           11693  0.10  100%  100%
+  swirl.light          11259  0.10  100%  100%
+  grid.light           10974  0.10  100%  100%
+  howl.light           10875  0.10  100%  100%
+  dot.light            10716  0.10  100%  100%
+  wave.low             10640  0.10  100%  100%
+  dot.low              10591  0.10  100%  100%
+  constellation.light  10437  0.10  100%  100%
+  mosaic.low            8885  0.10  100%  100%
+  grid.low              8710  0.10  100%  100%
+  swirl.low             7888  0.10  100%  100%
+  howl.low              7577  0.10  100%  100%
+  constellation.low     7471  0.10  100%  100%
+  wave.heavy           15104  0.18   84%   84%
+  dot.heavy            14962  0.18   83%   83%
+  grid.heavy           14766  0.18   77%   77%
+  swirl.heavy          13182  0.18   75%   75%
+  constellation.heavy  12987  0.18   75%   75%
+  mosaic.heavy         16047  0.18   73%   73%
+  howl.heavy           13996  0.18   71%   71%
+  dot.special+combo    68699  0.48    0%    0%
+  dot.special          67012  0.52    0%    0%
+  howl.special         19047  0.58    0%    0%
+  swirl.special        17930  0.50    0%    0%
+  grid.special         17326  0.42    0%    0%
+  constellation.special 16198  0.52    0%    0%
+  mosaic.special       16184  0.52    0%    0%
+  swirl.special+combo  13850  0.52    0%    0%
+  grid.special+combo   13780  0.42    0%    0%
+  wave.special         13179  0.42    0%    0%
+  constellation.special+combo 12252  0.55    0%    0%
+  wave.special+combo   12194  0.42    0%    0%
+  mosaic.special+combo 11508  0.55    0%    0%
+  howl.special+combo   11402  0.57    0%    0%
+  dot.super             2679  0.58    0%    0%
+  dot.back              2312  0.52    0%    0%
+  mosaic.air            2283  0.47    0%    0%
+  swirl.air             2268  0.47    0%    0%
+  howl.air              2195  0.47    0%    0%
+  dot.air               2090  0.47    0%    0%
+  grid.air              1909  0.47    0%    0%
+  constellation.air     1894  0.47    0%    0%
+  wave.air              1888  0.47    0%    0%
+  swirl.super           1553  1.12    0%    0%
+  mosaic.back           1386  0.42    0%    0%
+  mosaic.sweep          1325  0.42    0%    0%
+  wave.sweep            1296  0.42    0%    0%
+  howl.back             1238  0.58    0%    0%
+  grid.sweep            1237  0.42    0%    0%
+  howl.super            1180  0.58    0%    0%
+  dot.sweep             1170  0.42    0%    0%
+  howl.sweep            1153  0.42    0%    0%
+  swirl.sweep           1137  0.42    0%    0%
+  constellation.sweep   1127  0.42    0%    0%
+  swirl.back             893  0.42    0%    0%
+  wave.throw             891  0.50    0%    0%
+  mosaic.super           862  0.58    0%    0%
+  wave.back              836  0.42    0%    0%
+  wave.super             824  0.58    0%    0%
+  constellation.super    781  1.25    0%    0%
+  grid.super             667  1.25    0%    0%
+  dot.throw              618  0.50    0%    0%
+  grid.back              474  0.52    0%    0%
+  mosaic.rise            359  0.45    0%    0%
+  swirl.throw            277  0.50    0%    0%
+  mosaic.throw           251  0.50    0%    0%
+  constellation.back     249  1.42    0%    0%
+  constellation.throw    230  0.50    0%    0%
+  grid.throw             222  0.50    0%    0%
+  howl.throw             218  0.50    0%    0%
+  dot.rise               181  0.45    0%    0%
+  swirl.rise             139  0.42    0%    0%
+  howl.rise              128  0.42    0%    0%
+  wave.rise              123  0.42    0%    0%
+  swirl.defence           77  0.92    0%    0%
+  constellation.rise      71  0.45    0%    0%
+  grid.rise               64  0.42    0%    0%
+blocked hits 319899
+INVARIANTS: PASS
