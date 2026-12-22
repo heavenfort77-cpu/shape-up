@@ -13,7 +13,7 @@ jobs:
   speak:
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { src: [qwenb1], line: [e_over, e_hand, e_left, n_swirl n_grid, n_constellation n_mosaic, n_wave n_howl, n_dot], first: [0, 12] } }
+    strategy: { fail-fast: false, matrix: { src: [qwenb1], line: [d_lose], first: [0, 12, 24] } }
     steps:
       - uses: actions/checkout@v4
       - run: |
