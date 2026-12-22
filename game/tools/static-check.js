@@ -15,9 +15,11 @@ const CPU_HOT = ['cpuInput', 'cpuIntent'];
 const BOT_HOT = ['botInput', 'toAct'];
 // FEEL1 2026-12-21: view hit feedback (per frame: step, jolt, draw, drawFlash; per hit: onHit, burst, addShake, kindOf, rnd)
 const FEEL_HOT = ['step', 'jolt', 'draw', 'drawFlash', 'onHit', 'burst', 'addShake', 'kindOf', 'rnd'];
+// PAINT1: the arena's paint patches (per frame: step, stamp; per hit: hit, pickSpot, claim)
+const PAINT_HOT = ['stamp', 'band', 'share', 'pickSpot', 'claim', 'hit', 'step', 'far', 'near'];
 const ARC_HOT = ['steps', 'one', 'readMap', 'padRead', 'pb', 'draw', 'drawMenu', 'portrait', 'drawLadder', 'drawChampion', 'selectOverlay', 'endText', 'tag', 'netHud', 'loadStep', 'warmStates', 'rehearse', 'drawLoad'];
 let fails = 0;
-for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('cpu.js'), CPU_HOT], [rd('bot.js'), BOT_HOT], [rd('feel.js'), FEEL_HOT]]) for (const name of list) {
+for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('cpu.js'), CPU_HOT], [rd('bot.js'), BOT_HOT], [rd('feel.js'), FEEL_HOT], [rd('paint.js'), PAINT_HOT]]) for (const name of list) {
   const m = src.match(new RegExp('function ' + name + '\\s*\\([^)]*\\)\\s*\\{'));
   if (!m) { console.log(`FAIL ${name}: not found`); fails++; continue; }
   let i = m.index + m[0].length, depth = 1; const start = i;
@@ -25,5 +27,5 @@ for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js')
   const body = src.slice(start, i - 1).split('\n');
   body.forEach((line, k) => { if (/^\s*\/\//.test(line)) return; for (const [re, why] of BAD) if (re.test(line)) { console.log(`FAIL ${name}: ${why}: ${line.trim()}`); fails++; } });
 }
-console.log(fails ? `STATIC CHECK: FAIL ${fails}` : `STATIC CHECK: PASS (${HOT.length + VIEW_HOT.length + MODES_HOT.length + NET_HOT.length + ARC_HOT.length + CPU_HOT.length + BOT_HOT.length + FEEL_HOT.length} per-frame functions)`);
+console.log(fails ? `STATIC CHECK: FAIL ${fails}` : `STATIC CHECK: PASS (${HOT.length + VIEW_HOT.length + MODES_HOT.length + NET_HOT.length + ARC_HOT.length + CPU_HOT.length + BOT_HOT.length + FEEL_HOT.length + PAINT_HOT.length} per-frame functions)`);
 process.exitCode = fails ? 1 : 0;

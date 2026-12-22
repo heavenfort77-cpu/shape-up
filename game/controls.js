@@ -38,7 +38,7 @@
     // the meter picture on the card: health, meter and ready colours (match the HUD)
     // touch '?' button size in px (44 px minimum touch target)
     HELP_PX: 44,
-    HP_COL: '#d8453a', METER_COL: '#dddc8e', READY_COL: '#ffffff',
+    HP_COL: '#8fe04a', METER_COL: '#4d93ff', READY_COL: '#ffd84a',
   };
   // every player-facing string; {keys} is filled from the real bindings
   const CTRL_TEXT = {
@@ -56,13 +56,13 @@
     HK: 'HK heavy kick (with down: sweep, knocks down)',
     DF: 'DEF: your painter\'s own defence (not the same as holding back)',
     SP: 'SP easy special (or a motion, below)',
-    SUPER: 'Super: when your Shape bar is white',
-    HEAD_METER: 'The Shape bar',
+    SUPER: 'Super: when your Masterstroke bar says READY',
+    HEAD_METER: 'The Masterstroke bar',
     METER_1: 'Land hits to repaint the stage in your style.',
-    METER_2: 'The thin bar under your health fills as you own the stage.',
-    METER_3: 'When it turns white, press {super} for your super.',
+    METER_2: 'The bar under your health fills as you own the stage.',
+    METER_3: 'When it says READY, press {super} for your super.',
     // one-line version for the two-player card
-    METER_SHORT: 'Shape bar: land hits to repaint the stage. When the thin bar under your health turns white, press your super key.',
+    METER_SHORT: 'Masterstroke bar: land hits to repaint the stage. When the bar under your health says READY, press your super key.',
     PAUSE: 'Pause: {pause}.  See this card again: pause, then {card}.',
     PROMPT_KEYS: 'Enter: continue',
     PROMPT_TOUCH: 'Tap: continue',
@@ -103,7 +103,7 @@
     PROMPT_MORE_TOUCH: 'Tap: more moves',
     TWICE: 'x2',
     STRIP_MOVE: 'move', STRIP_JUMP: 'jump', STRIP_BLOCK: 'hold back: block', STRIP_LP: 'LP', STRIP_HP: 'HP', STRIP_LK: 'LK', STRIP_HK: 'HK', STRIP_DF: 'DEF',
-    STRIP_SPECIAL: 'special', STRIP_SUPER: 'super (white bar)',
+    STRIP_SPECIAL: 'special', STRIP_SUPER: 'super (bar READY)',
   };
   // keys that are not game actions but appear on the card (the game handles these in index.html)
   const EXTRA_KEYS = { pause: ['KeyP', 'Escape'], card: ['KeyC'], confirm: ['Enter', 'Space'] };
@@ -362,7 +362,7 @@
     if (opts.touch && typeof document !== 'undefined') {
       const h = document.createElement('button');
       h.textContent = CTRL_TEXT.HELP_BTN; h.setAttribute('aria-label', CTRL_TEXT.HELP_LABEL);
-      h.style.cssText = 'position:fixed;top:8px;right:8px;width:' + CTRL.HELP_PX + 'px;height:' + CTRL.HELP_PX +
+      h.style.cssText = 'position:fixed;top:calc(min(56.25vw,100vh)*0.16 + 6px);right:8px;width:' + CTRL.HELP_PX + 'px;height:' + CTRL.HELP_PX +
         'px;border-radius:50%;border:2px solid ' + CTRL.EDGE + ';background:#000a;color:#fff;font:bold 22px system-ui;z-index:5;touch-action:none';
       h.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (opts.onHelp) opts.onHelp(); });
       document.body.appendChild(h);

@@ -31,6 +31,8 @@
 <script src="controls.js"></script>
 <script src="touchpad.js"></script>
 <script src="audio.js"></script>
+<script src="hud.js"></script>
+<script src="paint.js"></script>
 <script src="feel.js"></script>
 <script>
 'use strict';
@@ -155,6 +157,21 @@ const VIEW = {
   TILE_VARIANTS: 4, TILE_PX_W: 56, TILE_PX_H: 47, TILE_WIPE: 0.25,
   // backdrop colour drawn until the stage images are decoded
   STAGE_FALLBACK: '#1b1d2e',
+  // COLOR1 (leo 2026-12-22 "color is lacking"): full-colour arena files (<id>_c_*), brighter effect colours and health bars. false = as before
+  COLOR: true,
+  // arenas that have a full-colour version in game/stages/
+  COLOR_STAGES: { swirl: true, grid: true, constellation: true, mosaic: true, wave: true, howl: true, dot: true },
+  // effect and health bar colours per painter while COLOR is on: [ink, colour 1, colour 2, colour 3]
+  COLOR_FX: {
+    swirl: ['#0f1c3a', '#2f7bff', '#ffc81f', '#fff08a'], grid: ['#111111', '#f0231a', '#ffd800', '#1f4fd8'],
+    constellation: ['#1b1b1b', '#ff5a2a', '#ffc93c', '#7a5cf0'], mosaic: ['#2a1d0e', '#f2b21a', '#fff1b8', '#2fa36b'],
+    wave: ['#0c1f4a', '#2f6fd6', '#ffffff', '#63b4f0'], howl: ['#1a2230', '#ff6a1a', '#ffc24a', '#3d6bd6'],
+    dot: ['#1a2540', '#3b82f0', '#ffd84a', '#ff6f61'],
+  },
+  // opacity of the dark plate behind the fighter names and the round clock
+  COLOR_PLATE: 0.6,
+  // opacity of an attack shape before it is active and while active (before COLOR1: 0.35 and 0.9)
+  COLOR_TELL: 0.6, COLOR_ACTIVE: 1,
   // batch S4 (leo 2026-12-21 "have the background swap to palette of winner"): after a round win (during the Round banner)
   // and on the end screen the stage shows in the winner's palette (STYLE fx colours 1-3, stage value kept so fighters still read)
   STAGE_WIN_SWAP: true,
@@ -328,10 +345,11 @@ function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
   const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, suf = small ? '_p' : '';
   if (STG.id !== pid + suf) {
+    const art = VIEW.COLOR && VIEW.COLOR_STAGES[pid] ? pid + '_c' : pid;
     STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : 1;
-    STG.far = stageImg(VIEW.STAGE_DIR + pid + '_far' + suf + '.webp'); STG.near = stageImg(VIEW.STAGE_DIR + pid + '_near' + suf + '.webp');
+    STG.far = stageImg(VIEW.STAGE_DIR + art + '_far' + suf + '.webp'); STG.near = stageImg(VIEW.STAGE_DIR + art + '_near' + suf + '.webp');
     // luminance map for the winner colour field (if it fails to load, the swap just stays off)
-    STG.lum = null; fetch(VIEW.STAGE_DIR + pid + '_lum.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; const t = atob(j.b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); STG.lum = u; }, () => {});
+    STG.lum = null; fetch(VIEW.STAGE_DIR + art + '_lum.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; const t = atob(j.b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); STG.lum = u; }, () => {});
   }
   STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; WIN.step = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
   STG.tiles[0] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p0 + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p1 + '.webp');
@@ -341,8 +359,12 @@ function loadStage(pid, p0, p1) {
   }
   stageResetTiles();
 }
+// PAINT1: damage paints the arena in the leader's colours and brushwork (paint.js)
+PAINT.init(STG, i => KPS[i ? cpu : pick].fx);
+cv.addEventListener('contextrestored', PAINT.lost);
 // new round: floor back to neutral (scene-owned state cleared where the round changes)
 function stageResetTiles() {
+  PAINT.reset(ShapeArcade.A.m ? ShapeArcade.A.m.round : 0);
   if (!STG.cctx) return;
   STG.cctx.clearRect(0, 0, STG.cache.width, STG.cache.height); STG.prev.fill(-1); STG.wipe.fill(0);
 }
@@ -398,6 +420,7 @@ function drawWin(k, ox, h, top) {
 }
 // per frame: compare owners with the last frame (Int8Array, no allocation); a new owner wipes in, a cleared tile goes at once
 function stageTiles(dt) {
+  PAINT.step(dt, g.f[0].hp, g.f[1].hp, C.HP, g.frame, g.f[0].x, g.f[1].x);
   if (VIEW.STAGE_WIN_SWAP) {
     if (STG.winBuilt < 4 && STG.drawn && STG.lum) stageBuildStep();
     const want = STG.win >= 0 && (scene === 'end' || bannerT > 0) ? 1 : 0, step = dt / VIEW.STAGE_WIN_FADE;
@@ -413,11 +436,12 @@ function stageTiles(dt) {
 function drawStage() {
   const z = VIEW.ZOOM, sc = STG.sc, top = VIEW.GROUND_SCREEN + camY - z * (VIEW.GROUND_Y - VIEW.STAGE_TOP);
   const fo = (camX - VIEW.STAGE_CAM_MIN) * VIEW.STAGE_PARALLAX * z, no = (camX - VIEW.STAGE_CAM_MIN) * z;
-  const fh = STG.far.height, nh = STG.near.height;
+  // PAINT1: the combined pictures (same size as the plain layers, same number of draws)
+  const far = PAINT.far(), near = PAINT.near(), fh = far.height, nh = near.height;
   const win = STG.winA > 0 && STG.winBuilt >= 4 && STG.win >= 0;
-  cx.drawImage(STG.far, fo * sc, 0, 960 * sc, fh, 0, top, 960, fh / sc);
+  cx.drawImage(far, fo * sc, 0, 960 * sc, fh, 0, top, 960, fh / sc);
   if (win) drawWin(STG.win * 2, fo, fh, top);
-  cx.drawImage(STG.near, no * sc, 0, 960 * sc, nh, 0, top, 960, nh / sc);
+  cx.drawImage(near, no * sc, 0, 960 * sc, nh, 0, top, 960, nh / sc);
   if (win) drawWin(STG.win * 2 + 1, no, nh, top);
   STG.drawn = true;
   const gy = VIEW.GROUND_SCREEN + camY;
@@ -547,6 +571,7 @@ function keysChanged() { relabel(); if (typeof HUD !== 'undefined') HUD.setPromp
 {
   const kn = keyLabel, fill = lessonFill;
   relabel();
+  HUD.init(TOUCH); HUD.setPrompt('PRESS ' + kn('sup'));
   LES.all = fill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
 }
 // is lesson i done this frame (player 1's own state)
@@ -754,13 +779,13 @@ function drawFighter(a) {
   const s = a.p.special, melee = a.mv === S.MV.LIGHT || a.mv === S.MV.AIR || a.mv >= S.MV.HEAVY || s.kind === 'melee';
   if (!melee) {
     if (a.mf <= su) {
-      if (K.style) { cx.globalAlpha = 0.45; fxProj(K, s.shape, x + a.face * 40, sy(s.y), s.size * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
+      if (K.style) { cx.globalAlpha = VIEW.COLOR ? VIEW.COLOR_TELL : 0.45; fxProj(K, s.shape, x + a.face * 40, sy(s.y), s.size * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
       else { cx.strokeStyle = a.p.accent; cx.lineWidth = 2; shapePath(s.shape, x + a.face * 40, sy(s.y), s.size * (a.mf / su)); cx.stroke(); }
     }
     return;
   }
   const bx = S.meleeBox(a), active = a.mf > su && a.mf <= su + ac;
-  if (K.style) { cx.globalAlpha = active ? 0.9 : 0.35; fxBox(K, bx[0], sy(bx[1]), bx[2], bx[3], bx[4], a.face, active); cx.globalAlpha = 1; return; }
+  if (K.style) { cx.globalAlpha = VIEW.COLOR ? (active ? VIEW.COLOR_ACTIVE : VIEW.COLOR_TELL) : active ? 0.9 : 0.35; fxBox(K, bx[0], sy(bx[1]), bx[2], bx[3], bx[4], a.face, active); cx.globalAlpha = 1; return; }
   cx.globalAlpha = active ? 0.85 : 0.35; cx.fillStyle = a.p.color; cx.strokeStyle = a.p.accent; cx.lineWidth = 3;
   if (bx[4]) { cx.beginPath(); cx.arc(bx[0], sy(bx[1]), Math.min(bx[2], bx[3]), 0, Math.PI * 2); }
   else { cx.beginPath(); cx.rect(bx[0] - bx[2], sy(bx[1] + bx[3]), bx[2] * 2, bx[3] * 2); }
@@ -950,7 +975,7 @@ const KPS = P.map(p => {
     superWind: k('superWind', KP.superWind), superHit: k('superHit', KP.superHit),
     ease: on ? EASE_ID[st.ease] : 0, lift: on ? st.walk[0] : VIEW.WALK_LIFT, knee: on ? st.walk[1] : VIEW.WALK_KNEE,
     bob: on ? st.walk[2] : 2, sway: on ? st.sway : 0, stipple: on ? st.stipple : 0,
-    fx: on ? st.fx : ['#111', p.color, p.accent, p.accent], style: on ? p.id : '',
+    fx: on ? (VIEW.COLOR && VIEW.COLOR_FX[p.id]) || st.fx : ['#111', p.color, p.accent, p.accent], style: on ? p.id : '',
   };
 });
 function ease(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
@@ -1126,23 +1151,8 @@ function drawPuppet(a) {
   cx.lineCap = 'butt';
 }
 
-function drawHud() {
-  for (let i = 0; i < 2; i++) {
-    const a = g.f[i], x = i ? 520 : 40, w = 400;
-    cx.fillStyle = '#333'; cx.fillRect(x, 20, w, 18);
-    cx.fillStyle = a.p.color; const hw = w * a.hp / C.HP; cx.fillRect(i ? x + w - hw : x, 20, hw, 18);
-    cx.strokeStyle = a.p.accent; cx.lineWidth = 2; cx.strokeRect(x, 20, w, 18);
-    const sh = S.shareOf(g, i);
-    cx.fillStyle = '#333'; cx.fillRect(x, 44, w, 8);
-    cx.fillStyle = sh >= C.SUPER_SHARE ? '#fff' : a.p.accent; cx.fillRect(x, 44, w * Math.min(1, sh / C.SUPER_SHARE), 8);
-    cx.fillStyle = '#ddd'; cx.font = '14px system-ui';
-    cx.fillText(a.p.name + ShapeArcade.tag(i) + '  ' + '●'.repeat(wins[i]) + (sh >= C.SUPER_SHARE ? '  SUPER ready (I)' : ''), x, 72);
-  }
-  cx.fillStyle = '#fff'; cx.font = 'bold 22px system-ui'; cx.textAlign = 'center';
-  // T1: no round clock in Training (the dummy fight never times out)
-  if (ShapeArcade.A.mode !== 'training') cx.fillText(String(Math.ceil((C.ROUND_FRAMES - g.frame) / C.HZ)), 480, 36); cx.textAlign = 'left';
-  ShapeArcade.netHud();
-}
+// HUD1: bars, names, round pips and clock live in hud.js (redrawn only on change)
+function drawHud() { HUD.draw(); ShapeArcade.netHud(); }
 </script>
 </body>
 </html>
