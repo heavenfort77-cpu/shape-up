@@ -2,60 +2,32 @@
  "refs_run": "50994137669",
  "jobs": [
   {
-   "f": "swirl",
-   "src": "qwen_ref0",
-   "w": "sup",
-   "n": 20,
+   "f": "constellation",
+   "src": "qwen_ref2",
+   "w": "sp1",
+   "n": 16,
    "s0": 40
-  },
-  {
-   "f": "swirl",
-   "src": "qwen_ref0",
-   "w": "sup",
-   "n": 20,
-   "s0": 60
-  },
-  {
-   "f": "howl",
-   "src": "qwen_ref0",
-   "w": "sp2",
-   "n": 20,
-   "s0": 40
-  },
-  {
-   "f": "howl",
-   "src": "qwen_ref0",
-   "w": "sp3",
-   "n": 20,
-   "s0": 40
-  },
-  {
-   "f": "mosaic",
-   "src": "qwen_ref0",
-   "w": "sp1=Mosaic Palm!",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "mosaic",
-   "src": "qwen_ref0",
-   "w": "sp1=Golden Tile!",
-   "n": 20,
-   "s0": 20
   },
   {
    "f": "constellation",
    "src": "qwen_ref2",
-   "w": "sp3",
-   "n": 20,
-   "s0": 40
+   "w": "sp1",
+   "n": 16,
+   "s0": 60
   },
   {
-   "f": "swirl",
-   "src": "qwen_ref0",
-   "w": "sup",
-   "n": 20,
+   "f": "constellation",
+   "src": "qwen_ref2",
+   "w": "sp1",
+   "n": 16,
    "s0": 80
+  },
+  {
+   "f": "constellation",
+   "src": "qwen_ref2",
+   "w": "sp1",
+   "n": 16,
+   "s0": 100
   }
  ]
 }

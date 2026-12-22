@@ -29,13 +29,14 @@ def swirl(x): # two voices circle the main one, like a turning brush
     x = pad(x, .22); t = np.arange(len(x)) / SR; w = vary(x, .014 + .005 * np.sin(2 * np.pi * 1.6 * t)) + vary(x, .021 + .006 * np.sin(2 * np.pi * 1.6 * t + 2.1)); return x + FX * (.22 * w + .16 * room(x, .35, 5000, 1))
 def grid(x): # no tail at all: the word stops dead
     n = int(.012 * SR); x = x.copy(); x[-n:] *= np.linspace(1, 0, n); return pad(x, .01)
-def constellation(x): # three hard points of echo, each smaller
-    x = pad(x, .26); return x + FX * sum(g * hp(dly(x, d), 700) for d, g in ((.075, .11), (.15, .09), (.225, .07)))
+def under(x, y, k=1.): # y is heard only where the voice x falls away, so an effect never covers a consonant
+    v = env(x, .004, .05); return y * np.clip(1 - k * v / (v.max() * .25), 0, 1)
+def constellation(x): # three hard points of echo, each smaller, placed after the word
+    x = pad(x, .26); return x + FX * under(x, sum(g * hp(dly(x, d), 700) for d, g in ((.075, .2), (.15, .13), (.225, .08))))
 def mosaic(x): # a gold hall
     x = pad(x, .45); return x + FX * .3 * room(x, .75, 6500, 2)
-def wave(x): # foam follows the voice and breaks after it
-    # the foam fills only where the voice falls away: under the words it hid the consonants (Wave Claw 1 of 3 over the mix)
-    x = pad(x, .3); v = env(x, .005, .05); e = lp(np.maximum(0, dly(env(x, .02, .2), .04) - 1.2 * v), 14, 1); n = band(np.random.default_rng(3).standard_normal(len(x)), 1800, 7000); return x + FX * (.3 * e * n / n.std() + .12 * room(x, .4, 5000, 4))
+def wave(x): # the word crashes and a dark swell rolls out behind it. No bright hiss: any foam noise above 1.5 kHz turned "claw" into "cloth" (4 of 4 takes)
+    x = pad(x, .42); e = lp(dly(env(x, .02, .12), .09), 9, 1); n = band(np.random.default_rng(3).standard_normal(len(x)), 180, 700); return x + FX * (.12 * under(x, e) * n / n.std() + .2 * under(x, room(x, .45, 2200, 4)))
 def howl(x): # the pitch bends like the bands, more towards the end
     x = pad(x, .35); t = np.arange(len(x)) / SR; d = .0011 * FX * np.clip(t / .5, 0, 1); y = vary(x, d * (1 + np.sin(2 * np.pi * 5.2 * t))); return y + FX * .2 * room(y, .55, 3500, 5)
 def dot(x): # the end scatters into a few small dots
