@@ -111,6 +111,11 @@ const CONFIG = {
   // 236236 = super. leo 2026-12-22 15:57 (card "motions only"): no special button; every skill has its own motion, on every device.
   // MOTION_WIN = most frames between two steps of the motion, and between the last step and the button
   MOTION_WIN: 12,
+  // EASY1 (leo 2026-12-22 "Do you want Easy controls added ... no need to rebalance", "let them know easy mode dealt less damage"):
+  // damage factor of a special or super fired with the one Easy button (input ez) instead of its roll; every text shows this value
+  EASY_DMG: 0.8,
+  // frames an Easy press is remembered while the fighter is still busy
+  EASY_BUF: 6,
   // light and heavy versions (KOF, leo 12-22 "kof dothis?"): a skill ends on either button of its family (LP or HP, LK or HK); the heavy
   // one is slower and goes further and harder: frames added to startup and recovery, factors on reach, lunge, shot speed, set-down distance, damage
   // and a longer cooldown (cd factor). spam-check 12-22: 1.25 reach / speed, +4 recovery, same cooldown let a heavy 236 loop win 45-63%
@@ -300,7 +305,7 @@ function makeFighter(side) {
     mv: MV.NONE, mf: 0, hitDone: 0, multiLeft: 0, cd: 0, blocking: false, defOn: false,
     moveStart: 0, wins: 0,
     crouch: false, airT: 0, airUsed: false, airSu: 0, landed: 0, grab: 0, protect: 0, combo: 0, comboUntil: -1,
-    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, hv: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1, defSlow: 0, washMs: -1, m6: 0, m6F: -99, m4: 0, m4F: -99 };
+    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, hv: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1, defSlow: 0, washMs: -1, m6: 0, m6F: -99, m4: 0, m4F: -99, ez: 0, pEz: false, pressE: -99 };
 }
 
 function makeGame() {
@@ -318,7 +323,7 @@ function resetRound(g, p0, p1) {
     a.face = i ? -1 : 1; a.hp = CONFIG.HP; a.st = ST.IDLE; a.stun = 0; a.mv = MV.NONE; a.mf = 0;
     a.hitDone = 0; a.multiLeft = 0; a.cd = 0; a.blocking = false; a.defOn = false; a.moveStart = 0;
     a.crouch = false; a.airT = 0; a.airUsed = false; a.airSu = 0; a.landed = 0; a.grab = 0; a.protect = 0; a.combo = 0; a.comboUntil = -1;
-    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.hv = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1; a.defSlow = 0; a.washMs = -1; a.m6 = 0; a.m6F = -99; a.m4 = 0; a.m4F = -99;
+    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.hv = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1; a.defSlow = 0; a.washMs = -1; a.m6 = 0; a.m6F = -99; a.m4 = 0; a.m4F = -99; a.ez = 0; a.pEz = false; a.pressE = -99;
   }
   for (let i = 0; i < g.proj.length; i++) g.proj[i].on = false;
   g.tiles.fill(-1); g.frame = 0; g.over = false; g.winner = -1;
@@ -327,7 +332,7 @@ function resetRound(g, p0, p1) {
 // input object per fighter, reused every frame: {left,right,up,down,light,special,defence,super}; throw = light + defence together
 // inputs are actions, never keys (the player rebinds keys in the page): lp, hp, lk, hk = the four attacks,
 // df = the painter's own defence (leo 12-22: "L as unique defence different from walking back")
-function makeInput() { return { left: false, right: false, up: false, down: false, lp: false, lk: false, hp: false, hk: false, df: false }; }
+function makeInput() { return { left: false, right: false, up: false, down: false, lp: false, lk: false, hp: false, hk: false, df: false, ez: false }; }
 
 function shareOf(g, side) {
   let n = 0; for (let i = 0; i < CONFIG.TILES; i++) if (g.tiles[i] === side) n++;
@@ -350,8 +355,10 @@ function paint(g, side, x, n) {
 }
 
 
+// a move fired with the Easy button hits for less than the same move rolled
+function easyK(a) { return a.ez ? CONFIG.EASY_DMG : 1; }
 function startMove(g, a, mv) {
-  a.st = ST.MOVE; a.mv = mv; a.mf = 0; a.hitDone = 0; a.moveStart = g.frame; a.defSlow = 0; a.washMs = -1; a.vx = 0; a.crouch = false; a.combo = 0; a.chain = 0; a.grab = 0; a.hv = 0;
+  a.st = ST.MOVE; a.mv = mv; a.mf = 0; a.hitDone = 0; a.moveStart = g.frame; a.defSlow = 0; a.washMs = -1; a.vx = 0; a.crouch = false; a.combo = 0; a.chain = 0; a.grab = 0; a.hv = 0; a.ez = 0;
   a.multiLeft = isSpec(mv) ? (specOf(a, mv).multi || 1) : 1;
   if (isSpec(mv)) a.cd = specOf(a, mv).cd || CONFIG.SPECIAL_CD;
 }
@@ -385,7 +392,7 @@ function spawnProj(g, a, sup) {
     // B2: a mine or a field is set down `at` px ahead and stays put; a rising shot (623) flies up at 45 degrees
     pr.on = true; pr.owner = a.side; pr.x = a.x + a.face * (s.at || 40); pr.y = s.y;
     pr.vx = s.at ? 0 : a.face * s.speed; pr.vy = s.at ? 0 : s.rise ? s.speed : ang * s.speed; pr.size = s.size * (sup ? 1.6 : 1);
-    pr.shape = s.shape; pr.cls = a.p.cls; pr.dmg = s.dmg * (sup ? 2 : a.combo ? 1 : CONFIG.SPECIAL_K) * (a.combo ? comboScale(a.p) : 1); pr.born = g.frame;
+    pr.shape = s.shape; pr.cls = a.p.cls; pr.dmg = s.dmg * (sup ? 2 : a.combo ? 1 : CONFIG.SPECIAL_K) * (a.combo ? comboScale(a.p) : 1) * easyK(a); pr.born = g.frame;
     pr.moveStart = a.moveStart; pr.ground = !!s.ground; pr.mv = a.mv; pr.hold = 0;
     pr.fuse = s.fuse || 0; pr.life = s.at ? (s.life || 1) : -1; pr.rehit = s.rehit || 0; pr.hl = s.hl || 0;
   }
@@ -489,7 +496,7 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start, hl) {
   // B2 Scream Counter: a strike (not a shot) landing in the stance's active frames is caught; the bands answer at once
   if (!isProj && def.st === ST.MOVE && def.mv === MV.BACK && def.p.back.kind === 'counter' && def.mf > def.p.back.startup && def.mf <= def.p.back.startup + def.p.back.active) {
     const B = def.p.back; def.mf = B.startup + B.active; def.hitDone = 1;
-    return applyHit(g, def, att, B.dmg, MV.BACK, att.x, false, def.moveStart, 0) || true;
+    return applyHit(g, def, att, B.dmg * easyK(def), MV.BACK, att.x, false, def.moveStart, 0) || true;
   }
   if (def.mv === MV.DEFENCE && def.st === ST.MOVE && def.defOn) return washHit(g, att, def, dmg, mv, x, isProj, start);
   if (CONFIG.LUNGE_ARMOR_LIGHT && mv === MV.LIGHT && def.st === ST.MOVE && (def.mv === MV.SPECIAL || def.mv === MV.SUPER) && def.p.special.lunge && def.mf <= moveData(def)[0]) {
@@ -569,13 +576,13 @@ function hitstop(att, def, n) {
   if (def.hs < n) def.hs = n;
 }
 // presses held during a freeze are kept as bits and added to the first step after it (rollback-safe: kept in the fighter)
-function packBuf(i) { return (i.lp ? 1 : 0) | (i.lk ? 2 : 0) | (i.hp ? 4 : 0) | (i.hk ? 8 : 0) | (i.df ? 16 : 0); }
+function packBuf(i) { return (i.lp ? 1 : 0) | (i.lk ? 2 : 0) | (i.hp ? 4 : 0) | (i.hk ? 8 : 0) | (i.df ? 16 : 0) | (i.ez ? 32 : 0); }
 const _bi = [makeInput(), makeInput()];
 function withBuf(a, inp) {
   if (!a.hsBuf) return inp;
   const o = _bi[a.side], b = a.hsBuf;
   o.left = inp.left; o.right = inp.right; o.up = inp.up; o.down = inp.down;
-  o.lp = inp.lp || !!(b & 1); o.lk = inp.lk || !!(b & 2); o.hp = inp.hp || !!(b & 4); o.hk = inp.hk || !!(b & 8); o.df = inp.df || !!(b & 16);
+  o.lp = inp.lp || !!(b & 1); o.lk = inp.lk || !!(b & 2); o.hp = inp.hp || !!(b & 4); o.hk = inp.hk || !!(b & 8); o.df = inp.df || !!(b & 16); o.ez = inp.ez || !!(b & 32);
   a.hsBuf = 0;
   return o;
 }
@@ -606,6 +613,9 @@ function stepFighter(g, a, b, inp) {
   a.pAtk = btn;
   if (fresh & 10) a.pressH = g.frame;
   if ((fresh & (a.p.special.btn === 'k' ? 12 : 3)) && motionF(g, a, 3)) a.pressS = g.frame;
+  // EASY1: a fresh Easy press; it also counts as the special's press for a combo
+  if (inp.ez && !a.pEz) a.pressE = a.pressS = g.frame;
+  a.pEz = !!inp.ez;
   if (a.st === ST.KO) return;
   if (a.st === ST.HITSTUN || a.st === ST.BLOCKSTUN) {
     // crouch or stand while guarding
@@ -641,7 +651,7 @@ function stepFighter(g, a, b, inp) {
         if (a.mv !== MV.LIGHT) cutProj(g, a, bx);
         const hit = bx[4] ? hurtCircle(b, bx[0], bx[1], Math.min(bx[2], bx[3])) : hurtOverlap(b, bx[0], bx[1], bx[2], bx[3]);
         if (hit) {
-          const dmg = normalDmg(a.mv) || s.dmg * (a.mv === MV.SUPER ? 2 : a.combo ? 1 : CONFIG.SPECIAL_K) * (a.combo ? comboScale(a.p) : 1);
+          const dmg = normalDmg(a.mv) || s.dmg * (a.mv === MV.SUPER ? 2 : a.combo ? 1 : CONFIG.SPECIAL_K) * (a.combo ? comboScale(a.p) : 1) * easyK(a);
           if (applyHit(g, a, b, dmg, a.mv, b.x, false, a.moveStart, sp ? s.hl || 0 : 0)) a.hitDone++;
           if (a.mv === MV.LIGHT || a.mv === MV.HEAVY || a.mv === MV.LOW || a.mv === MV.SWEEP) a.hitDone = a.multiLeft;
         }
@@ -657,7 +667,7 @@ function stepFighter(g, a, b, inp) {
       // LP then LK a frame or two apart still counts as LP+LK: the poke turns into the throw
       startMove(g, a, MV.THROW); a.tback = backHeld ? 1 : 0; a.crouch = false;
     } else if (a.st === ST.MOVE && chainFrom && g.frame - a.pressS <= CONFIG.CANCEL_BUF && a.cd === 0 && g.frame <= a.comboUntil && b.st === ST.HITSTUN) {
-      startSpec(g, a, MV.SPECIAL, a.p.special.btn === 'k' ? inp.hk : inp.hp); a.combo = 1; a.comboUntil = -1; a.mq = 0;
+      const ez = a.pressE === a.pressS; startSpec(g, a, MV.SPECIAL, !ez && (a.p.special.btn === 'k' ? inp.hk : inp.hp)); a.ez = ez ? 1 : 0; a.pressE = -99; a.combo = 1; a.comboUntil = -1; a.mq = 0;
       const hold = moveData(a)[0] + CONFIG.COMBO_HOLD; if (b.stun < hold) b.stun = hold;
     } else if (a.st === ST.MOVE && a.mf >= su + ac + re && (a.mv !== MV.AIR || a.landed)) { a.st = ST.IDLE; a.mv = MV.NONE; a.defOn = false; a.grab = 0; a.combo = 0; a.landed = 0; }
   } else if (a.y === 0) {
@@ -671,6 +681,7 @@ function stepFighter(g, a, b, inp) {
     else if (a.cd === 0 && (P.rise.btn === 'k' ? kick : punch) && a.m6 === 3 && g.frame - a.m6F <= CONFIG.MOTION_WIN) { startSpec(g, a, MV.RISE, P.rise.btn === 'k' ? inp.hk : inp.hp); a.m6 = 0; }
     else if (a.cd === 0 && (P.back.btn === 'k' ? kick : punch) && a.m4 === 3 && g.frame - a.m4F <= CONFIG.MOTION_WIN) { startSpec(g, a, MV.BACK, P.back.btn === 'k' ? inp.hk : inp.hp); a.m4 = 0; }
     else if (qcf && a.cd === 0) { startSpec(g, a, MV.SPECIAL, P.special.btn === 'k' ? inp.hk : inp.hp); a.mq = 0; }
+    else if (g.frame - a.pressE <= CONFIG.EASY_BUF && easyMove(g, a, inp.down, fwd, back)) { a.pressE = -99; a.mq = 0; }
     else if (pair) { startMove(g, a, MV.THROW); a.tback = back ? 1 : 0; }
     else if (inp.df) startMove(g, a, MV.DEFENCE);
     else if (inp.hk) { startMove(g, a, inp.down ? MV.SWEEP : MV.HEAVY); if (inp.down) a.crouch = true; }
@@ -706,6 +717,14 @@ function stepFighter(g, a, b, inp) {
   }
   a.x += a.vx * DT;
   clampX(a);
+}
+// EASY1: the one Easy button. Down = rising special, away = third special, toward = main special;
+// no direction = the super when the bar is full, else the main special. Always the light version. False while the special recharges.
+function easyMove(g, a, down, fwd, back) {
+  if (!down && !fwd && !back && shareOf(g, a.side) >= CONFIG.SUPER_SHARE) { startMove(g, a, MV.SUPER); wipe(g, a.side); a.ez = 1; return true; }
+  if (a.cd > 0) return false;
+  startSpec(g, a, down ? MV.RISE : back ? MV.BACK : MV.SPECIAL, 0); a.ez = 1;
+  return true;
 }
 const SEQ623 = [6, 2, 3], SEQ214 = [2, 1, 4];
 // one step of a 3-step motion: the next step advances, holding the current step keeps it, the first step restarts it.
@@ -762,7 +781,7 @@ function stepDash(a) {
 // B2 Golden Embrace (214 command grab): no block and no wash stops it; tiles close around the foe, then a knockdown
 function commandGrab(g, a, b, s) {
   a.hitDone = 1;
-  const dmg = s.dmg;
+  const dmg = s.dmg * easyK(a);
   logHit(g, a, b, MV.BACK, dmg, false, false, a.moveStart);
   b.hp -= dmg; paint(g, a.side, b.x, CONFIG.PAINT_HIT);
   b.st = ST.DOWN; b.stun = CONFIG.KNOCKDOWN; b.mv = MV.NONE; b.defOn = false; b.grab = 0; b.crouch = false; b.vx = a.face * CONFIG.TOSS;

@@ -23,7 +23,7 @@ const AR_CONFIG = {
   PEER_LIB: 'lib/peerjs-1.5.4.min.js',
   // gamepad buttons (standard mapping), d-pad down crouch, d-pad up jump
   // B1 (leo 12-22, LP HP LK HK): X light punch, A light kick, Y heavy punch, B heavy kick (SF pad layout), LT = DEF (own defence), LB = throw (LP+LK); no special button (leo 12-22: motions only)
-  PAD: { up: [12], lp: [2], lk: [0], hp: [3], hk: [1], df: [6], left: [14], right: [15], down: [13], throw: [4] },
+  PAD: { up: [12], lp: [2], lk: [0], hp: [3], hk: [1], df: [6], left: [14], right: [15], down: [13], throw: [4], ez: [5] },
   // gamepad stick dead zone
   PAD_DEAD: 0.5,
   // seconds between room hello messages while waiting for the other player
@@ -266,7 +266,7 @@ function finish() {
   if (A.mode === 'online') { A.net.again[0] = A.net.again[1] = false; }
   A.endState = 'done'; scene = 'end';
 }
-function idle(i) { i.left = i.right = i.up = i.down = i.lp = i.lk = i.hp = i.hk = i.df = false; }
+function idle(i) { i.left = i.right = i.up = i.down = i.lp = i.lk = i.hp = i.hk = i.df = i.ez = false; }
 // gamepads: pad n adds to player n's input (never clears keyboard input)
 function padRead(n, i) {
   if (!A.pads) return;
@@ -281,6 +281,8 @@ function padRead(n, i) {
   if (pb(bt, D.hp)) i.hp = true;
   if (pb(bt, D.hk)) i.hk = true;
   if (pb(bt, D.df)) i.df = true;
+  // EASY1: RB = the Easy button, only when Easy controls are chosen
+  if (CTLMODE.easy && pb(bt, D.ez)) i.ez = true;
   // N1: stick or d-pad down = crouch; LB = throw (J+K together, as on the keyboard)
   if (ax[1] > dz || pb(bt, D.down)) i.down = true;
   if (pb(bt, D.throw)) { i.lp = true; i.lk = true; }

@@ -52,10 +52,10 @@ for (const p of S.PAINTERS) {
 const m = Object.assign({}, SC.DEFAULT_KEYS); delete m.KeyU; delete m.KeyJ; m.KeyF = 'lp'; m.Semicolon = 'lk';
 const rr = SC.commandRows(S.PAINTERS[0], SC.keyBindings(m), false);
 ok(rr[0].keys.includes('F/I') && rr[2].keys.includes(';/K'), 'command list does not follow rebound keys ' + JSON.stringify([rr[0].keys, rr[2].keys]));
-// 2b. a key map saved before (with O = SP) keeps its other keys: the unknown action is dropped, not the whole map
+// 2b. a key map saved before (with O = SP) keeps its other keys: the unknown action is dropped, not the whole map (EASY1: the freed O becomes the Easy button)
 { const st = {}; globalThis.localStorage = { getItem: k => st[k] || null, setItem: (k, v) => { st[k] = v; } };
   const old = Object.assign({}, SC.DEFAULT_KEYS, { KeyO: 'sp' }); delete old.KeyU; old.KeyF = 'lp'; st['shapeup.keys.v1'] = JSON.stringify(old);
-  const got = SC.loadKeys(); ok(got.KeyF === 'lp' && !('KeyO' in got) && !Object.values(got).includes('sp'), 'an old saved map with SP is not kept: ' + JSON.stringify(got));
+  const got = SC.loadKeys(); ok(got.KeyF === 'lp' && got.KeyO === 'ez' && !Object.values(got).includes('sp'), 'an old saved map with SP is not kept: ' + JSON.stringify(got));
   delete globalThis.localStorage; }
 // 3. index.html opens the list for the played painter from pause (key C and the touch ? button)
 ok((html.match(/CTL\.show\(scene === 'fight' \? myPainter\(\) : null\)/g) || []).length === 2, 'pause does not open the command list (C and ?)');

@@ -5,16 +5,18 @@
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), FILE = process.argv[2] || 'build/shape-up.html';
 const T = { '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.js': 'text/javascript', '.txt': 'text/plain' };
-const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/' + FILE; const f = path.join(ROOT, p); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(8779);
+const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/' + FILE; const f = path.join(ROOT, p); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(+process.env.PORT || 8779);
 const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 960, height: 540 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('http://localhost:8779/'); await pg.waitForTimeout(1200);
+  await pg.goto('http://localhost:' + (process.env.PORT || 8779) + '/'); await pg.waitForTimeout(1200);
   const K = pg.keyboard, wait = ms => pg.waitForTimeout(ms), ev = f => pg.evaluate(f);
   const tap = async (k, ms = 50) => { await K.down(k); await wait(ms); await K.up(k); };
   // opening -> controls card (2 pages) -> menu
   await tap('Space'); await pg.waitForFunction(() => scene !== 'opening', null, { timeout: 15000 }).catch(() => {});
+  // EASY1: the choice page comes first on a new visit; LESSON_MODE=classic picks Classic, else Easy (what a new player starts on)
+  if (process.env.LESSON_MODE === 'classic') { for (let i = 0; i < 40 && await ev(() => scene === 'opening'); i++) { await tap('Space'); await wait(250); } await pg.waitForFunction(() => cardOpen && CTL.page === 4 && CTL.t > ShapeControls.CTRL.INPUT_GRACE); await tap('ArrowRight'); }
   for (let i = 0; i < 6 && await ev(() => scene !== 'menu'); i++) { await wait(400); await tap('Enter'); }
   chk(await ev(() => scene === 'menu'), 'menu not reached');
   // the menu lists Training: walk down to it with real keys
@@ -38,6 +40,9 @@ const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
   fam.l = KC[fam.l]; fam.h = KC[fam.h];
   const roll = async (code) => { await K.down(KC.down); await wait(34); await K.down(KC.right); await wait(34); await K.up(KC.down); await wait(34); await tap(code, 40); await K.up(KC.right); await wait(30); };
   const doLesson = {
+    // TEACH1: the special's roll (light button); EASY1: the one button, alone, with down, with away
+    roll: async () => { await wait(300); await roll(fam.l); },
+    easy: async () => { const z = KC.ez; for (const d of [null, KC.down, KC.left]) { if (d) { await K.down(d); await wait(80); } await tap(z, 60); await wait(60); if (d) await K.up(d); await pg.waitForFunction(() => g.f[0].cd === 0 && g.f[0].st === S.ST.IDLE); await wait(100); } },
     // chain: LP, then HP pressed while the poke hits, then the special's motion + its light button while the heavy hits (leo 12-22: no SP key)
     combo: async () => { await close(100); await tap(KC.lp, 40); await wait(40); await mash(KC.hp, 5); for (let i = 0; i < 3; i++) await roll(fam.l); },
     crouch: async () => { await K.down(KC.down); await wait(250); await K.up(KC.down); },
@@ -51,7 +56,7 @@ const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
   // FP1: every lesson line fits inside the 620 px panel (600 px text room) at the panel's font
   const wide = await ev(() => { const c = document.createElement('canvas').getContext('2d'); c.font = 'bold 19px system-ui'; return LES.text.filter(t => c.measureText(t).width > 600); });
   chk(wide.length === 0, 'lesson text wider than the panel: ' + wide.join(' | '));
-  const ids = await ev(() => VIEW.LESSON_LIST.map(l => l[0]));
+  const ids = await ev(() => LES.ids.slice());
   for (let i = 0; i < ids.length; i++) {
     const shown = await ev(() => LES.text[LES.i]);
     let ok = false;

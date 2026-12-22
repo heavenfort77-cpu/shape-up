@@ -33,6 +33,7 @@
 <script src="touchpad.js"></script>
 <script src="audio.js"></script>
 <script src="hud.js"></script>
+<script src="coach.js"></script>
 <script src="paint.js"></script>
 <script src="feel.js"></script>
 <script>
@@ -104,6 +105,10 @@ const VIEW = {
   // lesson order and text ({lp} etc. = the player's real keys or touch buttons; {throw} = both throw keys)
   // R2 2026-12-22: each line fits the 600 px room in a wide fallback font too (DejaVu Sans on the Linux runner, run 51063964538)
   LESSON_LIST: [
+    // TEACH1 (leo 2026-12-22 "not clear in game"): the roll comes first, taught step by step by coach.js, before any lesson that needs it
+    ['roll', 'Special: {spech}'],
+    // EASY1: Easy players learn the one button first (coach.js); the roll, for full damage, comes near the end
+    ['easy', 'Specials: {spec}'],
     ['combo', 'Chain: up close, press {lp}, then {hp} as it hits, then {spec}'],
     ['crouch', 'Crouch: hold {down} (add away for a low guard)'],
     ['dash', 'Dash: tap {right} twice quickly'],
@@ -113,6 +118,8 @@ const VIEW = {
     // leo 12-22 (KOF light and heavy versions): the same motion on the heavy button is slower, goes further and hits harder
     ['heavy', 'Heavy special: {spech} (slower, further, harder)'],
   ],
+  // lesson order per controls choice
+  LESSON_ORDER: { easy: ['easy', 'combo', 'crouch', 'dash', 'air', 'throw', 'defence', 'roll', 'heavy'], classic: ['roll', 'combo', 'crouch', 'dash', 'air', 'throw', 'defence', 'heavy'] },
   LESSON_HEAD: 'LESSON {n} of {total}',
   LESSON_DONE: 'Nice!',
   // FP1 m5/B2: short enough for the panel; touch has no Esc, so it names the ? button and the pause Menu zone
@@ -120,6 +127,8 @@ const VIEW = {
   LESSON_ALL_TOUCH: 'All moves learned! To leave: ?, then Menu',
   // seconds the 'Nice!' tick stays before the next lesson; panel colours
   LESSON_TICK: 0.9,
+  // seconds the finished roll stays up (one longer line to read)
+  ROLL_TICK: 3,
   // P1 (FP1 B1/B2): pause overlay text per input; on touch two tap zones (canvas units x, y, w, h; 110 high = 47 css px in phone portrait)
   // M3: keyboard pause line; Q leaves any paused fight for the menu (Training included, P and Esc only pause)
   PAUSE_KEYS: 'Paused   P: resume   Q: menu   C: command list',
@@ -441,20 +450,24 @@ const keys = Object.create(null);
 const OPN = ShapeTitle.createOpening({ painters: P, onStart: () => { SA.unlock(); SA.startOpening(); }, onCue: n => SA.openingCue(n), onSkip: () => SA.skipOpening() }); OPN.begin();
 // B1 (leo 12-22 "allow rebind of key"): keys -> actions, from controls.js (defaults U I / J K attacks, L defence; saved rebinds; no special key)
 const KEYMAP = ShapeControls.loadKeys();
+// EASY1 (leo 2026-12-22): Easy or Classic controls, saved; asked once before the first card
+const CTLMODE = ShapeControls.loadMode();
+// percent less damage of an Easy special, for every text (from the sim's own value)
+const EASY_LESS = Math.round((1 - C.EASY_DMG) * 100);
 // C1 controls card + first-round key hints (controls thread owns controls.js). 2P is online only (leo 2026-12-21), so one card.
 // cardOpen: the card is up and nothing else steps; cardFromPause: closing returns to the paused fight
 let cardOpen = false, cardFromPause = false, lastScene = 'opening';
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 // N1: the break-throw tell shows the real defence key (from KEYMAP)
 let TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', ShapeControls.throwText(KEYMAP, TOUCH));
-const CTL = ShapeControls.createControls({ keymap: KEYMAP, touch: TOUCH, onKeys: () => keysChanged(), touchButtons: [...document.querySelectorAll('#touch button')].map(b => ({ k: b.dataset.k, label: b.textContent })),
+const CTL = ShapeControls.createControls({ keymap: KEYMAP, mode: CTLMODE, easyLess: EASY_LESS, touch: TOUCH, onKeys: () => keysChanged(), touchButtons: [...document.querySelectorAll('#touch button')].map(b => ({ k: b.dataset.k, label: b.textContent })),
   onHelp: () => { if (scene === 'fight') { paused = true; SA.pause(true); } cardFromPause = scene === 'fight'; cardOpen = true; CTL.show(scene === 'fight' ? myPainter() : null); } });
 // the painter this device plays (online: its own side), for the command list
 function myPainter() { const A = ShapeArcade.A; return g.f[A.mode === 'online' ? A.net.side : 0].p; }
 // opening done: show the controls card once, then the mode menu
 // the menu theme starts after the opening (L2: the opening has its own cue), once sound is unlocked
-function openingDone() { if (audioUnlock.done) SA.startTheme(); scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(); }
-function cardClose() { if (CTL.input() === 'close') cardDone(); }
+function openingDone() { if (audioUnlock.done) SA.startTheme(); scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(null, !CTLMODE.known); }
+function cardClose(x, y) { if (CTL.input(x, y) === 'close') cardDone(); }
 function cardDone() { cardOpen = false; releaseAll(); if (!cardFromPause) scene = 'menu'; }
 function audioUnlock() { const p = SA.unlock(); if (p && !audioUnlock.done) { audioUnlock.done = true; p.then(() => { if (scene !== 'fight' && scene !== 'opening') SA.startTheme(); }); } }
 // scene changes drive the music: theme on menus, off in fights
@@ -511,9 +524,9 @@ const TP = ShapeTouch.attach(document.getElementById('touch'), keys, audioUnlock
 const TOUCH_EL = document.getElementById('touch'); let TOUCH_HID = false;
 cv.addEventListener('pointerdown', e => {
   audioUnlock();
-  if (cardOpen) { cardClose(); return; }
-  if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 960, y = (e.clientY - r.top) / r.height * 540;
+  if (cardOpen) { cardClose(x, y); return; }
+  if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
   // P1: the paused fight's tap zones (Resume, Menu); any other tap while paused does nothing
   if (paused && (scene === 'fight' || scene === 'end')) {
     if (inBox(VIEW.PAUSE_RESUME_BOX, x, y)) { paused = false; SA.pause(false); }
@@ -531,15 +544,16 @@ function cardAt(x, y) {
 }
 
 // V1: match flow lives in modes.js / arcade.js (arcade ladder, versus CPU, training, online)
-function startMatch() { SA.play(0, SA.EV.UI_OK, 0); LES.i = 0; LES.tick = 0; ShapeArcade.startMatch(); }
+function startMatch() { SA.play(0, SA.EV.UI_OK, 0); LES.i = 0; LES.tick = 0; COACH.reset(); ShapeArcade.startMatch(); }
 // ---------- T1 lessons (Training mode): one lesson at a time, ticked from the fighter's own state ----------
 // strings built at load, and again after a rebind, from the real keys (keyboard) or button labels (touch)
-const LES = { i: 0, tick: 0, head: [], text: [], all: '', lp: null };
+const LES = { ids: [], easy: null, i: 0, tick: 0, head: [], text: [], all: '', lp: null };
 // B1: the label of an action: the player's first key, or the touch button; 'sup' and 'throw' are two-key presses;
 // 'spec' / 'spech' = player 1's 236 motion + the light / heavy button of its family (punch or kick, leo 12-22 motions only)
 function keyLabel(a) {
   const p = myPainter();
-  if (a === 'sup') return ShapeControls.superText(KEYMAP, TOUCH, p);
+  if (a === 'sup') return ShapeControls.superText(KEYMAP, TOUCH, p, CTLMODE.easy);
+  if (a === 'spec' && CTLMODE.easy) return ShapeControls.superText(KEYMAP, TOUCH, p, true);
   if (a === 'spec' || a === 'spech') { const k = p && p.special.btn === 'k'; return '\u2193\u2198\u2192+' + keyLabel(a === 'spec' ? (k ? 'lk' : 'lp') : (k ? 'hk' : 'hp')); }
   if (a === 'throw') return ShapeControls.throwText(KEYMAP, TOUCH);
   if (TOUCH) { const b = document.querySelector('#touch button[data-k="' + a + '"]'); return b ? b.textContent : a; }
@@ -547,10 +561,15 @@ function keyLabel(a) {
 }
 function lessonFill(t) { return t.replace(/\{(\w+)\}/g, (m, k) => k === 'pause' ? (TOUCH ? '?' : 'Esc') : keyLabel(k)); }
 function relabel() {
-  const L = VIEW.LESSON_LIST;
+  const ids = VIEW.LESSON_ORDER[CTLMODE.easy ? 'easy' : 'classic'], L = ids.map(id => VIEW.LESSON_LIST.find(l => l[0] === id));
+  // another control choice has other lessons: start them again
+  if (LES.easy !== CTLMODE.easy) { LES.easy = CTLMODE.easy; LES.i = 0; LES.tick = 0; COACH.reset(); }
+  LES.ids = ids;
   LES.text.length = 0; LES.head.length = 0;
   for (let i = 0; i < L.length; i++) { LES.text.push(lessonFill(L[i][1])); LES.head.push(VIEW.LESSON_HEAD.replace('{n}', i + 1).replace('{total}', L.length)); }
   LES.all = lessonFill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
+  // no painter is chosen yet at load: the first one stands in for the rehearsal under the loading card; newRound() relabels for the real one
+  COACH.label(TOUCH, keyLabel, myPainter() || P[0], ids, EASY_LESS);
   TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', keyLabel('throw'));
 }
 // after a rebind on the controls card: lessons, the break tell and the Masterstroke ready prompt follow the new keys
@@ -563,7 +582,8 @@ function keysChanged() { relabel(); if (typeof HUD !== 'undefined') HUD.setPromp
 }
 // is lesson i done this frame (player 1's own state)
 function lessonDone(i) {
-  const a = g.f[0], ST = S.ST, MV = S.MV, id = VIEW.LESSON_LIST[i][0];
+  const a = g.f[0], ST = S.ST, MV = S.MV, id = LES.ids[i];
+  if (id === 'roll' || id === 'easy') return COACH.step(g, S, keys, id);
   if (id === 'combo') return a.st === ST.MOVE && a.mv === MV.SPECIAL && a.combo === 1;
   if (id === 'crouch') return a.crouch;
   if (id === 'dash') return a.st === ST.DASH;
@@ -576,11 +596,12 @@ function lessonDone(i) {
 function lessonStep(dt) {
   if (!VIEW.LESSONS || scene !== 'fight' || ShapeArcade.A.mode !== 'training' || LES.i >= LES.text.length) return;
   if (LES.tick > 0) { LES.tick -= dt; if (LES.tick <= 0) { LES.tick = 0; LES.i++; } return; }
-  if (lessonDone(LES.i)) { LES.tick = VIEW.LESSON_TICK; SA.play(0, SA.EV.UI_OK, 0); }
+  if (lessonDone(LES.i)) { LES.tick = LES.ids[LES.i] === 'roll' || LES.ids[LES.i] === 'easy' ? VIEW.ROLL_TICK : VIEW.LESSON_TICK; SA.play(0, SA.EV.UI_OK, 0); }
 }
 function lessonDraw() {
   if (!VIEW.LESSONS || ShapeArcade.A.mode !== 'training' || (scene !== 'fight' && scene !== 'end')) return;
   const done = LES.i >= LES.text.length;
+  if (!done && (LES.ids[LES.i] === 'roll' || LES.ids[LES.i] === 'easy')) { COACH.draw(cx, g, keys); return; }
   cx.fillStyle = VIEW.LESSON_BG; cx.fillRect(170, 86, 620, done ? 40 : 62);
   cx.strokeStyle = VIEW.LESSON_EDGE; cx.lineWidth = 2; cx.strokeRect(170, 86, 620, done ? 40 : 62);
   cx.textAlign = 'center';
@@ -619,6 +640,7 @@ function readPlayer(i) {
   // B1: actions LP HP LK HK DEF; the THROW button (or an optional throw key) = LP + LK together (the sim reads both)
   i.left = !!keys.left; i.right = !!keys.right; i.up = !!keys.up; i.down = !!keys.down;
   i.lp = !!keys.lp || !!keys.throw; i.lk = !!keys.lk || !!keys.throw; i.hp = !!keys.hp; i.hk = !!keys.hk; i.df = !!keys.df;
+  i.ez = CTLMODE.easy && !!keys.ez;
 }
 
 let acc = 0, last = performance.now();
