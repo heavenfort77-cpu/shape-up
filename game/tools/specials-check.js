@@ -118,3 +118,4 @@ const a = replay(), b2 = replay();
 ok(a[0] === b2[0], 'same inputs gave different results');
 ok(a[1] > 0, 'expert bots never used a 623 or 214');
 console.log(`SPECIALS CHECK: ${fail ? 'FAIL ' + fail : 'PASS'} (${pass} of ${pass + fail})`);
+process.exitCode = fail ? 1 : 0;
