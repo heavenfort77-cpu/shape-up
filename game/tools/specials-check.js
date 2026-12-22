@@ -1,4 +1,4 @@
-// B2 specials check (2026-12-22): the 623 (rising, anti-air) and 214 specials of every painter.
+// B2 specials check (2026-12-22): the 623 (rising, anti-air) and 214 specials of every painter, and (B3) each painter's own super.
 // Motions 623 / 214 + punch and the easy presses forward+SP / back+SP start them; every one keeps the 0.4 s tell
 // (Scream Counter catches only after it); 623 hits a jumper; low 214s need a crouch guard,
 // Red Panel a standing one; Orbit Mine waits its fuse; Golden Embrace goes through a guard and a wash; Scream Counter
@@ -107,15 +107,54 @@ for (let pi = 0; pi < P.length; pi++) {
     ok(r.hits.filter(x => x.side === 0).some(x => !x.blocked), `${id} 214 field blocked standing (it is low)`);
   }
 }
+// B3 supers: each painter's own move, started by SP + HP (or 236236 + punch) with half the stage painted
+const fill = g => { for (let i = 0; i < C.TILES; i++) g.tiles[i] = 0; };
+function runSup(pi, qi, gap, def, frames, how) {
+  return run(pi, qi, gap, (f, i, g) => {
+    if (f === 0) fill(g);
+    if (how === 'motion') { const seq = [[1, 0], [1, 1], [0, 1], [1, 0], [1, 1], [0, 1]]; if (f >= 1 && f <= 6) { i.down = !!seq[f - 1][0]; i.right = !!seq[f - 1][1]; } if (f === 7) i.lp = true; }
+    else if (f === 1) { i.sp = true; i.hp = true; }
+  }, def, frames);
+}
+for (let pi = 0; pi < P.length; pi++) {
+  const id = P[pi].id, q = (pi + 1) % P.length, u = P[pi].sup;
+  ok(u && u.name && u.kind, `${id} super: no move data`);
+  for (const how of ['press', 'motion']) {
+    const r = runSup(pi, q, 300, none, 20, how);
+    ok(r.moves.length && r.moves[0].mv === MV.SUPER, `${id} super ${how}: did not start (got ${r.moves.map(m => m.mv)})`);
+  }
+  { const g = S.makeGame(); S.resetRound(g, pi, q); g.f[0].mv = MV.SUPER; g.f[0].st = ST.MOVE; const md = S.moveData(g.f[0]); ok(md[0] >= C.TELL_MIN, `${id} super startup ${md[0]} under the tell`); }
+  // no meter, no super
+  { const r = run(pi, q, 300, (f, i) => { if (f === 1) { i.sp = true; i.hp = true; } }, none, 20); ok(!r.moves.some(m => m.mv === MV.SUPER), `${id} super started without the meter`); }
+  // lands on a rival who stands still at its range; a guard blocks it (a grab super goes through)
+  const gap = u.kind === 'melee' ? u.reach : u.kind === 'grab' ? C.BODY_W + u.reach - 20 : 260;
+  let r = runSup(pi, q, gap, none, 140, 'press');
+  const h = r.hits.find(x => x.side === 0 && x.mv === MV.SUPER);
+  ok(h && !h.blocked && h.dmg >= 20 && h.dmg <= 32, `${id} super did not land on a still rival at ${gap} px (dmg ${h && h.dmg})`);
+  r = runSup(pi, q, gap, (f, i) => { i.right = true; }, 140, 'press');
+  const hb = r.hits.find(x => x.side === 0 && x.mv === MV.SUPER);
+  if (u.kind === 'grab') ok(hb && !hb.blocked, `${id} grab super stopped by a guard`);
+  else ok(hb && hb.blocked, `${id} super not blocked by a guard (${hb ? 'hit' : 'missed'})`);
+  // a set-down super can be dashed out of in its fuse (holding back near a live attack guards in place, so a walk does not leave)
+  if (u.onFoe && !u.fall) {
+    r = runSup(pi, q, gap, (f, i) => { if (f === 44 || f === 46) i.right = true; }, 160, 'press');
+    ok(!r.hits.find(x => x.side === 0 && x.mv === MV.SUPER), `${id} set-down super caught a rival who dashed away in its fuse`);
+  }
+}
 // rollback safety: a 623/214 fight replays the same
-function replay() {
-  const B = require('../bot.js'), g = S.makeGame(); S.resetRound(g, 5, 6);
+function replay(p, q) {
+  const B = require('../bot.js'), g = S.makeGame(); S.resetRound(g, p, q);
   const b0 = B.makeBot(B.PROFILES.expert, B.rng(3)), b1 = B.makeBot(B.PROFILES.expert, B.rng(4)), i0 = S.makeInput(), i1 = S.makeInput();
-  let h = 0, n = 0; while (!g.over) { B.botInput(g, g.f[0], g.f[1], b0, i0); B.botInput(g, g.f[1], g.f[0], b1, i1); S.step(g, i0, i1); if (g.f[0].mv >= MV.RISE || g.f[1].mv >= MV.RISE) n++; h = (h * 31 + Math.round(g.f[0].x * 100) + g.f[1].hp * 7) % 1000000007; }
+  let h = 0, n = 0; while (!g.over) { B.botInput(g, g.f[0], g.f[1], b0, i0); B.botInput(g, g.f[1], g.f[0], b1, i1); S.step(g, i0, i1); if (g.f[0].mv === MV.RISE || g.f[0].mv === MV.BACK || g.f[1].mv === MV.RISE || g.f[1].mv === MV.BACK) n++; h = (h * 31 + Math.round(g.f[0].x * 100) + g.f[1].hp * 7) % 1000000007; }
   return [h, n];
 }
-const a = replay(), b2 = replay();
-ok(a[0] === b2[0], 'same inputs gave different results');
-ok(a[1] > 0, 'expert bots never used a 623 or 214');
+// B3: supers end rounds sooner, so the replay plays both sides of the Wail / Pointelle pair (a 623 or 214 must show in them)
+let used = 0;
+for (const [p, q] of [[5, 6], [6, 5]]) {
+  const a = replay(p, q), b2 = replay(p, q);
+  ok(a[0] === b2[0], `same inputs gave different results (${p} vs ${q})`);
+  used += a[1];
+}
+ok(used > 0, 'expert bots never used a 623 or 214');
 console.log(`SPECIALS CHECK: ${fail ? 'FAIL ' + fail : 'PASS'} (${pass} of ${pass + fail})`);
 process.exitCode = fail ? 1 : 0;
