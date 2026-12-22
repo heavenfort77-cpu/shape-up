@@ -1,0 +1,28 @@
+allchecks run 50982922503 commit 4ca32e87e2f8f2ff54933022739433be330315ac ref claude/project-thread-feynpg
+PASS flow-check (55 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 606/606, 21 checksums compared, 0 differ, desyncs 0, rollbacks 0/0, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (22 of 22)
+PASS moves3-check (0 s)
+    MOVES3 CHECK: PASS (185 of 185)
+PASS stage-perf (372 s)
+    STAGE PERF: PASS (7 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (117 per-frame functions)
+PASS touch-check-build (26 s)
+    touch-check: 506 of 506  PASS
+PASS touch-run (221 s)
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+    TOUCH CHECKS: 11 of 11 PASS
+ALLCHECKS: 6 PASS, 0 FAIL, 0 MEASURE of 6 jobs (expected 29 jobs)
