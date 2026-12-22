@@ -1,0 +1,61 @@
+name: narrator
+on:
+  push:
+    branches: [claude/project-thread-ctynuj]
+    paths: ['voices/NARRATOR']
+permissions:
+  contents: write
+env:
+  HF_HUB_DISABLE_XET: '1'
+  UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+  UV_INDEX_STRATEGY: unsafe-best-match
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { v: [a, b] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q uv
+          uv venv -q --python 3.11 q && uv pip install -q --python q/bin/python qwen-tts==0.1.1 soundfile torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python kokoro==0.9.4 soundfile pip torch==2.6.0+cpu 'transformers<5'
+      - run: q/bin/python voices/tools/narrator.py qwen o ${{ matrix.v }} 2>&1 | tail -3
+      - if: matrix.v == 'a'
+        run: k/bin/python voices/tools/narrator.py kokoro o 2>&1 | tail -2
+      - uses: actions/upload-artifact@v4
+        with: { name: 'nrefs-${{ matrix.v }}', path: o, retention-days: 30 }
+  speak:
+    needs: refs
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { src: [qwena0, qwena1, qwena2, qwenb0, qwenb1, qwenb2, kokoro0] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'nrefs-*', path: o, merge-multiple: true }
+      - run: |
+          pip install -q uv
+          uv venv -q --python 3.11 c && uv pip install -q --python c/bin/python chatterbox-tts==0.1.7 soundfile 'setuptools<80' torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python faster-whisper librosa soundfile
+      - run: |
+          c/bin/python voices/tools/narrator.py cb o ${{ matrix.src }} 12 0 2>&1 | tail -1
+          k/bin/python voices/tools/narrator.py judge o | tail -2
+          mkdir -p s/${{ matrix.src }}; mv o/njudge.json o/nar_*_s*.wav s/${{ matrix.src }}/; cp o/nar_${{ matrix.src }}.wav s/
+      - uses: actions/upload-artifact@v4
+        with: { name: 'nar-${{ matrix.src }}', path: s, retention-days: 7 }
+  collect:
+    needs: speak
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: ci-out, path: out }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'nar-*', path: s, merge-multiple: true }
+      - run: |
+          D=out/runs/narrator-${{ github.run_id }}; mkdir -p $D
+          (cd s && zip -qr - .) > $D/takes.zip; ls -la $D
+          cd out; git config user.name heavenfort77-cpu; git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add runs/narrator-${{ github.run_id }}; git commit -qm "narrator run ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done
