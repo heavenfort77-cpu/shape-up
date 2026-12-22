@@ -136,7 +136,8 @@ async function journey() {
   const ids = await fr.evaluate(() => LES.ids.join(','));
   for (const d of [null, 'KeyS', 'KeyA']) {
     if (d) { await pg.keyboard.down(d); await wait(80); }
-    await pg.keyboard.press('KeyO'); await wait(80); if (d) await pg.keyboard.up(d);
+    // held 60 ms like a player (a 0 ms press can fall between two logic steps)
+    await pg.keyboard.down('KeyO'); await wait(60); await pg.keyboard.up('KeyO'); await wait(60); if (d) await pg.keyboard.up(d);
     await until(fr, () => g.f[0].cd === 0 && g.f[0].st === S.ST.IDLE, null, 8000); await wait(150);
   }
   const les = await until(fr, () => LES.i >= 1 || LES.tick > 0, null, 6000);
