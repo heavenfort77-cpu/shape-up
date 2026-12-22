@@ -33,7 +33,7 @@ for (let p = 0; p < P.length; p++) {
   const id = P[p].id, q = (p + 1) % P.length;
   // 1 heavy: first hit on frame startup+1 after the press, 8 damage
   let r = run(p, q, 100, (f, i) => { i.hp = f === 1; }, none, 60);
-  ok(r.hits.length === 1 && r.hits[0].mv === MV.HEAVY && r.hits[0].dmg === C.HEAVY.dmg && r.hits[0].f === 2 + (C.NORMAL_TELL ? Math.max(C.TELL_MIN, C.HEAVY.startup) : C.HEAVY.startup) + 1, `${id} heavy: ${JSON.stringify(r.hits)}`);
+  ok(r.hits.length === 1 && r.hits[0].mv === MV.HEAVY && r.hits[0].dmg === C.HEAVY.dmg && r.hits[0].f === 2 + Math.max(C.TELL_MIN, C.HEAVY.startup) + 1, `${id} heavy: ${JSON.stringify(r.hits)}`);
   // 2 low poke: beats a standing guard, blocked by a crouch guard
   r = run(p, q, 90, (f, i) => { i.lk = f >= 1 && f <= 3; i.down = f >= 1 && f <= 3; }, guardStand, 40);
   ok(r.hits.length === 1 && r.hits[0].mv === MV.LOW && !r.hits[0].blocked, `${id} low vs standing guard must hit: ${JSON.stringify(r.hits)}`);
@@ -54,7 +54,7 @@ for (let p = 0; p < P.length; p++) {
   }, none, 200);
   const mvs = r.hits.filter(h => h.side === 0).map(h => h.mv), sum = r.hits.filter(h => h.side === 0 && !h.blocked).reduce((t, h) => t + h.dmg, 0);
   ok(mvs[0] === MV.LIGHT && mvs[1] === MV.HEAVY && mvs[2] === MV.SPECIAL, `${id} chain LP>HP>SP moves ${JSON.stringify(mvs)}`);
-  ok(Math.abs(sum - (C.LIGHT_DMG3 + C.HEAVY.dmg * C.SCALE_LIGHT[1] + C.COMBO_TOTAL)) < 0.01, `${id} chain damage ${sum.toFixed(2)}`);
+  ok(Math.abs(sum - (C.LIGHT.dmg + C.HEAVY.dmg * C.SCALE_LIGHT[1] + C.COMBO_TOTAL)) < 0.01, `${id} chain damage ${sum.toFixed(2)}`);
   // 5 heavy then a second heavy hit later in the same stun uses the heavy table (0.8)
   r = run(p, q, 100, (f, i, g) => { i.hp = f === 1; }, none, 30);
   ok(r.g.f[1].cHeavy === 1 && r.g.f[1].cHits === 1, `${id} heavy starter sets the heavy table`);

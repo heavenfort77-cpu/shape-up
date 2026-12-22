@@ -29,14 +29,19 @@ const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
   chk(await ev(() => scene === 'fight' && ShapeArcade.A.mode === 'training'), 'training fight did not start');
   await pg.waitForFunction(() => bannerT <= 0, null, { timeout: 15000 }).catch(() => {});
   await wait(400);
-  const lesson = () => ev(() => LES.i), close = async (d) => { for (let i = 0; i < 80 && await ev(() => g.f[1].x - g.f[0].x) > d; i++) { await K.down('KeyD'); await wait(60); } await K.up('KeyD'); await wait(150); };
+  const lesson = () => ev(() => LES.i), close = async (d) => { for (let i = 0; i < 80 && await ev(() => g.f[1].x - g.f[0].x) > d; i++) { await K.down(KC.right); await wait(60); } await K.up(KC.right); await wait(150); };
+  // B1: the player's keys come from the page's keymap (first key bound to each action), never hard-coded letters
+  const KC = await ev(() => { const o = {}; for (const c in KEYMAP) if (!o[KEYMAP[c]]) o[KEYMAP[c]] = c; return o; });
+  const mash = async (code, n) => { for (let i = 0; i < n; i++) { await tap(code, 25); await wait(25); } };
   const doLesson = {
-    combo: async () => { await close(100); await tap('KeyJ', 40); await wait(70); await tap('KeyK', 120); },
-    crouch: async () => { await K.down('KeyS'); await wait(250); await K.up('KeyS'); },
-    dash: async () => { await tap('KeyA', 40); await wait(400); await tap('KeyD', 40); await wait(160); await tap('KeyD', 40); },
-    air: async () => { await tap('KeyW', 60); await wait(150); await tap('KeyJ', 60); },
-    throw: async () => { await close(80); await tap('KeyU', 60); },
-    motion: async () => { await K.down('KeyS'); await wait(50); await K.down('KeyD'); await wait(50); await K.up('KeyS'); await wait(40); await tap('KeyK', 60); await K.up('KeyD'); },
+    // chain: LP, then HP pressed while the poke hits, then SP while the heavy hits (presses repeat so one lands in the cancel buffer)
+    combo: async () => { await close(100); await tap(KC.lp, 40); await wait(40); await mash(KC.hp, 5); await mash(KC.sp, 10); },
+    crouch: async () => { await K.down(KC.down); await wait(250); await K.up(KC.down); },
+    dash: async () => { await tap(KC.left, 40); await wait(400); await tap(KC.right, 40); await wait(160); await tap(KC.right, 40); },
+    air: async () => { await tap(KC.up, 60); await wait(150); await tap(KC.lp, 60); },
+    throw: async () => { await close(80); await K.down(KC.lp); await K.down(KC.lk); await wait(60); await K.up(KC.lp); await K.up(KC.lk); },
+    defence: async () => { await tap(KC.df, 60); },
+    motion: async () => { await K.down(KC.down); await wait(50); await K.down(KC.right); await wait(50); await K.up(KC.down); await wait(40); await tap(KC.lp, 60); await K.up(KC.right); },
   };
   // FP1: every lesson line fits inside the 620 px panel (600 px text room) at the panel's font
   const wide = await ev(() => { const c = document.createElement('canvas').getContext('2d'); c.font = 'bold 19px system-ui'; return LES.text.filter(t => c.measureText(t).width > 600); });

@@ -66,16 +66,18 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     for (let i = 0; i < 60; i++) kb.hintStep(1 / 60, false);
     out.hintGone = kb.hintA === 0;
     out.allocs = allocs;
-    // keyboard paging: Enter -> page 2 -> key page; Esc closes; taps never reach the key page
+    // keyboard paging: Enter -> page 2 -> R key page; Esc closes; Enter on page 2 plays; taps never reach the key page
     const k2 = SC.createControls({ keymap: SC.loadKeys() }); k2.show();
     out.kgrace = k2.key('Enter') === ''; k2.t = 1;
     out.kpage = k2.key('Enter') === 'page' && k2.page === 1; k2.t = 1;
-    out.kkeys = k2.key('Enter') === 'page' && k2.page === 2;
+    out.kkeys = k2.key('KeyR') === 'page' && k2.page === 2;
     out.kesc = k2.key('Escape') === 'close' && !k2.open;
+    const k3 = SC.createControls({ keymap: SC.loadKeys() }); k3.show(); k3.t = 1; k3.key('Enter'); k3.t = 1;
+    out.kmash = k3.key('Enter') === 'close' && !k3.open;
     // rebinding on the key page (rows in KEY_ROWS order: left right up down lp hp lk hk df sp throw, then reset, done)
     let told = 0; const live = SC.loadKeys();
-    const kc = SC.createControls({ keymap: live, onKeys: () => told++ }); kc.show(); kc.t = 1; kc.key('Enter'); kc.t = 1; kc.key('Enter');
-    const pick = n => { while (kc.sel !== n) kc.key('ArrowDown'); };
+    const kc = SC.createControls({ keymap: live, onKeys: () => told++ }); kc.show(); kc.t = 1; kc.key('Enter'); kc.t = 1; kc.key('KeyR');
+    const pick = n => { for (let i = 0; i < 20 && kc.sel !== n; i++) kc.key('ArrowDown'); };
     pick(4); kc.key('Enter'); kc.key('KeyF');
     out.bindF = live.KeyF === 'lp' && !live.KeyU && told === 1 && kc.shown.includes('LP#0:F');
     pick(5); kc.key('Enter'); kc.key('KeyJ');
@@ -93,8 +95,8 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
   // a reload keeps the rebind; reset brings the defaults back and saves them
   await pg.reload();
   const re = await pg.evaluate(() => { const SC = ShapeControls, m = SC.loadKeys(); const r = { F: m.KeyF, J: m.KeyJ, I: m.KeyI };
-    const kc = SC.createControls({ keymap: m }); kc.show(); kc.t = 1; kc.key('Enter'); kc.t = 1; kc.key('Enter');
-    while (kc.sel !== 11) kc.key('ArrowDown'); kc.key('Enter'); r.reset = JSON.stringify(m) === JSON.stringify(SC.DEFAULT_KEYS); r.msg = kc.msg;
+    const kc = SC.createControls({ keymap: m }); kc.show(); kc.t = 1; kc.key('Enter'); kc.t = 1; kc.key('KeyR');
+    for (let i = 0; i < 20 && kc.sel !== 11; i++) kc.key('ArrowDown'); kc.key('Enter'); r.reset = JSON.stringify(m) === JSON.stringify(SC.DEFAULT_KEYS); r.msg = kc.msg;
     r.store = localStorage.getItem(SC.CTRL.STORE); return r; });
   await b.close();
   chk(errs.length === 0, 'page errors ' + errs.join('|'));
@@ -105,6 +107,7 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
   chk(res.grace2, 'page 2 closed inside the input grace');
   chk(res.close, 'card did not close on input');
   chk(res.kgrace && res.kpage && res.kkeys && res.kesc, `keyboard paging: grace ${res.kgrace} page ${res.kpage} keys ${res.kkeys} esc ${res.kesc}`);
+  chk(res.kmash, 'Enter on page 2 did not close the card (a returning player mashing Enter must reach play)');
   chk(res.bindF, 'rebinding LP to F did not take, or the card or the game was not told');
   chk(res.swap, 'binding a key that LK had did not swap LK onto the old HP key with a clear message');
   chk(res.reserved, 'the pause key P could be taken');
