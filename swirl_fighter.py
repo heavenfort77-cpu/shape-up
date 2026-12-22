@@ -470,7 +470,7 @@ MOVE_ARM_FIX = {('howl', 'stance'): {'R': (90, 120, 40)}, ('howl', 'lightWind'):
                 **{('howl', f'walk{i}'): {'R': (90, 120, 40)} for i in range(4)}, ('howl', 'jumpUp'): {'R': (150, 0, 20)}, ('howl', 'jumpDown'): {'R': (120, 30, 40)},
                 ('nocturne', 'airWind'): {'R': (80, 50, 40)},
                 # B1 (recordings study 12-22): heavy wind-up arm straight behind in a wide lunge (shoulder out to the side, pose gate PASS)
-                ('nocturne', 'heavyWind'): {'L': (-80, 10, -20)}, ('howl', 'heavyWind'): {'L': (-80, 10, -20)}, ('nocturne', 'throwToss'): {'R': (100, 110, 0)},
+                ('nocturne', 'heavyWind'): {'L': (-80, 10, -20)}, ('howl', 'heavyWind'): {'L': (-80, 10, -20)}, ('dot', 'heavyWind'): {'L': (-70, 40, -30)}, ('nocturne', 'throwToss'): {'R': (100, 110, 0)},
                 ('constellation', 'throwGrab'): {'R': (80, 80, 0)}, ('constellation', 'throwToss'): {'R': (120, 30, 10)},
                 ('mosaic', 'crouch'): {'R': (80, 30, 40)}, ('mosaic', 'dash'): {'R': (60, 90, 30)}, ('mosaic', 'throwToss'): {'R': (160, 10, 20)},
                 ('wave', 'airWind'): {'R': (160, 0, 20)}, ('wave', 'throwGrab'): {'R': (110, 0, 30)}, ('wave', 'throwToss'): {'R': (130, 10, 30)},
