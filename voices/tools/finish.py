@@ -1,5 +1,5 @@
-"""Pick, shape and pack. Usage: finish.py <takes dir> <out dir> [fight mix.mp3]
-pick: one voice source per fighter (never mixed inside a fighter), best take per line. shape: one light effect per art style. pack: MP3 + map in the kit format of audio.js decodeKit()."""
+"""Pick, shape and pack. Usage: finish.py shape <takes dir> <out dir> <fight mix.mp3> <ids> ; finish.py pack <out dir>
+pick: the fighter's one voice (VOICE), best take per name that is still clear after shaping and over the fight mix. shape: one light effect per art style. pack: MP3 + map in the kit format of audio.js decodeKit()."""
 import sys, os, json, glob, subprocess, hashlib, itertools, numpy as np, soundfile as sf, librosa
 from scipy.signal import butter, sosfilt, fftconvolve
 from lines import *
@@ -30,11 +30,12 @@ def swirl(x): # two voices circle the main one, like a turning brush
 def grid(x): # no tail at all: the word stops dead
     n = int(.012 * SR); x = x.copy(); x[-n:] *= np.linspace(1, 0, n); return pad(x, .01)
 def constellation(x): # three hard points of echo, each smaller
-    x = pad(x, .26); return x + FX * sum(g * hp(dly(x, d), 700) for d, g in ((.075, .2), (.15, .13), (.225, .08)))
+    x = pad(x, .26); return x + FX * sum(g * hp(dly(x, d), 700) for d, g in ((.075, .11), (.15, .09), (.225, .07)))
 def mosaic(x): # a gold hall
     x = pad(x, .45); return x + FX * .3 * room(x, .75, 6500, 2)
 def wave(x): # foam follows the voice and breaks after it
-    x = pad(x, .3); e = lp(dly(env(x, .02, .16), .05), 12, 1); n = band(np.random.default_rng(3).standard_normal(len(x)), 1800, 7000); return x + FX * (.2 * e * n / n.std() + .12 * room(x, .4, 5000, 4))
+    # the foam fills only where the voice falls away: under the words it hid the consonants (Wave Claw 1 of 3 over the mix)
+    x = pad(x, .3); v = env(x, .005, .05); e = lp(np.maximum(0, dly(env(x, .02, .2), .04) - 1.2 * v), 14, 1); n = band(np.random.default_rng(3).standard_normal(len(x)), 1800, 7000); return x + FX * (.3 * e * n / n.std() + .12 * room(x, .4, 5000, 4))
 def howl(x): # the pitch bends like the bands, more towards the end
     x = pad(x, .35); t = np.arange(len(x)) / SR; d = .0011 * FX * np.clip(t / .5, 0, 1); y = vary(x, d * (1 + np.sin(2 * np.pi * 5.2 * t))); return y + FX * .2 * room(y, .55, 3500, 5)
 def dot(x): # the end scatters into a few small dots
@@ -44,56 +45,57 @@ def dot(x): # the end scatters into a few small dots
     return y
 STYLE = dict(swirl=swirl, grid=grid, constellation=constellation, mosaic=mosaic, wave=wave, howl=howl, dot=dot)
 def loud(x): n = int(.05 * SR); c = np.cumsum(np.concatenate([[0], x ** 2])); return 10 * np.log10(((c[n:] - c[:-n]) / n).max() + 1e-12)
+def tempo(x, k):
+    p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'atempo={k:.4f}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), stdout=subprocess.PIPE, check=True); return np.frombuffer(p.stdout, np.float32).astype(np.float64)
 def finish(w, sr, f, sl):
-    x = librosa.resample(trim(w, sr).astype(np.float64), orig_sr=sr, target_sr=SR); x = hp(x / np.abs(x).max(), 120)
+    x = librosa.resample(trim(w, sr).astype(np.float64), orig_sr=sr, target_sr=SR); k = len(x) / SR / MAX_S[sl]
+    if k > 1: x = tempo(x, k)
+    x = hp(x / np.abs(x).max(), 120)
     x = comp(x); x = x + (10 ** (PRES / 20) - 1) * band(x, 1800, 4500, 1); x = STYLE[f](x); m = int(.03 * SR)
     if f != 'grid': x[-m:] *= np.linspace(1, 0, m)
     x *= 10 ** ((LEVEL[sl] - loud(x)) / 20); p = np.abs(x).max()
     if p > PEAK: x = np.where(np.abs(x) > PEAK * .7, np.sign(x) * (PEAK * .7 + PEAK * .3 * np.tanh((np.abs(x) - PEAK * .7) / (PEAK * .3))), x)
     return x
 def score(r):
-    # shout strength first (1-4 kHz against the low band), then same voice, then how sure the listener is
-    return r['tilt'] * .5 + (r['sim'] - .8) * 20 + r['lp'] * 3
-def pick(rows):
-    out = {}
+    # how sure the listener is, then shout strength (capped, so a screech doesn't win), same voice, and pitch close to the character's own
+    return r['lp'] * 4 + min(r['tilt'], 5) * .35 + (r['sim'] - .8) * 15 - 6 * abs(np.log2(max(r['f0'], 60) / VOICE[r['f']][1]))
+def over_mix(x, mix, t):
+    # the busiest seconds of the fight mix, heard on a laptop speaker (nothing under 250 Hz)
+    heard, hits = [], 0; i = int(.5 * SR)
+    for at in (14., 27., 41.):
+        b = mix[int(at * SR):int(at * SR) + len(x) + SR].copy(); b[i:i + len(x)] += x; q = hear(hp(b, 250, 4), SR)[0]; heard.append(q); hits += ''.join(words(t)) in ''.join(words(q))
+    return hits, heard
+def shape(D, O, mixf, ids):
+    os.makedirs(O + '/clips', exist_ok=True); mix = librosa.load(mixf, sr=SR, mono=True)[0]
+    rows = []
+    for p in sorted(glob.glob(D + '/*/*/judge.json')):
+        for r in json.load(open(p)): r['path'] = os.path.dirname(p) + '/' + r['file']; rows.append(r)
+    for f in ids:
+        for i, sl in enumerate(SLOTS):
+            for t in [FIGHTERS[f]['lines'][i]] + ALT.get(f'{f}_{sl}', []):
+                c = sorted([r for r in rows if r['f'] == f and r['src'] == VOICE[f][0] and r['slot'] == sl and r['line'] == t and r['ok'] and MIN_S[sl] <= r['dur'] <= MAX_S[sl] * MAX_TEMPO], key=score, reverse=True)
+                n = sum(r['f'] == f and r['src'] == VOICE[f][0] and r['slot'] == sl and r['line'] == t for r in rows); key = f'{f}_{sl}' + ('' if t == FIGHTERS[f]['lines'][i] else '_' + ''.join(q for q in t.lower() if q.isalpha())); best = None
+                if os.path.exists(f'{O}/clips/{key}.json') and json.load(open(f'{O}/clips/{key}.json'))['hits'] == 3: continue
+                for r in c[:20]:
+                    w, sr = sf.read(r['path']); x = finish(w, sr, f, sl); h = hear(x, SR)[0]; ok = ''.join(words(h)) == ''.join(words(t)); hits, mh = over_mix(x, mix, t) if ok else (0, [])
+                    if best is None or (ok, hits) > best[0]: best = ((ok, hits), x, dict(key=key, line=t, take=r['file'], takes_clear=f'{len(c)}/{n}', clean=h, ok=ok, hits=hits, mix_heard=mh, dur=round(len(x) / SR, 2), speech=round(min(r['dur'], MAX_S[sl]), 2), tempo=round(max(1, r['dur'] / MAX_S[sl]), 2), rms50=round(float(loud(x)), 1), peak=round(float(np.abs(x).max()), 2), tilt=r['tilt'], f0=r['f0'], sim=r['sim']))
+                    if ok and hits == 3: break
+                m = best[2] if best else dict(key=key, line=t, takes_clear=f'0/{n}', ok=False, hits=0)
+                if best: sf.write(f'{O}/clips/{key}.wav', best[1], SR, subtype='PCM_16')
+                json.dump(m, open(f'{O}/clips/{key}.json', 'w')); print('PASS' if m['ok'] and m['hits'] == 3 else 'FAIL', key, t, m['takes_clear'], 'mix', m['hits'], '/3', [m.get(k) for k in ('dur', 'speech', 'tempo', 'tilt', 'f0', 'sim', 'peak', 'mix_heard')], flush=True)
+def pack(O):
+    # one small file per painter, because the game loads only the two fighters of a match
+    MARK, GAP = int(.1 * SR), int(.2 * SR); rep, tot = [], 0
     for f in FIGHTERS:
-        best = None
-        for src in sorted({r['src'] for r in rows if r['f'] == f}):
-            sel = {}
-            for sl in SLOTS:
-                c = [r for r in rows if r['f'] == f and r['src'] == src and r['slot'] == sl and r['ok'] and MIN_S[sl] <= r['dur'] <= MAX_S[sl]]
-                if c: sel[sl] = sorted(c, key=score, reverse=True)
-            tot = (len(sel), sum(score(v[0]) for v in sel.values()) / max(1, len(sel)))
-            print(f, src, 'lines', tot[0], 'score', round(tot[1], 2), 'tilt', [v[0]['tilt'] for v in sel.values()], 'f0', [v[0]['f0'] for v in sel.values()])
-            if best is None or tot > best[0]: best = (tot, src, sel)
-        out[f] = best
-    return out
+        t = MARK + GAP; m, parts = [], []
+        for sl in SLOTS:
+            k = f'{f}_{sl}'; x, _ = sf.read(f'{O}/clips/{k}.wav'); rep.append(json.load(open(f'{O}/clips/{k}.json'))); m.append([k, 1, t, len(x)]); parts.append((t, x)); t += len(x) + GAP
+        b = np.zeros((t, 2), np.float32); b[MARK] = .9; n = f'{O}/audio-voices-{f}'
+        for s, x in parts: b[s:s + len(x)] = x[:, None]
+        sf.write(O + '/_k.wav', b, SR, subtype='PCM_16'); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', O + '/_k.wav', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '96k', '-joint_stereo', '1', n + '.mp3'], check=True); os.remove(O + '/_k.wav')
+        json.dump({'sr': SR, 'mark': MARK, 's': m}, open(n + '.json', 'w'), separators=(',', ':'))
+        for e in ('.mp3', '.json'): tot += os.path.getsize(n + e); print(os.path.basename(n + e), os.path.getsize(n + e), hashlib.sha256(open(n + e, 'rb').read()).hexdigest())
+    json.dump(rep, open(O + '/report.json', 'w'), indent=1); print(len(rep), 'clips,', sum(r['ok'] and r['hits'] == 3 for r in rep), 'clear over the mix 3/3,', round(tot / 1e3), 'kB')
 if __name__ == '__main__':
-    D, O = sys.argv[1], sys.argv[2]; os.makedirs(O + '/clips', exist_ok=True)
-    rows = sum((json.load(open(p)) for p in glob.glob(D + '/*/*/judge.json')), []); P = pick(rows); clips, rep = {}, []
-    mix = librosa.load(sys.argv[3], sr=SR, mono=True)[0] if len(sys.argv) > 3 else None
-    for f, b in P.items():
-        if not b: continue
-        tot, src, sel = b
-        for sl in SLOTS:
-            t = FIGHTERS[f]['lines'][SLOTS.index(sl)]
-            if sl not in sel: rep.append(dict(key=f'{f}_{sl}', line=t, FAIL='no clear take')); continue
-            for r in sel[sl][:5]: # first take that is still clear after shaping AND over the busiest part of the fight mix, on a laptop speaker (nothing under 250 Hz)
-                w, sr = sf.read(f"{D}/{f}/{r['src']}/{r['file']}"); x = finish(w, sr, f, sl); h = hear(x, SR)[0]; ok = ''.join(words(h)) == ''.join(words(t)); hits = n = 0; heard = []
-                if mix is not None and ok:
-                    for at in (14., 27., 41.):
-                        b = mix[int(at * SR):int(at * SR) + len(x) + SR].copy(); b[int(.5 * SR):int(.5 * SR) + len(x)] += x[:len(b) - int(.5 * SR)]; q = hear(hp(b, 250, 4), SR)[0]; heard.append(q); hits += ''.join(words(t)) in ''.join(words(q)); n += 1
-                c = dict(key=f'{f}_{sl}', line=t, take=r['file'], voice=r['src'], clean=h, ok=ok, in_mix=f'{hits}/{n}', mix_heard=heard, dur=round(len(x) / SR, 2), rms50=round(loud(x), 1), peak=round(float(np.abs(x).max()), 2), tilt=r['tilt'], sim=r['sim'])
-                if sl not in clips.get(f, {}) or (ok, hits) > clips[f][sl][2]: clips.setdefault(f, {})[sl] = (x, c, (ok, hits))
-                if ok and hits == n: break
-            rep.append(clips[f][sl][1])
-    MARK, GAP = int(.1 * SR), int(.2 * SR); t = MARK + GAP; m, parts = [], []
-    for f in FIGHTERS:
-        for sl in SLOTS:
-            if sl in clips.get(f, {}): x = clips[f][sl][0]; sf.write(f'{O}/clips/{f}_{sl}.wav', x, SR, subtype='PCM_16'); m.append([f'{f}_{sl}', 1, t, len(x)]); parts.append((t, x)); t += len(x) + GAP
-    b = np.zeros((t, 2), np.float32); b[MARK] = .9
-    for s, x in parts: b[s:s + len(x)] = x[:, None]
-    sf.write(O + '/_k.wav', b, SR, subtype='PCM_16'); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', O + '/_k.wav', '-c:a', 'libmp3lame', '-b:a', '96k', '-joint_stereo', '1', O + '/audio-voices.mp3'], check=True); os.remove(O + '/_k.wav')
-    json.dump({'sr': SR, 'mark': MARK, 's': m}, open(O + '/audio-voices.json', 'w'), separators=(',', ':')); json.dump(rep, open(O + '/report.json', 'w'), indent=1)
-    for r in rep: print(r.get('FAIL') or ('PASS' if r['ok'] and r['in_mix'] == '3/3' else 'CHECK'), {k: v for k, v in r.items() if k not in ('ok', 'take')})
-    for n in ('audio-voices.mp3', 'audio-voices.json'): print(n, os.path.getsize(f'{O}/{n}'), hashlib.sha256(open(f'{O}/{n}', 'rb').read()).hexdigest())
+    if sys.argv[1] == 'pack': pack(sys.argv[2])
+    else: shape(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5].split(','))

@@ -1,7 +1,7 @@
 """Shape Up shouted attack lines: one CONFIG for text, voice and delivery (leo 2026-12-22: Qwen + Kokoro, then Chatterbox for emotion, must suit the art style).
 leo 2026-12-22: "it is like street fighter shouting their move, not a dialouge": every clip is the move's name only.
 leo 12-22: "yes but to match their art": the name comes from the painter's own shapes and paint, and the delivery performs the style.
-Renames asked of the fight-feel thread: Rising Whorl > Rising Swirl, Panel Drop > Red Panel, Tree Rise > Golden Branch, Great Curl > Foam Claw, Sunday Park > Thousand Dots."""
+Renames asked of the fight-feel thread: Rising Whorl > Rising Swirl, Panel Drop > Red Panel, Tree Rise > Golden Branch, Great Curl > Wave Claw (Foam Claw was heard 0 of 6, Great Curl as 'great girl'), Sunday Park > Thousand Dots."""
 SLOTS = ['sp1', 'sp2', 'sp3', 'sup']
 # shared delivery words for every Qwen prompt; no real person or accent is imitated
 SHOUT = 'Yelling the names of special moves at full force like a fighter in an arcade fighting game, each name one explosive battle cry, loud projected chest voice, serious and intense, dry close microphone, no music, no reverb.'
@@ -29,7 +29,7 @@ FIGHTERS = {
     kokoro=dict(af_bella=.5, bf_isabella=.5), speed=.9, exag=[.7, .75, .7, .95]),
   # wave: rises, then crashes
   'wave': dict(name='Namiko', moves=['Great Curl', 'Rising Crest', 'Undertow', 'Great Wave'],
-    lines=['Foam Claw!', 'Rising Crest!', 'Undertow!', 'Great Wave!'],
+    lines=['Wave Claw!', 'Rising Crest!', 'Undertow!', 'Great Wave!'],
     voice='A young woman, strong athletic mezzo voice, fierce and brave. Every shout rolls like a wave: starts low, rises, then crashes down hard on the last word.',
     kokoro=dict(af_heart=.6, af_bella=.4), speed=1.05, exag=[.8, .85, .75, 1.0]),
   # howl: strained, wavering, on the edge
@@ -46,3 +46,9 @@ FIGHTERS = {
 # length limits in seconds: a special opens in 24 frames (0.4 s) and the shout must not hang over the next move
 MAX_S = dict(sp1=1.3, sp2=1.3, sp3=1.3, sup=2.0)
 MIN_S = dict(sp1=.3, sp2=.3, sp3=.3, sup=.45)
+# the voice each fighter keeps (run 50994137669): the Qwen clip that shouts, is heard most often and fits the character's pitch (median Hz of its takes). Kokoro read calmly in all 7 (1-4 kHz 6 to 11 dB weaker), so none was kept
+VOICE = dict(swirl=('qwen_ref0', 275), grid=('qwen_ref1', 251), constellation=('qwen_ref2', 314), mosaic=('qwen_ref0', 413), wave=('qwen_ref2', 392), howl=('qwen_ref0', 446), dot=('qwen_ref2', 353))
+# other shouts tried for a slot, used only when the move is renamed with the fight-feel thread
+ALT = dict(howl_sp1=['Howling Ripple!'], mosaic_sp1=['Mosaic Palm!', 'Golden Tile!'])
+# a take longer than its limit is sped up without changing the pitch, at most this much
+MAX_TEMPO = 1.25

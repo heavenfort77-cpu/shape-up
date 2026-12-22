@@ -4,128 +4,58 @@
   {
    "f": "swirl",
    "src": "qwen_ref0",
-   "w": "sp1",
+   "w": "sup",
    "n": 20,
-   "s0": 20
+   "s0": 40
   },
   {
    "f": "swirl",
    "src": "qwen_ref0",
    "w": "sup",
    "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "grid",
-   "src": "qwen_ref1",
-   "w": "sp1",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "grid",
-   "src": "qwen_ref1",
-   "w": "sup",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "constellation",
-   "src": "qwen_ref2",
-   "w": "sp1",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "constellation",
-   "src": "qwen_ref2",
-   "w": "sp3",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "constellation",
-   "src": "qwen_ref2",
-   "w": "sup",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "mosaic",
-   "src": "qwen_ref0",
-   "w": "sp1",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "mosaic",
-   "src": "qwen_ref0",
-   "w": "sup",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "wave",
-   "src": "qwen_ref2",
-   "w": "sp3",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "wave",
-   "src": "qwen_ref2",
-   "w": "sp1=Great Curl!",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "wave",
-   "src": "qwen_ref2",
-   "w": "sp1=Wave Claw!",
-   "n": 20,
-   "s0": 20
+   "s0": 60
   },
   {
    "f": "howl",
    "src": "qwen_ref0",
-   "w": "sp1",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "howl",
-   "src": "qwen_ref0",
-   "w": "sp3",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "howl",
-   "src": "qwen_ref0",
-   "w": "sup",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "howl",
-   "src": "qwen_ref0",
-   "w": "sp1=Howling Ripple!",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "howl",
-   "src": "qwen_ref0",
-   "w": "sup=Endless Howl!",
-   "n": 20,
-   "s0": 20
-  },
-  {
-   "f": "dot",
-   "src": "qwen_ref2",
    "w": "sp2",
    "n": 20,
+   "s0": 40
+  },
+  {
+   "f": "howl",
+   "src": "qwen_ref0",
+   "w": "sp3",
+   "n": 20,
+   "s0": 40
+  },
+  {
+   "f": "mosaic",
+   "src": "qwen_ref0",
+   "w": "sp1=Mosaic Palm!",
+   "n": 20,
    "s0": 20
+  },
+  {
+   "f": "mosaic",
+   "src": "qwen_ref0",
+   "w": "sp1=Golden Tile!",
+   "n": 20,
+   "s0": 20
+  },
+  {
+   "f": "constellation",
+   "src": "qwen_ref2",
+   "w": "sp3",
+   "n": 20,
+   "s0": 40
+  },
+  {
+   "f": "swirl",
+   "src": "qwen_ref0",
+   "w": "sup",
+   "n": 20,
+   "s0": 80
   }
  ]
 }

@@ -2,7 +2,7 @@
 import sys, os, json, glob, re, numpy as np, soundfile as sf, librosa
 from faster_whisper import WhisperModel
 from lines import *
-out = sys.argv[1] if len(sys.argv) > 1 else '.'; W = WhisperModel('small.en', device='cpu', compute_type='int8')
+out = sys.argv[1] if len(sys.argv) > 1 else '.'; W = WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=2)
 norm = lambda s: re.sub(r'[^a-z ]', '', s.lower().replace('-', ' ').replace('colour', 'color')).split()
 SAME = {'1000': 'thousand', 'guilded': 'gilded'}
 def words(s): return [SAME.get(x, x) for x in norm(s.replace('1,000', 'thousand').replace('1000', 'thousand'))]
