@@ -5,7 +5,7 @@
 'use strict';
 // ===================== HUD CONFIG =====================
 const HUD_CFG = {
-  // name of the power bar shown to the player (waiting on leo's pick)
+  // name of the power bar shown to the player (leo picked it 2026-12-22)
   GAUGE_NAME: 'MASTERSTROKE',
   // word on the bar when the super can be used; the local player also sees the prompt given to HUD.setPrompt after it
   READY: 'READY', SEP: ': ',

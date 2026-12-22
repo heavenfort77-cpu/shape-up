@@ -1,5 +1,5 @@
 # HUD1 (2026-12-22, leo: "health and power bar check contrast ... show in all background", power bar with its own name)
-Sample waiting on leo's pick of the name. Not wired, not published.
+Name: Masterstroke (leo 2026-12-22). Ready to wire in the shared round; not published yet.
 - Cause: old frames and fills used each painter's own colours, so they matched some arenas; fills were as low as 1.0:1 on the empty bar.
 - Fix: game/hud.js, one design. Dark slab with a light ring round every piece, so one of the two always contrasts (4.2:1 or more on any colour).
 - Order: feel wire.py, wire_b1.py, wire_color.py, then `python3 fixes/hud/wire_hud.py <gameDir>` (hud.js must be in gameDir; 11 edits in index.html and controls.js).
