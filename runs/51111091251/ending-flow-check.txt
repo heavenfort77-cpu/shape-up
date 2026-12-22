@@ -1,0 +1,15 @@
+PASS swirl: ladder won -> swirl's ending runs true, Enter skips true, Enter -> menu true
+PASS grid: ladder won -> grid's ending runs true, Enter skips true, Enter -> menu true
+PASS constellation: ladder won -> constellation's ending runs true, Enter skips true, Enter -> menu true
+PASS mosaic: ladder won -> mosaic's ending runs true, Enter skips true, Enter -> menu true
+PASS wave: ladder won -> wave's ending runs true, Enter skips true, Enter -> menu true
+PASS howl: ladder won -> howl's ending runs true, Enter skips true, Enter -> menu true
+PASS dot: ladder won -> dot's ending runs true, Enter skips true, Enter -> menu true
+PASS page errors 0
+ENDING FLOW: PASS (8 of 8)
+JOB SECONDS 79
+010af81e1e05a25edc251e3052d5a5cb  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+5d25b53acbe876996841f5e07efc8b12  sim.js
+27d596f5d488783cf88f4dab3e43f7a2  arcade.js
+b04f926bfff886322c6a880843d6ebf0  build/shape-up.html

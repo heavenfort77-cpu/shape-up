@@ -1,0 +1,54 @@
+allchecks run 51111091251 commit 302f2f754338649160489c74e5bb6ee4b2149e9e ref claude/project-thread-ied1nw
+FAIL coach-check-classic (? s)
+    FAIL coach line too wide: Easy specials do 20% less damage. Rolling them does full damage. | The super wiped 16 of your tiles. Paint them again for the next one. | No rus
+    COACH CHECK: FAIL (28 of 29)
+FAIL coach-check-easy (? s)
+    FAIL coach line too wide: Easy specials do 20% less damage. Rolling them does full damage. | The super wiped 16 of your tiles. Paint them again for the next one. | No rus
+    COACH CHECK: FAIL (25 of 26)
+PASS easy-check (0 s)
+    EASY CHECK: PASS (84 of 84, factor 0.8)
+PASS ending-flow-check (79 s)
+    PASS grid: ladder won -> grid's ending runs true, Enter skips true, Enter -> menu true
+    PASS constellation: ladder won -> constellation's ending runs true, Enter skips true, Enter -> menu true
+    PASS mosaic: ladder won -> mosaic's ending runs true, Enter skips true, Enter -> menu true
+    PASS wave: ladder won -> wave's ending runs true, Enter skips true, Enter -> menu true
+    PASS howl: ladder won -> howl's ending runs true, Enter skips true, Enter -> menu true
+    PASS dot: ladder won -> dot's ending runs true, Enter skips true, Enter -> menu true
+    PASS page errors 0
+    ENDING FLOW: PASS (8 of 8)
+PASS ending-sound-check (99 s)
+    PASS grid: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS constellation: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS mosaic: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS wave: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS howl: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS dot: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS page errors 0
+    ENDING SOUND: PASS (11 of 11)
+PASS flow-check (56 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 609/608, 21 checksums compared, 0 differ, desyncs 0, rollbacks 18/0, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (24 of 24)
+PASS key-pause-check (15 s)
+    KEY PAUSE CHECK: PASS (26 of 26)
+PASS lesson-check-easy (63 s)
+    LESSON CHECK: PASS (10 lessons, real key presses, build/shape-up.html)
+PASS lesson-check (56 s)
+    LESSON CHECK: PASS (9 lessons, real key presses, build/shape-up.html)
+PASS net-check (2 s)
+    PASS city 40ms          desyncs 0 replay-mismatch 0 compared 64 stalls 0.0% (max 3%) rollbacks/s 3.7 max depth 2 waits 17 rounds 6
+    PASS country 100ms      desyncs 0 replay-mismatch 0 compared 3 stalls 0.0% (max 6%) rollbacks/s 7.3 max depth 4 waits 25 rounds 6
+    PASS far 160ms          desyncs 0 replay-mismatch 0 compared 14 stalls 0.0% (max 15%) rollbacks/s 8.1 max depth 7 waits 109 rounds 6
+    PASS bad wifi 15% loss  desyncs 0 replay-mismatch 0 compared 14 stalls 0.0% (max 20%) rollbacks/s 6.7 max depth 7 waits 129 rounds 6
+    PASS determinism (4000 random-input frames twice)
+    PASS rollback across a round win (win at frame 3461; snapshot 10 frames before it, replayed)
+    PASS worst tick (save + 9 frames replayed) 0.031 ms in node (budget 2 ms)
+    NET CHECK: PASS (8 of 8)
+PASS touch-check-build (82 s)
+    touch-check: 974 of 974  PASS
+ALLCHECKS: 9 PASS, 2 FAIL, 0 MEASURE of 11 jobs (expected 56 jobs)
