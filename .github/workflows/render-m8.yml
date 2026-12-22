@@ -1,18 +1,46 @@
-name: render-m8
+name: render-b1
 on:
   push:
     branches: [render-kit]
 permissions:
   contents: write
-  actions: read
 jobs:
+  pose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        fighter: [nocturne, grid, constellation, mosaic, wave, howl, dot]
+        pose: [heavyWind, heavyHit, lowHit, sweepWind, sweepHit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q bpy==5.0.1 numpy pillow "scipy<1.15" "scikit-image<0.25"
+      - name: render and record paint
+        run: |
+          t0=$(date +%s)
+          KEEP_CAM=1 POSES="${{ matrix.pose }}" bash render_moves.sh ${{ matrix.fighter }} | tee r.log
+          grep -q "FAIL" r.log && exit 1
+          t1=$(date +%s)
+          python make_moves_paint.py ${{ matrix.fighter }} ${{ matrix.pose }} | tail -3
+          o=out/${{ matrix.fighter }}; mkdir -p $o/rec $o/expect $o/prev
+          cp mvb/${{ matrix.fighter }}/rec/* $o/rec/; cp mvb/${{ matrix.fighter }}/expect/* $o/expect/
+          cp mvb/${{ matrix.fighter }}/preview_${{ matrix.pose }}.png $o/prev/
+          cp mv/${{ matrix.fighter }}/${{ matrix.pose }}/body/sketch_three_quarter.png $o/prev/${{ matrix.pose }}_sketch.png
+          echo "${{ matrix.fighter }} ${{ matrix.pose }} render $(( t1 - t0 )) s, record $(( $(date +%s) - t1 )) s" > $o/time_${{ matrix.pose }}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: "r-${{ matrix.fighter }}-${{ matrix.pose }}", path: out, retention-days: 3 }
   collect:
+    needs: pose
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-        with: { path: arts, merge-multiple: true, run-id: 50797911194, github-token: "${{ github.token }}" }
+        with: { path: arts, merge-multiple: true }
       - run: |
           git clone --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
-          mkdir -p co/renders-m8b && cp -r arts/. co/renders-m8b/
+          mkdir -p co/renders-b1 && cp -r arts/. co/renders-b1/
           cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
-          git add renders-m8b && git commit -qm "M8 dot renders (run 50797911194)" && git push origin ci-out
+          git add renders-b1 && git commit -qm "B1 renders and paint recordings (run ${{ github.run_id }})" && git push origin ci-out
