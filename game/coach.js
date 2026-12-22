@@ -18,7 +18,7 @@ const COACH_CFG = {
   // step boxes: first x, y, width, height, gap (px); keycap size (px)
   BOX_X: 14, BOX_Y: 32, BOX_W: 146, BOX_H: 76, BOX_GAP: 16, CAP_PX: 34,
   // fonts: header, keycap, caption, bottom line
-  F_HEAD: 'bold 16px system-ui', F_CAP: 'bold 19px system-ui', F_STEP: 'bold 16px system-ui', F_LINE: 'bold 17px system-ui',
+  F_HEAD: 'bold 16px system-ui', F_CAP: 'bold 19px system-ui', F_STEP: 'bold 16px system-ui', F_LINE: 'bold 16px system-ui',
   // sim frames after an attack press before a miss is called (the special may start a frame or two later)
   JUDGE_F: 4,
   // sim frames a broken roll is remembered, so the next press can say what broke it
@@ -54,24 +54,24 @@ const COACH_TEXT = {
   STEPS_TOUCH: ['Thumb down', 'Slide to the corner', 'Slide to the side', 'Tap {at}'],
   OR: ' or ',
   // {bk} = the other side's toward key
-  TIP: 'No rush. {fw} is toward your rival: when they are on your other side, use {bk}.',
+  TIP: 'No rush. {fw} is toward your rival. On your other side, use {bk}.',
   TIP_TOUCH: 'No rush. Roll toward your rival, whichever side they are on.',
   // the C card always draws its arrows with the rival on the right, so these do too, whatever side the roll was done on
-  DONE: '{move}! The C card draws this roll as \u2193\u2198\u2192 (rival on the right)',
-  DONE_TOUCH: '{move}! The ? card draws this roll as \u2193\u2198\u2192 (rival on the right)',
+  DONE: '{move}! On the C card: \u2193\u2198\u2192 (rival on the right)',
+  DONE_TOUCH: '{move}! On the ? card: \u2193\u2198\u2192 (rival on the right)',
   // EASY1: the one-button lesson: a box per special, ticked in any order
   HEAD_EASY: 'LESSON {n} of {total}: one button, three specials',
-  EASY_TIP: 'Easy specials do {less}% less damage. Rolling them does full damage.',
+  EASY_TIP: 'Easy specials do {less}% less damage. Rolled ones do full damage.',
   EASY_WAIT: 'A special needs a moment to recharge. Press {ez} again.',
   EASY_DONE: 'All three! With the Masterstroke bar full, {ez} alone is your super.',
   // floor lesson. Numbers come from the sim's CONFIG
   HEAD_FLOOR: 'LESSON {n} of {total}: own the floor',
   FLOOR_1: 'Walk up and hit', FLOOR_2: 'Own {need} of {all} tiles', FLOOR_3: 'Use your super',
   FLOOR_T1: 'Each hit paints {hit} floor tiles your colour (a blocked one paints {block}).',
-  FLOOR_T2: 'Your tiles fill the Masterstroke bar. Painting over your rival\'s empties theirs.',
+  FLOOR_T2: 'Your tiles fill your Masterstroke bar. Paint over theirs to empty it.',
   FLOOR_T3: 'Bar full: press {ez} alone for your super.', FLOOR_T3_ROLL: 'Bar full: do the whole roll twice (let go of {fw} between), then {sat}.',
   FLOOR_ROLL: ['Roll twice, then {s1}', 'Good, once more', 'Now press {s1}'],
-  FLOOR_DONE: 'The super wiped {wipe} of your tiles. Paint them again for the next one.',
+  FLOOR_DONE: 'The super used {wipe} of your tiles. Paint more for the next one.',
   // guard lesson (one name everywhere: Wash Guard, as on the C card)
   HEAD_GUARD: 'LESSON {n} of {total}: the Wash Guard',
   GUARD: ['Press {df} when the white line is in the green.',
