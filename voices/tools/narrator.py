@@ -4,10 +4,11 @@ import sys, os, json, re
 PAUSE = re.compile(r'[,.:] ')
 # lines: key -> text. The closing line is leo's exact wording
 LINES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'narrator-lines.json')))
-# ending: other spellings for the voice where the name is easily misread
-SAID = dict(n_constellation='Vector.', n_dot='Pwan-tell.', n_mosaic='Gill-da.', n_wave='Nah-mee-ko.', n_howl='Wail!', n_swirl='Nocturne!', n_grid='Quadra!')
+# a name spoken alone comes out as noise (7 of 156 takes clear, run 51040910178), so it is said as the end of its sentence and cut out afterwards (narrator_end.py)
+CARRY = 'One style is left. Its name is... %s'
+SAID = dict(n_constellation='Vector.', n_dot='Pointell.', n_mosaic='Gilda!', n_wave='Nameeko.', n_howl='Whale.', n_swirl='Nocturne!', n_grid='Quadra!')
 # how the listener may write a name that was said correctly
-HEARD = dict(n_constellation=('vektor', 'vector'), n_dot=('pointelle', 'pointel', 'pointell', 'pwantelle', 'pointtell'), n_howl=('wail', 'whale', 'wale'), n_wave=('namiko', 'nameko', 'namico'), n_mosaic=('gilda', 'guilda'), n_swirl=('nocturne',), n_grid=('quadra', 'quadro'))
+HEARD = dict(n_constellation=('vektor', 'vector'), n_dot=('pointelle', 'pointel', 'pointell', 'pwantelle', 'pointtell', 'pontelle', 'pontel'), n_howl=('wail', 'whale', 'wale'), n_wave=('namiko', 'nameko', 'namico', 'nemiko', 'nameeko'), n_mosaic=('gilda', 'guilda'), n_swirl=('nocturne',), n_grid=('quadra', 'quadro'))
 # the passage that sets the voice; never shipped
 REF = 'Before the first color was named, there was the canvas. Seven came to claim it. They carried light, and gold, and the sea. And the canvas remembered every stroke.'
 VOICES = {
@@ -34,6 +35,7 @@ if __name__ == '__main__':
             for s in range(s0, s0 + n):
                 # every second group of six takes asks for a longer pause at the first comma or stop
                 t = LINES[k] if s // 6 % 2 == 0 else SAID[k] if k in SAID else PAUSE.sub('... ', LINES[k], count=1)
+                if k in SAID: t = CARRY % t
                 # from restrained to grand; low cfg keeps the pace slow
                 ex = [.5, .7, .9][s % 3]; cfg = [.3, .2][s % 2]; torch.manual_seed(5000 + s); w = m.generate(t, exaggeration=ex, cfg_weight=cfg, temperature=.75)[0].numpy()
                 f = f'nar_{k}_{tag}_s{s}.wav'; sf.write(f'{out}/{f}', w, m.sr); e = m.ve.embeds_from_wavs([librosa.resample(w, orig_sr=m.sr, target_sr=16000)], sample_rate=16000)[0]
@@ -44,5 +46,5 @@ if __name__ == '__main__':
         R = json.load(open(out + '/nmeta.json'))
         for r in R:
             w, sr = sf.read(f"{out}/{r['file']}"); w = trim(w, sr); h, lp = hear(w, sr); tilt, f0, f90 = effort(w, sr)
-            r.update(heard=h, ok=''.join(words(h)) in HEARD[r['key']] if r['key'] in HEARD else words(h) == words(r['line'].replace('colour', 'color')) or words(h) == words(r['line']), lp=round(lp, 2), dur=round(len(w) / sr, 2), wps=round(len(words(r['line'])) / (len(w) / sr), 2), f0=round(f0), f90=round(f90), tilt=round(tilt, 1))
+            r.update(heard=h, ok=''.join(words(h)).endswith(tuple('nameis' + q for q in HEARD[r['key']])) if r['key'] in HEARD else words(h) == words(r['line'].replace('colour', 'color')) or words(h) == words(r['line']), lp=round(lp, 2), dur=round(len(w) / sr, 2), wps=round(len(words(r['line'])) / (len(w) / sr), 2), f0=round(f0), f90=round(f90), tilt=round(tilt, 1))
         json.dump(R, open(out + '/njudge.json', 'w'), indent=0); print('clear', sum(r['ok'] for r in R), '/', len(R))
