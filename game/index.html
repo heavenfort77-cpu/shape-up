@@ -285,11 +285,13 @@ const SPR = P.map(p => {
 // MOVE_POSES order = frame index used per frame (no name lookups while drawing). Missing frames fall back to the stance sprite.
 const MOVE_POSES = ['stance', 'lightWind', 'lightHit', 'specWind', 'specHit', 'def', 'superWind', 'superHit',
   'crouch', 'dash', 'airWind', 'airHit', 'throwGrab', 'throwToss', 'knockdown',
-  'walk0', 'walk1', 'walk2', 'walk3', 'block', 'jumpUp', 'jumpDown', 'hit'];
+  'walk0', 'walk1', 'walk2', 'walk3', 'block', 'jumpUp', 'jumpDown', 'hit',
+  'heavyWind', 'heavyHit', 'lowHit', 'sweepWind', 'sweepHit'];
 // N1: frame used while a new pose (index 8 on) is not painted yet: crouch -> stance (squashed), dash -> light wind-up,
 // air -> super wind-up / light strike, throw -> light strike / special strike, knockdown -> stance laid down
 // Q1 (M7): walk -> stance, block -> defence, jump up -> super wind-up, jump down -> light wind-up, hit -> stance (as before M7)
-const FRAME_FB = [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 6, 2, 2, 4, 0, 0, 0, 0, 0, 5, 6, 1, 0];
+// B1: heavy -> light wind-up / light strike, low poke and sweep -> crouch
+const FRAME_FB = [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 6, 2, 2, 4, 0, 0, 0, 0, 0, 5, 6, 1, 0, 1, 2, 8, 8, 8];
 const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
 // I3 warm-up queue: every image gets its first draw here (2 px, covered), a few per frame in any scene, before a fight draws it
 const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
@@ -1036,9 +1038,10 @@ function moveFrame(a) {
   // N1: air attack = airWind until the first active frame, then airHit; throw = throwGrab (reach and hold), throwToss after the toss, stance on a whiff
   if (a.mv === MV.AIR) return f <= su ? 10 : 11;
   if (a.mv === MV.THROW) return f <= su + ac ? 12 : !a.grab ? 0 : f < su + ac + C.THROW.hold ? 12 : 13;
-  // B1 stand-ins until painted frames arrive: low poke and sweep = crouch, heavy = light wind-up and strike (the style hit shape shows the move)
-  if (a.mv === MV.LOW || a.mv === MV.SWEEP) return 8;
-  if (a.mv === MV.HEAVY) return f <= su ? (f < su * VIEW.FRAME_WIND_AT ? 0 : 1) : f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 2 : 0;
+  // B1 painted frames (23 heavyWind, 24 heavyHit, 25 lowHit, 26 sweepWind, 27 sweepHit); the low poke winds up from the crouch (8)
+  if (a.mv === MV.HEAVY) return f <= su ? (f < su * VIEW.FRAME_WIND_AT ? 0 : 23) : f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 24 : 0;
+  if (a.mv === MV.LOW) return f > su && f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 25 : 8;
+  if (a.mv === MV.SWEEP) return f <= su ? (f < su * VIEW.FRAME_WIND_AT ? 8 : 26) : f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 27 : 8;
   const w = a.mv === MV.LIGHT ? 1 : a.mv === MV.SPECIAL ? 3 : a.mv === MV.SUPER ? 6 : 5, h = a.mv === MV.DEFENCE ? 5 : w + 1;
   if (f <= su) return f < su * VIEW.FRAME_WIND_AT ? 0 : w;
   if (f <= su + ac + re * VIEW.FRAME_HIT_HOLD) return h;
