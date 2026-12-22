@@ -1,0 +1,4 @@
+allchecks run 50999464575 commit e020f4c5949b68d9bd8bc15b700c16224b4cf4d1 ref claude/project-thread-feynpg
+PASS specials-check (0 s)
+    SPECIALS CHECK: PASS (108 of 108)
+ALLCHECKS: 1 PASS, 0 FAIL, 0 MEASURE of 1 jobs (expected 29 jobs)
