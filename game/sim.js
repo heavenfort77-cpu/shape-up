@@ -167,44 +167,65 @@ const CONFIG = {
 const PAINTERS = [
   // K4 2026-12-20: speed 420 -> 480, dmg 10 -> 11 (39% after every special got the 0.4 s floor)
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 11 -> 10 (59% with combos: its point-blank comet always lands the follow-up)
+  // B2 623 Rising Swirl (renamed from Rising Whorl 12-22: clearer when shouted): a yellow spiral stroke climbs in front (2 hits). 214 Night Flame: a dark flame stroke lunges low (crouch to block)
   { id: 'swirl', name: 'Nocturne', cls: 'circle', color: '#386c9f', accent: '#dddc8e',
     special: { kind: 'proj', shape: 'circle', startup: 16, recovery: 20, speed: 480, size: 22, dmg: 10, y: 60 },
+    rise: { name: 'Rising Swirl', kind: 'melee', shape: 'circle', startup: 24, active: 10, recovery: 26, reach: 60, h: 150, y: 120, dmg: 5, multi: 2, cd: 60 },
+    back: { name: 'Night Flame', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 24, reach: 90, h: 30, y: 15, dmg: 10, lunge: 110, hl: 1, cd: 75, blockRecover: 16 },
     defence: { kind: 'reflect', soak: 'reflect' },
     air: { shape: 'circle', dx: 40, dy: 14, w: 60, h: 60 }, dash: 'smooth' },
   // leo 2026-12-20 "Quadra spams K and wins": bar reach 380 -> 320 (380 covered the whole camera view), -4 on block (blockRecover 14 vs BLOCKSTUN 10), cooldown 85; dmg stays 10 (12 won 70% once the CPU counters blocked hits)
+  // B2 623 Vertical Line: a black bar shoots straight up. 214 Red Panel: a hop, then a red panel stamps down (overhead: stand to block)
   { id: 'grid', name: 'Quadra', cls: 'line', color: '#e03128', accent: '#f5d10e',
     special: { kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 320, h: 18, dmg: 10, y: 70, cd: 85, blockRecover: 14 },
+    rise: { name: 'Vertical Line', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 28, reach: 60, h: 220, y: 130, dmg: 11, cd: 60 },
+    back: { name: 'Red Panel', kind: 'melee', shape: 'rect', startup: 30, active: 6, recovery: 24, reach: 70, h: 80, y: 60, dmg: 12, lunge: 60, hl: 2, cd: 75, blockRecover: 16 },
     defence: { kind: 'wall', soak: 'stop' },
     air: { shape: 'rect', dx: 56, dy: -10, w: 28, h: 100 }, dash: 'step' },
   // leo 2026-12-20 "Vektor spams K and wins": startup 16 -> 20 and speed 560 -> 500 (41% of hits came under 0.4 s warning), cooldown 80; K4: the fan lands once (first triangle), so dmg per volley 12
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 12 -> 11, cooldown 80 -> 85 (54-55% with combos and motion specials)
+  // B2 623 Diagonal Snap: one shard flies up at 45 degrees. 214 Orbit Mine: a circle hangs 200 px ahead and bursts after 1 s
   { id: 'constellation', name: 'Vektor', cls: 'point', color: '#a34928', accent: '#bf974d',
     special: { kind: 'proj', shape: 'tri', startup: 20, recovery: 22, speed: 500, size: 14, dmg: 11, y: 60, count: 3, spread: 120, cd: 85 },
+    rise: { name: 'Diagonal Snap', kind: 'proj', shape: 'tri', startup: 24, recovery: 26, speed: 420, rise: 1, size: 18, dmg: 9, y: 90, cd: 60 },
+    back: { name: 'Orbit Mine', kind: 'mine', shape: 'circle', startup: 24, recovery: 24, at: 200, size: 40, dmg: 9, y: 100, fuse: 60, life: 8, cd: 120 },
     defence: { kind: 'reflect', soak: 'glance' },
     air: { shape: 'circle', dx: 40, dy: 0, w: 60, h: 60 }, dash: 'sharp' },
   // K4 2026-12-20: cooldown 110 (hold back + K beat the in-game CPU 38% at 90, 32 seeds)
   // leo 2026-12-21 (F2 card, "go on"): special dmg 13 -> 12 (Gilda 56% overall, 65 vs Namiko; run-F2-fairness-120seeds)
+  // B2 623 Golden Branch: spiral branches rise in front (3 hits). 214 Golden Embrace: command grab, tiles close around the foe (no block, no wash)
   { id: 'mosaic', name: 'Gilda', cls: 'block', color: '#c9962b', accent: '#3b6e4a',
     special: { kind: 'proj', shape: 'circle', startup: 20, recovery: 20, speed: 300, size: 30, dmg: 12, y: 60, cd: 110 },
+    rise: { name: 'Golden Branch', kind: 'melee', shape: 'rect', startup: 24, active: 12, recovery: 26, reach: 90, h: 160, y: 110, dmg: 3.5, multi: 3, cd: 60 },
+    back: { name: 'Golden Embrace', kind: 'grab', startup: 24, active: 4, recovery: 34, reach: 70, dmg: 14, cd: 90 },
     defence: { kind: 'armor', soak: 'gild' },
     air: { shape: 'rect', dx: 43, dy: 10, w: 54, h: 54 }, dash: 'slow' },
   // leo 2026-12-20 (option A follow-up): the armoured lunge is a big commitment, so it is -5 when blocked (blockRecover 15: too short for a poke to punish, but the turn is lost); dmg 11 -> 10
   // leo 2026-12-21 (F2 card, "go on"): special dmg 10 -> 11 (Namiko 44% overall, 35 vs Quadra and Gilda)
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 11 -> 12, cooldown 110 -> 100, curl centre y 120 -> 100 so the crash also hits a crouch (40-42%)
+  // B2 623 Rising Crest: a curl rises like a breaking wave. 214 Undertow: a long low sliding wave (crouch to block)
   { id: 'wave', name: 'Namiko', cls: 'circle', color: '#1e2a43', accent: '#d9d4b3',
     special: { kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 22, reach: 140, h: 120, dmg: 12, y: 100, lunge: 120, blockRecover: 15, cd: 100 },
+    rise: { name: 'Rising Crest', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 26, reach: 80, h: 170, y: 120, dmg: 10, lunge: 40, cd: 60 },
+    back: { name: 'Undertow', kind: 'melee', shape: 'rect', startup: 24, active: 10, recovery: 24, reach: 80, h: 26, y: 13, dmg: 11, lunge: 150, hl: 1, cd: 75, blockRecover: 16 },
     defence: { kind: 'wall', soak: 'carry' },
     air: { shape: 'circle', dx: 40, dy: 20, w: 60, h: 60 }, dash: 'surge' },
   // K4 2026-12-20: cooldown 90, dmg 12 -> 11 (59% after the K4 fixes)
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): cooldown stays 90 (100 tried while tuning)
+  // B2 623 Railing Rise: a diagonal rail sweeps up. 214 Scream Counter: a stance that catches a strike and answers with bands (shots and throws are not caught); it catches only after its 0.4 s wind-up, so the stance is the striker's tell
   { id: 'howl', name: 'Wail', cls: 'line', color: '#c3561e', accent: '#2e372e',
     special: { kind: 'proj', shape: 'rect', startup: 18, recovery: 18, speed: 360, size: 34, dmg: 11, y: 0, ground: true, cd: 90 },
+    rise: { name: 'Railing Rise', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 26, reach: 110, h: 120, y: 140, dmg: 10, cd: 60 },
+    back: { name: 'Scream Counter', kind: 'counter', startup: 24, active: 24, recovery: 26, dmg: 9, cd: 90 },
     defence: { kind: 'wall', soak: 'wrap' },
     air: { shape: 'rect', dx: 30, dy: 10, w: 80, h: 35 }, dash: 'smooth' },
   // leo 2026-12-20 (option A follow-up): dot rush -5 on block (blockRecover 15), cooldown 90
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): cooldown 110 -> 90, blockRecover 15 -> 14 (-4 on block; 40-46% once the CPU ducks pokes)
+  // B2 623 Parasol Rise: the parasol opens and dots rise (4 hits). 214 Dot Field: a 120 px patch of dots on the floor, 2 s (gone about 1 s before the next can be set), hurts the foe who stands in it (crouch to block)
   { id: 'dot', name: 'Pointelle', cls: 'point', color: '#2d4f8a', accent: '#e8d26a',
     special: { kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 20, reach: 150, h: 90, dmg: 2, y: 55, multi: 6, lunge: 100, cd: 90, blockRecover: 14 },
+    rise: { name: 'Parasol Rise', kind: 'melee', shape: 'circle', startup: 24, active: 12, recovery: 26, reach: 70, h: 140, y: 130, dmg: 2.5, multi: 4, cd: 60 },
+    back: { name: 'Dot Field', kind: 'field', shape: 'field', startup: 24, recovery: 24, at: 160, size: 120, dmg: 3, y: 0, life: 120, rehit: 30, hl: 1, cd: 210 },
     defence: { kind: 'reflect', soak: 'scatter' },
     air: { shape: 'rect', dx: 43, dy: 6, w: 54, h: 54 }, dash: 'stipple' },
 ];
@@ -212,8 +233,11 @@ const PAINTERS = [
 
 const DT = 1 / CONFIG.HZ;
 const ST = { IDLE: 0, MOVE: 1, HITSTUN: 2, BLOCKSTUN: 3, KO: 4, DASH: 5, GRABBED: 6, DOWN: 7 };
-const MV = { NONE: 0, LIGHT: 1, SPECIAL: 2, DEFENCE: 3, SUPER: 4, AIR: 5, THROW: 6, HEAVY: 7, LOW: 8, SWEEP: 9 };
-const MOVE_NAMES = ['none', 'light', 'special', 'defence', 'super', 'air', 'throw', 'heavy', 'low', 'sweep'];
+const MV = { NONE: 0, LIGHT: 1, SPECIAL: 2, DEFENCE: 3, SUPER: 4, AIR: 5, THROW: 6, HEAVY: 7, LOW: 8, SWEEP: 9, RISE: 10, BACK: 11 };
+// the move data of a special slot: 236 special and the super share p.special; 623 is p.rise, 214 is p.back
+function specOf(a, mv) { return mv === MV.RISE ? a.p.rise : mv === MV.BACK ? a.p.back : a.p.special; }
+function isSpec(mv) { return mv === MV.SPECIAL || mv === MV.SUPER || mv === MV.RISE || mv === MV.BACK; }
+const MOVE_NAMES = ['none', 'light', 'special', 'defence', 'super', 'air', 'throw', 'heavy', 'low', 'sweep', 'rise', 'back'];
 
 // dash position tables (share of the distance done after frame i), one per motion style; plain arithmetic only, so every browser gets the same bits (rollback)
 function easeAt(name, t) {
@@ -245,13 +269,13 @@ function makeFighter(side) {
     mv: MV.NONE, mf: 0, hitDone: 0, multiLeft: 0, cd: 0, blocking: false, defOn: false,
     moveStart: 0, wins: 0,
     crouch: false, airT: 0, airUsed: false, airSu: 0, landed: 0, grab: 0, protect: 0, combo: 0, comboUntil: -1,
-    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, motion: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1, defSlow: 0, washMs: -1 };
+    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, motion: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1, defSlow: 0, washMs: -1, m6: 0, m6F: -99, m4: 0, m4F: -99 };
 }
 
 function makeGame() {
   const g = { f: [makeFighter(0), makeFighter(1)], frame: 0, over: false, winner: -1,
     tiles: new Int8Array(CONFIG.TILES), proj: [], log: null, inv: null, onHit: null };
-  for (let i = 0; i < CONFIG.POOL; i++) g.proj.push({ on: false, owner: 0, x: 0, y: 0, vx: 0, vy: 0, size: 0, shape: 'circle', cls: 'circle', dmg: 0, born: 0, moveStart: 0, ground: false, mv: 0, hold: 0 });
+  for (let i = 0; i < CONFIG.POOL; i++) g.proj.push({ on: false, owner: 0, x: 0, y: 0, vx: 0, vy: 0, size: 0, shape: 'circle', cls: 'circle', dmg: 0, born: 0, moveStart: 0, ground: false, mv: 0, hold: 0, fuse: 0, life: -1, rehit: 0, hl: 0 });
   return g;
 }
 
@@ -263,7 +287,7 @@ function resetRound(g, p0, p1) {
     a.face = i ? -1 : 1; a.hp = CONFIG.HP; a.st = ST.IDLE; a.stun = 0; a.mv = MV.NONE; a.mf = 0;
     a.hitDone = 0; a.multiLeft = 0; a.cd = 0; a.blocking = false; a.defOn = false; a.moveStart = 0;
     a.crouch = false; a.airT = 0; a.airUsed = false; a.airSu = 0; a.landed = 0; a.grab = 0; a.protect = 0; a.combo = 0; a.comboUntil = -1;
-    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.motion = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1; a.defSlow = 0; a.washMs = -1;
+    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.motion = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1; a.defSlow = 0; a.washMs = -1; a.m6 = 0; a.m6F = -99; a.m4 = 0; a.m4F = -99;
   }
   for (let i = 0; i < g.proj.length; i++) g.proj[i].on = false;
   g.tiles.fill(-1); g.frame = 0; g.over = false; g.winner = -1;
@@ -298,13 +322,13 @@ function actionable(a) { return a.st === ST.IDLE && a.y === 0; }
 
 function startMove(g, a, mv) {
   a.st = ST.MOVE; a.mv = mv; a.mf = 0; a.hitDone = 0; a.moveStart = g.frame; a.defSlow = 0; a.washMs = -1; a.vx = 0; a.crouch = false; a.combo = 0; a.chain = 0; a.grab = 0; a.motion = 0;
-  a.multiLeft = mv === MV.SPECIAL || mv === MV.SUPER ? (a.p.special.multi || 1) : 1;
-  if (mv === MV.SPECIAL || mv === MV.SUPER) a.cd = a.p.special.cd || CONFIG.SPECIAL_CD;
+  a.multiLeft = isSpec(mv) ? (specOf(a, mv).multi || 1) : 1;
+  if (isSpec(mv)) a.cd = specOf(a, mv).cd || CONFIG.SPECIAL_CD;
 }
 
 function moveData(a) {
   // returns [startup, active, recovery] for the current move
-  const L = CONFIG.LIGHT, s = a.p.special;
+  const L = CONFIG.LIGHT, s = specOf(a, a.mv);
   if (a.mv === MV.LIGHT) return T3(L.startup, L.active, L.recovery);
   if (a.mv === MV.HEAVY) { const H = CONFIG.HEAVY; return T3(a.chain ? H.startup : Math.max(CONFIG.TELL_MIN, H.startup), H.active, H.recovery); }
   if (a.mv === MV.LOW) { const W = CONFIG.LOW; return T3(W.startup, W.active, W.recovery); }
@@ -315,23 +339,25 @@ function moveData(a) {
   const sup = a.mv === MV.SUPER;
   // every special obeys the tell floor: a projectile fired point blank has no travel time to add warning
   const startup = sup ? Math.max(CONFIG.TELL_MIN, s.startup + 10) : Math.max(CONFIG.TELL_MIN, s.startup);
-  const active = s.kind === 'proj' ? 1 : s.active;
+  const active = s.kind === 'proj' || s.kind === 'mine' || s.kind === 'field' ? 1 : s.active;
   return T3(startup, active, s.recovery + (sup ? 10 : 0) + (a.combo ? CONFIG.COMBO_END : 0));
 }
 const _t3 = [0, 0, 0];
 function T3(a, b, c) { _t3[0] = a; _t3[1] = b; _t3[2] = c; return _t3; }
 
 function spawnProj(g, a, sup) {
-  const s = a.p.special, n = s.count || 1;
+  const s = specOf(a, a.mv), n = s.count || 1;
   for (let k = 0; k < n; k++) {
     let pr = null;
     for (let i = 0; i < g.proj.length; i++) if (!g.proj[i].on) { pr = g.proj[i]; break; }
     if (!pr) return;
     const ang = n > 1 ? (k - (n - 1) / 2) * (s.spread || 0) / 400 : 0;
-    pr.on = true; pr.owner = a.side; pr.x = a.x + a.face * 40; pr.y = s.y;
-    pr.vx = a.face * s.speed; pr.vy = ang * s.speed; pr.size = s.size * (sup ? 1.6 : 1);
+    // B2: a mine or a field is set down `at` px ahead and stays put; a rising shot (623) flies up at 45 degrees
+    pr.on = true; pr.owner = a.side; pr.x = a.x + a.face * (s.at || 40); pr.y = s.y;
+    pr.vx = s.at ? 0 : a.face * s.speed; pr.vy = s.at ? 0 : s.rise ? s.speed : ang * s.speed; pr.size = s.size * (sup ? 1.6 : 1);
     pr.shape = s.shape; pr.cls = a.p.cls; pr.dmg = s.dmg * (sup ? 2 : a.combo ? 1 : CONFIG.SPECIAL_K) * (a.combo ? comboScale(a.p) : a.motion ? CONFIG.MOTION_DMG : 1); pr.born = g.frame;
-    pr.moveStart = a.moveStart; pr.ground = !!s.ground; pr.mv = sup ? MV.SUPER : MV.SPECIAL; pr.hold = 0;
+    pr.moveStart = a.moveStart; pr.ground = !!s.ground; pr.mv = a.mv; pr.hold = 0;
+    pr.fuse = s.fuse || 0; pr.life = s.at ? (s.life || 1) : -1; pr.rehit = s.rehit || 0; pr.hl = s.hl || 0;
   }
 }
 
@@ -350,6 +376,8 @@ function hurtCircle(b, cx, cy, r) {
 function projHits(pr, b) {
   // triangles use their inscribed circle (half the size): the drawn shape is never smaller than the hitbox
   if (pr.shape === 'rect') return hurtOverlap(b, pr.x, pr.y + pr.size / 2, pr.size / 2, pr.size / 2);
+  // B2 Dot Field: a flat patch on the floor, size px wide
+  if (pr.shape === 'field') return b.y === 0 && Math.abs(pr.x - b.x) < pr.size / 2 + CONFIG.BODY_W / 2;
   return hurtCircle(b, pr.x, pr.y, pr.shape === 'tri' ? pr.size * 0.5 : pr.size);
 }
 
@@ -372,7 +400,7 @@ function meleeBox(a) {
     _box[0] = a.x + a.face * (CONFIG.BODY_W / 2 + L.reach / 2); _box[1] = a.y + 70; _box[2] = L.reach / 2; _box[3] = 14; _box[4] = 0;
     return _box;
   }
-  const s = a.p.special, k = a.mv === MV.SUPER ? 1.6 : 1;
+  const s = specOf(a, a.mv), k = a.mv === MV.SUPER ? 1.6 : 1;
   _box[0] = a.x + a.face * (CONFIG.BODY_W / 2 + s.reach * k / 2); _box[1] = a.y + s.y; _box[2] = s.reach * k / 2; _box[3] = s.h * k / 2;
   _box[4] = s.shape === 'circle' ? 1 : 0;
   return _box;
@@ -423,10 +451,16 @@ function washHit(g, att, def, dmg, mv, x, isProj, start) {
   return true;
 }
 
-function applyHit(g, att, def, dmg, mv, x, isProj, start) {
+// hl: 0 mid, 1 low (crouch to block), 2 overhead (stand to block); low and sweep are always low, air attacks always overhead
+function applyHit(g, att, def, dmg, mv, x, isProj, start, hl) {
   // returns true if the hit connected (blocked or not)
   if (def.st === ST.KO || def.st === ST.GRABBED || def.st === ST.DOWN) return false;
   const back = (att.x < def.x) ? 1 : -1;
+  // B2 Scream Counter: a strike (not a shot) landing in the stance's active frames is caught; the bands answer at once
+  if (!isProj && def.st === ST.MOVE && def.mv === MV.BACK && def.p.back.kind === 'counter' && def.mf > def.p.back.startup && def.mf <= def.p.back.startup + def.p.back.active) {
+    const B = def.p.back; def.mf = B.startup + B.active; def.hitDone = 1;
+    return applyHit(g, def, att, B.dmg, MV.BACK, att.x, false, def.moveStart, 0) || true;
+  }
   if (def.mv === MV.DEFENCE && def.st === ST.MOVE && def.defOn) return washHit(g, att, def, dmg, mv, x, isProj, start);
   if (CONFIG.LUNGE_ARMOR_LIGHT && mv === MV.LIGHT && def.st === ST.MOVE && (def.mv === MV.SPECIAL || def.mv === MV.SUPER) && def.p.special.lunge && def.mf <= moveData(def)[0]) {
     logHit(g, att, def, mv, dmg, false, isProj, start); def.hp -= dmg; paint(g, att.side, x, 1); hitstop(att, def, CONFIG.HITSTOP.armor);
@@ -434,8 +468,8 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start) {
     return true;
   }
   // air attacks are overheads: a crouching guard does not stop them
-  const low = mv === MV.LOW || mv === MV.SWEEP;
-  const blocked = def.blocking && !(mv === MV.AIR && def.crouch) && !(low && !def.crouch);
+  const low = mv === MV.LOW || mv === MV.SWEEP || hl === 1, over = mv === MV.AIR || hl === 2;
+  const blocked = def.blocking && !(over && def.crouch) && !(low && !def.crouch);
   // B1 combo scaling: count hits taken since the defender was last free; the first hit sets the table
   if (!blocked) {
     if (def.st !== ST.HITSTUN && def.st !== ST.DOWN) { def.cHits = 0; def.cHeavy = mv === MV.LIGHT || mv === MV.LOW ? 0 : 1; def.cMs = -1; }
@@ -465,9 +499,9 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start) {
   // B1: a sweep that hits knocks down (same floor time and no-hit rule as a throw)
   if (!blocked && mv === MV.SWEEP) { def.st = ST.DOWN; def.stun = CONFIG.KNOCKDOWN; }
   hitstop(att, def, blocked ? CONFIG.HITSTOP.block : stopOf(att, mv, isProj));
-  if (blocked && !isProj && (mv === MV.SPECIAL || mv === MV.SUPER) && att.st === ST.MOVE) {
+  if (blocked && !isProj && isSpec(mv) && att.st === ST.MOVE) {
     // melee specials are safe on block: the attacker recovers in SAFE_RECOVER frames
-    const md = moveData(att), end = md[0] + md[1] + md[2], keep = att.p.special.blockRecover || CONFIG.SAFE_RECOVER;
+    const md = moveData(att), end = md[0] + md[1] + md[2], keep = specOf(att, mv).blockRecover || CONFIG.SAFE_RECOVER;
     if (end - att.mf > keep) att.mf = end - keep;
   }
   // a multi-stab move paints for a block once (its first stab), so blocked stab strings do not fill the super meter
@@ -537,6 +571,12 @@ function stepFighter(g, a, b, inp) {
   a.pFwd = fwdHeld; a.pBack = backHeld; a.pDef = pair;
   if (CONFIG.MOVES2) {
     readMotion(g, a, inp.down ? (fwdHeld ? 2 : backHeld ? 0 : 1) : fwdHeld ? 3 : 0);
+    // B2: 623 and 214, read as numpad steps (6 forward, 2 down, 3 down-forward, 1 down-back, 4 back, 5 none)
+    const n = inp.down ? (fwdHeld ? 3 : backHeld ? 1 : 2) : fwdHeld ? 6 : backHeld ? 4 : 5;
+    if (g.frame - a.m6F > CONFIG.MOTION_WIN) a.m6 = 0;
+    const c6 = seqStep(a.m6, n, SEQ623); if (c6 > 0 && n === SEQ623[c6 - 1]) a.m6F = g.frame; a.m6 = c6;
+    if (g.frame - a.m4F > CONFIG.MOTION_WIN) a.m4 = 0;
+    const c4 = seqStep(a.m4, n, SEQ214); if (c4 > 0 && n === SEQ214[c4 - 1]) a.m4F = g.frame; a.m4 = c4;
   }
   const punch = inp.lp || inp.hp, kick = inp.lk || inp.hk;
   // attack buttons pressed this frame (not held from before): a chain cancel needs a fresh press, as in SF (holding does not cancel)
@@ -561,21 +601,26 @@ function stepFighter(g, a, b, inp) {
     const md = moveData(a), su = md[0], ac = md[1], re = md[2];
     a.mf++;
     const activeNow = a.mf > su && a.mf <= su + ac;
-    if ((a.mv === MV.SPECIAL || a.mv === MV.SUPER) && a.p.special.lunge && a.mf <= su) a.x += a.face * Math.min(a.p.special.lunge, CONFIG.LUNGE_MAX) / su;
+    const sp = isSpec(a.mv) ? specOf(a, a.mv) : null;
+    if (sp && sp.lunge && a.mf <= su) a.x += a.face * Math.min(sp.lunge, CONFIG.LUNGE_MAX) / su;
     if (a.mv === MV.DEFENCE) a.defOn = activeNow;
     else if (a.mv === MV.THROW) stepThrow(g, a, b, su, ac);
     else if (a.mv === MV.AIR) stepAir(g, a, b, su, ac);
     else if (activeNow) {
-      const s = a.p.special;
-      if ((a.mv === MV.SPECIAL || a.mv === MV.SUPER) && s.kind === 'proj') {
+      const s = sp || a.p.special;
+      if (sp && (s.kind === 'proj' || s.kind === 'mine' || s.kind === 'field')) {
         if (a.mf === su + 1) spawnProj(g, a, a.mv === MV.SUPER);
-      } else if (a.hitDone < a.multiLeft && (a.mv === MV.LIGHT || a.mv >= MV.HEAVY || a.mf - su - 1 >= a.hitDone * 2)) {
+      } else if (sp && s.kind === 'grab') {
+        if (!a.hitDone && Math.abs(b.x - a.x) <= CONFIG.BODY_W + s.reach && canGrab(b)) commandGrab(g, a, b, s);
+      } else if (sp && s.kind === 'counter') {
+        // the stance has no hitbox of its own: applyHit answers a strike that lands on it
+      } else if (a.hitDone < a.multiLeft && (a.mv === MV.LIGHT || (a.mv >= MV.HEAVY && a.mv <= MV.SWEEP) || a.mf - su - 1 >= a.hitDone * 2)) {
         const bx = meleeBox(a);
         if (a.mv !== MV.LIGHT) cutProj(g, a, bx);
         const hit = bx[4] ? hurtCircle(b, bx[0], bx[1], Math.min(bx[2], bx[3])) : hurtOverlap(b, bx[0], bx[1], bx[2], bx[3]);
         if (hit) {
           const dmg = normalDmg(a.mv) || s.dmg * (a.mv === MV.SUPER ? 2 : a.combo ? 1 : CONFIG.SPECIAL_K) * (a.combo ? comboScale(a.p) : a.motion ? CONFIG.MOTION_DMG : 1);
-          if (applyHit(g, a, b, dmg, a.mv, b.x, false, a.moveStart)) a.hitDone++;
+          if (applyHit(g, a, b, dmg, a.mv, b.x, false, a.moveStart, sp ? s.hl || 0 : 0)) a.hitDone++;
           if (a.mv === MV.LIGHT || a.mv === MV.HEAVY || a.mv === MV.LOW || a.mv === MV.SWEEP) a.hitDone = a.multiLeft;
         }
       }
@@ -605,6 +650,12 @@ function stepFighter(g, a, b, inp) {
       startMove(g, a, MV.SUPER); wipe(g, a.side); if (qcf2) { a.motion = 1; a.mq = 0; }
     } else if (inp.sp && inp.hp && !qcf) {
       // SP + HP is the super press (as the old super key): without a full bar it does nothing, never a special or a heavy
+    } else if (a.cd === 0 && ((inp.sp && fwd && !inp.down) || (M2 && punch && a.m6 === 3 && g.frame - a.m6F <= CONFIG.MOTION_WIN))) {
+      // B2 623 (forward + SP is its easy press)
+      const mo = !inp.sp; startMove(g, a, MV.RISE); if (mo) { a.motion = 1; a.m6 = 0; }
+    } else if (a.cd === 0 && ((inp.sp && back && !inp.down) || (M2 && punch && a.m4 === 3 && g.frame - a.m4F <= CONFIG.MOTION_WIN))) {
+      // B2 214 (back + SP is its easy press)
+      const mo = !inp.sp; startMove(g, a, MV.BACK); if (mo) { a.motion = 1; a.m4 = 0; }
     } else if ((inp.sp || qcf) && a.cd === 0) { startMove(g, a, MV.SPECIAL); if (qcf) { a.motion = 1; a.mq = 0; } }
     else if (M2 && pair) { startMove(g, a, MV.THROW); a.tback = back ? 1 : 0; }
     else if (inp.df) startMove(g, a, MV.DEFENCE);
@@ -642,6 +693,18 @@ function stepFighter(g, a, b, inp) {
   a.x += a.vx * DT;
   clampX(a);
 }
+const SEQ623 = [6, 2, 3], SEQ214 = [2, 1, 4];
+// one step of a 3-step motion: the next step advances, holding the current step keeps it, the first step restarts it.
+// 623 may roll through 3 on the way down (6, 3, 2, 3), as players do
+function seqStep(c, n, seq) {
+  // letting go of the stick keeps the steps made (the button often comes a frame after release); MOTION_WIN ends them
+  if (n === 5) return c;
+  if (c < 3 && n === seq[c]) return c + 1;
+  if (c > 0 && n === seq[c - 1]) return c;
+  if (c === 1 && seq === SEQ623 && n === 3) return 1;
+  if (n === seq[0]) return 1;
+  return 0;
+}
 function readMotion(g, a, d) {
   // quarter-circle forward, read from this fighter's own input steps (rollback-safe, no clock):
   // d = 1 down, 2 down-forward, 3 forward, 0 other/none. a.mq = steps done (3 = one motion, 6 = two), a.mqF = frame of the last step
@@ -669,6 +732,16 @@ function stepDash(a) {
   const prev = E[a.mf - 1], now = E[a.mf];
   a.x += a.dashDir * a.face * (fwd ? CONFIG.DASH_PX : CONFIG.BACKDASH_PX) * (now - prev);
   if (a.mf >= F) { a.st = ST.IDLE; a.dashDir = 0; }
+}
+// B2 Golden Embrace (214 command grab): no block and no wash stops it; tiles close around the foe, then a knockdown
+function commandGrab(g, a, b, s) {
+  a.hitDone = 1;
+  const dmg = s.dmg * (a.motion ? CONFIG.MOTION_DMG : 1);
+  logHit(g, a, b, MV.BACK, dmg, false, false, a.moveStart);
+  b.hp -= dmg; paint(g, a.side, b.x, CONFIG.PAINT_HIT);
+  b.st = ST.DOWN; b.stun = CONFIG.KNOCKDOWN; b.mv = MV.NONE; b.defOn = false; b.grab = 0; b.crouch = false; b.vx = a.face * CONFIG.TOSS;
+  hitstop(a, b, CONFIG.HITSTOP.throw);
+  if (b.hp <= 0) { b.hp = 0; b.st = ST.KO; g.over = true; g.winner = a.side; }
 }
 function canGrab(b) {
   return b.y === 0 && b.protect === 0 && (b.st === ST.IDLE || b.st === ST.MOVE || b.st === ST.DASH) && !(b.st === ST.MOVE && b.mv === MV.AIR);
@@ -749,6 +822,9 @@ function stepProj(g) {
   for (let i = 0; i < P.length; i++) {
     const p = P[i]; if (!p.on) continue;
     if (p.hold > 0) { p.hold--; continue; }
+    // B2 set-down shots (Orbit Mine, Dot Field): a fuse with no hitbox (the mine's 1 s tell), then `life` live frames
+    if (p.fuse > 0) { p.fuse--; continue; }
+    if (p.life >= 0 && --p.life < 0) { p.on = false; continue; }
     p.x += p.vx * DT; p.y += p.vy * DT;
     if (p.x < 0 || p.x > CONFIG.ARENA_W || p.y < -20 || p.y > 400) { p.on = false; continue; }
     const def = g.f[1 - p.owner], att = g.f[p.owner];
@@ -756,11 +832,14 @@ function stepProj(g) {
     if (def.st === ST.GRABBED || def.st === ST.DOWN) continue;
     if (projHits(p, def)) {
       // B2: Nocturne's fresh wash sends a shot back as hers (it hangs REFLECT_HOLD frames first, its own tell); any other wash takes it in washHit
-      if (def.mv === MV.DEFENCE && def.defOn && def.p.defence.soak === 'reflect' && def.mf <= CONFIG.WASH.startup + CONFIG.WASH.fresh) {
+      if (p.life < 0 && def.mv === MV.DEFENCE && def.defOn && def.p.defence.soak === 'reflect' && def.mf <= CONFIG.WASH.startup + CONFIG.WASH.fresh) {
         washTiles(g, p.owner, p.x, CONFIG.WASH.steal, def.side);
         p.owner = def.side; p.vx = -p.vx * CONFIG.REFLECT_SPEED; p.vy = -p.vy; p.moveStart = g.frame; p.hold = CONFIG.REFLECT_HOLD; p.mv = MV.DEFENCE; continue;
       }
-      applyHit(g, att, def, p.dmg, p.mv, p.x, true, p.moveStart); p.on = false;
+      applyHit(g, att, def, p.dmg, p.mv, p.x, true, p.moveStart, p.hl);
+      // a field stays and bites again after `rehit` frames; any other shot is spent
+      if (p.rehit && p.life > 0) { p.hold = Math.min(p.rehit, p.life); p.life -= p.hold; p.moveStart = g.frame; continue; }
+      p.on = false;
       // a volley (several shots from one press) lands once: its other shots fade on the first contact, so a fan is coverage, not a 3-hit combo
       for (let j = 0; j < P.length; j++) { const q = P[j]; if (q.on && q.owner === p.owner && q.moveStart === p.moveStart && q.mv === p.mv) q.on = false; }
       continue;
@@ -806,6 +885,6 @@ function step(g, in0, in1) {
   if (!g.over && g.frame >= CONFIG.ROUND_FRAMES) { g.over = true; g.winner = a.hp > b.hp ? 0 : b.hp > a.hp ? 1 : -1; }
 }
 
-const API = { CONFIG, PAINTERS, ST, MV, MOVE_NAMES, makeGame, resetRound, makeInput, step, shareOf, meleeBox, moveData, bodyH, DASH_E, BACK_E, DT };
+const API = { CONFIG, PAINTERS, ST, MV, MOVE_NAMES, specOf, isSpec, makeGame, resetRound, makeInput, step, shareOf, meleeBox, moveData, bodyH, DASH_E, BACK_E, DT };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ShapeSim = API;
 })(this);
