@@ -1,0 +1,78 @@
+itch-pack run 51101411006 commit a857393d1d13cca7c90c222cf42dbd2fc9a2f0e5
+PASS journey: game boots in the iframe
+PASS journey: opening played to the title card
+PASS journey: opening cue true, narrator true, loudest -18.9 dBFS
+PASS journey: menu
+PASS journey: arcade fight 1 starts
+PASS journey: fight music on true, painters prepared swirl,howl, loudest -15.1 dBFS, hp 72.77499999999999,100
+PASS journey: ladder of 6 won -> champion
+PASS journey: winner ending starts
+PASS journey: ending narrator true, loudest -20.2 dBFS
+PASS journey: no errors (kit '', page 0)
+PASS journey: no failed requests (0)
+INFO files loaded: audio-kit-constellation.json audio-kit-constellation.mp3 audio-kit-dot.json audio-kit-dot.mp3 audio-kit-grid.json audio-kit-grid.mp3 audio-kit-howl.json audio-kit-howl.mp3 audio-kit-mosaic.json audio-kit-mosaic.mp3 audio-kit-wave.json audio-kit-wave.mp3 audio-kit.json audio-kit.mp3 audio-narrator-ending.json audio-narrator-ending.mp3 audio-narrator.json audio-narrator.mp3 audio-opening.mp3 audio-voices-constellation.json audio-voices-constellation.mp3 audio-voices-dot.json audio-voices-dot.mp3 audio-voices-grid.json audio-voices-grid.mp3 audio-voices-howl.json audio-voices-howl.mp3 audio-voices-mosaic.json audio-voices-mosaic.mp3 audio-voices-swirl.json audio-voices-swirl.mp3 audio-voices-wave.json audio-voices-wave.mp3 constellation_c_far.webp constellation_c_lum.json constellation_c_near.webp dot_c_far.webp dot_c_lum.json dot_c_near.webp grid_c_far.webp grid_c_lum.json grid_c_near.webp howl_c_far.webp howl_c_lum.json howl_c_near.webp mosaic_c_far.webp mosaic_c_lum.json mosaic_c_near.webp tiles_constellation.webp tiles_dot.webp tiles_grid.webp tiles_howl.webp tiles_mosaic.webp tiles_swirl.webp tiles_wave.webp wave_c_far.webp wave_c_lum.json wave_c_near.webp
+RESULT PASS
+JOB SECONDS 66
+FAIL short: full opening recorded
+PASS short: all 231 chunks in order
+PASS short: raw.webm starts with the WebM header
+PASS short: no errors (0)
+PASS short: 231 s of capture
+RESULT FAIL 1
+PASS opening reached the title card
+PASS menu
+PASS shots: no errors (0)
+PASS shots: 755 fight candidates
+RESULT PASS
+JOB SECONDS 213
+PASS [blocked first-stage] game boots inside the cross-origin iframe
+PASS [blocked first-stage] opening -> controls card -> menu with Enter
+PASS [blocked first-stage] menu Enter -> arcade select
+PASS [blocked first-stage] pick swirl -> ladder
+PASS [blocked first-stage] ladder -> VS card -> fight (4.1 s)
+PASS [blocked first-stage] fight runs: hp 100,100 -> 51.39999999999999,100, round 1, scene fight
+PASS [blocked first-stage] no errors (scene fight, 0 errors)
+PASS [blocked first-stage] canvas not blank (luminance spread 51.1)
+PASS [blocked first-stage] blocked file mosaic_c_far.webp is this fight's stage layer (mosaic), drawn without it
+PASS [blocked first-stage] no failed requests (0)
+INFO [blocked first-stage] VS card capped 1, stage far px 0, near px 1745
+RESULT PASS
+JOB SECONDS 27
+PASS game boots inside the cross-origin iframe
+PASS opening -> controls card -> menu with Enter
+PASS menu Enter -> arcade select
+PASS pick swirl -> ladder
+PASS ladder -> VS card -> fight (1.5 s)
+PASS fight runs: hp 100,100 -> 64.75,76, round 1, scene fight
+PASS no errors (scene fight, 0 errors)
+PASS canvas not blank (luminance spread 76.6)
+PASS no failed requests (0)
+INFO VS card capped 0, stage far px 1431, near px 1745
+RESULT PASS
+JOB SECONDS 24
+INFO font /usr/share/fonts/truetype/msttcorefonts/Arial_Black.ttf
+INFO picks override none
+FAIL fight shots: [('super', 'mosaic_172.png'), ('special', 'wave_189.png')]
+PASS screenshot 1 title from title.png (960, 540)
+PASS screenshot 2 select from select.png (960, 540)
+PASS screenshot 3 super from mosaic_172.png (960, 540)
+PASS screenshot 4 special from wave_189.png (960, 540)
+INFO cover = title screen, content 88 866 166 403
+PASS cover 630x500
+PASS Short length 49.0 s (< 60)
+PASS ffmpeg Short encode
+PASS Short 1080x1920 60/1 fps
+PASS Short duration 49.10 s
+PASS Short audio: mean_volume: -16.5 dB
+INFO source capture frames 14018, capture length 234.7 s
+RESULT FAIL 1
+ZIP 16291416 bytes, 79 files
+b1e9d1dbd853bcbf77658ac2a7e9203d index.html
+5b7aee835ec0ded29f9cf2eb10963dd7 sim.js
+e6edc40c382c73b796bd9c62fb1fab80 arcade.js
+8511f8bb296a4a5bb2924c9506ab9303 audio.js
+36767b282cb5e29df00ade90142b7e0c moves7.js
+df0f44e867f53f75a86fa8e5c0dfdfb9 ending.js
+b124fad34b1232458e65dc6c8b34025c build/shape-up.html
+PASS all 75 audio and stage files in the zip
+PASS index.html at zip root
