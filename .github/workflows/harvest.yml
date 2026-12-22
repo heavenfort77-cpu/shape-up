@@ -1,0 +1,26 @@
+name: harvest
+# collects the finished takes of a run that is still going. voices/HARVEST: "<run id> <artifact pattern>"
+on:
+  push:
+    branches: [claude/project-thread-ctynuj]
+    paths: ['voices/HARVEST']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: read R P < voices/HARVEST; echo "run=$R" >> $GITHUB_OUTPUT; echo "pat=$P" >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with: { ref: ci-out, path: out }
+      - uses: actions/download-artifact@v4
+        with: { pattern: '${{ steps.v.outputs.pat }}', run-id: '${{ steps.v.outputs.run }}', github-token: '${{ github.token }}', path: s, merge-multiple: true }
+      - run: |
+          D=out/runs/voices-${{ steps.v.outputs.run }}-part; mkdir -p $D
+          (cd s && zip -qr - .) > $D/takes.zip; ls -la $D
+          cd out; git config user.name heavenfort77-cpu; git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add runs; git commit -qm "harvest of run ${{ steps.v.outputs.run }}"
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done

@@ -34,7 +34,7 @@ def under(x, y, k=1.): # y is heard only where the voice x falls away, so an eff
 def constellation(x): # three hard points of echo, each smaller, placed after the word
     x = pad(x, .26); return x + FX * under(x, sum(g * hp(dly(x, d), 700) for d, g in ((.075, .2), (.15, .13), (.225, .08))))
 def mosaic(x): # a gold hall
-    x = pad(x, .45); return x + FX * .3 * room(x, .75, 6500, 2)
+    x = pad(x, .45); return x + FX * .17 * room(x, .75, 4500, 2)
 def wave(x): # the word crashes and a dark swell rolls out behind it. No bright hiss: any foam noise above 1.5 kHz turned "claw" into "cloth" (4 of 4 takes)
     x = pad(x, .42); e = lp(dly(env(x, .02, .12), .09), 9, 1); n = band(np.random.default_rng(3).standard_normal(len(x)), 180, 700); return x + FX * (.12 * under(x, e) * n / n.std() + .2 * under(x, room(x, .45, 2200, 4)))
 def howl(x): # the pitch bends like the bands, more towards the end
@@ -44,15 +44,23 @@ def dot(x): # the end scatters into a few small dots
     for k in range(4):
         s = max(0, n - int((.16 - .02 * k) * SR)); p = n + int((.02 + .062 * k) * SR); y[p:p + g] += FX * (.34 * .7 ** k) * x[s:s + g] * w
     return y
+# pack 2: a bigger throat. 0.85 = the voice sounds 15 percent larger and lower at the same speed (Namiko and Wail read as children without it)
+SIZE = dict(grid=.9, wave=.86, howl=.78, dot=.95)
+# Gilda warmer and drier (Gemini, pack 1): less 1.8 to 4.5 kHz lift, some 180 to 450 Hz body
+PRES_F = dict(mosaic=1.0); WARM = dict(mosaic=.35)
 STYLE = dict(swirl=swirl, grid=grid, constellation=constellation, mosaic=mosaic, wave=wave, howl=howl, dot=dot)
 def loud(x): n = int(.05 * SR); c = np.cumsum(np.concatenate([[0], x ** 2])); return 10 * np.log10(((c[n:] - c[:-n]) / n).max() + 1e-12)
 def tempo(x, k):
     p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'atempo={k:.4f}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), stdout=subprocess.PIPE, check=True); return np.frombuffer(p.stdout, np.float32).astype(np.float64)
-def finish(w, sr, f, sl):
-    x = librosa.resample(trim(w, sr).astype(np.float64), orig_sr=sr, target_sr=SR); k = len(x) / SR / MAX_S[sl]
-    if k > 1: x = tempo(x, k)
+def trim2(w, sr):
+    # like trim(), but a quiet last consonant stays (the "f" of "Life" was cut in pack 1)
+    e = librosa.feature.rms(y=w, frame_length=512, hop_length=128)[0]; a = np.where(e > e.max() * 10 ** (-32 / 20))[0][0]; b = np.where(e > e.max() * 10 ** (-46 / 20))[0][-1]
+    return w[max(0, a * 128 - int(.008 * sr)):min(len(w), b * 128 + int(.03 * sr))]
+def finish(w, sr, f, sl, big=None):
+    big = SIZE.get(f, 1) if big is None else big; x = librosa.resample(trim2(w, sr).astype(np.float64), orig_sr=int(sr * big), target_sr=SR); k = max(len(x) / SR / MAX_S[sl], 1 / big)
+    if k > 1.001: x = tempo(x, k)
     x = hp(x / np.abs(x).max(), 120)
-    x = comp(x); x = x + (10 ** (PRES / 20) - 1) * band(x, 1800, 4500, 1); x = STYLE[f](x); m = int(.03 * SR)
+    x = comp(x); x = x + (10 ** (PRES_F.get(f, PRES) / 20) - 1) * band(x, 1800, 4500, 1) + WARM.get(f, 0) * band(x, 180, 450, 1); x = STYLE[f](x); m = int(.03 * SR)
     if f != 'grid': x[-m:] *= np.linspace(1, 0, m)
     x *= 10 ** ((LEVEL[sl] - loud(x)) / 20); p = np.abs(x).max()
     if p > PEAK: x = np.where(np.abs(x) > PEAK * .7, np.sign(x) * (PEAK * .7 + PEAK * .3 * np.tanh((np.abs(x) - PEAK * .7) / (PEAK * .3))), x)
