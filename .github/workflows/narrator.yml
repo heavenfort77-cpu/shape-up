@@ -13,7 +13,7 @@ jobs:
   speak:
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { src: [qwenb1, qwena0], line: [frame, seven, take, end], first: [0, 12] } }
+    strategy: { fail-fast: false, matrix: { src: [qwenb1], line: [e_over, e_hand, e_left, n_swirl n_grid, n_constellation n_mosaic, n_wave n_howl, n_dot], first: [0, 12] } }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -25,9 +25,9 @@ jobs:
       - run: |
           c/bin/python voices/tools/narrator.py cb o ${{ matrix.src }} 12 ${{ matrix.first }} ${{ matrix.line }} 2>&1 | tail -1
           k/bin/python voices/tools/narrator.py judge o | tail -2
-          D=s/${{ matrix.src }}-${{ matrix.line }}-${{ matrix.first }}; mkdir -p $D; mv o/njudge.json o/nar_*_s*.wav $D/
+          D=s/${{ matrix.src }}-${{ strategy.job-index }}; mkdir -p $D; mv o/njudge.json o/nar_*_s*.wav $D/
       - uses: actions/upload-artifact@v4
-        with: { name: 'nar-${{ matrix.src }}-${{ matrix.line }}-${{ matrix.first }}', path: s, retention-days: 7 }
+        with: { name: 'nar-${{ strategy.job-index }}', path: s, retention-days: 7 }
   collect:
     needs: speak
     if: always()
