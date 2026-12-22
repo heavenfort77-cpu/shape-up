@@ -29,6 +29,7 @@ jobs:
           - { name: spam-check, cmd: "node tools/spam-check.js", browser: false }
           - { name: win-slice-check, cmd: "node tools/win-slice-check.js", browser: true }
           - { name: moves2-check, cmd: "node tools/moves2-check.js", browser: false }
+          - { name: moves3-check, cmd: "node tools/moves3-check.js && ! MUT=1 node tools/moves3-check.js >/dev/null", browser: false }
           - { name: lesson-check, cmd: "node tools/lesson-check.js", browser: true }
           - { name: touch-pause-gaps, cmd: "node tools/touch-pause-gaps.js", browser: true }
           - { name: key-pause-check, cmd: "node tools/key-pause-check.js", browser: true }
