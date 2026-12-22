@@ -2,60 +2,25 @@
  "refs_run": "50994137669",
  "jobs": [
   {
-   "f": "constellation",
-   "src": "qwen_ref2",
-   "w": "sp1",
-   "n": 16,
+   "f": "howl",
+   "src": "qwen_ref0",
+   "w": "sp2=Bending Rail!",
+   "n": 14,
    "s0": 40
   },
   {
-   "f": "constellation",
-   "src": "qwen_ref2",
-   "w": "sp1",
-   "n": 16,
+   "f": "howl",
+   "src": "qwen_ref0",
+   "w": "sp2=Bending Rail!",
+   "n": 14,
    "s0": 60
   },
   {
-   "f": "constellation",
-   "src": "qwen_ref2",
-   "w": "sp1",
-   "n": 16,
+   "f": "howl",
+   "src": "qwen_ref0",
+   "w": "sp2=Bending Rail!",
+   "n": 14,
    "s0": 80
-  },
-  {
-   "f": "constellation",
-   "src": "qwen_ref2",
-   "w": "sp1",
-   "n": 16,
-   "s0": 100
-  },
-  {
-   "f": "swirl",
-   "src": "qwen_ref0",
-   "w": "sup=Swirling Starfall!",
-   "n": 16,
-   "s0": 20
-  },
-  {
-   "f": "swirl",
-   "src": "qwen_ref0",
-   "w": "sup=Swirling Starfall!",
-   "n": 16,
-   "s0": 40
-  },
-  {
-   "f": "swirl",
-   "src": "qwen_ref0",
-   "w": "sup=Starfall!",
-   "n": 16,
-   "s0": 20
-  },
-  {
-   "f": "swirl",
-   "src": "qwen_ref0",
-   "w": "sup=Starfall!",
-   "n": 16,
-   "s0": 40
   }
  ]
 }

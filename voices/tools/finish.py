@@ -38,7 +38,7 @@ def mosaic(x): # a gold hall
 def wave(x): # the word crashes and a dark swell rolls out behind it. No bright hiss: any foam noise above 1.5 kHz turned "claw" into "cloth" (4 of 4 takes)
     x = pad(x, .42); e = lp(dly(env(x, .02, .12), .09), 9, 1); n = band(np.random.default_rng(3).standard_normal(len(x)), 180, 700); return x + FX * (.12 * under(x, e) * n / n.std() + .2 * under(x, room(x, .45, 2200, 4)))
 def howl(x): # the pitch bends like the bands, more towards the end
-    x = pad(x, .35); t = np.arange(len(x)) / SR; d = .0011 * FX * np.clip(t / .5, 0, 1); y = vary(x, d * (1 + np.sin(2 * np.pi * 5.2 * t))); return y + FX * .2 * room(y, .55, 3500, 5)
+    x = pad(x, .35); t = np.arange(len(x)) / SR; d = .0011 * FX * np.clip(t / .5, 0, 1); y = vary(x, d * (1 + np.sin(2 * np.pi * 5.2 * t))); return y + FX * .28 * under(y, room(y, .55, 3500, 5))
 def dot(x): # the end scatters into a few small dots
     n = len(x); x = pad(x, .3); g = int(.028 * SR); w = np.hanning(g); y = x.copy()
     for k in range(4):
@@ -77,7 +77,7 @@ def shape(D, O, mixf, ids):
                 c = sorted([r for r in rows if r['f'] == f and r['src'] == VOICE[f][0] and r['slot'] == sl and r['line'] == t and r['ok'] and MIN_S[sl] <= r['dur'] <= MAX_S[sl] * MAX_TEMPO], key=score, reverse=True)
                 n = sum(r['f'] == f and r['src'] == VOICE[f][0] and r['slot'] == sl and r['line'] == t for r in rows); key = f'{f}_{sl}' + ('' if t == FIGHTERS[f]['lines'][i] else '_' + ''.join(q for q in t.lower() if q.isalpha())); best = None
                 if os.path.exists(f'{O}/clips/{key}.json') and json.load(open(f'{O}/clips/{key}.json'))['hits'] == 3: continue
-                for r in c[:20]:
+                for r in c[int(os.environ.get("FROM", 0)):][:int(os.environ.get("TRY", 20))]:
                     w, sr = sf.read(r['path']); x = finish(w, sr, f, sl); h = hear(x, SR)[0]; ok = ''.join(words(h)) == ''.join(words(t)); hits, mh = over_mix(x, mix, t) if ok else (0, [])
                     if best is None or (ok, hits) > best[0]: best = ((ok, hits), x, dict(key=key, line=t, take=r['file'], takes_clear=f'{len(c)}/{n}', clean=h, ok=ok, hits=hits, mix_heard=mh, dur=round(len(x) / SR, 2), speech=round(min(r['dur'], MAX_S[sl]), 2), tempo=round(max(1, r['dur'] / MAX_S[sl]), 2), rms50=round(float(loud(x)), 1), peak=round(float(np.abs(x).max()), 2), tilt=r['tilt'], f0=r['f0'], sim=r['sim']))
                     if ok and hits == 3: break
