@@ -132,16 +132,22 @@ const CONFIG = {
   MOVES3: true,
   // frames between the two presses of a two-button throw (LP+LK) that still count as together (SF6 is lenient the same way)
   THROW_PAIR_F: 3,
+  // a chain cancel takes a press made at most this many frames before (an input buffer, as in SF; our guess); a button held longer does not cancel
+  CANCEL_BUF: 8,
   // the heavy punch and the sweep as openers keep the 0.4 s tell floor (TELL_MIN), like every non-poke opener (owner rule 12-20);
   // in a chain (after a poke that hit) they come out at their own startup. Light poke and low poke stay exempt.
   // Open question for leo on the plan page: exempt them too, as SF/KOF do (false = SF frame data). Without it, HP mash won 34-48% (spam-check, local 12-22)
   NORMAL_TELL: true,
   // heavy punch, standing HP (SF6 Ken 5HP: startup 10, 8% of health, -2 on block): startup, active, recovery frames, damage, reach px past the body
-  HEAVY: { startup: 10, active: 4, recovery: 18, dmg: 8, reach: 80 },
+  // advHit / advBlock: frames the attacker is ahead after a hit / a block (SF style; 5HP -2 on block is SF6 Ken's, +1 on hit is our guess)
+  // boxY / boxH: centre height and half height of the hit box (y 54-90 passes over a crouch; 36-84 made HP mash win 36-41%, local 12-22)
+  HEAVY: { startup: 10, active: 4, recovery: 18, dmg: 8, reach: 80, advHit: 1, advBlock: -2, boxY: 72, boxH: 18 },
   // low poke, crouching LK (SF6 Ken 2LK: 2%): hits low, so only a crouch guard blocks it
-  LOW: { startup: 5, active: 3, recovery: 10, dmg: 2, reach: 64 },
+  // advHit stays under the low poke's own startup (5), so a low poke never links into itself (12-22: a +6 low looped forever, spam 41%)
+  LOW: { startup: 5, active: 3, recovery: 10, dmg: 2, reach: 64, advHit: 2, advBlock: -2 },
   // sweep, crouching HK: hits low and knocks down; slow to recover, so punishable when blocked
-  SWEEP: { startup: 9, active: 4, recovery: 22, dmg: 7, reach: 84 },
+  // a blocked sweep leaves the sweeper 12 frames short (SF sweeps are about -12): punishable
+  SWEEP: { startup: 9, active: 4, recovery: 22, dmg: 7, reach: 84, advHit: 0, advBlock: -12 },
   // light poke damage with MOVES3 on (SF6 Ken 5LP: 3%; was 4)
   LIGHT_DMG3: 3,
   // factor on every painter's special damage with MOVES3 on (SF6 light Hadoken 6%; ours were 10-12, so 7.5-9)
@@ -241,7 +247,7 @@ function makeFighter(side) {
     mv: MV.NONE, mf: 0, hitDone: 0, multiLeft: 0, cd: 0, blocking: false, defOn: false,
     moveStart: 0, wins: 0,
     crouch: false, airT: 0, airUsed: false, airSu: 0, landed: 0, grab: 0, protect: 0, combo: 0, comboUntil: -1,
-    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, motion: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0 };
+    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, motion: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1 };
 }
 
 function makeGame() {
@@ -259,7 +265,7 @@ function resetRound(g, p0, p1) {
     a.face = i ? -1 : 1; a.hp = CONFIG.HP; a.st = ST.IDLE; a.stun = 0; a.mv = MV.NONE; a.mf = 0;
     a.hitDone = 0; a.multiLeft = 0; a.cd = 0; a.blocking = false; a.defOn = false; a.moveStart = 0;
     a.crouch = false; a.airT = 0; a.airUsed = false; a.airSu = 0; a.landed = 0; a.grab = 0; a.protect = 0; a.combo = 0; a.comboUntil = -1;
-    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.motion = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0;
+    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.motion = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1;
   }
   for (let i = 0; i < g.proj.length; i++) g.proj[i].on = false;
   g.tiles.fill(-1); g.frame = 0; g.over = false; g.winner = -1;
@@ -358,9 +364,9 @@ function meleeBox(a) {
     return _box;
   }
   if (a.mv === MV.HEAVY || a.mv === MV.LOW || a.mv === MV.SWEEP) {
-    // B1 normals: the same box for every painter (fair); the style draws its own shape over it. Heavy at chest height, low and sweep at the shins
-    const N = a.mv === MV.HEAVY ? CONFIG.HEAVY : a.mv === MV.LOW ? CONFIG.LOW : CONFIG.SWEEP, hy = a.mv === MV.HEAVY ? 72 : 12;
-    _box[0] = a.x + a.face * (CONFIG.BODY_W / 2 + N.reach / 2); _box[1] = a.y + hy; _box[2] = N.reach / 2; _box[3] = a.mv === MV.HEAVY ? 18 : 12; _box[4] = 0;
+    // B1 normals: the same box for every painter (fair); the style draws its own shape over it. heavy from the waist up, low and sweep at the shins
+    const N = a.mv === MV.HEAVY ? CONFIG.HEAVY : a.mv === MV.LOW ? CONFIG.LOW : CONFIG.SWEEP, hy = a.mv === MV.HEAVY ? N.boxY : 12;
+    _box[0] = a.x + a.face * (CONFIG.BODY_W / 2 + N.reach / 2); _box[1] = a.y + hy; _box[2] = N.reach / 2; _box[3] = a.mv === MV.HEAVY ? N.boxH : 12; _box[4] = 0;
     return _box;
   }
   if (a.mv === MV.LIGHT) {
@@ -397,15 +403,23 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start) {
   const blocked = def.blocking && !(mv === MV.AIR && def.crouch) && !(low && !def.crouch);
   // B1 combo scaling: count hits taken since the defender was last free; the first hit sets the table
   if (!blocked && CONFIG.MOVES3) {
-    if (def.st !== ST.HITSTUN && def.st !== ST.DOWN) { def.cHits = 0; def.cHeavy = mv === MV.LIGHT || mv === MV.LOW ? 0 : 1; }
-    if (!att.combo) dmg *= scaleOf(def, mv);
-    def.cHits++;
+    if (def.st !== ST.HITSTUN && def.st !== ST.DOWN) { def.cHits = 0; def.cHeavy = mv === MV.LIGHT || mv === MV.LOW ? 0 : 1; def.cMs = -1; }
+    // a later hit of the same move (multi-hit special, a volley of shots) is scaled like its first hit (Pointelle's 6 dots fell to 40% overall)
+    const same = def.cMs === start && def.cHits > 0;
+    if (!att.combo) dmg *= scaleOf(def, mv, same ? def.cHits - 1 : def.cHits);
+    if (!same) { def.cHits++; def.cMs = start; }
   }
   const d = blocked ? dmg * CONFIG.CHIP : dmg;
   def.hp -= d;
   logHit(g, att, def, mv, d, blocked, isProj, start);
   def.st = blocked ? ST.BLOCKSTUN : ST.HITSTUN; def.stun = blocked ? CONFIG.BLOCKSTUN : CONFIG.HITSTUN;
   if (!blocked) def.crouch = false;
+  // B1 normals: stun from frame advantage (what the attacker has left of the move, plus advHit or advBlock)
+  if (CONFIG.MOVES3 && !isProj && (mv === MV.HEAVY || mv === MV.LOW || mv === MV.SWEEP) && att.st === ST.MOVE) {
+    const md = moveData(att), A = mv === MV.HEAVY ? CONFIG.HEAVY : mv === MV.LOW ? CONFIG.LOW : CONFIG.SWEEP;
+    const left = md[0] + md[1] + md[2] - att.mf;
+    def.stun = Math.max(1, left + (blocked ? A.advBlock : A.advHit));
+  }
   // a poke that hits opens the combo window (light into special)
   if (!blocked && !isProj && (mv === MV.LIGHT || (CONFIG.MOVES3 && (mv === MV.LOW || mv === MV.HEAVY))) && CONFIG.MOVES2) att.comboUntil = g.frame + CONFIG.COMBO_WIN;
   def.mv = MV.NONE; def.defOn = false; def.grab = 0;
@@ -446,8 +460,9 @@ function normalDmg(mv) {
   return mv === MV.HEAVY ? CONFIG.HEAVY.dmg : mv === MV.LOW ? CONFIG.LOW.dmg : mv === MV.SWEEP ? CONFIG.SWEEP.dmg : 0;
 }
 function specialK() { return CONFIG.MOVES3 ? CONFIG.SPECIAL_K3 : 1; }
-function scaleOf(def, mv) {
-  const T = def.cHeavy ? CONFIG.SCALE_HEAVY : CONFIG.SCALE_LIGHT, k = T[def.cHits < T.length ? def.cHits : T.length - 1];
+// i = how many moves already hit in this combo (the hits of one multi-hit move or one volley count as one move)
+function scaleOf(def, mv, i) {
+  const T = def.cHeavy ? CONFIG.SCALE_HEAVY : CONFIG.SCALE_LIGHT, k = T[i < T.length ? i : T.length - 1];
   return mv === MV.SUPER && k < CONFIG.SCALE_SUPER_MIN ? CONFIG.SCALE_SUPER_MIN : k;
 }
 // both fighters freeze for n frames (the longer freeze wins if two hits land together)
@@ -491,6 +506,11 @@ function stepFighter(g, a, b, inp) {
     readMotion(g, a, inp.down ? (fwdHeld ? 2 : backHeld ? 0 : 1) : fwdHeld ? 3 : 0);
   }
   const punch = inp.lp || inp.hp, kick = inp.lk || inp.hk;
+  // attack buttons pressed this frame (not held from before): a chain cancel needs a fresh press, as in SF (holding does not cancel)
+  const btn = (inp.lp ? 1 : 0) | (inp.hp ? 2 : 0) | (inp.lk ? 4 : 0) | (inp.hk ? 8 : 0) | (inp.sp ? 16 : 0), fresh = btn & ~a.pAtk;
+  a.pAtk = btn;
+  if (fresh & 10) a.pressH = g.frame;
+  if ((fresh & 16) || ((fresh & 3) && CONFIG.MOVES2 && motionF(g, a, 3))) a.pressS = g.frame;
   if (a.st === ST.KO) return;
   if (a.st === ST.HITSTUN || a.st === ST.BLOCKSTUN) {
     // crouch or stand while guarding
@@ -529,14 +549,14 @@ function stepFighter(g, a, b, inp) {
     }
     // combo: a poke that hit cancels into the special (genre rule); the defender is held in hitstun until the special can land
     const chainFrom = a.mv === MV.LIGHT || (CONFIG.MOVES3 && (a.mv === MV.LOW || a.mv === MV.HEAVY));
-    if (CONFIG.MOVES3 && a.st === ST.MOVE && (a.mv === MV.LIGHT || a.mv === MV.LOW) && (inp.hp || inp.hk) && g.frame <= a.comboUntil && b.st === ST.HITSTUN) {
+    if (CONFIG.MOVES3 && a.st === ST.MOVE && (a.mv === MV.LIGHT || a.mv === MV.LOW) && g.frame - a.pressH <= CONFIG.CANCEL_BUF && g.frame <= a.comboUntil && b.st === ST.HITSTUN) {
       // B1 chain (SF target combo / KOF chain): a light or low poke that hit cancels into the heavy; the defender is held until it can land
       startMove(g, a, MV.HEAVY); a.chain = 1; a.comboUntil = -1; a.crouch = false;
       const hold = CONFIG.HEAVY.startup + CONFIG.COMBO_HOLD; if (b.stun < hold) b.stun = hold;
     } else if (CONFIG.MOVES2 && a.st === ST.MOVE && (a.mv === MV.LIGHT || a.mv === MV.LOW) && a.mf <= CONFIG.THROW_PAIR_F && pair && a.hitDone === 0) {
       // LP then LK a frame or two apart still counts as LP+LK: the poke turns into the throw
       startMove(g, a, MV.THROW); a.tback = backHeld ? 1 : 0; a.crouch = false;
-    } else if (a.st === ST.MOVE && chainFrom && CONFIG.MOVES2 && (inp.sp || (punch && motionF(g, a, 3))) && a.cd === 0 && g.frame <= a.comboUntil && b.st === ST.HITSTUN) {
+    } else if (a.st === ST.MOVE && chainFrom && CONFIG.MOVES2 && g.frame - a.pressS <= CONFIG.CANCEL_BUF && a.cd === 0 && g.frame <= a.comboUntil && b.st === ST.HITSTUN) {
       startMove(g, a, MV.SPECIAL); a.combo = 1; a.comboUntil = -1; a.mq = 0;
       const hold = moveData(a)[0] + CONFIG.COMBO_HOLD; if (b.stun < hold) b.stun = hold;
     } else if (a.st === ST.MOVE && a.mf >= su + ac + re && (a.mv !== MV.AIR || a.landed)) { a.st = ST.IDLE; a.mv = MV.NONE; a.defOn = false; a.grab = 0; a.combo = 0; a.landed = 0; }
@@ -550,6 +570,8 @@ function stepFighter(g, a, b, inp) {
     const qcf2 = M2 && punch && motionF(g, a, 6), qcf = M2 && punch && motionF(g, a, 3);
     if (((inp.sp && inp.hp) || qcf2) && shareOf(g, a.side) >= CONFIG.SUPER_SHARE) {
       startMove(g, a, MV.SUPER); wipe(g, a.side); if (qcf2) { a.motion = 1; a.mq = 0; }
+    } else if (inp.sp && inp.hp && !qcf) {
+      // SP + HP is the super press (as the old super key): without a full bar it does nothing, never a special or a heavy
     } else if ((inp.sp || qcf) && a.cd === 0) { startMove(g, a, MV.SPECIAL); if (qcf) { a.motion = 1; a.mq = 0; } }
     else if (M2 && pair) { startMove(g, a, MV.THROW); a.tback = back ? 1 : 0; }
     else if (inp.df) startMove(g, a, MV.DEFENCE);

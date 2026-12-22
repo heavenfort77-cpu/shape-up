@@ -23,7 +23,7 @@ function actionableBot(a) { return a.st === ST.IDLE && a.y === 0; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 function makeBot(prof, R) {
-  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99 };
+  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, wasDown: false, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99 };
 }
 
 function sampleReactN(pr, R) { return Math.max(6, Math.round(pr.react + (R() * 2 - 1) * pr.spread)); }
@@ -95,8 +95,12 @@ function toAct(g, me, it, o, mp) {
   else if (it.light) o.lp = true;
   // B1: holding back (guarding or stepping away) next to a crouching rival guards low, since a crouching rival pokes low
   const opp = g.f[1 - me.side], back = me.face === 1 ? o.left : o.right;
-  if (C.MOVES3 && back && !o.up && !o.lp && !o.hp && !o.lk && !o.hk && !o.sp && !o.df && opp.crouch && opp.y === 0 && me.y === 0 &&
-    Math.abs(opp.x - me.x) < C.SWEEP.reach + C.BODY_W + 30) o.down = true;
+  const none = !o.up && !o.lp && !o.hp && !o.lk && !o.hk && !o.sp && !o.df, near = Math.abs(opp.x - me.x) < C.SWEEP.reach + C.BODY_W + 30;
+  if (C.MOVES3 && back && none && opp.crouch && opp.y === 0 && me.y === 0 && near) o.down = true;
+  // B1: standing still in a grounded rival's reach is down-back (the crouch guard blocks every ground attack), as SF players hold
+  if (C.MOVES3 && none && !o.left && !o.right && !o.down && me.st === ST.IDLE && me.y === 0 && opp.y === 0 && near) {
+    o.down = true; if (me.face === 1) o.left = true; else o.right = true;
+  }
 }
 function botInput(g, me, opp, bot, inp) {
   bot.mpress = 0;
@@ -120,6 +124,14 @@ function botCore(g, me, opp, bot, inp) {
     return;
   }
   bot.grabSeen = false;
+  // B1 wake-up: an attack the rival started while I was down was seen coming, so I rise guarding (low for a ground attack)
+  if (me.st === ST.DOWN) { bot.wasDown = true; return; }
+  if (bot.wasDown) {
+    bot.wasDown = false;
+    if (C.MOVES3 && opp.st === ST.MOVE && opp.mv !== MV.DEFENCE && Math.abs(opp.x - me.x) < threatReach(opp) + 40 && R() >= pr.skip) {
+      bot.blockUntil = f + 30; bot.low = opp.y === 0 && opp.mv !== MV.AIR;
+    }
+  }
   // N1 combo: my poke just hit, so cancel into the special (decided once per poke)
   if (M2 && me.st === ST.MOVE && me.mv === MV.LIGHT && opp.st === ST.HITSTUN && me.comboUntil >= f && me.cd === 0 && !C.MOVES3) {
     if (bot.comboMs !== me.moveStart) { bot.comboMs = me.moveStart; bot.comboOn = R() < pr.combo; }
@@ -198,9 +210,12 @@ function botCore(g, me, opp, bot, inp) {
     if (bot.counterOn && opp.st === ST.MOVE && opp.mv !== MV.DEFENCE) {
       const mdc = S.moveData(opp), leftc = mdc[0] + mdc[1] + mdc[2] - opp.mf;
       if (opp.mf > mdc[0] + mdc[1] && leftc > C.LIGHT.startup) {
-        if (dist0 < C.LIGHT.reach + C.BODY_W - 5) { inp.light = true; return; }
+        // (a crouching attacker is under a standing poke: answer low)
+        if (dist0 < C.LIGHT.reach + C.BODY_W - 5) { inp.light = true; if (C.MOVES3 && opp.crouch) inp.down = true; return; }
         if (me.cd === 0 && s0.kind === 'proj') { inp.special = true; return; }
       }
+      // B1: a blocked normal that leaves the attacker still recovering hands me the turn: my low poke comes out first
+      else if (C.MOVES3 && leftc > 0 && dist0 < C.LOW.reach + C.BODY_W - 5) { inp.light = true; inp.down = true; return; }
     }
   }
   // punish: once the opponent's special is in recovery (seen after a reaction time), rush in and hit before it ends
@@ -219,8 +234,9 @@ function botCore(g, me, opp, bot, inp) {
     const md = S.moveData(opp), left = md[0] + md[1] + md[2] - opp.mf, near = C.LIGHT.reach + C.BODY_W - 5;
     const myStart = Math.max(C.TELL_MIN, s0.startup), walkPx = C.WALK * (s0.kind === 'melee' ? C.MELEE_WALK : 1) / 60;
     if (opp.st !== ST.MOVE || f > bot.punishFrom + 40) bot.punishOn = false;
-    else if (f >= bot.blockUntil || dist0 < near) {
-      if (dist0 < near && left > C.LIGHT.startup) { inp.light = true; return; }
+    // (a whiffed normal is no threat once its active frames are over, so stop guarding and go)
+    else if (f >= bot.blockUntil || dist0 < near || ((opp.mv === MV.HEAVY || opp.mv === MV.SWEEP) && opp.mf > md[0] + md[1])) {
+      if (dist0 < near && left > C.LIGHT.startup) { inp.light = true; if (C.MOVES3 && opp.crouch) inp.down = true; return; }
       if (me.cd === 0 && s0.kind === 'proj') { inp.special = true; return; }
       if (me.cd === 0 && left > myStart && dist0 < s0.reach + Math.min(s0.lunge || 0, C.LUNGE_MAX) + C.BODY_W - 10) { inp.special = true; return; }
       if (left > C.LIGHT.startup + (dist0 - near) / walkPx) { fwd(); return; }
@@ -252,6 +268,10 @@ function botCore(g, me, opp, bot, inp) {
   }
   if (R() < pr.noise) { const k = Math.floor(R() * 4); if (k === 0) inp.light = true; else if (k === 1) inp.special = true; else if (k === 2) inp.up = true; else fwd(); return; }
   const dist = Math.abs(opp.x - me.x), s = me.p.special;
+  // B1: never start my own move into a rival attack I have already seen winding up (it lands first): guard instead
+  if (C.MOVES3 && opp.st === ST.MOVE && opp.mv !== MV.DEFENCE && f - opp.moveStart >= pr.react && opp.mf <= S.moveData(opp)[0] && dist < threatReach(opp) + 20) {
+    back(); if (opp.y === 0 && opp.mv !== MV.AIR && (opp.crouch || bot.low)) inp.down = true; return;
+  }
   if (S.shareOf(g, me.side) >= C.SUPER_SHARE && R() < .05) { inp.sup = true; return; }
   if (dist < C.LIGHT.reach + C.BODY_W - 5) {
     if (R() < pr.aggro * POKE_RATE) {
