@@ -1,7 +1,7 @@
 // Static check: per-frame functions must not allocate or look things up by name. Prints PASS/FAIL lines only.
 'use strict';
 const SIM_SRC = require('fs').readFileSync(require('path').join(__dirname, '..', 'sim.js'), 'utf8');
-const HOT = ['step', 'stepFighter', 'stepProj', 'applyHit', 'paint', 'cutProj', 'threatNear', 'clampX', 'moveData', 'meleeBox', 'spawnProj', 'shareOf', 'startMove', 'wipe', 'projHits', 'hurtOverlap', 'hurtCircle', 'logHit', 'sepClamp', 'bodyH', 'stepDash', 'canGrab', 'stepThrow', 'breakThrow', 'stepAir', 'comboScale', 'readMotion'];
+const HOT = ['stopOf', 'knockOf', 'hitstop', 'packBuf', 'withBuf', 'step', 'stepFighter', 'stepProj', 'applyHit', 'paint', 'cutProj', 'threatNear', 'clampX', 'moveData', 'meleeBox', 'spawnProj', 'shareOf', 'startMove', 'wipe', 'projHits', 'hurtOverlap', 'hurtCircle', 'logHit', 'sepClamp', 'bodyH', 'stepDash', 'canGrab', 'stepThrow', 'breakThrow', 'stepAir', 'comboScale', 'readMotion'];
 const BAD = [[/\bnew\s+\w/, 'new object'], [/[=:,]\s*\[(?!\s*$)|\(\s*\[|\[\s*\.\.\./, 'array literal'], [/[=(,]\s*\{\s*[\w'"]+\s*:/, 'object literal'], [/\.(map|filter|reduce|forEach|sort|slice|concat|splice)\(/, 'array chain'], [/querySelector|getElementById|getElementsBy/, 'name lookup'], [/\.push\(/, 'push']];
 // per-frame drawing functions in the view (batch 2 adds the blockout puppet)
 const VIEW_SRC = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
@@ -11,9 +11,11 @@ const rd = f => require('fs').readFileSync(require('path').join(__dirname, '..',
 const MODES_HOT = ['matchStep', 'matchNewRound'];
 const NET_HOT = ['packInput', 'unpackInput', 'saveSnap', 'loadSnap', 'mix', 'checksum', 'u32', 'u16', 'simFrame', 'saveFrame', 'tick', 'send', 'receive'];
 const CPU_HOT = ['cpuInput'];
+// FEEL1 2026-12-21: view hit feedback (per frame: step, jolt, draw, drawFlash; per hit: onHit, burst, addShake, kindOf, rnd)
+const FEEL_HOT = ['step', 'jolt', 'draw', 'drawFlash', 'onHit', 'burst', 'addShake', 'kindOf', 'rnd'];
 const ARC_HOT = ['steps', 'one', 'readMap', 'padRead', 'pb', 'draw', 'drawMenu', 'portrait', 'drawLadder', 'drawChampion', 'selectOverlay', 'endText', 'tag', 'netHud', 'loadStep', 'warmStates', 'rehearse', 'drawLoad'];
 let fails = 0;
-for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('cpu.js'), CPU_HOT]]) for (const name of list) {
+for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('cpu.js'), CPU_HOT], [rd('feel.js'), FEEL_HOT]]) for (const name of list) {
   const m = src.match(new RegExp('function ' + name + '\\s*\\([^)]*\\)\\s*\\{'));
   if (!m) { console.log(`FAIL ${name}: not found`); fails++; continue; }
   let i = m.index + m[0].length, depth = 1; const start = i;
@@ -21,5 +23,5 @@ for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js')
   const body = src.slice(start, i - 1).split('\n');
   body.forEach((line, k) => { if (/^\s*\/\//.test(line)) return; for (const [re, why] of BAD) if (re.test(line)) { console.log(`FAIL ${name}: ${why}: ${line.trim()}`); fails++; } });
 }
-console.log(fails ? `STATIC CHECK: FAIL ${fails}` : `STATIC CHECK: PASS (${HOT.length + VIEW_HOT.length + MODES_HOT.length + NET_HOT.length + ARC_HOT.length + CPU_HOT.length} per-frame functions)`);
+console.log(fails ? `STATIC CHECK: FAIL ${fails}` : `STATIC CHECK: PASS (${HOT.length + VIEW_HOT.length + MODES_HOT.length + NET_HOT.length + ARC_HOT.length + CPU_HOT.length + FEEL_HOT.length} per-frame functions)`);
 process.exitCode = fails ? 1 : 0;
