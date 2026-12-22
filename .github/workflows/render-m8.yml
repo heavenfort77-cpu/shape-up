@@ -20,6 +20,7 @@ jobs:
       - run: pip install -q bpy==5.0.1 numpy pillow "scipy<1.15" "scikit-image<0.25"
       - name: render and record paint
         run: |
+          mkdir -p /tmp/claude-0 && ln -sfn "$GITHUB_WORKSPACE" /tmp/claude-0/sw
           t0=$(date +%s)
           KEEP_CAM=1 POSES="${{ matrix.pose }}" bash render_moves.sh ${{ matrix.fighter }} | tee r.log
           grep -q "FAIL" r.log && exit 1
