@@ -16,7 +16,7 @@
 <canvas id="c" width="960" height="540"></canvas>
 <div id="touch">
   <div><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
-  <div><button data-k="light">J</button><button data-k="special">K</button><button data-k="defence">L</button><button data-k="sup">I</button><button data-k="throw">THROW</button></div>
+  <div><button data-k="lp">LP</button><button data-k="hp">HP</button><button data-k="sp">SP</button><button data-k="lk">LK</button><button data-k="hk">HK</button><button data-k="df">DEF</button><button data-k="throw">THROW</button></div>
 </div>
 <script src="sim.js"></script>
 <script src="bot.js"></script>
@@ -31,6 +31,7 @@
 <script src="controls.js"></script>
 <script src="touchpad.js"></script>
 <script src="audio.js"></script>
+<script src="feel.js"></script>
 <script>
 'use strict';
 // ===================== VIEW CONFIG =====================
@@ -108,6 +109,7 @@ const VIEW = {
   GETUP_F: 10,
   // N1: px a held (thrown) fighter shakes, and the tell text over them in the 0.4 s break window ({key} = the defence key)
   GRAB_SHAKE: 3,
+  // ({key} = the player's own throw keys, LP + LK)
   TELL_BREAK: '{key}!',
   // N1: text over a fighter whose special is a combo follow-up (poke into special)
   TELL_COMBO: 'COMBO',
@@ -115,14 +117,15 @@ const VIEW = {
   TELL_FONT: 'bold 22px system-ui',
   // T1 (leo 2026-12-21: "no combo, no tutorial for combo"): lessons shown in Training mode, one at a time, ticked when done
   LESSONS: true,
-  // lesson order and text ({light} etc. = the player's real keys or touch buttons)
+  // lesson order and text ({lp} etc. = the player's real keys or touch buttons; {throw} = both throw keys)
   LESSON_LIST: [
-    ['combo', 'Combo: walk up close, press {light}, then {special} as the poke hits'],
+    ['combo', 'Chain: walk up close, press {lp}, then {hp} as it hits, then {sp}'],
     ['crouch', 'Crouch: hold {down} (add away for a low guard)'],
     ['dash', 'Dash: tap {right} twice quickly'],
-    ['air', 'Air attack: jump with {up}, then {light} in the air'],
-    ['throw', 'Throw: walk up close, press {throw}'],
-    ['motion', 'Strong special: {down}, then {down} + {right}, then {right} + {special}'],
+    ['air', 'Air attack: jump with {up}, then {lp} in the air'],
+    ['throw', 'Throw: walk up close, press {throw} together'],
+    ['defence', 'Own defence: press {df} (not the same as holding back)'],
+    ['motion', 'Strong special: {down}, then {down} + {right}, then {right} + {lp}'],
   ],
   LESSON_HEAD: 'LESSON {n} of {total}',
   LESSON_DONE: 'Nice!',
@@ -261,6 +264,8 @@ const cv = document.getElementById('c'), cx = cv.getContext('2d');
 const g = S.makeGame(), inp = [S.makeInput(), S.makeInput()];
 // A5 audio (audio thread owns audio.js): attach to the sim; SA.step runs after every logic step through the S.step wrapper below
 const SA = ShapeAudio; SA.attach(g, S, () => camX);
+// FEEL1: view-only hit feedback (shake, style paint splash, hitstop jolt, KO punch-in); FEEL.FEEL_CONFIG.ON switches it off
+FEEL.attach(g, S);
 const SIM_STEP = S.step;
 S.step = function (g0, i0, i1) { SIM_STEP(g0, i0, i1); SA.step(g0); };
 // painted fighters: both LOD sizes decoded once at load, plus a white silhouette per size for the hit flash
@@ -432,18 +437,20 @@ let scene = 'opening', pick = 0, cpu = 1, wins = [0, 0], bot = null, banner = ''
 const keys = Object.create(null);
 // L1 opening (leo approved): studio ident, story, SHAPE UP title card; then the select screen
 const OPN = ShapeTitle.createOpening({ painters: P }); OPN.begin();
-const KEYMAP = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'light', KeyK: 'special', KeyL: 'defence', KeyI: 'sup', KeyU: 'throw' };
+// B1 (leo 12-22 "allow rebind of key"): keys -> actions, from controls.js (defaults U I / J K attacks, L defence, O SP; saved rebinds)
+const KEYMAP = ShapeControls.loadKeys();
 // C1 controls card + first-round key hints (controls thread owns controls.js). 2P is online only (leo 2026-12-21), so one card.
 // cardOpen: the card is up and nothing else steps; cardFromPause: closing returns to the paused fight
 let cardOpen = false, cardFromPause = false, lastScene = 'opening';
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 // N1: the break-throw tell shows the real defence key (from KEYMAP)
-const TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', ShapeControls.keyName(Object.keys(KEYMAP).find(c => KEYMAP[c] === 'defence')));
-const CTL = ShapeControls.createControls({ keymap: KEYMAP, touch: TOUCH, touchButtons: [...document.querySelectorAll('#touch button')].map(b => ({ k: b.dataset.k, label: b.textContent })),
+let TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', ShapeControls.throwText(KEYMAP, TOUCH));
+const CTL = ShapeControls.createControls({ keymap: KEYMAP, touch: TOUCH, onKeys: () => keysChanged(), touchButtons: [...document.querySelectorAll('#touch button')].map(b => ({ k: b.dataset.k, label: b.textContent })),
   onHelp: () => { if (scene === 'fight') { paused = true; SA.pause(true); } cardFromPause = scene === 'fight'; cardOpen = true; CTL.show(); } });
 // opening done: show the controls card once, then the mode menu
 function openingDone() { scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(); }
-function cardClose() { if (CTL.input() !== 'close') return; cardOpen = false; if (!cardFromPause) scene = 'menu'; }
+function cardClose() { if (CTL.input() === 'close') cardDone(); }
+function cardDone() { cardOpen = false; releaseAll(); if (!cardFromPause) scene = 'menu'; }
 function audioUnlock() { const p = SA.unlock(); if (p && !audioUnlock.done) { audioUnlock.done = true; p.then(() => { if (scene !== 'fight') SA.startTheme(); }); } }
 // scene changes drive the music: theme on menus, off in fights
 function sceneAudio() {
@@ -467,7 +474,7 @@ addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   audioUnlock();
   if (e.code === 'KeyM') { SA.cycleMode(); return; }
-  if (cardOpen) { if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape' || e.code === 'KeyC') cardClose(); return; }
+  if (cardOpen) { if (CTL.key(e.code) === 'close') cardDone(); return; }
   if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
   if (paused && e.code === 'KeyC') { cardFromPause = true; cardOpen = true; CTL.show(); return; }
   // M3: Q on the pause screen leaves the fight for the menu (same path as the touch Menu zone)
@@ -486,9 +493,9 @@ addEventListener('keydown', e => {
   }
   if (scene === 'end' && (e.code === 'Enter' || e.code === 'Space')) { scene = 'select'; return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { paused = !paused; SA.pause(paused); }
-  if (e.code === 'KeyH') VIEW.HURTBOX = !VIEW.HURTBOX;
+  if (e.code === 'KeyH' && !KEYMAP.KeyH) VIEW.HURTBOX = !VIEW.HURTBOX;
   // M1: B swaps painted fighters and the blockout puppet, to judge the style motion
-  if (e.code === 'KeyB') VIEW.SPRITES = !VIEW.SPRITES;
+  if (e.code === 'KeyB' && !KEYMAP.KeyB) VIEW.SPRITES = !VIEW.SPRITES;
   const k = KEYMAP[e.code]; if (k) keys[k] = true;
 });
 addEventListener('keyup', e => { ShapeArcade.keyup(e); const k = KEYMAP[e.code]; if (k) keys[k] = false; });
@@ -518,14 +525,28 @@ function cardAt(x, y) {
 // V1: match flow lives in modes.js / arcade.js (arcade ladder, versus CPU, local 2P, online)
 function startMatch() { SA.play(0, SA.EV.UI_OK, 0); LES.i = 0; LES.tick = 0; ShapeArcade.startMatch(); }
 // ---------- T1 lessons (Training mode): one lesson at a time, ticked from the fighter's own state ----------
-// strings built once at load from the real keys (keyboard) or button labels (touch)
+// strings built at load, and again after a rebind, from the real keys (keyboard) or button labels (touch)
 const LES = { i: 0, tick: 0, head: [], text: [], all: '' };
-{
-  const kn = a => { if (TOUCH) { const b = document.querySelector('#touch button[data-k="' + a + '"]'); return b ? b.textContent : a; } return ShapeControls.keyName(Object.keys(KEYMAP).find(c => KEYMAP[c] === a)); };
-  const sub = { light: kn('light'), special: kn('special'), down: kn('down'), right: kn('right'), up: kn('up'), throw: kn('throw'), pause: TOUCH ? '?' : 'Esc' };
-  const fill = t => t.replace(/\{(\w+)\}/g, (m, k) => sub[k] || m);
+// B1: the label of an action: the player's first key, or the touch button; 'sup' and 'throw' are two-key presses
+function keyLabel(a) {
+  if (a === 'sup') return ShapeControls.superText(KEYMAP, TOUCH);
+  if (a === 'throw') return ShapeControls.throwText(KEYMAP, TOUCH);
+  if (TOUCH) { const b = document.querySelector('#touch button[data-k="' + a + '"]'); return b ? b.textContent : a; }
+  const c = ShapeControls.codesFor(KEYMAP, a)[0]; return c ? ShapeControls.keyName(c) : '?';
+}
+function lessonFill(t) { return t.replace(/\{(\w+)\}/g, (m, k) => k === 'pause' ? (TOUCH ? '?' : 'Esc') : keyLabel(k)); }
+function relabel() {
   const L = VIEW.LESSON_LIST;
-  for (let i = 0; i < L.length; i++) { LES.text.push(fill(L[i][1])); LES.head.push(VIEW.LESSON_HEAD.replace('{n}', i + 1).replace('{total}', L.length)); }
+  LES.text.length = 0; LES.head.length = 0;
+  for (let i = 0; i < L.length; i++) { LES.text.push(lessonFill(L[i][1])); LES.head.push(VIEW.LESSON_HEAD.replace('{n}', i + 1).replace('{total}', L.length)); }
+  LES.all = lessonFill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
+  TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', keyLabel('throw'));
+}
+// after a rebind on the controls card: lessons, the break tell and the Masterstroke ready prompt follow the new keys
+function keysChanged() { relabel(); if (typeof HUD !== 'undefined') HUD.setPrompt('PRESS ' + keyLabel('sup')); }
+{
+  const kn = keyLabel, fill = lessonFill;
+  relabel();
   LES.all = fill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
 }
 // is lesson i done this frame (player 1's own state)
@@ -537,6 +558,7 @@ function lessonDone(i) {
   if (id === 'air') return a.st === ST.MOVE && a.mv === MV.AIR;
   if (id === 'throw') return g.f[1].st === ST.GRABBED;
   if (id === 'motion') return a.st === ST.MOVE && a.mv === MV.SPECIAL && a.motion === 1;
+  if (id === 'defence') return a.st === ST.MOVE && a.mv === MV.DEFENCE;
   return false;
 }
 function lessonStep(dt) {
@@ -559,6 +581,7 @@ function lessonDraw() {
 // view reset at the start of each round (arcade.js calls it when the match's round number changes)
 function newRound() {
   stageResetTiles();
+  FEEL.reset();
   for (let i = 0; i < 2; i++) { VS[i].dist = 0; VS[i].lastX = g.f[i].x; }
   camUpdate(1);
   banner = 'Round ' + ShapeArcade.match.round; bannerT = ShapeArcade.match.banner;
@@ -579,9 +602,9 @@ function warmStep() {
 }
 
 function readPlayer(i) {
-  // N1: throw = light + defence together (the sim reads both)
-  i.left = !!keys.left; i.right = !!keys.right; i.up = !!keys.up; i.down = !!keys.down; i.light = !!keys.light || !!keys.throw;
-  i.special = !!keys.special; i.defence = !!keys.defence || !!keys.throw; i.sup = !!keys.sup;
+  // B1: actions LP HP LK HK SP DEF; the THROW button (or an optional throw key) = LP + LK together (the sim reads both)
+  i.left = !!keys.left; i.right = !!keys.right; i.up = !!keys.up; i.down = !!keys.down;
+  i.lp = !!keys.lp || !!keys.throw; i.lk = !!keys.lk || !!keys.throw; i.hp = !!keys.hp; i.hk = !!keys.hk; i.sp = !!keys.sp; i.df = !!keys.df;
 }
 
 let acc = 0, last = performance.now();
@@ -596,7 +619,7 @@ function frame(now) {
     if (scene === 'fight' || scene === 'load') ShapeArcade.steps(dt);
     CTL.hintStep(dt, scene === 'fight' && wins[0] + wins[1] === 0);
     lessonStep(dt);
-    if (scene === 'fight' || scene === 'end') { if (scene === 'fight') camUpdate(dt); if (VIEW.STAGE_ART && STG.cctx) stageTiles(dt); }
+    if (scene === 'fight' || scene === 'end') { FEEL.step(dt); if (scene === 'fight') camUpdate(dt); if (VIEW.STAGE_ART && STG.cctx) stageTiles(dt); }
     draw();
     warmStep();
   } catch (err) { scene = 'error'; banner = String(err && err.message || err); draw(); }
@@ -672,8 +695,11 @@ function camUpdate(dt) {
 function drawFight() {
   const z = VIEW.ZOOM;
   const art = VIEW.STAGE_ART && STG.ready >= 4;
-  if (art) drawStage();
-  cx.setTransform(z, 0, 0, z, 480 - z * camX, VIEW.GROUND_SCREEN + camY - z * VIEW.GROUND_Y);
+  // FEEL1: the stage shakes with the fight, scaled up by the shake size so no edge shows
+  const fs = FEEL.F, ks = 1 + Math.max(Math.abs(fs.sx) / 480, Math.abs(fs.sy) / 270) * (fs.sx || fs.sy ? 1.05 : 0);
+  if (art) { cx.setTransform(ks, 0, 0, ks, 480 * (1 - ks) + fs.sx, 270 * (1 - ks) + fs.sy); drawStage(); cx.setTransform(1, 0, 0, 1, 0, 0); }
+  const zk = z * fs.zoom;
+  cx.setTransform(zk, 0, 0, zk, 480 - zk * camX + fs.sx, VIEW.GROUND_SCREEN + camY - zk * VIEW.GROUND_Y + fs.sy);
   if (!art) {
     // fallback while the stage decodes (or STAGE_ART off): flat tiles in the attacker's colour
     const tw = C.ARENA_W / C.TILES;
@@ -690,8 +716,10 @@ function drawFight() {
     else { cx.fillStyle = pc.color; cx.strokeStyle = pc.accent; cx.lineWidth = 3; shapePath(p.shape, p.x, sy(p.y), p.size); cx.fill(); cx.stroke(); }
     cx.globalAlpha = 1;
   }
+  FEEL.draw(cx, sy);
   cx.setTransform(1, 0, 0, 1, 0, 0);
   drawHud();
+  FEEL.drawFlash(cx);
   if (bannerT > 0) { cx.fillStyle = '#fff'; cx.font = 'bold 44px system-ui'; cx.textAlign = 'center'; cx.fillText(banner, 480, 220); cx.textAlign = 'left'; }
 }
 
@@ -723,7 +751,7 @@ function drawFighter(a) {
     cx.strokeStyle = a.p.accent; cx.lineWidth = a.defOn ? 6 : 2; cx.globalAlpha = a.defOn ? 0.9 : 0.5;
     cx.beginPath(); cx.arc(x, sy(a.y + 55), a.p.defence.kind === 'reflect' ? C.REFLECT_R * 0.6 : 80, 0, Math.PI * 2); cx.stroke(); cx.globalAlpha = 1; return;
   }
-  const s = a.p.special, melee = a.mv === S.MV.LIGHT || a.mv === S.MV.AIR || s.kind === 'melee';
+  const s = a.p.special, melee = a.mv === S.MV.LIGHT || a.mv === S.MV.AIR || a.mv >= S.MV.HEAVY || s.kind === 'melee';
   if (!melee) {
     if (a.mf <= su) {
       if (K.style) { cx.globalAlpha = 0.45; fxProj(K, s.shape, x + a.face * 40, sy(s.y), s.size * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
@@ -1008,6 +1036,9 @@ function moveFrame(a) {
   // N1: air attack = airWind until the first active frame, then airHit; throw = throwGrab (reach and hold), throwToss after the toss, stance on a whiff
   if (a.mv === MV.AIR) return f <= su ? 10 : 11;
   if (a.mv === MV.THROW) return f <= su + ac ? 12 : !a.grab ? 0 : f < su + ac + C.THROW.hold ? 12 : 13;
+  // B1 stand-ins until painted frames arrive: low poke and sweep = crouch, heavy = light wind-up and strike (the style hit shape shows the move)
+  if (a.mv === MV.LOW || a.mv === MV.SWEEP) return 8;
+  if (a.mv === MV.HEAVY) return f <= su ? (f < su * VIEW.FRAME_WIND_AT ? 0 : 1) : f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 2 : 0;
   const w = a.mv === MV.LIGHT ? 1 : a.mv === MV.SPECIAL ? 3 : a.mv === MV.SUPER ? 6 : 5, h = a.mv === MV.DEFENCE ? 5 : w + 1;
   if (f <= su) return f < su * VIEW.FRAME_WIND_AT ? 0 : w;
   if (f <= su + ac + re * VIEW.FRAME_HIT_HOLD) return h;
@@ -1045,7 +1076,7 @@ function drawSprite(a, sp) {
     cx.save();
     // M8: the painted knockdown is painted lying on the floor (New-Moves-N1), so it is drawn as painted: no tilt, lunge or bob
     const kd = fi === 14 && a.st === S.ST.DOWN;
-    cx.translate(a.x + shake + (inMove || kd ? 0 : f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE), sy(a.y) + (kd ? 0 : o[PZ_DROP] * VIEW.SPRITE_BOB));
+    cx.translate(a.x + shake + FEEL.jolt(a) + (inMove || kd ? 0 : f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE), sy(a.y) + (kd ? 0 : o[PZ_DROP] * VIEW.SPRITE_BOB));
     if (!inMove && !kd) cx.rotate(f * o[PZ_LEAN] * VIEW.SPRITE_TILT * DEG);
     cx.scale(f, sq);
     cx.drawImage(flash ? mo.flash : mo.img, -mo.ax * k, -mo.ay * k, mo.w * k, mo.h * k);

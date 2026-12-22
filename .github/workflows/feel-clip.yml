@@ -1,0 +1,70 @@
+# FEEL1: before/after clip of one scripted exchange (main vs this branch) and 120-seed fairness for both.
+# Results go to the ci-out branch under runs/<run id>/ (clip mp4/gif + txt).
+name: feel-clip
+on:
+  # a push of this file on the feel branch runs it (dispatch needs the file on main)
+  push:
+    branches: [claude/project-thread-feynpg]
+    paths: [.github/workflows/feel-clip.yml, game/feel.js, game/sim.js]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'ref of the "before" build'
+        default: 'main'
+permissions:
+  contents: write
+jobs:
+  job:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [clip, fair-before, fair-after]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: before tree
+        run: mkdir -p /tmp/before && git archive origin/${{ github.event.inputs.base || 'main' }} game | tar -x -C /tmp/before
+      - name: playwright
+        if: matrix.part == 'clip'
+        run: npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null && (which ffmpeg || sudo apt-get install -y ffmpeg >/dev/null)
+      - name: run
+        env: { NODE_PATH: "${{ github.workspace }}/node_modules" }
+        run: |
+          mkdir -p out
+          if [ "${{ matrix.part }}" = "clip" ]; then
+            node game/tools/feel-clip.js /tmp/before/game/index.html /tmp/cb 2>&1 | sed 's/^/before: /' | tee out/clip.txt
+            node game/tools/feel-clip.js game/index.html /tmp/ca 2>&1 | sed 's/^/after: /' | tee -a out/clip.txt
+            ffmpeg -loglevel error -framerate 60 -i /tmp/cb/f%03d.png -framerate 60 -i /tmp/ca/f%03d.png -filter_complex "[0]drawtext=text='BEFORE':x=20:y=20:fontsize=36:fontcolor=white:box=1:boxcolor=black@0.6[a];[1]drawtext=text='AFTER (FEEL1)':x=20:y=20:fontsize=36:fontcolor=white:box=1:boxcolor=black@0.6[b];[a][b]vstack" -pix_fmt yuv420p out/feel1-before-after.mp4
+            ffmpeg -loglevel error -i out/feel1-before-after.mp4 -filter:v "setpts=2.0*PTS" -pix_fmt yuv420p out/feel1-before-after-half-speed.mp4
+            ffmpeg -loglevel error -i out/feel1-before-after.mp4 -vf "fps=30,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" out/feel1-before-after.gif
+            ls -la out >> out/clip.txt
+          elif [ "${{ matrix.part }}" = "fair-before" ]; then
+            (cd /tmp/before/game && node tools/botpanel.js 120) 2>&1 > out/fair-before.txt
+          else
+            (cd game && node tools/botpanel.js 120) 2>&1 > out/fair-after.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.part }}", path: out/ }
+  collect:
+    needs: job
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl, pattern: "out-*", merge-multiple: true }
+      - name: to ci-out
+        run: |
+          R=runs/${{ github.run_id }}
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          cp -r dl /tmp/dl
+          git fetch origin ci-out --depth 1
+          git checkout -B ci-out origin/ci-out
+          mkdir -p $R && cp /tmp/dl/* $R/
+          git add runs && git commit -m "feel-clip run ${{ github.run_id }}" -q && for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done

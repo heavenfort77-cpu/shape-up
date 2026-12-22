@@ -19,11 +19,12 @@ const AR_CONFIG = {
   // PeerJS (short room codes), loaded only when online play opens
   PEER_LIB: 'lib/peerjs-1.5.4.min.js',
   // P1 keys in local 2-player versus (left side of the keyboard)
-  P1_KEYS: { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyF: 'light', KeyG: 'special', KeyH: 'defence', KeyR: 'sup' },
+  P1_KEYS: { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyF: 'lp', KeyG: 'lk', KeyT: 'hp', KeyH: 'hk', KeyR: 'sp', KeyY: 'df' },
   // P2 keys in local 2-player versus (right side: arrows plus the keys under the right hand, or the number pad)
-  P2_KEYS: { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', Comma: 'light', Period: 'special', Slash: 'defence', Semicolon: 'sup', Numpad1: 'light', Numpad2: 'special', Numpad3: 'defence', Numpad5: 'sup' },
-  // gamepad buttons (standard mapping): A jump, X light, Y special, B defence, RB super, d-pad down crouch, LB throw
-  PAD: { up: [0, 12], light: [2], special: [3], defence: [1], sup: [5, 7], left: [14], right: [15], down: [13], throw: [4] },
+  P2_KEYS: { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', Comma: 'lp', Period: 'lk', Semicolon: 'hp', Slash: 'hk', Quote: 'sp', BracketLeft: 'df', Numpad1: 'lp', Numpad2: 'lk', Numpad4: 'hp', Numpad5: 'hk', Numpad3: 'sp' },
+  // gamepad buttons (standard mapping), d-pad down crouch, d-pad up jump
+  // B1 (leo 12-22, LP HP LK HK): X light punch, A light kick, Y heavy punch, B heavy kick (SF pad layout), RB/RT = SP, LT = DEF (own defence), LB = throw (LP+LK)
+  PAD: { up: [12], lp: [2], lk: [0], hp: [3], hk: [1], sp: [5, 7], df: [6], left: [14], right: [15], down: [13], throw: [4] },
   // gamepad stick dead zone
   PAD_DEAD: 0.5,
   // seconds between room hello messages while waiting for the other player
@@ -227,8 +228,8 @@ function finish() {
   if (A.mode === 'online') { A.net.again[0] = A.net.again[1] = false; }
   A.endState = 'done'; scene = 'end';
 }
-function idle(i) { i.left = i.right = i.up = i.down = i.light = i.special = i.defence = i.sup = false; }
-function readMap(k, i) { i.left = !!k.left; i.right = !!k.right; i.up = !!k.up; i.light = !!k.light; i.special = !!k.special; i.defence = !!k.defence; i.sup = !!k.sup; }
+function idle(i) { i.left = i.right = i.up = i.down = i.lp = i.lk = i.hp = i.hk = i.sp = i.df = false; }
+function readMap(k, i) { i.left = !!k.left; i.right = !!k.right; i.up = !!k.up; i.lp = !!k.lp; i.lk = !!k.lk; i.hp = !!k.hp; i.hk = !!k.hk; i.sp = !!k.sp; i.df = !!k.df; }
 // gamepads: pad n adds to player n's input (never clears keyboard input)
 function padRead(n, i) {
   if (!A.pads) return;
@@ -238,13 +239,15 @@ function padRead(n, i) {
   if (ax[0] < -dz || pb(bt, D.left)) i.left = true;
   if (ax[0] > dz || pb(bt, D.right)) i.right = true;
   if (ax[1] < -dz || pb(bt, D.up)) i.up = true;
-  if (pb(bt, D.light)) i.light = true;
-  if (pb(bt, D.special)) i.special = true;
-  if (pb(bt, D.defence)) i.defence = true;
-  if (pb(bt, D.sup)) i.sup = true;
-  // N1: stick or d-pad down = crouch; LB = throw (light + defence, as on the keyboard)
+  if (pb(bt, D.lp)) i.lp = true;
+  if (pb(bt, D.lk)) i.lk = true;
+  if (pb(bt, D.hp)) i.hp = true;
+  if (pb(bt, D.hk)) i.hk = true;
+  if (pb(bt, D.sp)) i.sp = true;
+  if (pb(bt, D.df)) i.df = true;
+  // N1: stick or d-pad down = crouch; LB = throw (J+K together, as on the keyboard)
   if (ax[1] > dz || pb(bt, D.down)) i.down = true;
-  if (pb(bt, D.throw)) { i.light = true; i.defence = true; }
+  if (pb(bt, D.throw)) { i.lp = true; i.lk = true; }
 }
 function pb(bt, list) { for (let k = 0; k < list.length; k++) { const b = bt[list[k]]; if (b && b.pressed) return true; } return false; }
 addEventListener('gamepadconnected', () => { A.pads = true; });

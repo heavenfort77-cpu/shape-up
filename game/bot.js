@@ -23,7 +23,7 @@ function actionableBot(a) { return a.st === ST.IDLE && a.y === 0; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 function makeBot(prof, R) {
-  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', pL: false, pR: false, tL: -99, tR: -99 };
+  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, wasDown: false, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99 };
 }
 
 function sampleReactN(pr, R) { return Math.max(6, Math.round(pr.react + (R() * 2 - 1) * pr.spread)); }
@@ -32,21 +32,28 @@ function threatReach(opp) {
   if (opp.mv === MV.LIGHT) return C.LIGHT.reach + C.BODY_W;
   if (opp.mv === MV.AIR) return opp.p.air.dx + opp.p.air.w / 2 + C.BODY_W;
   if (opp.mv === MV.THROW) return C.BODY_W + C.THROW.reach;
+  // B1 normals: heavy punch, low poke, sweep (reach past the body)
+  if (opp.mv === MV.HEAVY) return C.HEAVY.reach + C.BODY_W;
+  if (opp.mv === MV.LOW) return C.LOW.reach + C.BODY_W;
+  if (opp.mv === MV.SWEEP) return C.SWEEP.reach + C.BODY_W;
   if (opp.mv === MV.SPECIAL || opp.mv === MV.SUPER) return s.kind === 'proj' ? 9999 : s.reach * (opp.mv === MV.SUPER ? 1.6 : 1) + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W;
   return 0;
 }
 
 // N1: a bot flicking a direction key would double-tap by accident and dash; only planned dashes (bot.dashStep) may tap twice
-function botInput(g, me, opp, bot, inp) {
+function botIntent(g, me, opp, bot, inp) {
+  // FEEL1: during the sim's hitstop freeze the bot presses nothing and rolls no new choices (a press here would be buffered;
+  // spam-check run 50855131441: random presses buffered in the freeze lifted Vektor's back-off K spam to 38-41%)
+  if (me.hs > 0 || opp.hs > 0) { inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = false; return; }
   const planned = bot.dashStep === 2;
   const f = g.frame;
   // N1 motion input in progress: down, down-forward, forward (twice for the super), then the button
   if (bot.mseq > 0) {
-    inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = false;
+    inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = false;
     const n = bot.mbtn === 'sup' ? 6 : 3, k = bot.mseq - 1;
     if (me.st !== ST.IDLE || me.y !== 0) { bot.mseq = 0; }
     else if (k < n) { const step = k % 3; inp.down = step < 2; if (step > 0) { if (me.face === 1) inp.right = true; else inp.left = true; } bot.mseq++; }
-    else { inp[bot.mbtn] = true; bot.mseq = 0; }
+    else { if (bot.mbtn === 'sup') inp.sup = true; else inp.special = true; bot.mpress = 1; bot.mseq = 0; }
     bot.pL = inp.left; bot.pR = inp.right;
     return;
   }
@@ -71,8 +78,37 @@ function botInput(g, me, opp, bot, inp) {
   if (inp.right && !bot.pR && !inp.down) { if (!planned && f - bot.tR <= C.DASH_TAP) inp.right = false; else bot.tR = f; }
   bot.pL = inp.left; bot.pR = inp.right;
 }
+// B1 buttons (leo 12-22: four attack buttons LP HP LK HK, no special on them): bots still decide in intents (light, special, defence, sup, heavy)
+// and toAct turns them into the button actions (LP HP LK HK SP DEF) a player would press, so bots play exactly as before
+function makeIntent() { return { left: false, right: false, up: false, down: false, light: false, special: false, defence: false, sup: false, heavy: false }; }
+function toAct(g, me, it, o, mp) {
+  o.left = it.left; o.right = it.right; o.up = it.up; o.down = it.down;
+  o.lp = o.lk = o.hp = o.hk = o.sp = o.df = false;
+  // a super press without the meter or off the ground does nothing (as before); with it: SP + HP (+ the double motion if one was made)
+  const sup = it.sup && me.st === ST.IDLE && me.y === 0 && S.shareOf(g, me.side) >= C.SUPER_SHARE;
+  if (it.light && it.defence) { o.lp = o.lk = true; o.down = false; }
+  else if (it.defence && me.st === ST.GRABBED) { o.lp = o.lk = true; }
+  else if (sup) { o.hp = o.sp = true; o.down = false; }
+  else if (it.special) { o.sp = true; o.lp = !!mp; o.down = false; }
+  else if (it.defence) o.df = true;
+  else if (it.heavy) { if (it.down) o.hk = true; else o.hp = true; }
+  else if (it.light) o.lp = true;
+  // B1: holding back (guarding or stepping away) next to a crouching rival guards low, since a crouching rival pokes low
+  const opp = g.f[1 - me.side], back = me.face === 1 ? o.left : o.right;
+  const none = !o.up && !o.lp && !o.hp && !o.lk && !o.hk && !o.sp && !o.df, near = Math.abs(opp.x - me.x) < C.SWEEP.reach + C.BODY_W + 30;
+  if (back && none && opp.crouch && opp.y === 0 && me.y === 0 && near) o.down = true;
+  // B1: standing still in a grounded rival's reach is down-back (the crouch guard blocks every ground attack), as SF players hold
+  if (none && !o.left && !o.right && !o.down && me.st === ST.IDLE && me.y === 0 && opp.y === 0 && near) {
+    o.down = true; if (me.face === 1) o.left = true; else o.right = true;
+  }
+}
+function botInput(g, me, opp, bot, inp) {
+  bot.mpress = 0;
+  botIntent(g, me, opp, bot, bot.it);
+  toAct(g, me, bot.it, inp, bot.mpress);
+}
 function botCore(g, me, opp, bot, inp) {
-  inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = false;
+  inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = false;
   const pr = bot.prof, R = bot.R, f = g.frame, M2 = C.MOVES2;
   if (pr.masher) {
     const k = Math.floor(R() * (M2 ? 10 : 8));
@@ -88,10 +124,18 @@ function botCore(g, me, opp, bot, inp) {
     return;
   }
   bot.grabSeen = false;
-  // N1 combo: my poke just hit, so cancel into the special (decided once per poke)
-  if (M2 && me.st === ST.MOVE && me.mv === MV.LIGHT && opp.st === ST.HITSTUN && me.comboUntil >= f && me.cd === 0) {
+  // B1 wake-up: an attack the rival started while I was down was seen coming, so I rise guarding (low for a ground attack)
+  if (me.st === ST.DOWN) { bot.wasDown = true; return; }
+  if (bot.wasDown) {
+    bot.wasDown = false;
+    if (opp.st === ST.MOVE && opp.mv !== MV.DEFENCE && Math.abs(opp.x - me.x) < threatReach(opp) + 40 && R() >= pr.skip) {
+      bot.blockUntil = f + 30; bot.low = opp.y === 0 && opp.mv !== MV.AIR;
+    }
+  }
+  // B1 chain: light or low poke hit -> heavy (HP); heavy hit -> special (decided once per move)
+  if (me.st === ST.MOVE && (me.mv === MV.LIGHT || me.mv === MV.LOW || me.mv === MV.HEAVY) && opp.st === ST.HITSTUN && me.comboUntil >= f) {
     if (bot.comboMs !== me.moveStart) { bot.comboMs = me.moveStart; bot.comboOn = R() < pr.combo; }
-    if (bot.comboOn) { inp.special = true; return; }
+    if (bot.comboOn) { if (me.mv === MV.HEAVY) { if (me.cd === 0) inp.special = true; } else inp.heavy = true; return; }
   }
   // N1 air attack: falling toward the opponent, strike once in reach
   if (M2 && pr.air && me.y > 0 && me.st === ST.IDLE && !me.airUsed && me.vy < 0 && Math.abs(opp.x - me.x) < me.p.air.dx + me.p.air.w / 2 + C.BODY_W) { inp.light = true; return; }
@@ -120,6 +164,9 @@ function botCore(g, me, opp, bot, inp) {
         bot.blockUntil = f + 30;
         // a ground poke: duck under it (crouch guard); anything from the air is guarded standing
         bot.low = M2 && opp.mv === MV.LIGHT && opp.y === 0 && R() < pr.duck;
+        // B1: a low or sweep must be guarded crouching
+        // (a noticed low is guarded low: misses are already modelled by the reaction time and pr.skip)
+        if ((opp.mv === MV.LOW || opp.mv === MV.SWEEP)) bot.low = true;
       }
     } else bot.tracked.push(n);
   }
@@ -158,23 +205,33 @@ function botCore(g, me, opp, bot, inp) {
     if (bot.counterOn && opp.st === ST.MOVE && opp.mv !== MV.DEFENCE) {
       const mdc = S.moveData(opp), leftc = mdc[0] + mdc[1] + mdc[2] - opp.mf;
       if (opp.mf > mdc[0] + mdc[1] && leftc > C.LIGHT.startup) {
-        if (dist0 < C.LIGHT.reach + C.BODY_W - 5) { inp.light = true; return; }
+        // (a crouching attacker is under a standing poke: answer low)
+        if (dist0 < C.LIGHT.reach + C.BODY_W - 5) { inp.light = true; if (opp.crouch) inp.down = true; return; }
         if (me.cd === 0 && s0.kind === 'proj') { inp.special = true; return; }
       }
+      // B1: a blocked normal that leaves the attacker still recovering hands me the turn: my low poke comes out first
+      else if (leftc > 0 && dist0 < C.LOW.reach + C.BODY_W - 5) { inp.light = true; inp.down = true; return; }
     }
   }
   // punish: once the opponent's special is in recovery (seen after a reaction time), rush in and hit before it ends
-  if (opp.st === ST.MOVE && (opp.mv === MV.SPECIAL || opp.mv === MV.SUPER) && opp.moveStart !== bot.punishMs) {
+  // (B1: the heavy and the sweep have long recoveries too, so they are punished the same way)
+  if (opp.st === ST.MOVE && (opp.mv === MV.SPECIAL || opp.mv === MV.SUPER || opp.mv === MV.HEAVY || opp.mv === MV.SWEEP) && opp.moveStart !== bot.punishMs) {
     const md = S.moveData(opp);
-    if (opp.mf > md[0] + md[1]) { bot.punishMs = opp.moveStart; bot.punishOn = R() < pr.punish; bot.punishFrom = f + sampleReact(); }
+    if (opp.mf > md[0] + md[1]) {
+      bot.punishMs = opp.moveStart; bot.punishOn = R() < pr.punish;
+      // a normal's whiff is read from its first frame (the wind-up is visible), a special's from its recovery as before
+      const normal = opp.mv === MV.HEAVY || opp.mv === MV.SWEEP;
+      bot.punishFrom = normal ? Math.max(f, opp.moveStart + sampleReact()) : f + sampleReact();
+    }
   }
   if (bot.punishOn && opp.moveStart === bot.punishMs && f >= bot.punishFrom) {
     // frames the opponent is still stuck for; a move that is safe (recovers before my hit lands) is not punished
     const md = S.moveData(opp), left = md[0] + md[1] + md[2] - opp.mf, near = C.LIGHT.reach + C.BODY_W - 5;
     const myStart = Math.max(C.TELL_MIN, s0.startup), walkPx = C.WALK * (s0.kind === 'melee' ? C.MELEE_WALK : 1) / 60;
     if (opp.st !== ST.MOVE || f > bot.punishFrom + 40) bot.punishOn = false;
-    else if (f >= bot.blockUntil || dist0 < near) {
-      if (dist0 < near && left > C.LIGHT.startup) { inp.light = true; return; }
+    // (a whiffed normal is no threat once its active frames are over, so stop guarding and go)
+    else if (f >= bot.blockUntil || dist0 < near || ((opp.mv === MV.HEAVY || opp.mv === MV.SWEEP) && opp.mf > md[0] + md[1])) {
+      if (dist0 < near && left > C.LIGHT.startup) { inp.light = true; if (opp.crouch) inp.down = true; return; }
       if (me.cd === 0 && s0.kind === 'proj') { inp.special = true; return; }
       if (me.cd === 0 && left > myStart && dist0 < s0.reach + Math.min(s0.lunge || 0, C.LUNGE_MAX) + C.BODY_W - 10) { inp.special = true; return; }
       if (left > C.LIGHT.startup + (dist0 - near) / walkPx) { fwd(); return; }
@@ -190,7 +247,9 @@ function botCore(g, me, opp, bot, inp) {
       const mdl = S.moveData(opp), leftl = mdl[0] + mdl[1] + mdl[2] - opp.mf;
       if (opp.mf > mdl[0] + mdl[1] && leftl > C.LIGHT.startup && Math.abs(opp.x - me.x) < C.LIGHT.reach + C.BODY_W - 5) { bot.blockUntil = f; inp.light = true; return; }
     }
-    back(); if (bot.low && opp.y === 0 && opp.mv !== MV.AIR) inp.down = true; return;
+    // B1: an opponent crouching close is likely to poke low, so guard crouching
+    // (a crouching opponent mid-attack is poking low too: guard crouching, as SF players do by default against a ground opponent)
+    back(); if ((bot.low || opp.crouch) && opp.y === 0 && opp.mv !== MV.AIR) inp.down = true; return;
   }
   bot.low = false;
   if (M2 && opp.st === ST.MOVE && opp.mv !== MV.DEFENCE) bot.oppAtkAt = f;
@@ -204,8 +263,22 @@ function botCore(g, me, opp, bot, inp) {
   }
   if (R() < pr.noise) { const k = Math.floor(R() * 4); if (k === 0) inp.light = true; else if (k === 1) inp.special = true; else if (k === 2) inp.up = true; else fwd(); return; }
   const dist = Math.abs(opp.x - me.x), s = me.p.special;
+  // B1: never start my own move into a rival attack I have already seen winding up (it lands first): guard instead
+  if (opp.st === ST.MOVE && opp.mv !== MV.DEFENCE && f - opp.moveStart >= pr.react && opp.mf <= S.moveData(opp)[0] && dist < threatReach(opp) + 20) {
+    back(); if (opp.y === 0 && opp.mv !== MV.AIR && (opp.crouch || bot.low)) inp.down = true; return;
+  }
   if (S.shareOf(g, me.side) >= C.SUPER_SHARE && R() < .05) { inp.sup = true; return; }
-  if (dist < C.LIGHT.reach + C.BODY_W - 5) { if (R() < pr.aggro * POKE_RATE) inp.light = true; else if (R() < .3) back(); return; }
+  if (dist < C.LIGHT.reach + C.BODY_W - 5) {
+    if (R() < pr.aggro * POKE_RATE) {
+      // B1: mix the light poke with the low poke, the heavy and the sweep
+      // a crouching opponent ducks standing pokes: answer low (low poke or sweep)
+      const k = opp.crouch ? (R() < 0.75 ? 0.5 : 0.95) : R();
+      if (k < 0.45) inp.light = true; else if (k < 0.7) { inp.light = true; inp.down = true; } else if (k < 0.9) inp.heavy = true; else { inp.heavy = true; inp.down = true; }
+    } else if (R() < .3) back();
+    return;
+  }
+  // B1: the heavy reaches further than the light poke
+  if (dist < C.HEAVY.reach + C.BODY_W - 5 && R() < pr.aggro * POKE_RATE * 0.6) { inp.heavy = true; return; }
   const specReach = s.kind === 'proj' ? 9999 : s.reach + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W - 10;
   // no shooting into a raised reflect or wall (the shot would come back or die): walk in to poke instead
   const shield = s.kind === 'proj' && opp.st === ST.MOVE && opp.mv === MV.DEFENCE && opp.p.defence.kind !== 'armor';
@@ -215,6 +288,6 @@ function botCore(g, me, opp, bot, inp) {
   fwd();
 }
 
-const API = { PROFILES, rng, makeBot, botInput };
+const API = { PROFILES, rng, makeBot, botInput, botIntent, makeIntent, toAct };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ShapeBot = API;
 })(this);

@@ -12,9 +12,9 @@ run "special tell under the floor" "s/: Math.max(CONFIG.TELL_MIN, s.startup);/: 
 run "guard dropped in blockstun" "s/  a.blocking = a.st === ST.BLOCKSTUN;/  a.blocking = false;/" "node tools/botpanel.js 6" "INVARIANTS: FAIL"
 run "allocation in step()" 's/^  g.frame++;/  g.frame++; const junk = [];/' "node tools/static-check.js" "STATIC CHECK: FAIL"
 # N1 2026-12-21 new moves
-run "air attack blocked by a crouch guard (overhead rule removed)" 's/const blocked = def.blocking \&\& !(mv === MV.AIR \&\& def.crouch);/const blocked = def.blocking;/' "node tools/moves2-check.js" "MOVES2 CHECK: FAIL"
+run "air attack blocked by a crouch guard (overhead rule removed)" 's/const blocked = def.blocking \&\& !(mv === MV.AIR \&\& def.crouch) \&\& /const blocked = def.blocking \&\& /' "node tools/moves2-check.js" "MOVES2 CHECK: FAIL"
 run "air attack tell removed" 's/CONFIG.AIR.tell - a.airT)/0)/' "node tools/moves2-check.js" "MOVES2 CHECK: FAIL"
-run "throw break ignored" 's/if (defTap \&\& b.st === ST.MOVE/if (false \&\& b.st === ST.MOVE/' "node tools/moves2-check.js" "MOVES2 CHECK: FAIL"
+run "throw break ignored" 's/if (techTap \&\& b.st === ST.MOVE/if (false \&\& b.st === ST.MOVE/' "node tools/moves2-check.js" "MOVES2 CHECK: FAIL"
 run "downed fighter can be hit" 's/if (def.st === ST.KO || def.st === ST.GRABBED || def.st === ST.DOWN) return false;/if (def.st === ST.KO) return false;/' "node tools/botpanel.js 2" "INVARIANTS: FAIL"
 rm -rf "$T"; echo "MUTATION TEST: $([ $fails = 0 ] && echo PASS || echo FAIL $fails)"
 # a missed mutation fails the job (a green tick with FAIL inside hid one in run 50778733842)
