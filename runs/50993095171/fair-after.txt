@@ -1,0 +1,83 @@
+MATCHUPS expert v expert, 5880 rounds, 120 seeds per side; median round 32.0 s; timeouts 0
+row win % vs column (mirror = 50 ideal)
+            swirl   grid conste mosaic   wave   howl    dot
+swirl          50     51     53     54     54     51     50
+grid           49     50     50     52     63     52     54
+constellation     47     50     50     55     53     37     57
+mosaic         46     48     45     50     62     43     52
+wave           46     37     47     38     50     44     54
+howl           49     48     63     57     56     50     61
+dot            50     46     43     48     46     39     50
+OVERALL win %: swirl 52, grid 53, constellation 50, mosaic 49, wave 45, howl 55, dot 46
+SKILL SWEEP vs average bot (all painters, random pairs)
+  expert   wins 74% of 3840
+  average  wins 51% of 3840
+  newbie   wins 13% of 3840
+  masher   wins 1% of 3840
+CAUSES (unblocked hits): cause, count, median warning s, % <0.25 s, % <0.4 s
+  dot.low              13212  0.10  100%  100%
+  wave.light           12677  0.10  100%  100%
+  dot.light            12273  0.10  100%  100%
+  mosaic.light         12214  0.10  100%  100%
+  wave.low             12075  0.10  100%  100%
+  swirl.light          11371  0.10  100%  100%
+  howl.light           11118  0.10  100%  100%
+  grid.light           11039  0.10  100%  100%
+  constellation.light  10227  0.10  100%  100%
+  mosaic.low            9499  0.10  100%  100%
+  grid.low              9437  0.10  100%  100%
+  howl.low              8391  0.10  100%  100%
+  swirl.low             8367  0.10  100%  100%
+  constellation.low     7852  0.10  100%  100%
+  dot.heavy            17280  0.18   85%   85%
+  wave.heavy           16523  0.18   83%   83%
+  grid.heavy           14777  0.18   77%   77%
+  mosaic.heavy         15694  0.18   74%   74%
+  constellation.heavy  12678  0.18   74%   74%
+  swirl.heavy          13473  0.18   73%   73%
+  howl.heavy           14324  0.18   71%   71%
+  dot.special+combo    79706  0.48    0%    0%
+  dot.special          69563  0.48    0%    0%
+  howl.special         19737  0.55    0%    0%
+  swirl.special        19084  0.48    0%    0%
+  grid.special         17738  0.42    0%    0%
+  constellation.special 16780  0.52    0%    0%
+  mosaic.special       15242  0.50    0%    0%
+  swirl.special+combo  13777  0.52    0%    0%
+  grid.special+combo   13576  0.42    0%    0%
+  wave.special         13465  0.42    0%    0%
+  constellation.special+combo 12052  0.55    0%    0%
+  wave.special+combo   11834  0.42    0%    0%
+  howl.special+combo   11564  0.57    0%    0%
+  mosaic.special+combo 11099  0.57    0%    0%
+  dot.super             3709  0.58    0%    0%
+  dot.air               2564  0.47    0%    0%
+  swirl.air             2387  0.47    0%    0%
+  mosaic.air            2307  0.47    0%    0%
+  howl.air              2263  0.47    0%    0%
+  wave.air              2192  0.47    0%    0%
+  grid.air              1903  0.47    0%    0%
+  constellation.air     1888  0.47    0%    0%
+  dot.sweep             1508  0.42    0%    0%
+  swirl.super           1471  0.52    0%    0%
+  wave.sweep            1454  0.42    0%    0%
+  mosaic.sweep          1394  0.42    0%    0%
+  howl.super            1377  0.60    0%    0%
+  grid.sweep            1265  0.42    0%    0%
+  howl.sweep            1237  0.42    0%    0%
+  swirl.sweep           1221  0.42    0%    0%
+  constellation.super   1170  0.63    0%    0%
+  constellation.sweep   1125  0.42    0%    0%
+  grid.super            1077  0.58    0%    0%
+  wave.throw            1006  0.50    0%    0%
+  mosaic.super          1005  0.55    0%    0%
+  dot.throw              995  0.50    0%    0%
+  wave.super             570  0.58    0%    0%
+  swirl.throw            345  0.50    0%    0%
+  grid.throw             306  0.50    0%    0%
+  mosaic.throw           304  0.50    0%    0%
+  howl.throw             298  0.50    0%    0%
+  constellation.throw    283  0.50    0%    0%
+  swirl.defence           89  0.92    0%    0%
+blocked hits 360256
+INVARIANTS: PASS
