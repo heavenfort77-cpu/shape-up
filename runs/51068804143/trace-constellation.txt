@@ -1,0 +1,11 @@
+constellation: 479 frames, p50 16.7 p95 16.7 worst 33 ms, long 1, max draw() JS 0.8 ms
+  long 33 ms (draw JS 0.0 ms) before: warm 2 in load | warm 2 in load | KO | warm 2 in load | KO | warm 1 in load | KO | warm 1 in load | KO | warm 2 in load | KO | KO | first draw 1431x654 HTMLCanvasElement 0.1ms | first draw 1745x654 HTMLCanvasElement 2.0ms | KO | KO | first draw 3200x224 HTMLCanvasElement 0.0ms | KO | KO | first draw 3200x224 HTMLCanvasElement 0.1ms | KO | KO | KO
+constellation rAF events 961 gaps>30ms 2
+  gap 38.8 ms: OfflineAudioRender thread:RunTask 433.6, CrRendererMain:RunTask 39.1, CrRendererMain:Commit 9.7
+  gap 39.2 ms: OfflineAudioRender thread:RunTask 433.6, CrRendererMain:RunTask 39.5, CrRendererMain:Commit 9.7
+JOB SECONDS 9
+b1e9d1dbd853bcbf77658ac2a7e9203d  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+5b7aee835ec0ded29f9cf2eb10963dd7  sim.js
+e6edc40c382c73b796bd9c62fb1fab80  arcade.js
+b124fad34b1232458e65dc6c8b34025c  build/shape-up.html
