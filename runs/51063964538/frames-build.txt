@@ -1,0 +1,7 @@
+FRAMES CHECK: PASS (231 frames decoded, 7 painters x 33 poses, no stand-ins)
+JOB SECONDS 2
+9b76d4df99c8c84b8f2bfc35ad210a79  index.html
+ae672ce0cb8c30a62ad58b6af1b6591b  audio.js
+5b7aee835ec0ded29f9cf2eb10963dd7  sim.js
+e6edc40c382c73b796bd9c62fb1fab80  arcade.js
+48ae090a43ed50998cdebce746d489fa  build/shape-up.html

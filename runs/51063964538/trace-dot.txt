@@ -1,0 +1,12 @@
+dot: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 1.0 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 141x152 HTMLCanvasElement 0.0ms | first draw 121x161 HTMLCanvasElement 0.1ms | first draw 121x161 HTMLCanvasElement 0.0ms | first draw 146x150 HTMLCanvasElement 0.0ms | first draw 146x150 HTMLCanvasElement 0.0ms | first draw 107x214 HTMLCanvasElement 0.0ms | first draw 107x214 HTMLCanvasElement 0.0ms | warm 8 in load | first draw 129x168 HTMLCanvasElement 0.0ms | first draw 129x168 HTMLCanvasElement 0.0ms | first draw 110x206 HTMLCanvasElement 0.0ms | first draw 110x206 HTMLCanvasElement 0.0ms | first draw 107x210 HTMLCanvasElement 0.0ms | first draw 107x210 HTMLCanvasElement 0.0ms | first draw 131x207 HTMLCanvasElement 0.0ms | warm 7 in load | KO | first draw 131x207 HTMLCanvasElement 0.0ms | warm 2 in load | KO | warm 2 in load | KO | warm 2 in load | KO | warm 2 in load | KO | warm 1 in load | KO | warm 3 in load | KO | KO | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.7ms | KO | KO | first draw 3200x224 HTMLCanvasElement 0.0ms | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: warm 2 in load | KO | warm 2 in load | KO | warm 2 in load | KO | warm 1 in load | KO | warm 3 in load | KO | KO | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.7ms | KO | KO | first draw 3200x224 HTMLCanvasElement 0.0ms | KO | KO | first draw 3200x224 HTMLCanvasElement 0.1ms | KO | KO | KO
+dot rAF events 959 gaps>30ms 2
+  gap 45.6 ms: OfflineAudioRender thread:RunTask 362.4, CrRendererMain:RunTask 45.9, CrRendererMain:Commit 9.3
+  gap 40.4 ms: OfflineAudioRender thread:RunTask 362.4, CrRendererMain:RunTask 40.7, CrRendererMain:Commit 8.5
+JOB SECONDS 10
+9b76d4df99c8c84b8f2bfc35ad210a79  index.html
+ae672ce0cb8c30a62ad58b6af1b6591b  audio.js
+5b7aee835ec0ded29f9cf2eb10963dd7  sim.js
+e6edc40c382c73b796bd9c62fb1fab80  arcade.js
+48ae090a43ed50998cdebce746d489fa  build/shape-up.html

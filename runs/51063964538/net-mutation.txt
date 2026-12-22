@@ -1,0 +1,5 @@
+PASS rollback off: caught
+FAIL snapshot misses wins: check still passes
+PASS snapshot misses tiles: caught
+PASS prediction not stored: caught
+NET MUTATION: FAIL 1

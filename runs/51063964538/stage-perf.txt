@@ -1,0 +1,22 @@
+stage          art  p50ms p95ms worst  draws/f  heapMB start>end  decoded
+swirl          off   16.7  16.8    17      4.0  42.9>25.3  - fight
+swirl          on    16.7  16.7    17      7.3  43.8>25.7  4 fight
+grid           off   16.7  16.7    17      4.0  42.5>24.9  - fight
+grid           on    16.7  16.8    17      7.5  43.6>25.8  4 fight
+constellation  off   16.7  16.7    17      4.0  42.3>25.3  - fight
+constellation  on    16.7  16.7    17      7.3  43.9>25.9  4 fight
+mosaic         off   16.7  16.7    17      4.0  42.1>24.7  - fight
+mosaic         on    16.7  16.7    17      7.4  43.6>26.1  4 fight
+wave           off   16.7  16.8    17      4.0  43.2>24.8  - fight
+wave           on    16.7  16.8    17      7.6  42.5>26.0  4 fight
+howl           off   16.7  16.7    17      4.0  42.5>25.2  - fight
+howl           on    16.7  16.7    17      7.3  43.6>25.0  4 fight
+dot            off   16.7  16.8    17      4.0  42.5>25.6  - fight
+dot            on    16.7  16.8    17      7.2  42.9>25.8  4 fight
+STAGE PERF: PASS (7 stages, art on vs off)
+JOB SECONDS 372
+9b76d4df99c8c84b8f2bfc35ad210a79  index.html
+ae672ce0cb8c30a62ad58b6af1b6591b  audio.js
+5b7aee835ec0ded29f9cf2eb10963dd7  sim.js
+e6edc40c382c73b796bd9c62fb1fab80  arcade.js
+48ae090a43ed50998cdebce746d489fa  build/shape-up.html

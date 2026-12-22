@@ -1,0 +1,8 @@
+FAIL swirl: a line is 905 px, wider than the card
+FAIL grid: a line is 905 px, wider than the card
+FAIL constellation: a line is 905 px, wider than the card
+FAIL mosaic: a line is 905 px, wider than the card
+FAIL wave: a line is 905 px, wider than the card
+FAIL howl: a line is 905 px, wider than the card
+FAIL dot: a line is 905 px, wider than the card
+MOVELIST CHECK: FAIL 7 (465 of 472)
