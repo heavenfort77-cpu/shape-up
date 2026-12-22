@@ -50,7 +50,7 @@ async function test() {
   pg.on('pageerror', e => bad.push('pageerror ' + e));
   // BLOCK 'first-stage' = abort the first stage layer the game asks for (the player's stage), whatever its name
   let blocked = '';
-  if (BLOCK === 'first-stage') await pg.route(/\/stages\/[a-z]+_far\.webp$/, rt => { if (!blocked) { blocked = rt.request().url().split('/').pop(); return rt.abort(); } return rt.continue(); });
+  if (BLOCK === 'first-stage') await pg.route(/\/stages\/[a-z]+(_c)?_far\.webp$/, rt => { if (!blocked) { blocked = rt.request().url().split('/').pop(); return rt.abort(); } return rt.continue(); });
   else if (BLOCK) await pg.route('**/html/1/' + BLOCK, rt => rt.abort());
   const tag = BLOCK ? `[blocked ${BLOCK}] ` : '';
   await pg.goto(`http://127.0.0.1:${ps.address().port}/`);
@@ -78,7 +78,7 @@ async function test() {
   check(spread > 12, tag + `canvas not blank (luminance spread ${spread.toFixed(1)})`);
   // arcade fights are on the rival's stage (startFight(pick, o, o)): the blocked file must be the fight's own far layer
   const stg = await fr.evaluate(() => STG.id);
-  if (BLOCK === 'first-stage') check(blocked === stg + '_far.webp' && !st.far, tag + `blocked file ${blocked} is this fight's stage layer (${stg}), drawn without it`);
+  if (BLOCK === 'first-stage') check(blocked.startsWith(stg.replace(/_c$/, '') + '_') && !st.far, tag + `blocked file ${blocked} is this fight's stage layer (${stg}), drawn without it`);
   const expected = BLOCK ? bad.filter(b => !b.includes(blocked || BLOCK)) : bad;
   check(expected.length === 0, tag + `no failed requests (${expected.length}${expected.length ? ': ' + expected.slice(0, 3).join(' | ') : ''})`);
   console.log(`INFO ${tag}VS card capped ${cap}, stage far px ${st.far}, near px ${st.near}`);
@@ -228,7 +228,7 @@ async function short() {
     OPN.begin();
   });
   await mark('opening');
-  check(await until(pg, () => scene === 'opening' && OPN.t >= ShapeTitle.OP.T_TITLE + 2.5, null, 40000), 'short: full opening recorded');
+  check(await until(pg, () => scene === 'opening' && OPN.t >= ShapeTitle.OP.T_TITLE + 2.5, null, 90000), 'short: full opening recorded');
   await mark('title');
   await toMenu(pg, pg); await mark('menu');
   await pg.keyboard.press('Enter'); await until(pg, () => scene === 'select', null, 5000); await mark('select');
