@@ -41,8 +41,8 @@
     CH_BOX: [[40, 104, 430, 340], [490, 104, 430, 340]], CH_LESS: '#ffb36b', CH_FULL: '#8fe08a',
     // the line on the cards that shows the chosen controls; clicking or tapping it opens the choice page [x, y, w, h]
     MODE_BOX: [36, 486, 440, 34],
-    // hint strip: y of its centre line in a fight and in Training (under the hint chip / the lesson card: at the bottom it covered the floor tiles), background, fade time (s)
-    STRIP_Y: 149, STRIP_Y_TRAIN: 249, STRIP_BG: 'rgba(11,10,13,0.72)', STRIP_FADE: 0.6,
+    // hint strip: y of its centre line in a fight and in Training (under the hint chip / the lesson card: at the bottom it covered the floor tiles), background, fade time (s); on touch it ends before the ? button (from x 821 on a 360 px phone)
+    STRIP_Y: 149, STRIP_Y_TRAIN: 249, STRIP_W_TOUCH: 812, STRIP_BG: 'rgba(11,10,13,0.72)', STRIP_FADE: 0.6,
     // inputs ignored for this long after the card opens (so the key that opened it does not close it)
     INPUT_GRACE: 0.25,
     // the meter picture on the card: health, meter and ready colours (match the HUD)
@@ -135,8 +135,8 @@
     KEY_UNSAVED: 'Changed, but this browser could not save it',
     PROMPT_MORE_TOUCH: 'Tap: more moves',
     TWICE: 'x2',
-    STRIP_MOVE: 'move', STRIP_JUMP: 'jump', STRIP_BLOCK: 'hold back: block', STRIP_LP: 'LP', STRIP_HP: 'HP', STRIP_LK: 'LK', STRIP_HK: 'HK', STRIP_DF: 'Wash Guard',
-    STRIP_SPECIAL: 'special', STRIP_SUPER: 'super (bar READY)', STRIP_MOTION: '\u2193\u2198\u2192',
+    STRIP_MOVE: 'move', STRIP_JUMP: 'jump', STRIP_BLOCK: 'hold back: block', STRIP_LP: 'LP', STRIP_HP: 'HP', STRIP_LK: 'LK', STRIP_HK: 'HK', STRIP_PUNCH: 'punch', STRIP_KICK: 'kick', STRIP_DF: 'Wash Guard',
+    STRIP_SPECIAL: 'special', STRIP_SUPER: 'super (bar READY)', STRIP_MOTION: '\u2193\u2198\u2192', STRIP_MOTION_L: '\u2193\u2199\u2190',
   };
   // keys that are not game actions but appear on the card (the game handles these in index.html)
   const EXTRA_KEYS = { pause: ['KeyP', 'Escape'], card: ['KeyC'], confirm: ['Enter', 'Space'] };
@@ -312,7 +312,7 @@
   // opts: { keymap, pad (optional, action -> gamepad button indices), touchButtons [{k, label}], touch (bool), onHelp }
   function createControls(opts) {
     const W = 960, H = 540;
-    const card = makeCanvas(W, H), card2 = makeCanvas(W, H), card3 = makeCanvas(W, H), card4 = makeCanvas(W, H), card5 = makeCanvas(W, H), strip = makeCanvas(W, 30);
+    const card = makeCanvas(W, H), card2 = makeCanvas(W, H), card3 = makeCanvas(W, H), card4 = makeCanvas(W, H), card5 = makeCanvas(W, H), strip = makeCanvas(W, 60);
     // every string the card shows, kept for the instruction audit
     const shown = [];
     const st = { open: false, t: 0, hintA: 0, page: 0, card, card2, card3, strip, shown, sets: null, helpBtn: null,
@@ -419,24 +419,28 @@
 
       buildStrip();
     }
-    // ---- hint strip, built on change (first binding set, first key per action). The special shows the played painter's own two buttons ----
+    // ---- hint strip, built on change (first binding set, first key per action), once per side: row 0 = rival on the right, row 1 = on the left.
+    // The special shows the played painter's own two buttons. Laid out once to measure, then drawn scaled to fit: nothing is ever cut off.
     function buildStrip() {
-      const s2 = strip.getContext('2d'), b0 = st.sets[0].b, easy = !!opts.mode && opts.mode.easy, kick = st.fam === 'k'; s2.clearRect(0, 0, W, 30);
-      s2.fillStyle = CTRL.STRIP_BG; s2.fillRect(0, 0, W, 30);
-      const items = [
-        [[b0.left[0], b0.right[0]], CTRL_TEXT.STRIP_MOVE], [[b0.up[0]], CTRL_TEXT.STRIP_JUMP], [[], CTRL_TEXT.STRIP_BLOCK],
-        [[b0.lp[0]], CTRL_TEXT.STRIP_LP], [[b0.hp[0]], CTRL_TEXT.STRIP_HP], [[b0.lk[0]], CTRL_TEXT.STRIP_LK], [[b0.hk[0]], CTRL_TEXT.STRIP_HK],
-        [[b0.df[0]], CTRL_TEXT.STRIP_DF], [easy ? [b0.ez[0]] : [CTRL_TEXT.STRIP_MOTION, kick ? b0.lk[0] + '/' + b0.hk[0] : b0.lp[0] + '/' + b0.hp[0]], CTRL_TEXT.STRIP_SPECIAL],
-      ];
-      // measure, then centre
-      let total = 0;
-      s2.font = CTRL.STRIP_FONT;
-      for (const it of items) total += it[0].length * (CTRL.STRIP_CAP + 4) + s2.measureText(it[1]).width + 22;
-      let sx = Math.max(8, (W - total) / 2);
-      for (const it of items) {
-        for (const k of it[0]) sx += cap(s2, sx, 15, CTRL.STRIP_CAP, k || '?', CTRL.STRIP_CAP_FONT) + 4;
-        s2.fillStyle = CTRL.TEXT; s2.font = CTRL.STRIP_FONT; s2.textBaseline = 'middle'; s2.fillText(it[1], sx + 2, 16); s2.textBaseline = 'alphabetic';
-        sx += s2.measureText(it[1]).width + 22;
+      const s2 = strip.getContext('2d'), b0 = st.sets[0].b, easy = !!opts.mode && opts.mode.easy, T = CTRL_TEXT, room = opts.touch ? CTRL.STRIP_W_TOUCH : W, pair = (x, y) => b0[x][0] + '/' + b0[y][0];
+      s2.clearRect(0, 0, W, 60); s2.fillStyle = CTRL.STRIP_BG; s2.fillRect(0, 0, room, 60);
+      for (let side = 0; side < 2; side++) {
+        const items = [[[b0.left[0], b0.right[0]], T.STRIP_MOVE], [[b0.up[0]], T.STRIP_JUMP], [[], T.STRIP_BLOCK]];
+        // a phone's buttons already carry these names, so punches and kicks are one entry each
+        if (opts.touch) items.push([[pair('lp', 'hp')], T.STRIP_PUNCH], [[pair('lk', 'hk')], T.STRIP_KICK]);
+        else items.push([[b0.lp[0]], T.STRIP_LP], [[b0.hp[0]], T.STRIP_HP], [[b0.lk[0]], T.STRIP_LK], [[b0.hk[0]], T.STRIP_HK]);
+        items.push([[b0.df[0]], T.STRIP_DF], [easy ? [b0.ez[0]] : [side ? T.STRIP_MOTION_L : T.STRIP_MOTION, st.fam === 'k' ? pair('lk', 'hk') : pair('lp', 'hp')], T.STRIP_SPECIAL]);
+        const lay = draw => {
+          let sx = 0;
+          for (const it of items) {
+            for (const k of it[0]) { if (draw) cap(s2, sx, 15, CTRL.STRIP_CAP, k || '?', CTRL.STRIP_CAP_FONT); else s2.font = CTRL.STRIP_CAP_FONT; sx += Math.max(CTRL.STRIP_CAP, s2.measureText(k || '?').width + 14) + 4; }
+            s2.font = CTRL.STRIP_FONT; if (draw) { s2.fillStyle = CTRL.TEXT; s2.textBaseline = 'middle'; s2.fillText(it[1], sx + 2, 16); s2.textBaseline = 'alphabetic'; }
+            sx += s2.measureText(it[1]).width + 22;
+          }
+          return sx - 20;
+        };
+        const total = lay(false), z = Math.min(1, (room - 24) / total);
+        s2.save(); s2.translate((room - total * z) / 2, side * 30 + 15); s2.scale(z, z); s2.translate(0, -15); lay(true); s2.restore();
       }
     }
     st.forPainter = function (p) { const f = p && p.special.btn === 'k' ? 'k' : 'p'; if (f !== st.fam) { st.fam = f; buildStrip(); } };
@@ -629,9 +633,10 @@
       const k = dt / CTRL.STRIP_FADE;
       st.hintA = on ? Math.min(1, st.hintA + k) : Math.max(0, st.hintA - k);
     };
-    st.hintDraw = function (cx, training) {
+    // face: 1 = the rival is on the right, -1 = on the left
+    st.hintDraw = function (cx, training, face) {
       if (st.hintA <= 0) return;
-      cx.save(); cx.globalAlpha = st.hintA; cx.drawImage(strip, 0, (training ? CTRL.STRIP_Y_TRAIN : CTRL.STRIP_Y) - 15); cx.restore();
+      cx.save(); cx.globalAlpha = st.hintA; cx.drawImage(strip, 0, face < 0 ? 30 : 0, W, 30, 0, (training ? CTRL.STRIP_Y_TRAIN : CTRL.STRIP_Y) - 15, W, 30); cx.restore();
     };
     return st;
   }

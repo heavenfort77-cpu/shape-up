@@ -703,7 +703,7 @@ function draw() {
   if (scene === 'select') { drawSelect(); ShapeArcade.selectOverlay(); return; }
   if (scene === 'error') { cx.fillStyle = '#f66'; cx.font = '20px system-ui'; cx.fillText('Error: ' + banner, 40, 80); return; }
   drawFight();
-  CTL.hintDraw(cx, ShapeArcade.A.mode === 'training');
+  CTL.hintDraw(cx, ShapeArcade.A.mode === 'training', ShapeArcade.A.mode === 'online' ? 1 : g.f[0].face);
   lessonDraw();
   if (scene === 'end') ShapeArcade.endText();
   if (paused) drawPause();

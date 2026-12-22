@@ -36,14 +36,14 @@ const COACH_CFG = {
   // timing track inside the panel [x, y, w, h], zone colours: early, just in time; moving line; where the player pressed
   TRACK: [20, 40, 620, 40], T_BG: '#17141a', T_EARLY: '#6b4a1f', T_FRESH: '#3f9a4a', T_HIT: '#8a2f2a', T_LINE: '#ffffff', T_PRESS: '#f3d98b',
   // ---- tags in the fight: seconds they stay, seconds of the flight to the bar, times each kind shows in real fights ----
-  TAG_S: 1.5, TAG_FLY: 0.45, TAG_TIMES: 8,
+  TAG_S: 1.5, TAG_FLY: 0.45, TAG_JOIN: 0.85, TAG_TIMES: 8,
   F_TAG: 'bold 22px system-ui', TAG_EDGE: '#0b0a0d',
   // height above the floor (world px) where a tag starts; middle of the player's and the rival's Masterstroke bar on screen
   TAG_H: 30, BAR_XY: [166, 50], BAR2_X: 794,
   // sim frames after a guard in which a hit is called 'ran out'; rival supers after which the warning chip stops
   G_LATE_F: 45, WARN_TIMES: 3,
   // ---- hint chip at the top of the first real fights ----
-  CHIP: [230, 90, 500, 40], CHIP_CAP: 26, F_CHIP: 'bold 15px system-ui', F_CHIP_CAP: 'bold 15px system-ui',
+  CHIP: [170, 90, 620, 40], CHIP_CAP: 26, F_CHIP: 'bold 15px system-ui', F_CHIP_CAP: 'bold 15px system-ui',
   // localStorage key of what this player has already done
   STORE: 'shapeup.taught.v1',
 };
@@ -67,7 +67,7 @@ const COACH_TEXT = {
   // floor lesson. Numbers come from the sim's CONFIG
   HEAD_FLOOR: 'LESSON {n} of {total}: own the floor',
   FLOOR_1: 'Walk up and hit', FLOOR_2: 'Own {need} of {all} tiles', FLOOR_3: 'Use your super',
-  FLOOR_T1: 'Each hit paints {hit} floor tiles your colour (a blocked one paints {block}).',
+  FLOOR_T1: 'Each hit paints {hit} tiles, {block} if blocked. Some moves hit several times.',
   FLOOR_T2: 'Your tiles fill your Masterstroke bar. Paint over theirs to empty it.',
   FLOOR_T3: 'Bar full: press {ez} alone for your super.', FLOOR_T3_ROLL: 'Bar full: do the whole roll twice (let go of {fw} between), then {sat}.',
   FLOOR_ROLL: ['Roll twice, then {s1}', 'Good, once more', 'Now press {s1}'],
@@ -89,6 +89,7 @@ const COACH_TEXT = {
   TAG_LATE: 'Too late: guard before the hit lands', TAG_RANOUT: 'Guarded too soon: it ran out', TAG_THROWN: 'A throw beats a guard',
   // chips in the first real fights
   CHIP_ROLL: 'Special:',
+  CHIP_TOUCH: ['Thumb down', 'to the corner', 'to the side', 'tap {at}'],
   CHIP_EASY: ['special', 'rising', 'third'],
   CHIP_GUARD: 'just before a hit lands: no damage, steal {steal} tiles',
   CHIP_WARN: 'Rival\'s bar is full. Press {df} just before their super hits.',
@@ -109,14 +110,14 @@ const COACH_TEXT = {
 const Q = COACH_CFG, T = COACH_TEXT;
 let strip = null, q = null, touch = false, kick = false, sig = -1, drawn = 0;
 // per side (0 = rival on the right, 1 = rival on the left): captions, miss lines, keycap labels
-const cap = [[], []], miss = [[], []], dn = ['', ''], fw = ['', ''], diag = ['\u2198', '\u2199'], at = ['', ''], done = ['', ''];
+const cap = [[], []], chipCap = [[], []], miss = [[], []], dn = ['', ''], fw = ['', ''], diag = ['\u2198', '\u2199'], at = ['', ''], done = ['', ''];
 const tip = ['', ''];
 let head = '', headE = '', tipE = '', waitE = '', doneE = '', ez = '';
 // Easy lesson: names of the three specials, which came out (bit 1 special, 2 rising, 4 third); id = lesson shown
 const names = ['', '', '']; let got = 0, id = '';
 // floor and guard strings, tag strings by kind and tile count, built in label()
 let headF = '', headG = '', floorB = ['', '', ''], floorT = ['', '', ''], floorRoll = ['', '', ''], floorDone = '', guardT = [], guardDone = '', chipG = '', chipS = '', chipW = '', df = '', s1 = '', easy = false, need = 16;
-const KIND = ['HIT', 'STOLE', 'SUPER', 'JUST', 'EARLY', 'LOST', 'RIVAL', 'RSUPER', 'LATE', 'RANOUT', 'THROWN'], tagText = KIND.map(() => []), TAG_COL = [Q.OK, Q.OK, Q.HEAD, Q.OK, Q.MISS, Q.MISS, Q.MISS, Q.HEAD, Q.MISS, Q.MISS, Q.MISS];
+const KIND = ['HIT', 'STOLE', 'SUPER', 'JUST', 'EARLY', 'LOST', 'RIVAL', 'RSUPER', 'LATE', 'RANOUT', 'THROWN'], tagText = KIND.map(() => []), tagHalf = KIND.map(() => 0), TAG_COL = [Q.OK, Q.OK, Q.HEAD, Q.OK, Q.MISS, Q.MISS, Q.MISS, Q.HEAD, Q.MISS, Q.MISS, Q.MISS];
 // bar a kind of tag flies to: 1 mine, 2 the rival's, 0 none
 const FLY = [1, 1, 0, 1, 0, 2, 2, 0, 0, 0, 0];
 // guard lesson: tick of the strike (-1 = walking up), rest left, line shown, tick of the press, my tiles and health at the start, guards paid
@@ -127,7 +128,7 @@ const TAGS = [0, 1, 2, 3].map(() => ({ t: 0, k: 0, n: 0, x: 0 }));
 let prev = null, prevF = 1e9, count = 0, hpWas = 0, guardF = -999, lateF = -999, dfWas = false, rSuper = false, wasSt = -1;
 // what the player has done or been shown, saved between visits: tag kinds shown, then specials, guards, supers done
 const TAUGHT = { tags: KIND.map(() => 0), special: 0, guard: 0, sup: 0, warn: 0 };
-let saved = false, chip = null, cq = null, chipSig = -1, wasMv = -1;
+let saved = false, chip = null, cq = null, chipSig = -1, chipEnd = 0, wasMv = -1;
 // state: miss shown, last seen steps, what broke the last roll and when, the pending press (frame, reason, 0 = none)
 let msg = 0, seen = 0, lost = 0, lostF = -999, pressF = -1, why = 0, btnWas = 0, won = false, lastF = 0;
 
@@ -152,7 +153,7 @@ function label(isTouch, key, p, ids, less, C, isEasy) {
     dn[s] = key('down'); fw[s] = key(s ? 'left' : 'right');
     const map = { dn: dn[s], fw: fw[s], at: at[0] + T.OR + at[1], bk: key(s ? 'right' : 'left'), move, n, total };
     const fill = t => t.replace(/\{(\w+)\}/g, (m, k) => map[k]);
-    cap[s] = (touch ? T.STEPS_TOUCH : T.STEPS).map(fill); miss[s] = T.MISS.map(fill); done[s] = fill(touch ? T.DONE_TOUCH : T.DONE);
+    cap[s] = (touch ? T.STEPS_TOUCH : T.STEPS).map(fill); chipCap[s] = touch ? T.CHIP_TOUCH.map(fill) : cap[s]; miss[s] = T.MISS.map(fill); done[s] = fill(touch ? T.DONE_TOUCH : T.DONE);
     tip[s] = fill(touch ? T.TIP_TOUCH : T.TIP);
     if (!s) head = fill(T.HEAD);
   }
@@ -165,7 +166,9 @@ function label(isTouch, key, p, ids, less, C, isEasy) {
   floorB = [fe(T.FLOOR_1), fe(T.FLOOR_2), fe(T.FLOOR_3)]; floorT = [fe(T.FLOOR_T1), fe(T.FLOOR_T2), fe(easy ? T.FLOOR_T3 : T.FLOOR_T3_ROLL)]; floorRoll = T.FLOOR_ROLL.map(fe); floorDone = fe(T.FLOOR_DONE);
   guardT = T.GUARD.map(fe); guardDone = fe(T.GUARD_DONE); chipG = fe(T.CHIP_GUARD); chipW = fe(T.CHIP_WARN); chipS = fe(easy ? T.CHIP_SUPER : T.CHIP_SUPER_ROLL);
   me.n = ids.indexOf('floor') + 1; headF = fe(T.HEAD_FLOOR); me.n = ids.indexOf('guard') + 1; headG = fe(T.HEAD_GUARD);
-  if (!tagText[0].length) for (let k = 0; k < KIND.length; k++) for (let n = 0; n <= C.TILES; n++) { const t = T['TAG_' + KIND[k]].replace('{n}', n); tagText[k].push(n === 1 ? t.replace('tiles', 'tile') : t); }
+  if (!tagText[0].length) for (let k = 0; k < KIND.length; k++) for (let n = 0; n <= C.TILES; n++) { const t = T['TAG_' + KIND[k]].replace('{n}', n); tagText[k].push(n === 1 ? t.replace('1 tiles', '1 tile') : t); }
+  // half the width of each kind's longest tag, so none is cut at the screen edge
+  q.font = Q.F_TAG; for (let k = 0; k < KIND.length; k++) tagHalf[k] = q.measureText(tagText[k][C.TILES]).width / 2 + 10;
   sig = -1;
 }
 // why an attack press right now would not be the special (0 = it should work)
@@ -316,8 +319,8 @@ function view(dt, g, S, lessons, k) {
 }
 function add(k, n, x, lessons) {
   if (!lessons && (k === 3 || k === 4) && !TAUGHT.guard) { TAUGHT.guard = 1; save(); }
-  // hits of one combo add up in one tag instead of stacking
-  for (let i = 0; i < TAGS.length; i++) { const o = TAGS[i]; if (o.k === k && o.t > Q.TAG_FLY) { o.n = Math.min(prev.length, o.n + n); o.t = Math.max(o.t, Q.TAG_S - 0.35); return; } }
+  // hits of one combo (within about half a second) add up in one tag instead of stacking
+  for (let i = 0; i < TAGS.length; i++) { const o = TAGS[i]; if (o.k === k && o.t > Q.TAG_S - Q.TAG_JOIN) { o.n = Math.min(prev.length, o.n + n); o.t = Math.max(o.t, Q.TAG_S - 0.35); return; } }
   if (!lessons) { if (TAUGHT.tags[k] >= Q.TAG_TIMES) return; TAUGHT.tags[k]++; save(); }
   let o = TAGS[0]; for (let i = 1; i < TAGS.length; i++) if (TAGS[i].t < o.t) o = TAGS[i];
   o.t = Q.TAG_S; o.k = k; o.n = n; o.x = x; count++;
@@ -326,7 +329,7 @@ function add(k, n, x, lessons) {
 function drawTags(cx, z, camX, floorY) {
   for (let i = 0; i < TAGS.length; i++) {
     const o = TAGS[i]; if (o.t <= 0) continue;
-    const up = Q.TAG_S - o.t, x0 = Math.max(175, Math.min(785, 480 + z * (o.x - camX))), y0 = floorY - z * Q.TAG_H - Math.min(1, up * 3) * 26 - i * 24;
+    const hw = tagHalf[o.k], x0 = Math.max(hw, Math.min(960 - hw, 480 + z * (o.x - camX))), y0 = floorY - z * Q.TAG_H - 26 - i * 26;
     const to = FLY[o.k], fly = to ? Math.max(0, 1 - o.t / Q.TAG_FLY) : 0, e = fly * fly;
     cx.globalAlpha = fly ? 1 - e * 0.6 : Math.min(1, o.t * 4); cx.font = Q.F_TAG; cx.textAlign = 'center'; cx.lineWidth = 5; cx.lineJoin = 'round';
     const x = x0 + ((to === 2 ? Q.BAR2_X : Q.BAR_XY[0]) - x0) * e, y = y0 + (Q.BAR_XY[1] - y0) * e, t = tagText[o.k][o.n];
@@ -351,21 +354,29 @@ function ckey(x, t, held, off) {
   return x + w + 5;
 }
 function ctext(x, t, col) { cq.font = Q.F_CHIP; cq.fillStyle = col; cq.textAlign = 'left'; cq.fillText(t, x, Q.CHIP[3] / 2 + 1); return x + cq.measureText(t).width + 12; }
+// the chip is laid out once to measure, then drawn scaled to fit, so its last step is never cut off
 function redrawChip(what, s, m, kd, kf, kb, ke) {
-  const W = Q.CHIP[2], H = Q.CHIP[3]; drawn++;
+  chipX(what, s, m, kd, kf, kb, ke, 1); if (chipEnd > Q.CHIP[2] - 12) chipX(what, s, m, kd, kf, kb, ke, (Q.CHIP[2] - 26) / (chipEnd - 14));
+}
+function chipX(what, s, m, kd, kf, kb, ke, fit) {
+  const W = Q.CHIP[2], H = Q.CHIP[3]; drawn++; chipEnd = 0;
   cq.clearRect(0, 0, W, H); cq.fillStyle = Q.BG; cq.fillRect(0, 0, W, H); cq.strokeStyle = Q.EDGE; cq.lineWidth = 2; cq.strokeRect(1, 1, W - 2, H - 2); cq.textBaseline = 'middle';
   let x = 14;
-  if (what === 3) { cq.font = Q.F_CHIP; cq.textAlign = 'center'; cq.fillStyle = Q.HEAD; cq.fillText(chipS, W / 2, H / 2 + 1); return; }
-  if (what === 4) { cq.font = Q.F_CHIP; cq.textAlign = 'center'; cq.fillStyle = Q.MISS; cq.fillText(chipW, W / 2, H / 2 + 1); return; }
-  if (what === 2) { x = ckey(x, df, 0, false); ctext(x + 4, chipG, Q.TEXT); return; }
+  cq.save(); cq.translate(14, H / 2); cq.scale(fit, fit); cq.translate(-14, -H / 2); x = chipRow(what, s, m, kd, kf, kb, ke, x, W, H); cq.restore(); chipEnd = x;
+}
+function chipRow(what, s, m, kd, kf, kb, ke, x, W, H) {
+  if (what === 3) { cq.font = Q.F_CHIP; cq.textAlign = 'center'; cq.fillStyle = Q.HEAD; cq.fillText(chipS, W / 2, H / 2 + 1, W - 24); return 0; }
+  if (what === 4) { cq.font = Q.F_CHIP; cq.textAlign = 'center'; cq.fillStyle = Q.MISS; cq.fillText(chipW, W / 2, H / 2 + 1, W - 24); return 0; }
+  if (what === 2) { x = ckey(x, df, 0, false); return ctext(x + 4, chipG, Q.TEXT) - 12; }
   if (easy) {
     x = ckey(x, ez, ke && !kd && !kb, false); x = ctext(x, T.CHIP_EASY[0], Q.TEXT) + 6;
     x = ckey(x, dn[s], kd, false); x = ckey(x, ez, ke && kd, false); x = ctext(x, T.CHIP_EASY[1], Q.TEXT) + 6;
-    x = ckey(x, fw[1 - s], kb, false); x = ckey(x, ez, ke && kb, false); ctext(x, T.CHIP_EASY[2], Q.TEXT); return;
+    x = ckey(x, fw[1 - s], kb, false); x = ckey(x, ez, ke && kb, false); return ctext(x, T.CHIP_EASY[2], Q.TEXT) - 12;
   }
   // the four steps of the roll, short: green once done
   x = ctext(x, T.CHIP_ROLL, Q.TEXT);
-  for (let i = 0; i < 4; i++) x = ctext(x, cap[s][i], i < m ? Q.OK : i === m ? Q.HEAD : Q.DIM) + (i < 3 ? 6 : 0);
+  for (let i = 0; i < 4; i++) x = ctext(x, chipCap[s][i], i < m ? Q.OK : i === m ? Q.HEAD : Q.DIM) + (i < 3 ? 6 : 0);
+  return x - 12;
 }
 function redrawFloor(n, mq) {
   drawn++;

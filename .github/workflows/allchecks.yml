@@ -34,6 +34,8 @@ jobs:
           - { name: lesson-check-easy, cmd: "LESSON_MODE=easy node tools/lesson-check.js", browser: true }
           - { name: coach-check-easy, cmd: "mkdir -p ../out/coach && node tools/coach-check.js ../out/coach easy", browser: true }
           - { name: coach-check-classic, cmd: "mkdir -p ../out/coach && node tools/coach-check.js ../out/coach classic", browser: true }
+          # phone fix 12-22: no strip, hint or tag text cut off, overlapping or under the ? button
+          - { name: hint-fit-check, cmd: "node tools/hint-fit-check.js", browser: true }
           - { name: easy-check, cmd: "node tools/easy-check.js", browser: false }
           - { name: touch-pause-gaps, cmd: "node tools/touch-pause-gaps.js", browser: true }
           - { name: key-pause-check, cmd: "node tools/key-pause-check.js", browser: true }
@@ -131,7 +133,7 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 57 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 58 jobs)")
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S
