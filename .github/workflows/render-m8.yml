@@ -1,4 +1,4 @@
-name: render-b1
+name: render-b2
 on:
   push:
     branches: [render-kit]
@@ -11,19 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fighter: [x]
-        pose: [x]
-        exclude: [{ fighter: x, pose: x }]
-        include:
-          - { fighter: nocturne, pose: heavyWind }
-          - { fighter: howl, pose: heavyWind }
-          - { fighter: grid, pose: heavyWind }
-          - { fighter: mosaic, pose: heavyWind }
-          - { fighter: wave, pose: heavyWind }
-          - { fighter: dot, pose: heavyWind }
-          - { fighter: constellation, pose: heavyHit }
-          - { fighter: constellation, pose: sweepHit }
-          - { fighter: howl, pose: sweepHit }
+        fighter: [nocturne, grid, constellation, mosaic, wave, howl, dot]
+        pose: [washSoak, riseWind, riseHit, backWind, backHit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -53,6 +42,6 @@ jobs:
         with: { path: arts, merge-multiple: true }
       - run: |
           git clone --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
-          mkdir -p co/renders-b1r && cp -r arts/. co/renders-b1r/
+          mkdir -p co/renders-b2 && cp -r arts/. co/renders-b2/
           cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
-          git add renders-b1r && git commit -qm "B1 renders and paint recordings (run ${{ github.run_id }})" && git push origin ci-out
+          git add renders-b2 && git commit -qm "B1 renders and paint recordings (run ${{ github.run_id }})" && git push origin ci-out
