@@ -1,0 +1,15 @@
+run 51095395493 commit 283d8fb4f2364cf94c55dfec33e63565141c40bf checks
+SUMMARY: 
+blockout: BLOCKOUT CHECK: PASS (1330 poses, 7 painters x 4 moves, 56 key poses in joint range, walk frames 161, max planted-foot slip 0.00 px/frame)
+botpanel: 
+fairness120: 
+flow-roomcode: FLOW CHECK: PASS (25 of 25)
+flow: FLOW CHECK: PASS (24 of 24)
+ladder: LADDER CHECK: PASS (12 of 12)
+moves2: MOVES2 CHECK: PASS (163 of 163)
+mutation: MUTATION TEST: PASS
+net-rtc: 
+net: NET MUTATION: PASS
+spam: SPAM CHECK: PASS, 364 of 364 cells pass (pattern win <= 35%)
+stage-perf-swgpu: STAGE PERF: PASS (7 stages, art on vs off)
+static: STATIC CHECK: PASS (140 per-frame functions)
