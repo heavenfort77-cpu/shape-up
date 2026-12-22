@@ -14,7 +14,7 @@ open(p, 'w').write(s)
 p = d + '/controls.js'; s = open(p).read()
 one("'position:fixed;top:8px;right:8px;", "'position:fixed;top:calc(min(56.25vw,100vh)*0.16 + 6px);right:8px;")
 # the controls card uses the same name as the bar (one source: GAUGE_NAME in hud.js) and says READY, not "white"
-name = re.search(r"GAUGE_NAME: '([^']+)'", open(d + '/hud.js').read()).group(1).capitalize() + ' bar'
+name = re.search(r"GAUGE_NAME: '([^']+)'", open(d + '/hud.js').read()).group(1).title() + ' bar'
 one("SUPER: 'Super: when your Shape bar is white'", "SUPER: 'Super: when your %s says READY'" % name)
 one("HEAD_METER: 'The Shape bar'", "HEAD_METER: 'The %s'" % name)
 one("The thin bar under your health fills as you own the stage.", "The bar under your health fills as you own the stage.")
