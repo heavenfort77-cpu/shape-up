@@ -103,5 +103,12 @@ function replay() {
   return h + ':' + g.frame;
 }
 ok(replay() === replay(), 'same inputs gave different results');
+// 9 a guard holds through blockstun: a second hit that lands before the stun ends is blocked (B2: shots now meet washes,
+// so the bot sweep alone stopped making this case; set up directly here)
+for (let pi = 0; pi < P.length; pi++) {
+  const r = run(pi, 0, 80, 40, (f, a, b, g) => { if (f === 0) { g.f[1].st = ST.BLOCKSTUN; g.f[1].stun = 40; a.lp = true; } b.right = true; });
+  const h = r.hits.find(x => x.side === 0);
+  ok(h && h.blocked, `${P[pi].id} poke landed unblocked on a fighter in blockstun`);
+}
 console.log(`MOVES2 CHECK: ${fails ? 'FAIL ' + fails : 'PASS'} (${passes} of ${passes + fails})`);
 process.exitCode = fails ? 1 : 0;
