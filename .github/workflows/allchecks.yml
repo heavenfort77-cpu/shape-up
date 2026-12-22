@@ -59,7 +59,7 @@ jobs:
           - { name: ending-audio-check, cmd: "AUDIO=$PWD/audio.js KITDIR=$PWD NARDIR=$PWD node tools/ending-audio-check.js", browser: true }
           - { name: opening-check, cmd: "AUDIO=$PWD/audio.js OPDIR=$PWD NARDIR=$PWD node tools/opening-check.js", browser: true }
           - { name: voices-check, cmd: "AUDIO=$PWD/audio.js VOICES=$PWD node tools/voices-check.js", browser: true }
-          - { name: voices-ship-check, cmd: "AUDIO=$PWD/audio.js VOICES=$PWD node tools/voices-ship-check.js", browser: true }
+          - { name: voices-ship-check, cmd: "EXPECT=swirl,constellation,mosaic,dot,grid,howl,wave AUDIO=$PWD/audio.js VOICES=$PWD node tools/voices-ship-check.js", browser: true }
           - { name: prep-check, cmd: "AUDIO=$PWD/audio.js KITDIR=$PWD node tools/prep-check.js", browser: true }
           - { name: fight-band-swirl, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 swirl && python3 tools/fight-band.py /tmp/fc swirl", browser: true }
           - { name: fight-band-grid, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 grid && python3 tools/fight-band.py /tmp/fc grid", browser: true }
