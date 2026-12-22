@@ -27,7 +27,7 @@ function actionableBot(a) { return a.st === ST.IDLE && a.y === 0; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 function makeBot(prof, R) {
-  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, wasDown: false, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99, aaJump: -1 };
+  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, wasDown: false, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99, aaJump: -1, zoneMs: -1, zoneOn: false, zoneAt: 0 };
 }
 
 function sampleReactN(pr, R) { return Math.max(6, Math.round(pr.react + (R() * 2 - 1) * pr.spread)); }
@@ -40,9 +40,9 @@ function threatReach(opp) {
   if (opp.mv === MV.HEAVY) return C.HEAVY.reach + C.BODY_W;
   if (opp.mv === MV.LOW) return C.LOW.reach + C.BODY_W;
   if (opp.mv === MV.SWEEP) return C.SWEEP.reach + C.BODY_W;
-  if (opp.mv === MV.SPECIAL || opp.mv === MV.SUPER) return s.kind === 'proj' ? 9999 : s.reach * (opp.mv === MV.SUPER ? 1.6 : 1) + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W;
-  // B2 623 and 214: a set-down or flying shot is answered when it flies (tracked); a grab or a counter stance is no strike to guard
-  if (opp.mv === MV.RISE || opp.mv === MV.BACK) {
+  if (opp.mv === MV.SPECIAL) return s.kind === 'proj' ? 9999 : s.reach + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W;
+  // B2 623 and 214, B3 supers: a set-down or flying shot is answered when it flies (tracked); a grab or a counter stance is no strike to guard
+  if (opp.mv === MV.RISE || opp.mv === MV.BACK || opp.mv === MV.SUPER) {
     const t = S.specOf(opp, opp.mv);
     return t.kind === 'melee' ? t.reach + Math.min(t.lunge || 0, C.LUNGE_MAX) + C.BODY_W : 0;
   }
@@ -67,7 +67,7 @@ function botIntent(g, me, opp, bot, inp) {
     return;
   }
   botCore(g, me, opp, bot, inp);
-  if (!C.MOVES2 || bot.prof.masher) return;
+  if (bot.prof.masher) return;
   // some special and super presses become motion inputs (more damage, 3-6 frames later)
   // (only with room to spare: up close a 3-6 frame motion would be poked out)
   if ((inp.special || inp.sup) && me.st === ST.IDLE && me.y === 0 && Math.abs(opp.x - me.x) > 160 && bot.R() < (bot.prof.motion || 0)) {
@@ -120,9 +120,9 @@ function botInput(g, me, opp, bot, inp) {
 }
 function botCore(g, me, opp, bot, inp) {
   inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false;
-  const pr = bot.prof, R = bot.R, f = g.frame, M2 = C.MOVES2;
+  const pr = bot.prof, R = bot.R, f = g.frame;
   if (pr.masher) {
-    const k = Math.floor(R() * (M2 ? 10 : 8));
+    const k = Math.floor(R() * 10);
     if (k === 0) inp.left = true; else if (k === 1) inp.right = true; else if (k === 2) inp.up = R() < .2;
     else if (k === 3) inp.light = true; else if (k === 4) { if (R() < .5) inp.special = true; else if (R() < .5) inp.rise = true; else inp.back = true; } else if (k === 5) inp.defence = R() < .3; else if (k === 6) inp.sup = true;
     else if (k === 8) inp.down = true; else if (k === 9) { inp.light = true; inp.defence = R() < .3; }
@@ -149,7 +149,7 @@ function botCore(g, me, opp, bot, inp) {
     if (bot.comboOn) { if (me.mv === MV.HEAVY) { if (me.cd === 0) inp.special = true; } else inp.heavy = true; return; }
   }
   // N1 air attack: falling toward the opponent, strike once in reach
-  if (M2 && pr.air && me.y > 0 && me.st === ST.IDLE && !me.airUsed && me.vy < 0 && Math.abs(opp.x - me.x) < me.p.air.dx + me.p.air.w / 2 + C.BODY_W) { inp.light = true; return; }
+  if (pr.air && me.y > 0 && me.st === ST.IDLE && !me.airUsed && me.vy < 0 && Math.abs(opp.x - me.x) < me.p.air.dx + me.p.air.w / 2 + C.BODY_W) { inp.light = true; return; }
   // N1 dash: finish a started double tap (press, release, press)
   if (bot.dashStep) { bot.dashStep++; if (bot.dashStep === 3) { bot.dashStep = 0; if (me.face === 1) inp.right = true; else inp.left = true; } return; }
   const sampleReact = () => sampleReactN(pr, R);
@@ -174,7 +174,7 @@ function botCore(g, me, opp, bot, inp) {
       if (opp.st === ST.MOVE && opp.moveStart === n.ms && Math.abs(opp.x - me.x) < threatReach(opp) + 40) {
         bot.blockUntil = f + 30;
         // a ground poke: duck under it (crouch guard); anything from the air is guarded standing
-        bot.low = M2 && opp.mv === MV.LIGHT && opp.y === 0 && R() < pr.duck;
+        bot.low = opp.mv === MV.LIGHT && opp.y === 0 && R() < pr.duck;
         // B1: a low or sweep must be guarded crouching
         // (a noticed low is guarded low: misses are already modelled by the reaction time and pr.skip)
         if ((opp.mv === MV.LOW || opp.mv === MV.SWEEP)) bot.low = true;
@@ -213,9 +213,18 @@ function botCore(g, me, opp, bot, inp) {
     if (gap < 0) { if (R() < 0.5 && ahead) { inp.up = true; fwd(); } else { back(); inp.down = true; bot.low = true; } return; }
     if (ahead && gap < 40) { if (R() < pr.jumpIn * 20) { inp.up = true; fwd(); } else if (R() < 0.5) back(); return; }
   }
+  // B3: a set-down super (Composition, Convergence, Thousand Dots) gathers on my spot: seen in time (once per shot), step or dash out of it
+  for (let i = 0; i < g.proj.length; i++) {
+    const p = g.proj[i];
+    if (!p.on || p.owner === me.side || p.mv !== MV.SUPER || p.life < 0 || p.fuse <= 0) continue;
+    if (bot.zoneMs !== p.moveStart) { bot.zoneMs = p.moveStart; bot.zoneOn = R() >= pr.skip && R() < pr.wary + 0.2; bot.zoneAt = f + sampleReact(); }
+    if (!bot.zoneOn || f < bot.zoneAt || !actionableBot(me) || Math.abs(p.x - me.x) > p.size + C.BODY_W) continue;
+    if (me.x < p.x) inp.left = true; else inp.right = true;
+    return;
+  }
   const dist0 = Math.abs(opp.x - me.x), s0 = me.p.special;
   // poked: an opponent who just hit me with a poke is waiting at poke range, so I stop at its edge and use reach instead of walking in
-  if (me.st === ST.HITSTUN && opp.mv === MV.LIGHT) { if (bot.pokedAt !== f - 1) bot.duckPoked = M2 && R() < pr.duck; bot.pokedAt = f; }
+  if (me.st === ST.HITSTUN && opp.mv === MV.LIGHT) { if (bot.pokedAt !== f - 1) bot.duckPoked = R() < pr.duck; bot.pokedAt = f; }
   if (f - bot.pokedAt < 90 && f >= bot.blockUntil && actionableBot(me) && dist0 < C.LIGHT.reach + C.BODY_W + 60) {
     // N1: a poker waits at poke range, so duck the next poke (crouch guard) and punish it from there
     if (pr.duckPoke && bot.duckPoked && opp.y === 0 && dist0 < C.LIGHT.reach + C.BODY_W + 10) { bot.low = true; bot.blockUntil = f + 12; back(); inp.down = true; return; }
@@ -280,8 +289,8 @@ function botCore(g, me, opp, bot, inp) {
     back(); if ((bot.low || opp.crouch) && opp.y === 0 && opp.mv !== MV.AIR) inp.down = true; return;
   }
   bot.low = false;
-  if (M2 && opp.st === ST.MOVE && opp.mv !== MV.DEFENCE) bot.oppAtkAt = f;
-  if (M2 && actionableBot(me)) {
+  if (opp.st === ST.MOVE && opp.mv !== MV.DEFENCE) bot.oppAtkAt = f;
+  if (actionableBot(me)) {
     const d = Math.abs(opp.x - me.x);
     // throw an opponent who sits in guard up close (not one who keeps pressing buttons: a poke beats a throw)
     if (d < C.BODY_W + C.THROW.reach - 4 && opp.y === 0 && opp.protect === 0 && opp.st === ST.IDLE && opp.blocking && f - bot.oppAtkAt > 20 && R() < pr.grab) { inp.light = true; inp.defence = true; return; }
@@ -307,7 +316,11 @@ function botCore(g, me, opp, bot, inp) {
     // Scream Counter is set ahead of a rival who keeps striking up close (its catch comes after a 0.4 s wind-up)
     if (b4.kind === 'counter' && dist < C.HEAVY.reach + C.BODY_W + 40 && f - bot.oppAtkAt < 60) { inp.back = true; return; }
   }
-  if (S.shareOf(g, me.side) >= C.SUPER_SHARE && R() < .05) { inp.sup = true; return; }
+  // B3: the super where it can land (a melee or grab super up close; a shot or a set-down super from anywhere)
+  if (S.shareOf(g, me.side) >= C.SUPER_SHARE && R() < .05) {
+    const u = me.p.sup, reach = u.kind === 'melee' ? u.reach + C.BODY_W : u.kind === 'grab' ? C.BODY_W + u.reach - 4 : 9999;
+    if (dist < reach && (u.kind !== 'grab' || (opp.y === 0 && opp.st === ST.IDLE))) { inp.sup = true; return; }
+  }
   if (dist < C.LIGHT.reach + C.BODY_W - 5) {
     if (R() < pr.aggro * POKE_RATE) {
       // B1: mix the light poke with the low poke, the heavy and the sweep
