@@ -93,5 +93,22 @@ for (const k of ['left', 'right', 'up', 'down', 'lp', 'hp', 'lk', 'hk', 'sp', 'd
   const i = S.makeInput(); i[k] = true; const b = N.packInput(i), j = S.makeInput(); N.unpackInput(b, j);
   ok(b > 0 && !seen[b] && j[k] && Object.keys(j).filter(x => j[x]).length === 1, `net bit for ${k}: ${b}`); seen[b] = 1;
 }
+// 10 view (leo's recordings 12-22): heavy/low/sweep have their own splash kinds; a heavy leaves a paint mark on the foe that
+// fades after MARK_LIFE and is cleared by a new round (pooled: one mark per side)
+const FE = require('../feel.js');
+{
+  const g = S.makeGame(); S.resetRound(g, 0, 1); FE.reset(); FE.attach(g, S);
+  g.f[0].x = 400; g.f[1].x = 480; g.f[0].face = 1; g.f[1].face = -1;
+  const i0 = S.makeInput(), i1 = S.makeInput(); let marked = -1;
+  for (let f = 0; f < 80; f++) { i0.hp = f === 1; S.step(g, i0, i1); FE.step(1 / 60); if (marked < 0 && FE.MARKS[1].on) marked = f; }
+  ok(marked > 0 && !FE.MARKS[0].on, `feel: heavy hit marks the foe only (frame ${marked})`);
+  const shk = FE.F.shake;
+  for (let f = 0; f < Math.ceil(FE.FEEL_CONFIG.MARK_LIFE * 60) + 2; f++) FE.step(1 / 60);
+  ok(!FE.MARKS[1].on, 'feel: the mark fades out after MARK_LIFE');
+  for (const k of ['heavy', 'low', 'sweep']) ok(FE.FEEL_CONFIG.SHAKE[k] > 0 && FE.FEEL_CONFIG.BITS[k] > 0, `feel: ${k} has its own shake and splash`);
+  i0.hp = false; for (let f = 0; f < 30; f++) { i0.hp = f === 1; S.step(g, i0, i1); FE.step(1 / 60); }
+  FE.reset(); ok(!FE.MARKS[1].on && FE.liveCount() === 0, 'feel: a new round clears the mark and the splash');
+  ok(shk >= 0, 'feel: shake read');
+}
 console.log(`MOVES3 CHECK: ${fail ? 'FAIL' : 'PASS'} (${pass} of ${pass + fail})`);
 process.exitCode = fail ? 1 : 0;
