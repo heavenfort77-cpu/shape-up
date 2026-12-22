@@ -1,0 +1,13 @@
+PASS [blocked first-stage] game boots inside the cross-origin iframe
+PASS [blocked first-stage] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [blocked first-stage] menu Enter -> arcade select
+PASS [blocked first-stage] pick swirl -> ladder
+PASS [blocked first-stage] ladder -> VS card -> fight (4.1 s)
+PASS [blocked first-stage] fight runs: hp 100,100 -> 70.29999999999998,100, round 1, scene fight
+PASS [blocked first-stage] no errors (scene fight, 0 errors)
+PASS [blocked first-stage] canvas not blank (luminance spread 52.3)
+PASS [blocked first-stage] blocked file mosaic_c_far.webp is this fight's stage layer (mosaic), drawn without it
+PASS [blocked first-stage] no failed requests (0)
+INFO [blocked first-stage] VS card capped 1, stage far px 0, near px 1745
+RESULT PASS
+JOB SECONDS 28

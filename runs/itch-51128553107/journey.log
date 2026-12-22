@@ -1,0 +1,16 @@
+PASS journey: game boots in the iframe
+PASS journey: opening played to the title card
+PASS journey: opening cue true, narrator true, loudest -19.2 dBFS
+PASS journey: new player menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS journey: Training lessons (easy,floor,guard,combo,crouch,dash,air,throw,roll,heavy); first lesson done with O, S+O, A+O: true
+PASS journey: arcade fight 1 starts
+PASS journey: Easy specials (O) used in the fight: 493 frames
+PASS journey: fight music on true, painters prepared swirl,wave, loudest -14.4 dBFS, hp 75,74.2
+PASS journey: ladder of 6 won -> champion
+PASS journey: winner ending starts
+PASS journey: ending narrator true, loudest -20.7 dBFS
+PASS journey: no errors (kit '', page 0)
+PASS journey: no failed requests (0)
+INFO files loaded: audio-kit-constellation.json audio-kit-constellation.mp3 audio-kit-dot.json audio-kit-dot.mp3 audio-kit-grid.json audio-kit-grid.mp3 audio-kit-howl.json audio-kit-howl.mp3 audio-kit-mosaic.json audio-kit-mosaic.mp3 audio-kit-wave.json audio-kit-wave.mp3 audio-kit.json audio-kit.mp3 audio-narrator-ending.json audio-narrator-ending.mp3 audio-narrator.json audio-narrator.mp3 audio-opening.mp3 audio-voices-constellation.json audio-voices-constellation.mp3 audio-voices-dot.json audio-voices-dot.mp3 audio-voices-grid.json audio-voices-grid.mp3 audio-voices-howl.json audio-voices-howl.mp3 audio-voices-mosaic.json audio-voices-mosaic.mp3 audio-voices-swirl.json audio-voices-swirl.mp3 audio-voices-wave.json audio-voices-wave.mp3 constellation_c_far.webp constellation_c_lum.json constellation_c_near.webp dot_c_far.webp dot_c_lum.json dot_c_near.webp grid_c_far.webp grid_c_lum.json grid_c_near.webp howl_c_far.webp howl_c_lum.json howl_c_near.webp mosaic_c_far.webp mosaic_c_lum.json mosaic_c_near.webp swirl_c_far.webp swirl_c_lum.json swirl_c_near.webp tiles_constellation.webp tiles_dot.webp tiles_grid.webp tiles_howl.webp tiles_mosaic.webp tiles_swirl.webp tiles_wave.webp wave_c_far.webp wave_c_lum.json wave_c_near.webp
+RESULT PASS
+JOB SECONDS 76

@@ -1,0 +1,13 @@
+INFO font /usr/share/fonts/truetype/msttcorefonts/Arial_Black.ttf
+INFO picks override none
+PASS fight shots: [('super', 'mosaic_168.png'), ('special', 'wave_141.png'), ('defence', 'howl_157.png')]
+PASS fight shots on 3 different arenas
+PASS screenshot 1 title-screen from title.png (960, 540)
+PASS screenshot 2 choose-your-painter from select.png (960, 540)
+PASS screenshot 3 gilda-vs-namiko-gold-hall-super from mosaic_168.png (960, 540)
+PASS screenshot 4 namiko-vs-wail-mountain-coast-special from wave_141.png (960, 540)
+PASS screenshot 5 wail-vs-vektor-fjord-bridge-defence from howl_157.png (960, 540)
+INFO cover = title screen, content 88 866 166 403
+PASS cover 630x500
+INFO no Short capture in this run
+RESULT PASS
