@@ -30,6 +30,13 @@ jobs:
           - { name: win-slice-check, cmd: "node tools/win-slice-check.js", browser: true }
           - { name: moves2-check, cmd: "node tools/moves2-check.js", browser: false }
           - { name: lesson-check, cmd: "node tools/lesson-check.js", browser: true }
+          # TEACH1 + EASY1: roll, floor and guard lessons, tile tags, first-fight hints, Easy or Classic choice
+          - { name: lesson-check-easy, cmd: "LESSON_MODE=easy node tools/lesson-check.js", browser: true }
+          - { name: coach-check-easy, cmd: "mkdir -p ../out/coach && node tools/coach-check.js ../out/coach easy", browser: true }
+          - { name: coach-check-classic, cmd: "mkdir -p ../out/coach && node tools/coach-check.js ../out/coach classic", browser: true }
+          # phone fix 12-22: no strip, hint or tag text cut off, overlapping or under the ? button
+          - { name: hint-fit-check, cmd: "node tools/hint-fit-check.js", browser: true }
+          - { name: easy-check, cmd: "node tools/easy-check.js", browser: false }
           - { name: touch-pause-gaps, cmd: "node tools/touch-pause-gaps.js", browser: true }
           - { name: key-pause-check, cmd: "node tools/key-pause-check.js", browser: true }
           - { name: touch-run, cmd: "cd .. && bash fixes/touch/run-touch.sh game", browser: true }
@@ -68,6 +75,7 @@ jobs:
           - { name: fight-band-wave, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 wave && python3 tools/fight-band.py /tmp/fc wave", browser: true }
           - { name: fight-band-howl, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 howl && python3 tools/fight-band.py /tmp/fc howl", browser: true }
           - { name: fight-band-dot, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 dot && python3 tools/fight-band.py /tmp/fc dot", browser: true }
+          - { name: late-map-check, cmd: "node tools/late-map-check.js . 1500 && node tools/late-map-check.js . 8000", browser: true }
           - { name: stage-perf, cmd: "node tools/stage-perf.js", browser: true }
     steps:
       - uses: actions/checkout@v4
@@ -125,7 +133,7 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 52 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 58 jobs)")
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S

@@ -14,6 +14,8 @@ const AR_CONFIG = {
   TRAIN_REFILL: 0.5,
   // tap buttons (x, y, w, h on the 960x540 canvas; 56+ px tall so a phone thumb hits them): arcade loss screen and ladder card
   BTN_END_RETRY: [240, 340, 220, 64], BTN_END_MENU: [500, 340, 220, 64], BTN_END_MENU_ONLY: [370, 340, 220, 64],
+  // menu: the line that shows the chosen controls (tap or click it to change)
+  BTN_CONTROLS: [690, 196, 230, 50],
   BTN_LADDER_FIGHT: [560, 448, 160, 56], BTN_LADDER_MENU: [740, 448, 160, 56],
   // leo 2026-12-22: the arcade winner gets the painted ending (ending.js), a lost arcade fight the generic defeat scene
   ENDING: true,
@@ -23,7 +25,7 @@ const AR_CONFIG = {
   PEER_LIB: 'lib/peerjs-1.5.4.min.js',
   // gamepad buttons (standard mapping), d-pad down crouch, d-pad up jump
   // B1 (leo 12-22, LP HP LK HK): X light punch, A light kick, Y heavy punch, B heavy kick (SF pad layout), LT = DEF (own defence), LB = throw (LP+LK); no special button (leo 12-22: motions only)
-  PAD: { up: [12], lp: [2], lk: [0], hp: [3], hk: [1], df: [6], left: [14], right: [15], down: [13], throw: [4] },
+  PAD: { up: [12], lp: [2], lk: [0], hp: [3], hk: [1], df: [6], left: [14], right: [15], down: [13], throw: [4], ez: [5] },
   // gamepad stick dead zone
   PAD_DEAD: 0.5,
   // seconds between room hello messages while waiting for the other player
@@ -61,8 +63,9 @@ const AR_CONFIG = {
 // every string shown to the player
 const TEXT = {
   MODES: { arcade: 'Arcade', training: 'Training', cpu: 'Versus CPU', online: 'Online versus (2 players)' },
-  MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'Learn combos and the new moves on a dummy', cpu: 'One match against a CPU painter.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
+  MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'New here? Learn specials, the floor and the guard on a dummy.', cpu: 'One match against a CPU painter.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
   DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: '   (left/right to change)',
+  CTL_EASY: 'Controls: Easy', CTL_CLASSIC: 'Controls: Classic', CTL_KEY: 'E: change', CTL_TAP: 'Tap: change',
   MENU_TITLE: 'SHAPE UP', MENU_SUB: 'Seven styles. One frame.', MENU_KEYS: 'Up/down choose, Enter starts',
   BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS',
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
@@ -237,10 +240,12 @@ function one() {
     readPlayer(inp[0]); padRead(0, inp[0]);
     s.tick(NET.packInput(inp[0]), performance.now());
   } else {
-    if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); idle(inp[1]); }
+    if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); idle(inp[1]); COACH.tick(g, S, inp[1]); }
     else { readPlayer(inp[0]); padRead(0, inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); }
     // training dummy never goes down: refilled below TRAIN_REFILL of full HP, before the step so no single hit can KO it
     if (A.mode === 'training' && g.f[1].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[1].hp = S.CONFIG.HP;
+    // TEACH1: the guard lesson strikes the player, so the player is refilled the same way
+    if (A.mode === 'training' && g.f[0].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[0].hp = S.CONFIG.HP;
     MO.matchStep(m, inp[0], inp[1]);
   }
   bannerT = m.banner;
@@ -266,7 +271,7 @@ function finish() {
   if (A.mode === 'online') { A.net.again[0] = A.net.again[1] = false; }
   A.endState = 'done'; scene = 'end';
 }
-function idle(i) { i.left = i.right = i.up = i.down = i.lp = i.lk = i.hp = i.hk = i.df = false; }
+function idle(i) { i.left = i.right = i.up = i.down = i.lp = i.lk = i.hp = i.hk = i.df = i.ez = false; }
 // gamepads: pad n adds to player n's input (never clears keyboard input)
 function padRead(n, i) {
   if (!A.pads) return;
@@ -281,6 +286,8 @@ function padRead(n, i) {
   if (pb(bt, D.hp)) i.hp = true;
   if (pb(bt, D.hk)) i.hk = true;
   if (pb(bt, D.df)) i.df = true;
+  // EASY1: RB = the Easy button, only when Easy controls are chosen
+  if (CTLMODE.easy && pb(bt, D.ez)) i.ez = true;
   // N1: stick or d-pad down = crouch; LB = throw (J+K together, as on the keyboard)
   if (ax[1] > dz || pb(bt, D.down)) i.down = true;
   if (pb(bt, D.throw)) { i.lp = true; i.lk = true; }
@@ -306,6 +313,8 @@ function key(e) {
     if (c === 'ArrowDown' || c === 'KeyS') A.menu = (A.menu + 1) % n;
     else if (c === 'ArrowUp' || c === 'KeyW') A.menu = (A.menu + n - 1) % n;
     else if (c === 'Enter' || c === 'Space' || c === 'KeyJ') chooseMode(MENU[A.menu]);
+    // EASY1 (leo 2026-12-22 "player choose"): the controls can be changed from the menu too
+    else if (c === 'KeyE') chooseControls();
     else if (c === 'ArrowLeft' || c === 'KeyA') setDiff(-1);
     else if (c === 'ArrowRight' || c === 'KeyD') setDiff(1);
     return true;
@@ -377,6 +386,7 @@ function tap(x, y) {
   if (scene === 'load') return true;
   if (scene === 'menu') {
     for (let i = 0; i < MENU.length; i++) { const y0 = 196 + i * 62; if (x > 300 && x < 660 && y > y0 && y < y0 + 50) { if (A.menu === i) chooseMode(MENU[i]); else A.menu = i; } }
+    if (inBtn(AR_CONFIG.BTN_CONTROLS, x, y)) chooseControls();
     return true;
   }
   if (scene === 'ladder') { if (inBtn(AR_CONFIG.BTN_LADDER_MENU, x, y)) back(); else ladderFight(); return true; }
@@ -456,7 +466,10 @@ function drawMenu() {
   }
   cx.fillStyle = K.COL_HI; cx.font = 'bold 17px system-ui'; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY] + TEXT.DIFF_KEYS, 480, 462);
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.MODE_HINT[MENU[A.menu]], 480, 488);
-  cx.fillText(TEXT.MENU_KEYS, 480, 515); cx.textAlign = 'left';
+  cx.fillText(TEXT.MENU_KEYS, 480, 515);
+  const B = K.BTN_CONTROLS; cx.fillStyle = K.COL_PANEL; cx.fillRect(B[0], B[1], B[2], B[3]); cx.strokeStyle = K.COL_HI; cx.lineWidth = 1; cx.strokeRect(B[0], B[1], B[2], B[3]);
+  cx.fillStyle = K.COL_TEXT; cx.font = 'bold 15px system-ui'; cx.fillText(CTLMODE.easy ? TEXT.CTL_EASY : TEXT.CTL_CLASSIC, B[0] + B[2] / 2, B[1] + 21);
+  cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.CTL_TAP : TEXT.CTL_KEY, B[0] + B[2] / 2, B[1] + 40); cx.textAlign = 'left';
 }
 function portrait(i, x, y, w, h, dim) {
   const im = CARD_IMG[i];

@@ -22,16 +22,17 @@ const NET_CONFIG = {
   // fewest frames between two time-sync waits
   SYNC_GAP: 10,
   // protocol version: both sides must match
-  VERSION: 2,
+  // EASY1 2026-12-22: bit 512 = the Easy button, so VERSION is 3
+  VERSION: 3,
 };
 
 // ---------- input bits ----------
 // B1 2026-12-22: 9 action bits, so an input is 2 bytes on the wire. leo 12-22 (motions only): the SP bit is gone and DEF moved
 // from 512 to 256, so VERSION is 2 (a version 1 player gets 'different game version', never a wrong input)
 // actions, never keys: a player's key rebinding changes nothing on the wire
-const BIT = { left: 1, right: 2, up: 4, lp: 8, lk: 16, hp: 32, hk: 64, down: 128, df: 256 };
-function packInput(i) { return (i.left ? 1 : 0) | (i.right ? 2 : 0) | (i.up ? 4 : 0) | (i.lp ? 8 : 0) | (i.lk ? 16 : 0) | (i.hp ? 32 : 0) | (i.hk ? 64 : 0) | (i.down ? 128 : 0) | (i.df ? 256 : 0); }
-function unpackInput(b, i) { i.left = !!(b & 1); i.right = !!(b & 2); i.up = !!(b & 4); i.lp = !!(b & 8); i.lk = !!(b & 16); i.hp = !!(b & 32); i.hk = !!(b & 64); i.down = !!(b & 128); i.df = !!(b & 256); }
+const BIT = { left: 1, right: 2, up: 4, lp: 8, lk: 16, hp: 32, hk: 64, down: 128, df: 256, ez: 512 };
+function packInput(i) { return (i.left ? 1 : 0) | (i.right ? 2 : 0) | (i.up ? 4 : 0) | (i.lp ? 8 : 0) | (i.lk ? 16 : 0) | (i.hp ? 32 : 0) | (i.hk ? 64 : 0) | (i.down ? 128 : 0) | (i.df ? 256 : 0) | (i.ez ? 512 : 0); }
+function unpackInput(b, i) { i.left = !!(b & 1); i.right = !!(b & 2); i.up = !!(b & 4); i.lp = !!(b & 8); i.lk = !!(b & 16); i.hp = !!(b & 32); i.hk = !!(b & 64); i.down = !!(b & 128); i.df = !!(b & 256); i.ez = !!(b & 512); }
 
 // ---------- match snapshots (keys taken once from the live objects, copied without allocation) ----------
 const MATCH_KEYS = ['p0', 'p1', 'round', 'banner', 'ko', 'done', 'winner', 'lastRound'];
