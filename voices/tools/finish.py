@@ -45,7 +45,7 @@ def dot(x): # the end scatters into a few small dots
         s = max(0, n - int((.16 - .02 * k) * SR)); p = n + int((.02 + .062 * k) * SR); y[p:p + g] += FX * (.34 * .7 ** k) * x[s:s + g] * w
     return y
 # pack 2: a bigger throat. 0.85 = the voice sounds 15 percent larger and lower at the same speed (Namiko and Wail read as children without it)
-SIZE = dict(grid=.9, wave=.86, howl=.78, dot=.95)
+SIZE = dict(grid=.86, wave=.84, howl=.78, dot=.97)
 # Gilda warmer and drier (Gemini, pack 1): less 1.8 to 4.5 kHz lift, some 180 to 450 Hz body
 PRES_F = dict(mosaic=1.0); WARM = dict(mosaic=.35)
 STYLE = dict(swirl=swirl, grid=grid, constellation=constellation, mosaic=mosaic, wave=wave, howl=howl, dot=dot)
@@ -56,8 +56,19 @@ def trim2(w, sr):
     # like trim(), but a quiet last consonant stays (the "f" of "Life" was cut in pack 1)
     e = librosa.feature.rms(y=w, frame_length=512, hop_length=128)[0]; a = np.where(e > e.max() * 10 ** (-32 / 20))[0][0]; b = np.where(e > e.max() * 10 ** (-46 / 20))[0][-1]
     return w[max(0, a * 128 - int(.008 * sr)):min(len(w), b * 128 + int(.03 * sr))]
+def tighten(w, sr, most=.11, keep=.08):
+    # a halting pause between the two words is shortened: any quiet stretch over 0.11 s becomes 0.08 s, cut in its quietest part with short fades
+    h = int(.005 * sr); e = np.array([np.sqrt((w[i:i + 2 * h] ** 2).mean()) for i in range(0, len(w) - 2 * h, h)]); q = 20 * np.log10(e / e.max() + 1e-6) < -24; out, i, last = [], 0, 0
+    while i < len(q):
+        if not q[i]: i += 1; continue
+        j = i
+        while j < len(q) and q[j]: j += 1
+        if j < len(q) and i > 0 and (j - i) * h > most * sr:
+            a, b = i * h + int(keep / 2 * sr), j * h - int(keep / 2 * sr); m = int(.008 * sr); s = w[last:a].copy(); s[-m:] *= np.linspace(1, 0, m); out.append(s); w = w.copy(); w[b:b + m] *= np.linspace(0, 1, m); last = b
+        i = j
+    return np.concatenate(out + [w[last:]])
 def finish(w, sr, f, sl, big=None):
-    big = SIZE.get(f, 1) if big is None else big; x = librosa.resample(trim2(w, sr).astype(np.float64), orig_sr=int(sr * big), target_sr=SR); k = max(len(x) / SR / MAX_S[sl], 1 / big)
+    big = SIZE.get(f, 1) if big is None else big; w = trim2(w, sr); w = tighten(w, sr) if f in SIZE else w; x = librosa.resample(w.astype(np.float64), orig_sr=int(sr * big), target_sr=SR); k = max(len(x) / SR / MAX_S[sl], 1 / big)
     if k > 1.001: x = tempo(x, k)
     x = hp(x / np.abs(x).max(), 120)
     x = comp(x); x = x + (10 ** (PRES_F.get(f, PRES) / 20) - 1) * band(x, 1800, 4500, 1) + WARM.get(f, 0) * band(x, 180, 450, 1); x = STYLE[f](x); m = int(.03 * SR)
@@ -74,6 +85,11 @@ def over_mix(x, mix, t):
     for at in (14., 27., 41.):
         b = mix[int(at * SR):int(at * SR) + len(x) + SR].copy(); b[i:i + len(x)] += x; q = hear(hp(b, 250, 4), SR)[0]; heard.append(q); hits += ''.join(words(t)) in ''.join(words(q))
     return hits, heard
+NEW = ('grid', 'wave', 'howl', 'dot')
+def gate(x):
+    # the shout gate on the finished clip, stricter than on the takes: Gemini turned down everything below it in pack 1
+    from shoutgate import score as sg; from voicefeat import feats
+    q = sg(x); q['gap'] = feats(x, SR)['gap']; q['gate'] = q['shout'] >= 12 and q['adult'] >= GATE['adult'] + 2 and q['gap'] <= 170; return q
 def shape(D, O, mixf, ids):
     os.makedirs(O + '/clips', exist_ok=True); mix = librosa.load(mixf, sr=SR, mono=True)[0]
     rows = []
@@ -86,12 +102,12 @@ def shape(D, O, mixf, ids):
                 n = sum(r['f'] == f and r['src'] == VOICE[f][0] and r['slot'] == sl and r['line'] == t for r in rows); key = f'{f}_{sl}' + ('' if t == FIGHTERS[f]['lines'][i] else '_' + ''.join(q for q in t.lower() if q.isalpha())); best = None
                 if os.path.exists(f'{O}/clips/{key}.json') and json.load(open(f'{O}/clips/{key}.json'))['hits'] == 3: continue
                 for r in c[int(os.environ.get("FROM", 0)):][:int(os.environ.get("TRY", 20))]:
-                    w, sr = sf.read(r['path']); x = finish(w, sr, f, sl); h = hear(x, SR)[0]; ok = ''.join(words(h)) == ''.join(words(t)); hits, mh = over_mix(x, mix, t) if ok else (0, [])
-                    if best is None or (ok, hits) > best[0]: best = ((ok, hits), x, dict(key=key, line=t, take=r['file'], takes_clear=f'{len(c)}/{n}', clean=h, ok=ok, hits=hits, mix_heard=mh, dur=round(len(x) / SR, 2), speech=round(min(r['dur'], MAX_S[sl]), 2), tempo=round(max(1, r['dur'] / MAX_S[sl]), 2), rms50=round(float(loud(x)), 1), peak=round(float(np.abs(x).max()), 2), tilt=r['tilt'], f0=r['f0'], sim=r['sim']))
+                    w, sr = sf.read(r['path']); x = finish(w, sr, f, sl); h = hear(x, SR)[0]; ok = ''.join(words(h)) == ''.join(words(t)); g = gate(x) if f in NEW else {}; ok = ok and g.get('gate', True); hits, mh = over_mix(x, mix, t) if ok else (0, [])
+                    if best is None or (ok, hits) > best[0]: best = ((ok, hits), x, dict(key=key, line=t, take=r['file'], takes_clear=f'{len(c)}/{n}', clean=h, ok=ok, hits=hits, mix_heard=mh, dur=round(len(x) / SR, 2), speech=round(min(r['dur'], MAX_S[sl]), 2), tempo=round(max(1, r['dur'] / MAX_S[sl]), 2), rms50=round(float(loud(x)), 1), peak=round(float(np.abs(x).max()), 2), tilt=r['tilt'], f0=r['f0'], sim=r['sim'], **g))
                     if ok and hits == 3: break
                 m = best[2] if best else dict(key=key, line=t, takes_clear=f'0/{n}', ok=False, hits=0)
                 if best: sf.write(f'{O}/clips/{key}.wav', best[1], SR, subtype='PCM_16')
-                json.dump(m, open(f'{O}/clips/{key}.json', 'w')); print('PASS' if m['ok'] and m['hits'] == 3 else 'FAIL', key, t, m['takes_clear'], 'mix', m['hits'], '/3', [m.get(k) for k in ('dur', 'speech', 'tempo', 'tilt', 'f0', 'sim', 'peak', 'mix_heard')], flush=True)
+                json.dump(m, open(f'{O}/clips/{key}.json', 'w')); print('PASS' if m['ok'] and m['hits'] == 3 else 'FAIL', key, t, m['takes_clear'], 'mix', m['hits'], '/3', [m.get(k) for k in ('dur', 'speech', 'tempo', 'tilt', 'f0', 'sim', 'peak', 'mix_heard', 'shout', 'adult', 'gap')], flush=True)
 def pack(O):
     # one small file per painter, because the game loads only the two fighters of a match
     MARK, GAP = int(.1 * SR), int(.2 * SR); rep, tot = [], 0

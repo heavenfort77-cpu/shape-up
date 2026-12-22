@@ -1,0 +1,54 @@
+name: voices3
+# extra takes for chosen slots, one small job each. voices/MORE3.json: {"run": id of the refs, "jobs": [{f, src, slot, first}]}
+on:
+  push:
+    branches: [claude/project-thread-ctynuj]
+    paths: ['voices/MORE3.json']
+permissions:
+  contents: write
+env:
+  HF_HUB_DISABLE_XET: '1'
+  UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+  UV_INDEX_STRATEGY: unsafe-best-match
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: '${{ steps.p.outputs.m }}', run: '${{ steps.p.outputs.run }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "m=$(jq -c .jobs voices/MORE3.json)" >> $GITHUB_OUTPUT; echo "run=$(jq -r .run voices/MORE3.json)" >> $GITHUB_OUTPUT
+  shout:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { j: '${{ fromJSON(needs.plan.outputs.m) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch -q --depth 1 origin ci-out && git show FETCH_HEAD:runs/voices-${{ needs.plan.outputs.run }}/takes.zip > t.zip
+          mkdir -p o && unzip -qj t.zip refs/${{ matrix.j.f }}_${{ matrix.j.src }}.wav -d o
+          pip install -q uv
+          uv venv -q --python 3.11 c && uv pip install -q --python c/bin/python chatterbox-tts==0.1.7 soundfile 'setuptools<80' torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python faster-whisper librosa soundfile torch==2.6.0+cpu torchvision==0.21.0+cpu 'transformers<5'
+      - run: |
+          c/bin/python voices/tools/gen_cb.py o ${{ matrix.j.f }} 10 ${{ matrix.j.src }} '${{ matrix.j.slot }}' ${{ matrix.j.first }} 2>&1 | grep done
+          k/bin/python voices/tools/judge.py o 2>&1 | tail -1
+          D=s/${{ matrix.j.f }}/${{ matrix.j.src }}-${{ strategy.job-index }}-m; mkdir -p $D; mv o/judge.json o/${{ matrix.j.f }}_*_s*.wav $D/
+      - uses: actions/upload-artifact@v4
+        with: { name: 'm3-${{ strategy.job-index }}', path: s, retention-days: 7 }
+  collect:
+    needs: shout
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: ci-out, path: out }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'm3-*', path: s, merge-multiple: true }
+      - run: |
+          D=out/runs/voices-${{ github.run_id }}; mkdir -p $D
+          (cd s && zip -qr - .) > $D/takes.zip; ls -la $D
+          cd out; git config user.name heavenfort77-cpu; git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add runs/voices-${{ github.run_id }}; git commit -qm "voices run ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done
