@@ -46,7 +46,7 @@ const T0 = Date.now();
   // opening -> title -> menu: press Enter until the scene is the menu, or fail with the scene it is stuck on
   const toMenu = async () => {
     const end = Date.now() + STEP_MS; let sc = '';
-    while (Date.now() < end) { sc = await pg.evaluate(() => scene); if (sc === 'menu') return; await pg.keyboard.press('Enter'); await pg.waitForTimeout(250); }
+    while (Date.now() < end) { sc = await pg.evaluate(() => scene); if (sc === 'menu') return; if (await pg.evaluate(() => cardOpen && typeof CTLMODE !== 'undefined' && CTL.page === 4)) await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(250); }
     throw new Error(`still on scene '${sc}' after ${STEP_MS / 1000} s of Enter presses (menu never reached)`);
   };
   const rungs = [

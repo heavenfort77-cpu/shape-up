@@ -44,7 +44,7 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     const SC = ShapeControls, out = {};
     out.emptyText = Object.keys(SC.CTRL_TEXT).filter(k => !SC.CTRL_TEXT[k]);
     const kb = SC.createControls({ keymap: KEYMAP }), tc = SC.createControls({ touch: true, touchButtons: TOUCH, keymap: KEYMAP });
-    out.kb = kb.shown; out.tc = tc.shown;
+    out.kb = kb.shown; out.tc = tc.shown; out.easy = SC.createControls({ keymap: KEYMAP, mode: { easy: true, known: true }, easyLess: 20 }).shown;
     // touch '?' button: on screen, >= 44 px, calls onHelp; keyboard build has none
     let helped = 0; const tc2 = SC.createControls({ touch: true, touchButtons: TOUCH, keymap: KEYMAP, onHelp: () => helped++ });
     const hb = tc2.helpBtn, rr = hb && hb.getBoundingClientRect();
@@ -138,7 +138,9 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     read[m[1]] = codes;
     for (const c of codes) chk(ROWACT[m[1]].includes(KEYMAP[c]), `card row ${m[1]} shows ${c}, bound to ${KEYMAP[c]}`);
   }
-  for (const act of new Set(Object.values(KEYMAP))) chk(Object.values(read).flat().some(c => KEYMAP[c] === act), `bound action ${act} missing from the card`);
+  // EASY1: the Easy button is on the card only when Easy is chosen (Classic does not use it), so it is checked on the Easy card
+  chk(res.easy.includes('SUPER#0:O') && res.easy.includes('COMBO#0:U|I|O') && !res.kb.some(t => /#0:.*\bO\b/.test(t)), 'Easy button: missing on the Easy card, or shown on the Classic card');
+  for (const act of new Set(Object.values(KEYMAP))) if (act !== 'ez') chk(Object.values(read).flat().some(c => KEYMAP[c] === act), `bound action ${act} missing from the card`);
   // touch card: every row's labels are real touch buttons for that action
   for (const line of res.tc) {
     const m = line.match(/^([A-Z]+)#0:(.*)$/); if (!m || !ROWACT[m[1]]) continue;
