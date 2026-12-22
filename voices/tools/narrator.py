@@ -6,9 +6,9 @@ PAUSE = re.compile(r'[,.:] ')
 LINES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'narrator-lines.json')))
 # a name spoken alone comes out as noise (7 of 156 takes clear, run 51040910178), so it is said as the end of its sentence and cut out afterwards (narrator_end.py)
 CARRY = 'One style is left. Its name is... %s'
-SAID = dict(n_constellation='Vector.', n_dot='Pointell.', n_mosaic='Gilda!', n_wave='Nameeko.', n_howl='Whale.', n_swirl='Nocturne!', n_grid='Quadra!')
+SAID = dict(n_constellation='Vector.', n_dot='Poyn-tell.', n_mosaic='Gilda!', n_wave='Nameeko.', n_howl='Whale.', n_swirl='Nocturne!', n_grid='Quadra!')
 # how the listener may write a name that was said correctly
-HEARD = dict(n_constellation=('vektor', 'vector'), n_dot=('pointelle', 'pointel', 'pointell', 'pwantelle', 'pointtell', 'pontelle', 'pontel'), n_howl=('wail', 'whale', 'wale'), n_wave=('namiko', 'nameko', 'namico', 'nemiko', 'nameeko'), n_mosaic=('gilda', 'guilda'), n_swirl=('nocturne',), n_grid=('quadra', 'quadro'))
+HEARD = dict(n_constellation=('vektor', 'vector'), n_dot=('pointelle', 'pointel', 'pointell', 'pwantelle', 'pointtell', 'pontelle', 'pontel', 'poyntel', 'poyntell', 'pwantel', 'pwantell'), n_howl=('wail', 'whale', 'wale'), n_wave=('namiko', 'nameko', 'namico', 'nemiko', 'nameeko'), n_mosaic=('gilda', 'guilda'), n_swirl=('nocturne',), n_grid=('quadra', 'quadro'))
 # the passage that sets the voice; never shipped
 REF = 'Before the first color was named, there was the canvas. Seven came to claim it. They carried light, and gold, and the sea. And the canvas remembered every stroke.'
 VOICES = {
