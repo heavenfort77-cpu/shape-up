@@ -11,8 +11,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fighter: [wave]
-        pose: [riseHit]
+        include:
+          - { fighter: grid, pose: riseHit }
+          - { fighter: constellation, pose: riseHit }
+          - { fighter: wave, pose: riseHit }
+          - { fighter: howl, pose: riseHit }
+          - { fighter: dot, pose: specHit }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,6 +46,6 @@ jobs:
         with: { path: arts, merge-multiple: true }
       - run: |
           git clone --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
-          mkdir -p co/renders-b2w && cp -r arts/. co/renders-b2w/
+          mkdir -p co/renders-b2k && cp -r arts/. co/renders-b2k/
           cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
-          git add renders-b2w && git commit -qm "B1 renders and paint recordings (run ${{ github.run_id }})" && git push origin ci-out
+          git add renders-b2k && git commit -qm "B1 renders and paint recordings (run ${{ github.run_id }})" && git push origin ci-out
