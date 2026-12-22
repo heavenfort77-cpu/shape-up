@@ -474,7 +474,7 @@ MOVE_ARM_FIX = {('howl', 'stance'): {'R': (90, 120, 40)}, ('howl', 'lightWind'):
                 ('constellation', 'throwGrab'): {'R': (80, 80, 0)}, ('constellation', 'throwToss'): {'R': (120, 30, 10)},
                 ('mosaic', 'crouch'): {'R': (80, 30, 40)},
                 # B2 Gilda: Golden Embrace open = both arms out to the sides; Tree Rise = disc arm straight overhead
-                ('mosaic', 'backWind'): {'L': (90, 0, 85), 'R': (90, 0, 85)}, ('mosaic', 'riseHit'): {'R': (175, 0, 10)}, ('mosaic', 'backHit'): {'L': (85, 20, -30), 'R': (85, 20, -30)}, ('mosaic', 'dash'): {'R': (60, 90, 30)}, ('mosaic', 'throwToss'): {'R': (160, 10, 20)},
+                ('mosaic', 'backWind'): {'L': (90, 0, 85), 'R': (90, 0, 85)}, ('mosaic', 'riseHit'): {'R': (120, 0, 10)}, ('mosaic', 'backHit'): {'L': (85, 20, -30), 'R': (85, 20, -30)}, ('mosaic', 'dash'): {'R': (60, 90, 30)}, ('mosaic', 'throwToss'): {'R': (160, 10, 20)},
                 ('wave', 'airWind'): {'R': (160, 0, 20)}, ('wave', 'throwGrab'): {'R': (110, 0, 30)}, ('wave', 'throwToss'): {'R': (130, 10, 30)},
                 ('dot', 'throwToss'): {'R': (110, 70, 0)},
                 ('dot', 'superWind'): {'R': (170, 10, 20)}, ('dot', 'def'): {'L': (170, 10)},
