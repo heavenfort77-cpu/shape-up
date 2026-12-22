@@ -1,0 +1,27 @@
+PASS only the two fighters are loaded: 2
+PASS special, rising, third, super play clips 0 1 2 3: 0,1,2,3
+PASS a frozen first frame (hitstop) shouts once
+PASS a second special inside the cooldown is silent
+PASS light attack is silent
+PASS Scream Counter is silent in its stance and shouts on the catch
+PASS being hit cuts only that fighter
+PASS KO cuts both
+PASS round end cuts
+PASS a new match cuts
+PASS other painters are released: 1,2
+PASS mirror match side 2 rate 0.96
+PASS 400 supers in a row leave at most one shout per fighter: 2
+PASS step cost ms 0.010
+PASS decoded clips 8 peak 0.44
+PASS main page errors 
+PASS off: no shouts, no error
+PASS off page errors 
+PASS blocked: no shouts, no error
+PASS blocked page errors 
+ALL PASS
+JOB SECONDS 2
+b1e9d1dbd853bcbf77658ac2a7e9203d  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+5b7aee835ec0ded29f9cf2eb10963dd7  sim.js
+e6edc40c382c73b796bd9c62fb1fab80  arcade.js
+b124fad34b1232458e65dc6c8b34025c  build/shape-up.html
