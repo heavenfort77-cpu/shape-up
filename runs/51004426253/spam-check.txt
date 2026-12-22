@@ -1,0 +1,23 @@
+SPAM vs expert bot, win % per pattern: SP / SP+fwd / SP+back / LP / LP+fwd / LP+back / DEF / DEF+back / all / SP+HP+back / jump+LP / throw / down+back / down+LK / dash+throw / LP,SP / HP / HP+fwd / HK / LK / down+LP / down+HK / LP,HP
+  Nocturne     0   0   0   0   0   0   0   0   0   0   0   0   0  14   0   0   3   3   3   0  14   0   2  PASS
+  Quadra       0   0   0   0   0   0   0   0   0   0   0   0   0  14   0   0   4   4   4   0  14   0   2  PASS
+  Vektor       1   0   0   0   0   0   0   0   0   0   0   0   0  13   0   0   4   4   4   0  13   0   2  PASS
+  Gilda        0   0   0   0   0   0   0   0   0   0   0   0   0  14   0   2   4   4   4   0  14   0   2  PASS
+  Namiko       0   0   0   0   0   0   0   0   0   0   0   0   0  14   0   0   3   3   3   0  14   0   2  PASS
+  Wail         1   0   0   0   0   0   0   0   0   0   0   0   0  14   0   1   4   4   4   0  14   0   2  PASS
+  Pointelle    0   0   0   0   0   0   0   0   0   0   0   0   0  13   0   0   4   4   4   0  13   0   2  PASS
+SPAM vs average bot, win % per pattern: SP / SP+fwd / SP+back / LP / LP+fwd / LP+back / DEF / DEF+back / all / SP+HP+back / jump+LP / throw / down+back / down+LK / dash+throw / LP,SP / HP / HP+fwd / HK / LK / down+LP / down+HK / LP,HP
+  Nocturne     3   0   0   0   0   0   0   0   0   0   0   1   0  17   1   2  14  14  14   0  17  11  10  PASS
+  Quadra       3   0   0   0   0   0   0   0   0   0   0   1   0  18   1   1  15  15  15   0  18  11  10  PASS
+  Vektor       3   0   0   0   0   0   0   0   0   0   0   1   0  17   1   3  17  17  17   0  17   9  10  PASS
+  Gilda        0   0   3   0   0   0   0   0   0   0   0   1   0  18   1   5  17  17  17   0  18  11  10  PASS
+  Namiko       0   0   0   0   0   0   0   0   0   0   0   1   0  17   1   1  14  14  14   0  17  11  10  PASS
+  Wail         6   1   0   0   0   0   0   0   0   0   0   1   0  18   1   3  15  15  15   0  18  11  10  PASS
+  Pointelle    0   0   0   0   0   0   0   0   0   0   0   1   0  17   1   0  17  17  17   0  17   9  10  PASS
+SPAM CHECK: PASS, 322 of 322 cells pass (pattern win <= 35%)
+JOB SECONDS 86
+727645d961ab11281e2342beaa4c977c  index.html
+7a115eb2b03e672667690eee35619bd3  audio.js
+55bd97ebc93a88fa7e547b2fb166611a  sim.js
+1a1fd06cb492fac17f88068d2c67214b  arcade.js
+deac60626ff5a8d4cb998f28f95ef6dd  build/shape-up.html
