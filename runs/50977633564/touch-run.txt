@@ -1,0 +1,26 @@
+== static (per-event code)
+OK   static: touchpad.js per-event code clean
+== wired build
+FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+FAIL Pixel 7 landscape: slide + K did not make a motion special (face 1, mq 0)
+FAIL Galaxy S8: slide + K did not make a motion special (face 1, mq 0)
+FAIL Galaxy S8 landscape: slide + K did not make a motion special (face 1, mq 0)
+touch-check: 382 of 386  FAIL
+FAIL touch-check on wired build
+== baseline (unwired, the FP1 build's touch code): must FAIL
+FAIL Pixel 7: defence off screen 386,775,56,56
+FAIL Pixel 7: sup off screen 450,775,56,56
+FAIL Pixel 7: throw off screen 514,775,56,56
+FAIL Pixel 7: throw label clipped
+FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+OK   baseline caught: portrait off screen + slide
+OK   baseline caught: THROW label clipped
+OK   mutation caught: 4-way pad, no diagonal FAIL Pixel 7: slide gave down > down > right > right > right > right+special (want down > down+right > right)
+OK   mutation caught: no hit-test on move (old slide bug) FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+OK   mutation caught: THROW font back to 18 FAIL Pixel 7: throw label clipped
+OK   mutation caught: cells 64 px (overflow on 360 px phone) FAIL Pixel 7: right overlaps throw
+OK   mutation caught: release does nothing on blur FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+OK   mutation caught: second finger takes the first finger's slot FAIL Pixel 7: second finger K while sliding thumb holds right gave special
+OK   mutation caught: allocation in move (static) 
+TOUCH CHECKS: 10 of 11 FAIL

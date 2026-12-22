@@ -1,0 +1,5 @@
+FAIL menu Enter -> arcade select
+FAIL arcade -> ladder of the other 6
+FAIL exception: page.evaluate: TypeError: Cannot set properties of null (setting 'done') |     at eval (eval at evaluate (:377:30), <anonymous>:1:43) |     at UtilityScript.evaluate (<anonymous>:379:16) |     at UtilityScript.<anonymous> (<anonymous>:1:47)
+PASS page errors 0
+FLOW CHECK: FAIL 3

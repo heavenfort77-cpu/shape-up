@@ -1,0 +1,7 @@
+FAIL menu not reached
+FAIL Training not found in the menu
+FAIL training fight did not start
+FAIL lesson 1 (combo: "Chain: walk up close, press U, then I as it hits, then O") not ticked after 6 tries
+FAIL not every lesson done: at 0
+FAIL training dummy was knocked out or the fight ended
+LESSON CHECK: FAIL (7 lessons, real key presses, build/shape-up.html)

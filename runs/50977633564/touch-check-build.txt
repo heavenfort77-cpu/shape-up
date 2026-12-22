@@ -1,0 +1,3 @@
+FAIL crash TypeError: Cannot read properties of undefined (reading 'r')
+    at xy (/home/runner/work/shape-up/shape-up/game/tools/touch-check.js:63:58)
+    at /home/runner/work/shape-up/shape-up/game/tools/touch-check.js:71:25
