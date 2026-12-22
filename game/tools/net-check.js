@@ -94,12 +94,36 @@ for (const link of LINKS) {
   if (!ok) fails++;
   lines.push(`${ok ? 'PASS' : 'FAIL'} determinism (4000 random-input frames twice)`);
 }
+// R2 2026-12-22: rollback across a round win. A snapshot taken 10 frames before the win, loaded after it and replayed with the
+// same inputs, must give the straight run's checksum (wins, round, banner restored). The bot fights above stopped crossing a win
+// inside a rollback after the B2 timing changes (net-mutation "snapshot misses wins" not caught, run 51063964538); this keeps it covered.
+{
+  const m = MO.makeMatch(S); MO.matchStart(m, 2, 5); const L = N.makeSnapLayout(m), R = B.rng(4242);
+  const ring = []; for (let k = 0; k < 11; k++) ring.push(N.makeSnap(L));
+  const ins = []; for (let k = 0; k < 11; k++) ins.push([0, 0]);
+  const i0 = S.makeInput(), i1 = S.makeInput(); let set = false, W = -1, ok = false, f = 0;
+  for (; f < 8000 && W < 0; f++) {
+    if (!set && !m.banner) { m.g.f[0].hp = 1; m.g.f[1].hp = 1; set = true; }
+    const w0 = m.wins[0] + m.wins[1];
+    N.saveSnap(L, m, ring[f % 11]); const a = (R() * 128) | 0, b = (R() * 128) | 0; ins[f % 11][0] = a; ins[f % 11][1] = b;
+    N.unpackInput(a, i0); N.unpackInput(b, i1); MO.matchStep(m, i0, i1);
+    if (m.wins[0] + m.wins[1] !== w0) W = f;
+  }
+  if (W >= 10) {
+    // straight run is at frame W+1; go on to W+1 with the ring holding frames W-9..W; load the snapshot of frame W-9 and replay 10 frames
+    const c1 = N.checksum(L, m), from = W - 9; N.loadSnap(L, m, ring[from % 11]);
+    for (let k = from; k <= W; k++) { N.unpackInput(ins[k % 11][0], i0); N.unpackInput(ins[k % 11][1], i1); MO.matchStep(m, i0, i1); }
+    ok = N.checksum(L, m) === c1;
+  }
+  if (!ok) fails++;
+  lines.push(`${ok ? 'PASS' : 'FAIL'} rollback across a round win (win at frame ${W}; snapshot 10 frames before it, replayed)`);
+}
 // per-tick cost: worst case is a full MAX_ROLLBACK replay every tick
 {
   const m = MO.makeMatch(S); MO.matchStart(m, 0, 1); m.banner = 0;
   const L = N.makeSnapLayout(m), sn = N.makeSnap(L), i0 = S.makeInput(), i1 = S.makeInput();
   const t0 = process.hrtime.bigint(); const reps = 2000;
-  for (let r = 0; r < reps; r++) { N.saveSnap(L, m, sn); for (let f = 0; f <= N.NET_CONFIG.MAX_ROLLBACK; f++) { i0.light = f & 1; MO.matchStep(m, i0, i1); } if (m.done) MO.matchStart(m, 0, 1); N.loadSnap(L, m, sn); }
+  for (let r = 0; r < reps; r++) { N.saveSnap(L, m, sn); for (let f = 0; f <= N.NET_CONFIG.MAX_ROLLBACK; f++) { i0.lp = f & 1; MO.matchStep(m, i0, i1); } if (m.done) MO.matchStart(m, 0, 1); N.loadSnap(L, m, sn); }
   const ms = Number(process.hrtime.bigint() - t0) / 1e6 / reps;
   const ok = ms < 2;
   if (!ok) fails++;

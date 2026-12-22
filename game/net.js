@@ -22,13 +22,16 @@ const NET_CONFIG = {
   // fewest frames between two time-sync waits
   SYNC_GAP: 10,
   // protocol version: both sides must match
-  VERSION: 1,
+  VERSION: 2,
 };
 
 // ---------- input bits ----------
-const BIT = { left: 1, right: 2, up: 4, light: 8, special: 16, defence: 32, sup: 64, down: 128 };
-function packInput(i) { return (i.left ? 1 : 0) | (i.right ? 2 : 0) | (i.up ? 4 : 0) | (i.light ? 8 : 0) | (i.special ? 16 : 0) | (i.defence ? 32 : 0) | (i.sup ? 64 : 0) | (i.down ? 128 : 0); }
-function unpackInput(b, i) { i.left = !!(b & 1); i.right = !!(b & 2); i.up = !!(b & 4); i.light = !!(b & 8); i.special = !!(b & 16); i.defence = !!(b & 32); i.sup = !!(b & 64); i.down = !!(b & 128); }
+// B1 2026-12-22: 9 action bits, so an input is 2 bytes on the wire. leo 12-22 (motions only): the SP bit is gone and DEF moved
+// from 512 to 256, so VERSION is 2 (a version 1 player gets 'different game version', never a wrong input)
+// actions, never keys: a player's key rebinding changes nothing on the wire
+const BIT = { left: 1, right: 2, up: 4, lp: 8, lk: 16, hp: 32, hk: 64, down: 128, df: 256 };
+function packInput(i) { return (i.left ? 1 : 0) | (i.right ? 2 : 0) | (i.up ? 4 : 0) | (i.lp ? 8 : 0) | (i.lk ? 16 : 0) | (i.hp ? 32 : 0) | (i.hk ? 64 : 0) | (i.down ? 128 : 0) | (i.df ? 256 : 0); }
+function unpackInput(b, i) { i.left = !!(b & 1); i.right = !!(b & 2); i.up = !!(b & 4); i.lp = !!(b & 8); i.lk = !!(b & 16); i.hp = !!(b & 32); i.hk = !!(b & 64); i.down = !!(b & 128); i.df = !!(b & 256); }
 
 // ---------- match snapshots (keys taken once from the live objects, copied without allocation) ----------
 const MATCH_KEYS = ['p0', 'p1', 'round', 'banner', 'ko', 'done', 'winner', 'lastRound'];
@@ -77,8 +80,9 @@ function checksum(L, m) {
   return h;
 }
 
-// ---------- packet layout: type u8, start u32, count u8, cur u32, ack i32, chkF i32, chkV u32, stamp u16, echo u16, then count input bytes ----------
-const HEAD = 26, T_INPUT = 1;
+// ---------- packet layout: type u8, start u32, count u8, cur u32, ack i32, chkF i32, chkV u32, stamp u16, echo u16, then count inputs of 2 bytes (u16, B1) ----------
+// T_INPUT 2 = 2-byte inputs (B1); a packet of the old 1-byte kind is ignored
+const HEAD = 26, T_INPUT = 2;
 function u32(b, o) { return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0; }
 function u16(b, o) { return (b[o] << 8) | b[o + 1]; }
 
@@ -89,17 +93,17 @@ function makeSession(opts) {
   const m = opts.match, modes = opts.modes, L = makeSnapLayout(m);
   const S = {
     side: opts.side, cur: 0, rConf: C.DELAY - 1, localTop: C.DELAY - 1, ack: C.DELAY - 1,
-    inL: new Uint8Array(N), inR: new Uint8Array(N), rTag: new Int32Array(N).fill(-1), pred: new Uint8Array(N),
+    inL: new Uint16Array(N), inR: new Uint16Array(N), rTag: new Int32Array(N).fill(-1), pred: new Uint16Array(N),
     chk: new Uint32Array(N), chkTag: new Int32Array(N).fill(-1), snaps: [], L,
     rollFrom: 0x7fffffff, remoteCur: 0, lastRecvMs: -1, lastWait: -100, stampIn: 0, stampAt: 0, rttMs: 0,
     chkSendF: -1, chkSendV: 0,
     stats: { rollbacks: 0, rolledFrames: 0, maxDepth: 0, stalls: 0, waits: 0, desyncs: 0, sent: 0, recv: 0, lost: false },
     in0: { left: false, right: false, up: false, down: false, light: false, special: false, defence: false, sup: false },
     in1: { left: false, right: false, up: false, down: false, light: false, special: false, defence: false, sup: false },
-    out: new Uint8Array(HEAD + C.MAX_SEND), views: [], dv: null, onDesync: opts.onDesync || null,
+    out: new Uint8Array(HEAD + 2 * C.MAX_SEND), views: [], dv: null, onDesync: opts.onDesync || null,
   };
   for (let i = 0; i < N; i++) S.snaps.push(makeSnap(L));
-  for (let n = 0; n <= C.MAX_SEND; n++) S.views.push(S.out.subarray(0, HEAD + n));
+  for (let n = 0; n <= C.MAX_SEND; n++) S.views.push(S.out.subarray(0, HEAD + 2 * n));
   S.dv = new DataView(S.out.buffer);
   for (let f = 0; f < C.DELAY; f++) { S.rTag[f & M] = f; S.inR[f & M] = 0; S.inL[f & M] = 0; }
 
@@ -145,7 +149,7 @@ function makeSession(opts) {
     const dv = S.dv, from = S.ack + 1, n = Math.max(0, Math.min(C.MAX_SEND, S.localTop - from + 1));
     dv.setUint8(0, T_INPUT); dv.setUint32(1, from); dv.setUint8(5, n); dv.setUint32(6, S.cur); dv.setInt32(10, S.rConf);
     dv.setInt32(14, S.chkSendF); dv.setUint32(18, S.chkSendV); dv.setUint16(22, (nowMs & 0x7fff) | 0x8000); dv.setUint16(24, S.stampIn ? ((S.stampIn + (nowMs - S.stampAt)) & 0x7fff) | 0x8000 : 0);
-    for (let k = 0; k < n; k++) S.out[HEAD + k] = S.inL[(from + k) & M];
+    for (let k = 0; k < n; k++) { const v = S.inL[(from + k) & M]; S.out[HEAD + 2 * k] = v >> 8; S.out[HEAD + 2 * k + 1] = v & 255; }
     S.stats.sent++;
     opts.send(S.views[n]);
   }
@@ -154,7 +158,7 @@ function makeSession(opts) {
     const b = bytes;
     if (b.length < HEAD || b[0] !== T_INPUT) return;
     const from = u32(b, 1), n = b[5], rc = u32(b, 6), ack = u32(b, 10) | 0, cf = u32(b, 14) | 0, cv = u32(b, 18), stamp = u16(b, 22), echo = u16(b, 24);
-    if (b.length < HEAD + n) return;
+    if (b.length < HEAD + 2 * n) return;
     S.stats.recv++; S.lastRecvMs = nowMs;
     if (rc > S.remoteCur) S.remoteCur = rc;
     if (ack > S.ack) S.ack = ack;
@@ -165,7 +169,7 @@ function makeSession(opts) {
       const f = from + k;
       if (f <= S.rConf || S.rTag[f & M] === f) continue;
       if (f > S.rConf + N - C.MAX_SEND) break;
-      const v = b[HEAD + k];
+      const v = (b[HEAD + 2 * k] << 8) | b[HEAD + 2 * k + 1];
       S.inR[f & M] = v; S.rTag[f & M] = f;
       if (f < S.cur && S.pred[f & M] !== v && f < S.rollFrom) S.rollFrom = f;
     }

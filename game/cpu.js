@@ -20,11 +20,12 @@ const CPU_CONFIG = {
   BAND_MAX: 0.4,
   // chance to jump a ground shot it has noticed (bot.js alone jumps 60%)
   JUMP_SHOT: 0.75,
-  // chance to raise its defence move (reflect or wall) against a shot it has noticed
-  DEF_SHOT: 0.75,
-  // chance to raise armour against a shot it has noticed
-  DEF_ARMOR: 0.3,
-  // chance to raise armour or a wall instead of only blocking when it sees a close attack start
+  // chance to raise its Wash Guard against a shot it has noticed, for a painter whose wash sends shots back (swirl)
+  DEF_SHOT: 0.5,
+  // chance to raise its Wash Guard against a shot it has noticed, for the other painters (they walk or jump in instead)
+  DEF_SHOT_SOAK: 0.3,
+  // chance to raise its Wash Guard instead of only blocking when it sees a close attack start
+  // B2: 0.5 keeps the normal ladder's first-timer final at 35% or more (0.4: 30-32%, ladder-check)
   DEF_MELEE: 0.5,
   // chance per frame to hop in while walking forward at mid range (0.012 = about one hop every 1.4 s of walking)
   HOP: 0.012,
@@ -44,8 +45,22 @@ function makeCpu(base, peak, seed) {
 // new round: fresh bot memory (it is keyed on the round's frame count), band kept
 function cpuRound(c, seed) { c.bot = B.makeBot(c.prof, B.rng(seed)); c.seenMs.fill(-1); c.seenBorn.fill(-1); c.actAt = -1; c.aaSeen = -1; c.aaOn = false; c.hpKey = -1; c.lastBlock = 0; }
 // wins: [cpu rounds won, player rounds won]
+// B1: the CPU decides in intents like the bots (bot.js turns them into LP HP LK HK / DEF presses and motions)
+// a per-level chance list (trainee, newbie, average, expert), read at the CPU's level between them
+function byLevel(c, A) {
+  const lv = c.level < -1 ? -1 : c.level > 2 ? 2 : c.level, i = Math.floor(lv + 1), t = lv + 1 - i;
+  return A[i] + ((A[i + 1] === undefined ? A[i] : A[i + 1]) - A[i]) * t;
+}
+
 function cpuInput(g, me, opp, c, inp, myWins, oppWins) {
+  c.bot.mpress = 0;
+  cpuIntent(g, me, opp, c, c.bot.it, myWins, oppWins);
+  B.toAct(g, me, c.bot.it, inp, c.bot.mpress);
+}
+function cpuIntent(g, me, opp, c, inp, myWins, oppWins) {
   const K = CPU_CONFIG;
+  // FEEL1: no new choices during the sim's hitstop freeze (see bot.js botInput)
+  if (me.hs > 0 || opp.hs > 0) { inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; return; }
   if (K.ON) {
     // rubber band, recomputed only when health or score changes
     const key = me.hp * 4096 + opp.hp * 16 + (myWins - oppWins + 8);
@@ -59,15 +74,15 @@ function cpuInput(g, me, opp, c, inp, myWins, oppWins) {
       if (lv !== c.level) { c.level = lv; MO.ladderProfile(B.PROFILES, lv, c.prof); }
     }
   }
-  B.botInput(g, me, opp, c.bot, inp);
+  B.botIntent(g, me, opp, c.bot, inp);
   if (!K.ON) return;
   const f = g.frame, R = c.R;
   // the bot just chose to block a close attack: sometimes show the defence move instead (armour or wall)
   const newBlock = c.bot.blockUntil > c.lastBlock && c.bot.blockUntil - f >= 20;
   c.lastBlock = c.bot.blockUntil;
-  if (newBlock && me.st === ST.IDLE && me.y === 0 && me.p.defence.kind !== 'reflect' && R() < K.DEF_MELEE) { inp.left = inp.right = inp.up = inp.light = inp.special = inp.sup = false; inp.defence = true; return; }
+  if (newBlock && me.st === ST.IDLE && me.y === 0 && R() < K.DEF_MELEE) { inp.left = inp.right = inp.up = inp.light = inp.special = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.defence = true; return; }
   // a planned jump or defence fires on its frame
-  if (c.actAt === f) { inp.left = inp.right = inp.light = inp.special = inp.sup = false; if (c.act === 1) inp.up = true; else inp.defence = true; return; }
+  if (c.actAt === f) { inp.left = inp.right = inp.light = inp.special = inp.sup = inp.heavy = inp.rise = inp.back = false; if (c.act === 1) inp.up = true; else inp.defence = true; return; }
   if (me.st !== ST.IDLE || me.y !== 0) return;
   // shots flying at me: decide once per shot, after the CPU's own reaction time from the shot's birth
   for (let i = 0; i < g.proj.length && i < 64; i++) {
@@ -75,19 +90,19 @@ function cpuInput(g, me, opp, c, inp, myWins, oppWins) {
     if (!p.on || p.owner === me.side) continue;
     if (c.seenMs[i] === p.moveStart && c.seenBorn[i] === p.born) continue;
     if (f - p.born < c.prof.react) continue;
-    const dist = (me.x - p.x) * (p.vx > 0 ? 1 : -1), t = dist / Math.max(1, Math.abs(p.vx)) * 60;
+    // time to contact: measured edge to edge (shot's half size plus half the body), not centre to centre
+    const dist = (me.x - p.x) * (p.vx > 0 ? 1 : -1), t = (dist - p.size / 2 - C.BODY_W / 2) / Math.max(1, Math.abs(p.vx)) * 60;
     if (dist < 0 || t > 30) continue;
     c.seenMs[i] = p.moveStart; c.seenBorn[i] = p.born;
-    const d = me.p.defence;
+    const ws = C.WASH.startup;
     if (p.ground) { if (R() < K.JUMP_SHOT) { c.act = 1; c.actAt = f + Math.max(1, Math.round(t) - 10); } }
-    else if (d.kind === 'reflect' || d.kind === 'wall') { if (R() < K.DEF_SHOT && t > d.startup + 1) { c.act = 2; c.actAt = f + Math.max(1, Math.round(t) - d.startup - 6); } }
-    else if (R() < K.DEF_ARMOR && t > d.startup + 1) { c.act = 2; c.actAt = f + Math.max(1, Math.round(t) - d.startup - 4); }
+    else if (R() < (me.p.defence.kind === 'reflect' ? K.DEF_SHOT : K.DEF_SHOT_SOAK) && t > ws + 1 && S.shareOf(g, me.side) * C.TILES >= C.WASH.costHeavy) { c.act = 2; c.actAt = f + Math.max(1, Math.round(t) - ws - 4); }
   }
   // N1 anti-air: an opponent jumping in is met with a poke as it comes down (decided once per jump, after the reaction time)
   if (opp.y > 0 && opp.vy < 0) {
-    if (c.aaSeen !== g.frame - opp.airT) { c.aaSeen = g.frame - opp.airT; const lv = c.level < -1 ? -1 : c.level > 2 ? 2 : c.level, i = Math.floor(lv + 1), t = lv + 1 - i; const A = K.ANTI_AIR; c.aaOn = R() < A[i] + ((A[i + 1] === undefined ? A[i] : A[i + 1]) - A[i]) * t; }
+    if (c.aaSeen !== g.frame - opp.airT) { c.aaSeen = g.frame - opp.airT; c.aaOn = R() < byLevel(c, K.ANTI_AIR); }
     const dx = Math.abs(opp.x - me.x);
-    if (c.aaOn && opp.airT >= c.prof.react && dx < C.LIGHT.reach + C.BODY_W + 10 && opp.y < 90) { inp.left = inp.right = inp.up = inp.down = inp.special = inp.defence = inp.sup = false; inp.light = true; c.aaOn = false; return; }
+    if (c.aaOn && opp.airT >= c.prof.react && dx < C.LIGHT.reach + C.BODY_W + 10 && opp.y < 90) { inp.left = inp.right = inp.up = inp.down = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.light = true; c.aaOn = false; return; }
   }
   // hop in from mid range while walking forward
   const fwd = me.face === 1 ? inp.right : inp.left, dist0 = Math.abs(opp.x - me.x);

@@ -8,8 +8,6 @@
   const LOGO_CONFIG = {
     // random seed for the brush texture, so the logo is identical every load
     SEED: 7,
-    // logo box: V height as a share of the box height (the rest holds the wordmark)
-    V_SHARE: 0.74,
     // half the distance between the two arm tops, as a share of V height
     ARM_SPREAD: 0.46,
     // left arm (thick stroke) width at the top and at the tip, as a share of V height
@@ -41,31 +39,25 @@
     // the spark where both strokes meet: one point, one winner
     SPARK_COL: '#fff6d8',
     SPARK_R: 0.10,
-    // leo 2026-12-21: "without shape up below it, the V is my logo": wordmark off, the V fills the box
-    WORDMARK: false,
-    // V height share of the box when the wordmark is off (room below for the spark glow)
+    // leo 2026-12-21: "without shape up below it, the V is my logo": no wordmark, the V fills the box
+    // V height share of the box (room below for the spark glow)
     V_SHARE_ALONE: 0.85,
-    // wordmark (player-facing text comes from TEXT below)
-    WORD_COL: '#f4ecd8',
-    WORD_FONT: '900 {px}px "Arial Black", Impact, system-ui, sans-serif',
-    // wordmark height as a share of the box height
-    WORD_SHARE: 0.15,
-    // brush underline under the wordmark
-    UNDERLINE_COL: '#c9962b',
   };
   // player-facing strings
   const TEXT = {
-    LOGO_WORD: 'SHAPE UP',
     // opening story, one line per beat (tone written for this game: a gallery with one frame, seven rivals)
-    OP_FRAME: 'At the end of the gallery hangs one empty frame.',
-    OP_ONE: 'It holds the best painting in the world. Only one.',
-    OP_SEVEN: 'Seven styles have come to claim it.',
-    OP_TWO: 'There cannot be two bests.',
-    OP_FIGHT: 'Paint over every rival. Shape up.',
+    // leo 2026-12-22: "follow the movie Highlander, there can only be one": rivals across the ages, the winner takes the loser's colour (our words, no film lines)
+    OP_FRAME: 'Across the ages, one frame has waited.',
+    OP_SEVEN: 'Seven styles. They always knew they would meet.',
+    OP_TAKE: 'Each duel ends the same way: the winner takes the loser\'s colour.',
+    // leo 2026-12-22: closing line in leo's exact words (opening narration only; not for the title, cover, store text or trailer headline)
+    OP_LAST: 'In the end, there can only be one.',
     // title card after the opening
     GAME_TITLE: 'SHAPE UP',
     PRESS: 'Press Enter or tap',
     SKIP: 'Any key or tap: skip',
+    // the press-to-begin card before the opening (unlocks sound)
+    OP_TAP: 'Press Enter or tap to begin',
     // fighter names if sim.js is not loaded (the game passes ShapeSim.PAINTERS)
     NAMES: { swirl: 'Nocturne', grid: 'Quadra', constellation: 'Vektor', mosaic: 'Gilda', wave: 'Namiko', howl: 'Wail', dot: 'Pointelle' },
   };
@@ -270,7 +262,7 @@
   // Build the logo once at a given box height (px). Returns a canvas; blit it with drawImage.
   function buildLogo(boxH, cfg) {
     cfg = cfg || LOGO_CONFIG;
-    const s = Math.round(boxH * (cfg.WORDMARK ? cfg.V_SHARE : cfg.V_SHARE_ALONE)), boxW = Math.round(s * 1.35);
+    const s = Math.round(boxH * cfg.V_SHARE_ALONE), boxW = Math.round(s * 1.35);
     const c = makeCanvas(boxW, boxH), g = c.getContext('2d'), r = rng(cfg.SEED);
     const cx = boxW / 2, top = s * 0.1, tipY = s * 0.97;
     const lx = cx - s * cfg.ARM_SPREAD, rx = cx + s * cfg.ARM_SPREAD;
@@ -284,16 +276,6 @@
     drawArm(g, cfg, s, lx, top, cx + s * 0.02, tipY, s * cfg.LEFT_W_TOP, s * cfg.LEFT_W_TIP, -1, cfg.LEFT_STYLES, cfg.LEFT_CUTS, r);
     drawArm(g, cfg, s, rx, top, cx - s * 0.02, tipY, s * cfg.RIGHT_W_TOP, s * cfg.RIGHT_W_TIP, 1, cfg.RIGHT_STYLES, cfg.RIGHT_CUTS, r);
     drawSpark(g, cx, tipY - s * 0.01, s * cfg.SPARK_R, cfg.SPARK_COL);
-    if (!cfg.WORDMARK) return c;
-    // wordmark
-    const wh = Math.round(boxH * cfg.WORD_SHARE), wy = boxH - wh * 0.35;
-    g.font = cfg.WORD_FONT.replace('{px}', String(wh)); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    const ww = g.measureText(TEXT.LOGO_WORD).width;
-    g.fillStyle = cfg.UNDERLINE_COL; g.beginPath();
-    g.moveTo(cx - ww * 0.52, wy + wh * 0.12); g.quadraticCurveTo(cx, wy + wh * 0.02, cx + ww * 0.55, wy + wh * 0.08);
-    g.lineTo(cx + ww * 0.5, wy + wh * 0.24); g.quadraticCurveTo(cx, wy + wh * 0.2, cx - ww * 0.5, wy + wh * 0.26); g.closePath(); g.fill();
-    g.lineJoin = 'round'; g.lineWidth = Math.max(2, wh * 0.14); g.strokeStyle = cfg.INK; g.strokeText(TEXT.LOGO_WORD, cx, wy);
-    g.fillStyle = cfg.WORD_COL; g.fillText(TEXT.LOGO_WORD, cx, wy);
     return c;
   }
 
@@ -306,8 +288,26 @@
     SKIP_IF_SEEN: true,
     // localStorage key for that
     SEEN_KEY: 'shapeup.openingSeen',
-    // beat start times in seconds: studio V, empty frame, only one, seven styles, two bests, fight, title card
-    T_IDENT: 0, T_FRAME: 2.8, T_ONE: 5.6, T_SEVEN: 8.2, T_TWO: 12.0, T_FIGHT: 14.6, T_TITLE: 17.0,
+    // beat start times in seconds: studio V, empty frame, seven styles, duels (winner takes colour), survivor enters the frame, frame glows, title card
+    // 2026-12-22 retimed to the measured narrator takes (voice thread: 3.22 / 3.67 / 4.50 / 3.21 s; "one" ends 3.2 s into the last line)
+    T_IDENT: 0, T_FRAME: 2.8, T_SEVEN: 6.2, T_TAKE: 10.1, T_TWO: 14.4, T_TITLE: 20.6,
+    // seconds per duel: one stroke flies into the survivor and its colour joins it
+    TAKE_EVERY: 0.6,
+    // the stroke row that survives every duel (index into the 7 rows, middle row) and the order the others fall in
+    TAKE_SEED: 3, TAKE_ORDER: [2, 4, 1, 5, 0, 6],
+    // leo 2026-12-22: "the last stroke, carrying all 7 colours, cuts the frame, then SHAPE UP appears"
+    // the cut: time (s), its angle (radians, up-right), how far back the survivor winds up (px), how long the slash takes (s)
+    T_CUT: 18.2, CUT_ANG: -0.52, CUT_BACK: 440, CUT_TIME: 0.2,
+    // the survivor draws back this much more (px) while it trembles through the last line
+    CUT_DRAW: 45,
+    // the two frame halves: how far they slide apart (px) and when they have faded (s)
+    SPLIT_PX: 130, SPLIT_GONE: 19.9,
+    // SHAPE UP shows through the gap from this time, fully in by SPLIT_GONE
+    T_REVEAL: 18.8,
+    // a first-time player sees a "press to begin" card first: browsers keep sound off until a key or tap, so the voice and music start on that press
+    TAP_GATE: true,
+    // sound cues fired through opts.onCue(name) when the opening clock passes each time (seconds); names are fixed strings
+    CUES: [[0, 'MUSIC'], [2.9, 'OP_FRAME'], [6.3, 'OP_SEVEN'], [10.2, 'OP_TAKE'], [14.9, 'OP_LAST'], [18.2, 'CUT'], [20.6, 'TITLE']],
     // inputs are ignored for this long after the opening starts (so the key that opened the page does not skip)
     INPUT_GRACE: 0.3,
     // studio V size in px
@@ -318,8 +318,6 @@
     STROKE_L: 520, STROKE_W: 46, STROKE_GAP: 50, STROKE_Y0: 105, STROKE_EVERY: 0.35,
     // stroke tip width as a share of its thickness
     STROKE_TIP: 0.6,
-    // clash: how far each stroke shoves toward the centre (px) and how hard it shakes
-    CLASH_PUSH: 190, CLASH_SHAKE: 4,
     // title card palette chips: size of each style chip
     CHIP_L: 100, CHIP_W: 26,
     // background and text colours
@@ -338,15 +336,32 @@
   };
   // ===================== end OPENING CONFIG =====================
 
-  // one horizontal brush stroke in a style, built once (tip to the right)
+  // one horizontal brush stroke, built once (tip to the right); styles: one id, or a list painted in sections from base to tip
   function buildStroke(style, len, wid, seed, tip) {
+    const styles = Array.isArray(style) ? style : [style];
     const pad = Math.ceil(wid * 0.6), c = makeCanvas(len + pad * 2, wid + pad * 2), g = c.getContext('2d');
     const r = rng(seed), bristle = wid * 0.25, u = wid * 0.32, ink = Math.max(2, wid * 0.07);
     g.translate(pad, pad + wid / 2); g.rotate(-Math.PI / 2);
     const ps = (r() * 1e9) | 0;
     g.save(); g.translate(-ink, ink); armPath(g, len, wid, wid * tip, bristle, rng(ps), 1); g.fillStyle = 'rgba(0,0,0,0.45)'; g.fill(); g.restore();
     g.save(); armPath(g, len, wid, wid * tip, bristle, rng(ps), 1); g.clip();
-    PATTERN[style](g, -wid / 2 - u, -bristle * 3, wid + 2 * u, len + bristle * 4, r, u);
+    if (styles.length === 1) PATTERN[styles[0]](g, -wid / 2 - u, -bristle * 3, wid + 2 * u, len + bristle * 4, r, u);
+    else {
+      const n = styles.length, X = wid, sl = 0.5;
+      for (let i = 0; i < n; i++) {
+        const ya = i ? (len * i) / n : -bristle * 3, yb = i < n - 1 ? (len * (i + 1)) / n : len + bristle;
+        g.save(); g.beginPath();
+        g.moveTo(-X, ya - sl * X); g.lineTo(X, ya + sl * X); g.lineTo(X, yb + sl * X); g.lineTo(-X, yb - sl * X); g.closePath(); g.clip();
+        PATTERN[styles[i]](g, -wid / 2 - u, ya - sl * X, wid + 2 * u, yb - ya + 2 * sl * X, r, u);
+        g.restore();
+      }
+      for (let i = 1; i < n; i++) {
+        const y = (len * i) / n;
+        g.beginPath(); g.moveTo(-X, y - sl * X); g.lineTo(X, y + sl * X);
+        g.strokeStyle = LOGO_CONFIG.INK; g.lineWidth = Math.max(1.5, ink * 0.8); g.stroke();
+        g.strokeStyle = LOGO_CONFIG.RIM; g.lineWidth = 1; g.stroke();
+      }
+    }
     g.restore();
     armPath(g, len, wid, wid * tip, bristle, rng(ps), 1);
     g.lineJoin = 'round'; g.strokeStyle = LOGO_CONFIG.INK; g.lineWidth = ink; g.stroke();
@@ -355,8 +370,8 @@
   }
 
   // the empty gilded frame and its glow, built once
-  function buildFrame() {
-    const W = OP.FRAME_W, H = OP.FRAME_H, pad = 60, c = makeCanvas(W + pad * 2, H + pad * 2), g = c.getContext('2d');
+  function buildFrame(fw, fh) {
+    const W = fw || OP.FRAME_W, H = fh || OP.FRAME_H, pad = 60, c = makeCanvas(W + pad * 2, H + pad * 2), g = c.getContext('2d');
     const gl = g.createRadialGradient(W / 2 + pad, H / 2 + pad, 10, W / 2 + pad, H / 2 + pad, W * 0.75);
     gl.addColorStop(0, 'rgba(243,217,139,0.35)'); gl.addColorStop(1, 'rgba(243,217,139,0)');
     const glow = makeCanvas(W + pad * 2, H + pad * 2), gg = glow.getContext('2d');
@@ -388,9 +403,18 @@
     });
     const strokes = order.map((id, i) => buildStroke(id, OP.STROKE_L, OP.STROKE_W, 100 + i, OP.STROKE_TIP));
     const chips = order.map((id, i) => buildStroke(id, OP.CHIP_L, OP.CHIP_W, 200 + i, OP.STROKE_TIP));
+    // the survivor after k duels: its own colour plus the k it has taken, built once (combo[0] matches its row's stroke)
+    const seed = OP.TAKE_SEED, combo = [];
+    for (let k = 0; k <= OP.TAKE_ORDER.length; k++) {
+      const ids = [order[seed]]; for (let j = 0; j < k; j++) ids.push(order[OP.TAKE_ORDER[j]]);
+      combo.push(buildStroke(ids, OP.STROKE_L, OP.STROKE_W, 100 + seed, OP.STROKE_TIP));
+    }
+    // the duel slot of each row (-1 = the survivor)
+    const slot = order.map((_, i) => (i === seed ? -1 : OP.TAKE_ORDER.indexOf(i)));
     const logo = buildLogo(OP.IDENT_H), fr = buildFrame();
     const spark = makeCanvas(160, 160); drawSpark(spark.getContext('2d'), 80, 80, 48, LOGO_CONFIG.SPARK_COL);
-    const st = { t: 0, atTitle: false, started: false };
+    const st = { t: 0, gt: 0, atTitle: false, started: false, gated: false, cue: 0, revealed: false };
+    const onCue = opts.onCue || null, onStart = opts.onStart || null, onSkip = opts.onSkip || null;
 
     function seen() { try { return localStorage.getItem(OP.SEEN_KEY) === '1'; } catch (e) { return false; } }
     function markSeen() { try { localStorage.setItem(OP.SEEN_KEY, '1'); } catch (e) { /* private mode: play again next time */ } }
@@ -399,20 +423,46 @@
       st.started = true;
       st.t = (!OP.ON || (OP.SKIP_IF_SEEN && seen())) ? OP.T_TITLE : 0;
       st.atTitle = st.t >= OP.T_TITLE;
+      st.gated = OP.TAP_GATE && !st.atTitle;
+      st.cue = 0; st.revealed = false;
+      // the cues before the clock: past ones are not replayed for a returning player
+      while (st.cue < OP.CUES.length && OP.CUES[st.cue][0] < st.t) st.cue++;
     };
     st.step = function (dt) {
       if (!st.started) return;
+      if (st.gated) { st.gt += dt; return; }
+      if (st.cue === 0 && st.t === 0 && onCue) { onCue(OP.CUES[0][1]); st.cue = 1; }
       st.t += dt;
+      while (st.cue < OP.CUES.length && OP.CUES[st.cue][0] <= st.t) { if (onCue) onCue(OP.CUES[st.cue][1]); st.cue++; }
+      if (!st.revealed && st.t >= OP.SPLIT_GONE && st.t < OP.T_TITLE + 0.5) st.revealed = true;
       if (!st.atTitle && st.t >= OP.T_TITLE) { st.atTitle = true; markSeen(); }
     };
-    // returns 'skip' (jumped to the title card), 'start' (title card confirmed) or '' (ignored)
+    // returns 'begin' (press-to-begin card passed: unlock sound now), 'skip' (jumped to the title card),
+    // 'start' (title card confirmed) or '' (ignored)
     st.input = function () {
       if (!st.started) return '';
+      if (st.gated) { st.gated = false; if (onStart) onStart(); return 'begin'; }
       if (st.atTitle) return 'start';
       if (st.t < OP.INPUT_GRACE) return '';
       st.t = OP.T_TITLE; st.atTitle = true; markSeen();
+      st.cue = OP.CUES.length;
+      if (onSkip) onSkip();
       return 'skip';
     };
+
+    // SHAPE UP, the seven palette chips and (on the card) the prompt
+    function drawTitle(cx, a, t, prompt) {
+      cx.globalAlpha = a; cx.font = OP.TITLE_FONT; cx.textAlign = 'center';
+      cx.lineJoin = 'round'; cx.lineWidth = 10; cx.strokeStyle = LOGO_CONFIG.INK;
+      cx.strokeText(TEXT.GAME_TITLE, W / 2, 230); cx.fillStyle = OP.TEXT_COL; cx.fillText(TEXT.GAME_TITLE, W / 2, 230);
+      for (let i = 0; i < chips.length; i++) {
+        const ch = chips[i];
+        cx.drawImage(ch, W / 2 - 3.5 * 112 + i * 112 + (112 - ch.width) / 2, 262);
+      }
+      if (!prompt) return;
+      cx.globalAlpha = a * (0.55 + 0.45 * Math.sin(t * 3.2)); cx.font = OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
+      cx.fillText(TEXT.PRESS, W / 2, 400);
+    }
 
     function line(cx, txt, a, b, font, y) {
       const al = band(st.t, a, b, OP.FADE);
@@ -425,7 +475,12 @@
       cx.save();
       cx.fillStyle = OP.BG; cx.fillRect(0, 0, W, H);
       cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
-      if (t < OP.T_FRAME) {
+      if (st.gated) {
+        // press to begin: the studio V, dim, and the prompt
+        cx.globalAlpha = 0.35; cx.drawImage(logo, W / 2 - logo.width / 2, H / 2 - logo.height / 2 - 40);
+        cx.globalAlpha = 0.6 + 0.4 * Math.sin(st.gt * 3.2); cx.font = OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
+        cx.fillText(TEXT.OP_TAP, W / 2, H - 90);
+      } else if (t < OP.T_FRAME) {
         // studio V: fade in, spark flash, fade out
         const a = band(t, OP.T_IDENT, OP.T_FRAME - 0.1, 0.6);
         const sc = 0.92 + 0.08 * easeOut(t / 1.2);
@@ -438,72 +493,115 @@
           cx.drawImage(spark, W / 2 - sw / 2, H / 2 - lh / 2 - 10 + lh * LOGO_CONFIG.V_SHARE_ALONE * 0.96 - sw / 2, sw, sw);
         }
       } else if (t < OP.T_TITLE) {
-        // the empty frame: bright alone, dim once the rivals arrive
+        // the empty frame: bright alone, dim while the rivals duel, bright again when one is left
         const fx = W / 2 - fr.frame.width / 2, fy = 190 - fr.frame.height / 2;
         let fa = clamp01((t - OP.T_FRAME) / 0.8);
-        if (t > OP.T_SEVEN) fa *= 1 - 0.55 * clamp01((t - OP.T_SEVEN) / 0.6);
-        const glowA = t < OP.T_SEVEN ? clamp01((t - OP.T_ONE) / 0.6) * (0.75 + 0.25 * Math.sin(t * 4)) : 0;
-        if (glowA > 0) { cx.globalAlpha = glowA; cx.drawImage(fr.glow, fx, fy); }
-        cx.globalAlpha = fa; cx.drawImage(fr.frame, fx, fy);
-        if (t >= OP.T_ONE && t < OP.T_SEVEN) {
-          const sw = 110; cx.globalAlpha = band(t, OP.T_ONE + 0.3, OP.T_SEVEN, 0.4);
-          cx.drawImage(spark, W / 2 - sw / 2, 190 - sw / 2, sw, sw);
+        if (t > OP.T_SEVEN) fa *= 1 - 0.55 * clamp01((t - OP.T_SEVEN) / 0.6) * (1 - clamp01((t - OP.T_TWO) / 0.6));
+        const glowA = t < OP.T_SEVEN ? clamp01((t - OP.T_FRAME - 0.8) / 0.6) * (0.6 + 0.25 * Math.sin(t * 4))
+          : t > OP.T_TWO + 0.4 ? clamp01((t - OP.T_TWO - 0.4) / 0.6) * (0.75 + 0.25 * Math.sin(t * 4)) : 0;
+        if (t >= OP.T_REVEAL) drawTitle(cx, clamp01((t - OP.T_REVEAL) / (OP.SPLIT_GONE - OP.T_REVEAL)), t, false);
+        if (glowA > 0 && t < OP.T_CUT) { cx.globalAlpha = glowA; cx.drawImage(fr.glow, fx, fy); }
+        if (t < OP.T_CUT) { cx.globalAlpha = fa; cx.drawImage(fr.frame, fx, fy); }
+        else {
+          // the cut splits the frame along the slash; the halves slide apart and fade, SHAPE UP shows through the gap
+          const sp = easeOut((t - OP.T_CUT - 0.04) / 0.9) * OP.SPLIT_PX, fade = 1 - clamp01((t - OP.SPLIT_GONE + 0.8) / 0.8);
+          const ux = Math.cos(OP.CUT_ANG), uy = Math.sin(OP.CUT_ANG), nx = -uy, ny = ux, L = 900;
+          for (let h = -1; h <= 1; h += 2) {
+            if (fade <= 0) break;
+            cx.save(); cx.translate(h * nx * sp + h * ux * sp * 0.3, h * ny * sp + h * uy * sp * 0.3);
+            cx.beginPath();
+            cx.moveTo(W / 2 - ux * L, 190 - uy * L); cx.lineTo(W / 2 + ux * L, 190 + uy * L);
+            cx.lineTo(W / 2 + ux * L + h * nx * L, 190 + uy * L + h * ny * L); cx.lineTo(W / 2 - ux * L + h * nx * L, 190 - uy * L + h * ny * L);
+            cx.closePath(); cx.clip();
+            cx.globalAlpha = fade; cx.drawImage(fr.frame, fx, fy); cx.restore();
+          }
+          // the bright line the slash leaves behind
+          const sl = 1 - clamp01((t - OP.T_CUT - 0.1) / 0.7);
+          if (sl > 0) {
+            cx.globalAlpha = sl; cx.strokeStyle = LOGO_CONFIG.SPARK_COL; cx.lineWidth = 2 + 4 * sl; cx.lineCap = 'round';
+            cx.beginPath(); cx.moveTo(W / 2 - ux * 230, 190 - uy * 230); cx.lineTo(W / 2 + ux * 230, 190 + uy * 230); cx.stroke();
+          }
         }
-        // seven strokes slash in from alternating sides, clash, then get painted over
+        // seven strokes slash in from alternating sides; then duel after duel each one flies into the survivor
         if (t >= OP.T_SEVEN) {
+          // survivor state: colours taken so far, and where it is
+          let taken = 0;
+          for (let j = 0; j < OP.TAKE_ORDER.length; j++) if (t >= OP.T_TAKE + (j + 0.8) * OP.TAKE_EVERY) taken = j + 1;
+          const sv = combo[taken], svFromLeft = seed % 2 === 0, svRest = svFromLeft ? 60 : W - 60 - sv.width;
+          const toMid = easeOut((t - OP.T_TAKE) / (OP.TAKE_EVERY * OP.TAKE_ORDER.length + 0.3));
+          // after the duels: wind up below-left of the frame, aimed along the cut, tremble, then slash through
+          const aim = easeOut((t - OP.T_TWO) / 0.8), cut = clamp01((t - OP.T_CUT) / OP.CUT_TIME);
+          const dx = Math.cos(OP.CUT_ANG), dy = Math.sin(OP.CUT_ANG);
+          const midX = svRest + sv.width / 2 + (W / 2 - svRest - sv.width / 2) * toMid, midY = OP.STROKE_Y0 + seed * OP.STROKE_GAP;
+          const trem = t < OP.T_CUT ? Math.sin(t * 47) * 2 * aim : 0;
+          const back = OP.CUT_BACK + OP.CUT_DRAW * easeOut((t - OP.T_TWO - 0.8) / (OP.T_CUT - OP.T_TWO - 0.8)) * (1 - cut);
+          const go = cut * (back + 760);
+          const svCx = midX + (W / 2 - dx * back - midX) * aim + dx * go + trem;
+          const svCy = midY + (190 - dy * back - midY) * aim + dy * go;
+          const svRot = aim * (OP.CUT_ANG + (seed % 2 === 0 ? 0 : Math.PI)), inF = t >= OP.T_TWO ? 1 : 0, sScale = 1;
           for (let i = 0; i < strokes.length; i++) {
             const t0 = OP.T_SEVEN + i * OP.STROKE_EVERY, k = easeOut((t - t0) / 0.3);
             if (k <= 0) continue;
-            const fromLeft = i % 2 === 0, sc = strokes[i], y = OP.STROKE_Y0 + i * OP.STROKE_GAP - sc.height / 2;
+            const fromLeft = i % 2 === 0, j = slot[i];
+            const sc = j < 0 ? sv : strokes[i];
             const rest = fromLeft ? 60 : W - 60 - sc.width;
             let x = fromLeft ? rest - (1 - k) * (sc.width + 80) : rest + (1 - k) * (sc.width + 80);
-            // clash: every stroke shoves toward the centre and shakes
-            if (t > OP.T_TWO) {
-              const c = easeOut((t - OP.T_TWO) / 0.35), sh = Math.sin(t * 60 + i * 2) * OP.CLASH_SHAKE * c;
-              x += (fromLeft ? 1 : -1) * c * OP.CLASH_PUSH + sh;
+            let y = OP.STROKE_Y0 + i * OP.STROKE_GAP - sc.height / 2, sw = sc.width, sh = sc.height, a = 1, nameA = 1;
+            if (j < 0) {
+              // the survivor: slides to the middle, then settles inside the frame
+              if (t >= OP.T_TAKE) { sw = sc.width * sScale; sh = sc.height * sScale; x = svCx - sw / 2; y = svCy - sh / 2; }
+              nameA = 1 - clamp01((t - OP.T_TAKE) / 0.4);
+            } else {
+              // a fallen rival: flies into the survivor, shrinking and fading as its colour joins it
+              const ta = OP.T_TAKE + j * OP.TAKE_EVERY, p = clamp01((t - ta) / OP.TAKE_EVERY);
+              if (p >= 1) continue;
+              if (p > 0) {
+                const e = p * p;
+                sw = sc.width * (1 - 0.75 * e); sh = sc.height * (1 - 0.4 * e);
+                x = x + sc.width / 2 + (svCx - x - sc.width / 2) * e - sw / 2;
+                y = y + sc.height / 2 + (svCy - y - sc.height / 2) * e - sh / 2;
+                a = 1 - e; nameA = 1 - clamp01(p * 3);
+              }
             }
-            let a = 1;
-            if (t > OP.T_FIGHT) a = 1 - clamp01((t - OP.T_FIGHT - i * 0.12) / 0.5);
-            if (a <= 0) continue;
             cx.globalAlpha = a;
-            if (fromLeft) { cx.drawImage(sc, x, y); }
-            else {
-              cx.save(); cx.translate(x + sc.width, y); cx.scale(-1, 1); cx.drawImage(sc, 0, 0); cx.restore();
+            if (j < 0 && cut >= 1) continue;
+            if (j < 0 && inF > 0) {
+              cx.save(); cx.translate(svCx, svCy); cx.rotate(svRot); if (!fromLeft) cx.scale(-1, 1);
+              cx.drawImage(sc, -sw / 2, -sh / 2, sw, sh); cx.restore();
+            } else if (fromLeft) cx.drawImage(sc, x, y, sw, sh);
+            else { cx.save(); cx.translate(x + sw, y); cx.scale(-1, 1); cx.drawImage(sc, 0, 0, sw, sh); cx.restore(); }
+            if (nameA > 0) {
+              cx.globalAlpha = a * nameA; cx.font = OP.NAME_FONT; cx.fillStyle = OP.NAME_COL;
+              cx.textAlign = fromLeft ? 'left' : 'right';
+              cx.fillText(names[i], fromLeft ? x + sw + 8 : x - 8, y + sh / 2 + 5);
+              cx.textAlign = 'center';
             }
-            cx.font = OP.NAME_FONT; cx.fillStyle = OP.NAME_COL;
-            cx.textAlign = fromLeft ? 'left' : 'right';
-            cx.fillText(names[i], fromLeft ? x + sc.width + 8 : x - 8, y + sc.height / 2 + 5);
-            cx.textAlign = 'center';
+          }
+          // a flash on the survivor as each colour lands
+          for (let j = 0; j < OP.TAKE_ORDER.length; j++) {
+            const ta = OP.T_TAKE + j * OP.TAKE_EVERY, f = band(t, ta + OP.TAKE_EVERY * 0.7, ta + OP.TAKE_EVERY + 0.2, 0.1);
+            if (f > 0) { const s2 = 90 + 40 * f; cx.globalAlpha = f; cx.drawImage(spark, svCx - s2 / 2, svCy - s2 / 2, s2, s2); }
           }
         }
-        if (t > OP.T_FIGHT) {
-          const a = band(t, OP.T_FIGHT + 0.6, OP.T_TITLE + 1, 0.4), sw = 220;
-          if (a > 0) { cx.globalAlpha = a; cx.drawImage(spark, W / 2 - sw / 2, 190 - sw / 2, sw, sw); }
-        }
-        line(cx, TEXT.OP_FRAME, OP.T_FRAME + 0.4, OP.T_ONE, OP.LINE_FONT, OP.LINE_Y);
-        line(cx, TEXT.OP_ONE, OP.T_ONE + 0.2, OP.T_SEVEN, OP.LINE_FONT, OP.LINE_Y);
-        line(cx, TEXT.OP_SEVEN, OP.T_SEVEN + 0.2, OP.T_TWO, OP.LINE_FONT, OP.LINE_Y);
-        line(cx, TEXT.OP_TWO, OP.T_TWO + 0.4, OP.T_FIGHT, OP.BIG_FONT, OP.LINE_Y + 8);
-        line(cx, TEXT.OP_FIGHT, OP.T_FIGHT + 0.4, OP.T_TITLE, OP.LINE_FONT, OP.LINE_Y);
+        // impact flash where the slash crosses the frame
+        { const f = band(t, OP.T_CUT + 0.06, OP.T_CUT + 0.5, 0.12), s2 = 260; if (f > 0) { cx.globalAlpha = f; cx.drawImage(spark, W / 2 - s2 / 2, 190 - s2 / 2, s2, s2); } }
+        // each line shows from its narrator cue until the next line starts
+        line(cx, TEXT.OP_FRAME, OP.CUES[1][0] - 0.2, OP.CUES[2][0] - 0.1, OP.LINE_FONT, OP.LINE_Y);
+        line(cx, TEXT.OP_SEVEN, OP.CUES[2][0] - 0.1, OP.CUES[3][0] - 0.1, OP.LINE_FONT, OP.LINE_Y);
+        line(cx, TEXT.OP_TAKE, OP.CUES[3][0] - 0.1, OP.CUES[4][0] - 0.1, OP.LINE_FONT, OP.LINE_Y);
+        line(cx, TEXT.OP_LAST, OP.CUES[4][0] - 0.1, OP.T_REVEAL + 0.6, OP.BIG_FONT, OP.LINE_Y + 8);
         cx.globalAlpha = 0.8; cx.font = OP.SKIP_FONT; cx.fillStyle = OP.DIM_COL; cx.textAlign = 'right';
         cx.fillText(TEXT.SKIP, W - 16, H - 14);
       } else {
-        // title card: game name, the seven strokes as a short palette row, prompt
-        const a = clamp01((t - OP.T_TITLE) / 0.5);
-        cx.globalAlpha = a; cx.font = OP.TITLE_FONT;
-        cx.lineJoin = 'round'; cx.lineWidth = 10; cx.strokeStyle = LOGO_CONFIG.INK;
-        cx.strokeText(TEXT.GAME_TITLE, W / 2, 230); cx.fillStyle = OP.TEXT_COL; cx.fillText(TEXT.GAME_TITLE, W / 2, 230);
-        for (let i = 0; i < strokes.length; i++) {
-          const ch = chips[i];
-          cx.drawImage(ch, W / 2 - 3.5 * 112 + i * 112 + (112 - ch.width) / 2, 262);
-        }
-        cx.globalAlpha = a * (0.55 + 0.45 * Math.sin(t * 3.2)); cx.font = OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
-        cx.fillText(TEXT.PRESS, W / 2, 400);
+        // title card (already fully shown if the opening played through the cut; fades in after a skip)
+        drawTitle(cx, st.revealed ? 1 : clamp01((t - OP.T_TITLE) / 0.5), t, true);
       }
       cx.restore();
     };
     return st;
   }
 
-  root.ShapeTitle = { LOGO_CONFIG, TEXT, PAL, OP, buildLogo, createOpening };
+  // shared drawing kit for the winner's ending (ending.js); read-only helpers, nothing here runs per frame
+  const KIT = { PATTERN, rng, makeCanvas, buildStroke, buildFrame, drawSpark, clamp01, easeOut, band };
+  root.ShapeTitle = { LOGO_CONFIG, TEXT, PAL, OP, KIT, buildLogo, createOpening };
 })(typeof window !== 'undefined' ? window : globalThis);

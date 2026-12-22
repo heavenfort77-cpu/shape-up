@@ -31,19 +31,73 @@ const AUD_CONFIG = {
   CLIP: 0.89,
   // sound mode cycle (M key): ON, MUSIC only, FX only, OFF
   MODES: ['ON', 'MUSIC', 'FX', 'OFF'],
-  // painter sound sets the game plays (others stay silent until Gemini says APPROVE; leo 2026-12-21 "if gemini approve it goes in")
-  // 2026-12-21: Gemini APPROVE on all 7 sets (Nocturne pass 4, the other 6 pass 2; laptop shape-audio-a4 and a6 gemini-review.md)
-  LIVE_SETS: ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'],
-  // A9: painters whose new-move sounds (dash, air, throw, get-up, combo, motion) play; empty until Gemini says APPROVE (same rule)
-  // 2026-12-21: Gemini APPROVE on all 7 (pass 3, laptop shape-audio-a11 status.txt); A13 toss + Gilda grab/combo: Gemini APPROVE pass 4 (shape-audio-a13)
-  MOVE_SETS: ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'],
+  // F2: the packed sample kit (VSCO 2 CE CC0, MuldjordKit CC BY 4.0), fetched from page load; seconds unlock waits for it before giving up
+  KIT_URL: 'audio-kit', KIT_WAIT: 8,
+  // opening (leo 2026-12-22, "grand and flourish"): the pre-rendered cue (tools/opening_cue.py) and the narrator's lines, fetched from page load
+  OPENING_URL: 'audio-opening', NARRATOR_URL: 'audio-narrator',
+  // opening cue level, and the music level under a narrator line (the dip), in gain (0.35: speech 10-13 dB over the music, opening-check)
+  OPENING_LEVEL: 0.9, OPENING_DIP: 0.35,
+  // the dip lifts this many seconds after a line's last loud sample (above OPENING_WORD_FLOOR), not at the end of its tail
+  OPENING_WORD_HOLD: 0.15, OPENING_WORD_FLOOR: 0.05,
+  // narrator level, and seconds of fade when skip stops the opening
+  NARRATOR_GAIN: 1, OPENING_STOP: 0.03,
+  // end scenes (leo 2026-12-22: "winning can use their own music"; defeat "simple chiptune sad", one for all): winner's ending level, dip under a line,
+  // the lighter dip under the spoken name (the flourish lands on it), and the second narrator file (ending and game-over lines, kit format)
+  // end-scene audio on/off (Gemini pack 6 APPROVE 2026-12-22, leo: merge approved): prepare() also renders the defeat chiptune
+  END_SCENES: true,
+  ENDING_LEVEL: 1, ENDING_DIP: 0.22, ENDING_NAME_DIP: 0.3, NARRATOR2_URL: 'audio-narrator-ending',
+  // ending shape in beats (4/4): base layer only until the winner's bloom; each bloom (winner + 6 rivals, every 2 beats) lifts the layers;
+  // NAME on a bar line (spoken in a breath), then the full band and the painter's Masterstroke; the final hit comes ENDING_TAIL beats after NAME, then rings out
+  ENDING_BLOOM: 2, ENDING_NAME: 36, ENDING_TAIL: 12, ENDING_RING: 3.5, ENDING_I: [0.15, 0.85],
+  // level at the start (rises to full by the name), the beats of held breath (base layer only) right before the name, and the ending's peak
+  ENDING_START_GAIN: 0.4, ENDING_BREATH: 1, ENDING_PEAK: 0.89,
+  // the name is spoken in the breath; the full band and the Masterstroke hit this many beats after the name's downbeat (name speech 0.7-0.85 s)
+  ENDING_HIT: 4,
+  // defeat chiptune level; the lead is a soft pulse (duty), the bass a triangle, both through a lowpass (Hz) so it stays sober, not shrill
+  DEFEAT_LEVEL: 0.4, DEFEAT_DUTY: 0.25, DEFEAT_LP: 2600,
+  // sample rate the kit is decoded at (32 kHz keeps cymbal air and halves memory against 48 kHz stereo)
+  KIT_SR: 32000,
+  // fight music level into the music bus (before the M-key mode and the super/KO duck)
+  FIGHT_LEVEL: 0.48,
+  // fixed cut on the fight music where the hit layers sit: [Hz, Q, dB]
+  // F2 pass 2 (Gemini): the 2.5 kHz cut eased from -4 to -2 dB
+  FIGHT_EQ: [2500, 0.8, -2],
+  // F2 pass 2 (Gemini): low-mid cut (Hz, Q, dB at full) on the music bus, scaled by layers 2-3 so cellos and piano left hand stop clouding the hits
+  FIGHT_LOWMID: [260, 0.9, -2.5],
+  // dip of the fight music under a hit (gain): light hits and blocks, heavy hits (special, super, throw), recovery seconds
+  // Gemini F1: ducking every hit "sounds timid"; a small 1.5-3 dB dip on heavy hits only
+  FIGHT_DUCK: 1, FIGHT_DUCK_HEAVY: 0.71, FIGHT_DUCK_S: 0.25,
+  // seconds of notes scheduled ahead on the audio clock (covers a 250 ms main-thread stall)
+  FIGHT_LOOKAHEAD: 0.25,
+  // seconds from startFight() to the first downbeat
+  FIGHT_START: 0.12,
+  // intensity at which layers 0-3 are half in, and the width of each crossfade
+  FIGHT_LAYER_AT: [0.1, 0.38, 0.6, 0.82], FIGHT_LAYER_W: 0.12,
+  // seconds to fade a layer in or out, the fade after a KO, and the fade when the fight music stops
+  FIGHT_LAYER_FADE: 1.2, FIGHT_KO_FADE: 0.9, FIGHT_STOP: 0.3,
+  // intensity: at the bell, added by lost health of the weaker fighter (0..1), by the fuller super meter, in the last FIGHT_I_CLOCK_F frames
+  FIGHT_I0: 0.45, FIGHT_I_HP: 0.35, FIGHT_I_SUPER: 0.15, FIGHT_I_CLOCK: 0.15, FIGHT_I_CLOCK_F: 900,
+  // shouted move names (leo 2026-12-22, Street Fighter style): painters who shout, each added after its Gemini APPROVE (12-22: swirl, constellation, mosaic, dot, grid, howl, wave)
+  VOICE_SETS: ['swirl', 'constellation', 'mosaic', 'dot', 'grid', 'howl', 'wave'],
+  // shout files per painter: VOICE_URL + '-' + id + .mp3/.json, loaded by preparePainters() for the two fighters only
+  VOICE_URL: 'audio-voices',
+  // shout level (the clips are already levelled to sit between the music and the hits)
+  VOICE_GAIN: 1,
+  // seconds before the same fighter shouts another special; a super always shouts
+  VOICE_COOLDOWN: 2.5,
+  // fade in seconds when a new shout cuts the old one, and when the fighter is hit out of the move
+  VOICE_CUT: 0.02, VOICE_HIT_CUT: 0.06,
+  // dip of the fight music under a shout (gain)
+  VOICE_DUCK: 0.71,
+  // playback rate of side 2 when both fighters are the same painter
+  VOICE_MIRROR: 0.96,
+  // sim steps between intensity updates (0.25 s)
+  FIGHT_INT_EVERY: 15,
   // menu theme tempo (3/4 night waltz) in beats per minute
   THEME_BPM: 96,
   // menu theme level of each layer: music box, pad, upright bass pluck, waltz pluck, star sparkle, B-section swirl counter-line, brushed percussion
   // A2 (Gemini critic 2026-12-21): bass pluck with 2x/3x harmonics, counter-line and brushes added
   THEME_MIX: { box: 0.22, pad: 0.05, bass: 0.2, pluck: 0.06, star: 0.05, counter: 0.07, brush: 0.035, timp: 0.14 },
-  // brushed percussion uses soft noise swishes (slow attack); off if phones report crackle
-  THEME_BRUSH: true,
   // A7 (index.html thread profile 2026-12-21: 36-43 ms main-thread blocks after the theme render): main-thread buffer work is done in slices of this many samples, yielding between slices
   BAKE_SLICE: 65536,
   // reverb on the theme: decay seconds (RT60) and wet level
@@ -73,40 +127,21 @@ const AUD_CONFIG = {
 // Event ids (numbers, so per-event code does no string lookup)
 // A9: new moves (New-Moves-N1): dash, back-dash, crouch, air attack start/contact/landing, throw reach/grab/break/toss, get-up, combo and motion accents
 const EV = { LIGHT_HIT: 0, SPECIAL_TELL: 1, SPECIAL_HIT: 2, BLOCK: 3, DEFENCE: 4, SUPER_TELL: 5, SUPER_HIT: 6, KO: 7, UI_MOVE: 8, UI_OK: 9, ROUND: 10,
-  DASH: 11, BACKDASH: 12, CROUCH: 13, AIR_START: 14, AIR_HIT: 15, LAND: 16, THROW_START: 17, GRAB: 18, BREAK: 19, TOSS: 20, GETUP: 21, COMBO: 22, MOTION: 23 };
-const EV_N = 24;
-// first event id of the A9 move sounds (these play only for painters in CONFIG.MOVE_SETS)
-const EV_MOVES = 11;
+  DASH: 11, BACKDASH: 12, CROUCH: 13, AIR_START: 14, AIR_HIT: 15, LAND: 16, THROW_START: 17, GRAB: 18, BREAK: 19, TOSS: 20, GETUP: 21, COMBO: 22, MOTION: 23,
+  HEAVY_START: 24, HEAVY_HIT: 25, LOW_HIT: 26, SWEEP_START: 27, SWEEP_HIT: 28 };
+// F2 (fight-feel B1 moves, sim MV.HEAVY 7, LOW 8, SWEEP 9): heavy wind-up and hit, low poke, sweep swipe and hit-plus-fall
+const EV_N = 29;
 const EV_NAMES = ['lightHit', 'specialTell', 'specialHit', 'block', 'defence', 'superTell', 'superHit', 'ko', 'uiMove', 'uiOk', 'round',
-  'dash', 'backDash', 'crouch', 'airStart', 'airHit', 'land', 'throwStart', 'grab', 'break', 'toss', 'getUp', 'combo', 'motion'];
+  'dash', 'backDash', 'crouch', 'airStart', 'airHit', 'land', 'throwStart', 'grab', 'break', 'toss', 'getUp', 'combo', 'motion',
+  'heavyStart', 'heavyHit', 'lowHit', 'sweepStart', 'sweepHit'];
 
-// A recipe is a list of tonal voices, then its target peak. Voice: [wave, f0 Hz, f1 Hz, dur s, gain, delay s, attack s, vib Hz, vib depth]
+// UI sounds are code-made recipes: a list of tonal voices, then its target peak. Voice: [wave, f0 Hz, f1 Hz, dur s, gain, delay s, attack s, vib Hz, vib depth]
 // Tonal only (no noise bursts): filtered noise read as crackle on phone speakers (Briar Prince, 2026-11-09).
 // Every gameplay sound has a 1-4 kHz layer so it carries on laptop speakers.
-// Nocturne (night swirl impasto): round, thick bodies (impasto), swirling vibrato (brush spirals), starry bell pings.
 const BELL = [1, 2.76, 5.4];
 function bell(f, t, g, dur) { const out = []; for (let i = 0; i < 3; i++) out.push(['sine', f * BELL[i], f * BELL[i], dur / (1 + i), g / (1 + 1.6 * i), t, 0.002, 0, 0]); return out; }
-const NOCTURNE = [];
 // Voice field 10 (optional) = 1: the voice goes through the saturator (impact bodies). CRACK = a 4 ms 4->1.5 kHz chirp: the hit transient.
 function crack(t, g) { return ['sine', 4000, 1500, 0.004, g, t, 0.0005, 0, 0]; }
-// A2 changes follow the Gemini critic review (2026-12-21, APPROVE WITH CHANGES, top 5), game/reports/a1/gemini-review.md
-// light hit: crisp 2.8 kHz brush slap + tiny star glint over a short mid body (no sub, so it differs from block by brightness, not bass)
-NOCTURNE[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), ['sine', 3000, 2600, 0.05, 0.6, 0, 0.0008, 0, 0], ['triangle', 300, 170, 0.05, 0.22, 0, 0.002, 0, 0, 1], ['sine', 3520, 3520, 0.12, 0.15, 0.012, 0.002, 9, 0.006]] };
-// special tell (0.27 s = 16 startup frames): onset sparkle, rising swirl, swept saw for urgency
-NOCTURNE[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sine', 2637, 2637, 0.05, 0.25, 0, 0.001, 0, 0], ['sine', 330, 990, 0.28, 0.25, 0, 0.02, 14, 0.05], ['triangle', 165, 495, 0.28, 0.15, 0, 0.02, 14, 0.05], ['sawtooth', 440, 1320, 0.27, 0.05, 0, 0.02, 0, 0], ['sine', 1320, 2640, 0.28, 0.1, 0, 0.04, 14, 0.04]] };
-// special hit: crack, saturated impasto thud, then the star bell blooms
-NOCTURNE[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['triangle', 220, 70, 0.2, 0.5, 0, 0.002, 0, 0, 1], ['sine', 3000, 1200, 0.03, 0.3, 0, 0.001, 0, 0], ['sine', 2637, 2637, 0.25, 0.18, 0.02, 0.002, 7, 0.005]].concat(bell(880, 0.02, 0.28, 0.6)) };
-// blocked: hollow wooden stretcher-frame knock, 480 Hz + 1.15 kHz, no sub, no ping
-NOCTURNE[EV.BLOCK] = { peak: 0.33, v: [['sine', 480, 470, 0.05, 0.5, 0, 0.001, 0, 0], ['sine', 1150, 1130, 0.03, 0.3, 0, 0.001, 0, 0], ['triangle', 960, 940, 0.02, 0.1, 0, 0.001, 0, 0]] };
-// defence (swirl ring): crystalline lock-on at frame 1, then circling tones
-NOCTURNE[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), ['triangle', 240, 170, 0.12, 0.35, 0, 0.002, 0, 0]].concat(bell(1319, 0, 0.18, 0.3), [['sine', 660, 880, 0.26, 0.22, 0.01, 0.01, 18, 0.06], ['sine', 990, 1320, 0.26, 0.16, 0.01, 0.01, 18, 0.06], ['sine', 1980, 2640, 0.18, 0.06, 0.04, 0.01, 18, 0.04]]) };
-// super tell (0.43 s = 26 startup frames): low saturated tension swell, rising bell arpeggio, apex flash at 0.40 s
-// A4 (Gemini pass 3 + laptop measurement): apex was 4 dB brighter than v2 after the low swell was cut; swell restored, bells and apex softer
-NOCTURNE[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 55, 110, 0.43, 0.34, 0, 0.35, 6, 0.02, 1], ['triangle', 110, 220, 0.43, 0.17, 0, 0.35, 6, 0.02, 1], crack(0.4, 0.3), ['sine', 2349, 2349, 0.2, 0.1, 0.4, 0.002, 0, 0], ['sine', 1200, 2000, 0.4, 0.05, 0, 0.3, 6, 0.01]].concat(bell(587, 0, 0.17, 0.5), bell(698, 0.09, 0.17, 0.5), bell(880, 0.18, 0.17, 0.5), bell(1175, 0.27, 0.08, 0.5)) };
-// super hit: sharp crack, heavily saturated boom (harmonics 150-450 Hz), then the star chord blooms
-NOCTURNE[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['sine', 3200, 1000, 0.04, 0.3, 0, 0.001, 0, 0], ['triangle', 150, 45, 0.45, 0.7, 0, 0.002, 0, 0, 1], ['triangle', 300, 90, 0.3, 0.4, 0, 0.002, 0, 0, 1], ['sine', 330, 220, 0.45, 0.22, 0.03, 0.03, 7, 0.04], ['sine', 495, 330, 0.4, 0.1, 0.03, 0.03, 7, 0.04]].concat(bell(1175, 0.04, 0.16, 1.2), bell(1397, 0.06, 0.14, 1.2), bell(1760, 0.08, 0.14, 1.2)) };
-// KO: dark tolling midnight bell (D3, saturated) anchors a gentler falling swirl
-NOCTURNE[EV.KO] = { peak: 0.72, sat: 1, v: [['sine', 147, 147, 1.8, 0.35, 0, 0.002, 0, 0, 1], ['sine', 147 * 2.76, 147 * 2.76, 1.2, 0.3, 0, 0.002, 0, 0], ['sine', 147 * 5.4, 147 * 5.4, 0.7, 0.14, 0, 0.002, 0, 0], ['sine', 660, 165, 0.9, 0.14, 0.18, 0.04, 4, 0.01], ['sine', 1320, 330, 0.7, 0.1, 0.18, 0.04, 4, 0.01], crack(0, 0.4)].concat(bell(1175, 0, 0.25, 1.4)) };
 // shared UI sounds
 const UI = [];
 UI[EV.UI_MOVE] = { peak: 0.25, v: [['sine', 1320, 1320, 0.05, 0.3, 0, 0.002, 0, 0], ['sine', 2640, 2640, 0.03, 0.08, 0, 0.002, 0, 0]] };
@@ -116,159 +151,6 @@ UI[EV.UI_OK] = { peak: 0.38, v: bell(880, 0, 0.25, 0.35).concat(bell(1320, 0.08,
 // A4 (Gemini pass 3: 'polite, bell-forward'): a mid-range thwack on the downbeat, chime tucked 40 ms behind and softer
 UI[EV.ROUND] = { peak: 0.55, sat: 1, v: [['sine', 400, 1600, 0.1, 0.2, 0, 0.015, 16, 0.04], ['sine', 800, 3200, 0.1, 0.05, 0, 0.015, 16, 0.04], crack(0.1, 0.6), ['triangle', 1300, 650, 0.035, 0.55, 0.1, 0.0005, 0, 0, 1], ['triangle', 200, 80, 0.2, 0.8, 0.1, 0.001, 0, 0, 1], ['triangle', 400, 160, 0.1, 0.35, 0.1, 0.001, 0, 0, 1]].concat(bell(880, 0.14, 0.13, 0.6), bell(1320, 0.17, 0.07, 0.5)) };
 
-// ---------- A5: the other 6 painters (each must pass Gemini before it goes in; leo 2026-12-21) ----------
-// Tell lengths match each painter's startup frames (sim.js): special startup / 60 s, super = max(24, startup + 10) / 60 s.
-function steps(fs, t0, each, wave, g, bright) { const o = []; for (let i = 0; i < fs.length; i++) { o.push([wave, fs[i], fs[i], each * 0.9, g, t0 + i * each, 0.002, 0, 0]); if (bright) o.push(['sine', fs[i] * 4, fs[i] * 4, each * 0.5, g * bright, t0 + i * each, 0.001, 0, 0]); } return o; }
-// Quadra (primary-colour grid): flat square blocks, exact steps in octaves and fifths, no vibrato, no blending
-const QUADRA = [];
-// A6: v2 of the 6 sets after Gemini pass 1 (shape-audio-a5\<id>\gemini-review.md). Each block gets its own material plus a dull 1.2-1.8 kHz knock so it survives phone speakers.
-function thud(t, f0, f1, d, g) { return ['triangle', f0, f1, d, g, t, 0.001, 0, 0, 1]; }
-QUADRA[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), ['square', 1046, 1046, 0.04, 0.22, 0, 0.001, 0, 0], thud(0, 262, 150, 0.04, 0.13), ['sine', 2093, 2093, 0.05, 0.2, 0, 0.001, 0, 0]] };
-QUADRA[EV.SPECIAL_TELL] = { peak: 0.38, v: steps([262, 392, 523, 784], 0, 0.1, 'square', 0.18, 0.5) };
-QUADRA[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['square', 196, 196, 0.12, 0.35, 0, 0.001, 0, 0, 1], thud(0, 120, 80, 0.15, 0.3), ['triangle', 1568, 1568, 0.1, 0.18, 0, 0.001, 0, 0], ['sine', 2349, 2349, 0.12, 0.18, 0.01, 0.001, 0, 0]] };
-QUADRA[EV.BLOCK] = { peak: 0.33, v: [['triangle', 420, 420, 0.04, 0.5, 0, 0.001, 0, 0], ['sine', 1500, 1500, 0.02, 0.14, 0, 0.001, 0, 0], ['sine', 840, 840, 0.03, 0.15, 0, 0.001, 0, 0]] };
-QUADRA[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.35), thud(0, 240, 170, 0.1, 0.3), ['triangle', 262, 262, 0.3, 0.16, 0.01, 0.008, 0, 0], ['triangle', 392, 392, 0.3, 0.14, 0.01, 0.008, 0, 0], ['triangle', 523, 523, 0.3, 0.12, 0.01, 0.008, 0, 0], ['sine', 1568, 1568, 0.3, 0.08, 0.01, 0.008, 0, 0]] };
-QUADRA[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: steps([131, 196, 262, 392, 523, 784], 0, 0.095, 'triangle', 0.2, 1.1).concat(steps([65, 98, 131, 196, 262, 392], 0, 0.095, 'square', 0.12, 0), [['triangle', 65, 131, 0.57, 0.2, 0, 0.5, 0, 0, 1], crack(0.54, 0.35)]) };
-QUADRA[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['square', 131, 131, 0.4, 0.5, 0, 0.001, 0, 0, 1], ['triangle', 262, 262, 0.3, 0.3, 0.02, 0.001, 0, 0, 1], ['sine', 1047, 1047, 0.6, 0.14, 0.03, 0.002, 0, 0], ['sine', 1568, 1568, 0.6, 0.11, 0.05, 0.002, 0, 0], ['sine', 2093, 2093, 0.6, 0.08, 0.07, 0.002, 0, 0]] };
-QUADRA[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.5), thud(0, 200, 70, 0.25, 0.5)].concat(steps([1046, 784, 523, 392, 262], 0.08, 0.15, 'triangle', 0.16, 0.4), [['square', 65, 65, 0.9, 0.25, 0.68, 0.002, 0, 0, 1], ['sine', 1568, 1568, 0.6, 0.14, 0.68, 0.002, 0, 0]]) };
-const VEKTOR = [];
-VEKTOR[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 260, 120, 0.04, 0.14), ['triangle', 1760, 2637, 0.04, 0.35, 0, 0.001, 0, 0], ['sine', 3136, 3136, 0.08, 0.12, 0.01, 0.002, 0, 0]] };
-VEKTOR[EV.SPECIAL_TELL] = { peak: 0.38, v: [thud(0, 220, 220, 0.33, 0.12)].concat(steps([1319, 1760, 2349], 0, 0.11, 'triangle', 0.22, 0)) };
-VEKTOR[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), thud(0, 240, 80, 0.15, 0.5), ['triangle', 2637, 1760, 0.06, 0.2, 0, 0.001, 0, 0], ['triangle', 3136, 2093, 0.06, 0.16, 0.05, 0.001, 0, 0], ['triangle', 2349, 1568, 0.09, 0.26, 0.11, 0.001, 0, 0]] };
-VEKTOR[EV.BLOCK] = { peak: 0.33, v: [['sine', 500, 490, 0.04, 0.5, 0, 0.001, 0, 0], ['triangle', 1600, 1580, 0.025, 0.42, 0, 0.001, 0, 0], ['sine', 1000, 990, 0.025, 0.25, 0, 0.001, 0, 0]] };
-VEKTOR[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 220, 180, 0.12, 0.3), ['sine', 784, 784, 0.32, 0.2, 0, 0.01, 6, 0.06], ['sine', 1175, 1175, 0.32, 0.16, 0.04, 0.01, 6, 0.06], ['triangle', 392, 392, 0.32, 0.1, 0.02, 0.01, 6, 0.06]] };
-VEKTOR[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 110, 110, 0.5, 0.16, 0, 0.4, 0, 0, 1], crack(0.47, 0.35)].concat(steps([440, 659, 880, 1319, 1760], 0, 0.095, 'triangle', 0.16, 0.25)) };
-VEKTOR[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.6), thud(0, 160, 50, 0.4, 0.6), ['sine', 330, 220, 0.4, 0.2, 0.03, 0.03, 6, 0.05], ['triangle', 2349, 1568, 0.08, 0.14, 0.005, 0.001, 0, 0], ['triangle', 2093, 1397, 0.08, 0.13, 0.04, 0.001, 0, 0], ['triangle', 1760, 1175, 0.08, 0.12, 0.075, 0.001, 0, 0]].concat(bell(1319, 0.1, 0.12, 1.0)) };
-VEKTOR[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), thud(0, 200, 70, 0.3, 0.4), ['triangle', 110, 110, 1.2, 0.3, 0.05, 0.002, 0, 0, 1], ['triangle', 2349, 2349, 0.12, 0.16, 0.05, 0.001, 0, 0], ['triangle', 1760, 1760, 0.14, 0.16, 0.2, 0.001, 0, 0], ['triangle', 1319, 1319, 0.2, 0.16, 0.4, 0.001, 0, 0], ['sine', 1319, 1319, 0.6, 0.1, 0.6, 0.002, 0, 0], ['sine', 659, 659, 0.8, 0.1, 0.6, 0.002, 0, 0]] };
-const GOLD = [1, 2.4, 3.9, 5.2];
-function gold(f, t, g, dur) { const o = []; for (let i = 0; i < 4; i++) o.push(['sine', f * GOLD[i], f * GOLD[i], dur / (1 + 0.6 * i), g / (1 + i), t, 0.001, 0, 0]); return o; }
-function clinks(t0, n, g, gap) { const o = []; for (let i = 0; i < n; i++) o.push(['sine', 2200 + 370 * ((i * 7) % 5), 2200 + 370 * ((i * 7) % 5), 0.05, g, t0 + i * (gap || 0.03), 0.001, 0, 0]); return o; }
-const GILDA = [];
-GILDA[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 280, 120, 0.05, 0.3)].concat(gold(1175, 0.01, 0.25, 0.15)) };
-GILDA[EV.SPECIAL_TELL] = { peak: 0.38, sat: 1, v: [['triangle', 196, 392, 0.33, 0.2, 0, 0.1, 0, 0, 1], ['sine', 784, 1568, 0.33, 0.14, 0, 0.1, 0, 0]].concat(clinks(0.2, 3, 0.07)) };
-GILDA[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), thud(0, 200, 70, 0.2, 0.5)].concat(gold(587, 0.025, 0.28, 0.7), clinks(0.03, 3, 0.07)) };
-GILDA[EV.BLOCK] = { peak: 0.33, v: [['sine', 470, 450, 0.04, 0.5, 0, 0.002, 0, 0], ['sine', 1300, 1250, 0.02, 0.2, 0, 0.001, 0, 0], ['triangle', 760, 740, 0.025, 0.12, 0, 0.001, 0, 0]] };
-GILDA[EV.DEFENCE] = { peak: 0.4, sat: 1, v: [crack(0, 0.3), ['sine', 196, 190, 0.5, 0.2, 0.05, 0.01, 0, 0, 1], ['sine', 199, 193, 0.5, 0.15, 0.05, 0.01, 0, 0, 1]].concat(clinks(0, 3, 0.13, 0.015), gold(392, 0.05, 0.18, 0.5)) };
-GILDA[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 98, 196, 0.5, 0.17, 0, 0.4, 0, 0, 1], ['triangle', 196, 392, 0.5, 0.12, 0, 0.3, 0, 0], ['sine', 3136, 3136, 0.12, 0.12, 0.46, 0.002, 0, 0], crack(0.47, 0.35)].concat(clinks(0, 10, 0.06, 0.045)) };
-GILDA[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), thud(0, 130, 45, 0.45, 0.6), thud(0, 300, 110, 0.12, 0.3), ['sine', 330, 220, 0.45, 0.2, 0.03, 0.03, 5, 0.03]].concat(gold(392, 0.03, 0.24, 1.4), gold(587, 0.06, 0.15, 1.2), clinks(0.07, 4, 0.04)) };
-GILDA[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['sine', 98, 98, 1.8, 0.2, 0, 0.002, 0, 0, 1]].concat(gold(196, 0, 0.3, 1.6), [0.1, 0.22, 0.38, 0.58, 0.84].map((t, i) => ['sine', 2600 - 260 * i, 2600 - 260 * i, 0.08, 0.22, t, 0.001, 0, 0])) };
-function koto(f, t, g) { return [['triangle', f, f, 0.4, g, t, 0.001, 0, 0], ['sine', f * 2, f * 2, 0.25, g * 0.5, t, 0.001, 0, 0], ['sine', f * 3, f * 3, 0.12, g * 0.3, t, 0.001, 0, 0]]; }
-const NAMIKO = [];
-NAMIKO[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 260, 110, 0.045, 0.32), ['sine', 2349, 2100, 0.05, 0.3, 0, 0.001, 0, 0]].concat(koto(1175, 0.005, 0.1)) };
-NAMIKO[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sine', 220, 660, 0.4, 0.15, 0, 0.3, 0, 0]].concat(koto(587, 0, 0.18), koto(698, 0.1, 0.18), koto(880, 0.2, 0.18), koto(1175, 0.3, 0.2)) };
-NAMIKO[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), thud(0, 240, 70, 0.25, 0.5), ['sine', 1760, 440, 0.4, 0.13, 0.03, 0.01, 0, 0]].concat(koto(1175, 0.0, 0.12)) };
-NAMIKO[EV.BLOCK] = { peak: 0.33, v: [['sine', 430, 410, 0.045, 0.6, 0, 0.002, 0, 0], ['triangle', 1150, 1100, 0.03, 0.52, 0, 0.001, 0, 0], ['sine', 800, 780, 0.025, 0.12, 0, 0.001, 0, 0]] };
-NAMIKO[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 260, 170, 0.12, 0.4), ['sine', 440, 880, 0.08, 0.15, 0, 0.02, 0, 0]].concat(koto(880, 0.06, 0.12), koto(587, 0.12, 0.14)) };
-NAMIKO[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 73, 147, 0.57, 0.2, 0, 0.5, 0, 0, 1], ['sine', 220, 880, 0.57, 0.12, 0, 0.5, 0, 0], crack(0.54, 0.4)].concat(koto(587, 0, 0.1), koto(698, 0.12, 0.1), koto(880, 0.24, 0.1), koto(1047, 0.36, 0.09), koto(1175, 0.48, 0.09)) };
-NAMIKO[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), thud(0, 140, 45, 0.5, 0.6), ['sine', 2093, 330, 0.7, 0.12, 0.03, 0.01, 0, 0], ['sine', 1319, 220, 0.7, 0.12, 0.03, 0.01, 0, 0]].concat(koto(587, 0, 0.14), koto(880, 0, 0.12), koto(1175, 0, 0.1)) };
-NAMIKO[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['triangle', 110, 110, 1.6, 0.22, 0, 0.002, 0, 0, 1]].concat(koto(880, 0.05, 0.2), koto(698, 0.33, 0.18), koto(587, 0.68, 0.16), koto(440, 1.1, 0.14)) };
-const WAIL = [];
-WAIL[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 300, 150, 0.05, 0.25), ['sine', 2600, 1900, 0.04, 0.3, 0, 0.001, 0, 0], ['sine', 1480, 1047, 0.09, 0.16, 0.02, 0.005, 9, 0.03]] };
-WAIL[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sawtooth', 311, 622, 0.3, 0.1, 0, 0.05, 5, 0.06], ['sine', 440, 880, 0.3, 0.2, 0, 0.05, 5, 0.06], ['sine', 622, 1245, 0.3, 0.12, 0, 0.05, 5, 0.06], ['sine', 1245, 2489, 0.3, 0.08, 0, 0.05, 5, 0.06], ['sine', 880, 1760, 0.15, 0.1, 0.15, 0.05, 5, 0.06]] };
-WAIL[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), ['sine', 2200, 1600, 0.025, 0.3, 0, 0.001, 0, 0], thud(0, 220, 70, 0.2, 0.5), ['sine', 1760, 880, 0.45, 0.18, 0.02, 0.01, 6, 0.05], ['sine', 1245, 622, 0.45, 0.13, 0.02, 0.01, 6, 0.05]] };
-WAIL[EV.BLOCK] = { peak: 0.33, v: [['sine', 430, 430, 0.04, 0.5, 0, 0.001, 0, 0], ['sine', 1400, 1400, 0.022, 0.2, 0, 0.001, 0, 0], ['triangle', 860, 860, 0.025, 0.12, 0, 0.001, 0, 0]] };
-WAIL[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 230, 170, 0.15, 0.35), ['sine', 622, 622, 0.4, 0.18, 0, 0.02, 4, 0.05], ['sine', 880, 880, 0.4, 0.14, 0, 0.02, 4, 0.05], ['sine', 1760, 1760, 0.3, 0.06, 0, 0.02, 4, 0.05]] };
-WAIL[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['sine', 1800, 1200, 0.05, 0.2, 0, 0.003, 0, 0], ['triangle', 69, 139, 0.47, 0.2, 0, 0.4, 3, 0.04, 1], ['sawtooth', 311, 932, 0.47, 0.08, 0, 0.3, 5, 0.06], ['sine', 440, 1319, 0.47, 0.18, 0, 0.3, 5, 0.06], ['sine', 600, 1200, 0.47, 0.14, 0, 0.3, 5, 0.06], ['sine', 1245, 2489, 0.47, 0.04, 0, 0.3, 5, 0.06], crack(0.44, 0.35)] };
-WAIL[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), ['sine', 3000, 1500, 0.035, 0.4, 0, 0.001, 0, 0], thud(0, 140, 45, 0.45, 0.6), ['sine', 1760, 440, 0.9, 0.16, 0.07, 0.01, 4, 0.06], ['sine', 1245, 311, 0.9, 0.14, 0.09, 0.01, 3.4, 0.06], ['sine', 880, 220, 0.9, 0.14, 0.11, 0.01, 4.6, 0.06], ['sine', 2489, 622, 0.8, 0.05, 0.07, 0.01, 4, 0.06]] };
-WAIL[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.4), ['sine', 2000, 1500, 0.03, 0.3, 0, 0.001, 0, 0], ['triangle', 104, 104, 1.4, 0.35, 0, 0.002, 0, 0, 1], ['sine', 1319, 330, 1.2, 0.2, 0.05, 0.02, 3, 0.05], ['sine', 932, 233, 1.2, 0.14, 0.05, 0.02, 3, 0.05], ['sine', 1600, 1200, 1.2, 0.08, 0.05, 0.02, 3, 0.05]] };
-const DOTR = rng32(7);
-function dots(t0, n, span, lo, hi, g) { const o = []; for (let i = 0; i < n; i++) { const f = lo * Math.pow(hi / lo, DOTR()); o.push(['sine', f, f, 0.03 + 0.03 * DOTR(), g * (0.6 + 0.4 * DOTR()), t0 + span * DOTR(), 0.001, 0, 0]); } return o; }
-// evenly spaced dots with a gap that shrinks (accelerating) or grows (decelerating)
-function dotRun(t0, n, gap0, gap1, lo, hi, g) { const o = []; let t = t0; for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0, f = lo * Math.pow(hi / lo, u); o.push(['sine', f, f, 0.04, g, t, 0.001, 0, 0]); t += gap0 + (gap1 - gap0) * u; } return o; }
-const POINTELLE = [];
-POINTELLE[EV.LIGHT_HIT] = { peak: 0.5, sat: 1, v: [crack(0, 0.5), thud(0, 280, 110, 0.04, 0.3)].concat(dots(0, 6, 0.05, 1500, 3200, 0.2)) };
-POINTELLE[EV.SPECIAL_TELL] = { peak: 0.38, v: [['sine', 330, 660, 0.4, 0.12, 0, 0.3, 0, 0]].concat(dotRun(0, 14, 0.045, 0.012, 800, 3000, 0.17)) };
-POINTELLE[EV.SPECIAL_HIT] = { peak: 0.72, sat: 1, v: [crack(0, 0.6), thud(0, 240, 70, 0.2, 0.55)].concat(dots(0.005, 22, 0.25, 900, 3400, 0.17)) };
-POINTELLE[EV.BLOCK] = { peak: 0.33, v: [['sine', 460, 450, 0.04, 0.5, 0, 0.002, 0, 0], ['sine', 1700, 1700, 0.015, 0.2, 0, 0.001, 0, 0], ['sine', 720, 720, 0.02, 0.12, 0, 0.001, 0, 0]] };
-POINTELLE[EV.DEFENCE] = { peak: 0.4, v: [crack(0, 0.3), thud(0, 230, 170, 0.12, 0.35)].concat(dots(0, 22, 0.3, 800, 2200, 0.14), [['triangle', 1100, 900, 0.03, 0.2, 0.32, 0.001, 0, 0]]) };
-POINTELLE[EV.SUPER_TELL] = { peak: 0.58, sat: 1, v: [['triangle', 82, 165, 0.57, 0.2, 0, 0.5, 0, 0, 1], crack(0.54, 0.35)].concat(dots(0, 12, 0.2, 500, 1000, 0.12), dots(0.2, 14, 0.16, 900, 1900, 0.12), dotRun(0.38, 4, 0.05, 0.05, 2000, 3000, 0.15)) };
-POINTELLE[EV.SUPER_HIT] = { peak: 0.85, sat: 1, v: [crack(0, 0.7), thud(0, 150, 45, 0.45, 0.6), ['sine', 330, 220, 0.4, 0.2, 0.03, 0.03, 0, 0]].concat(dots(0.01, 36, 0.6, 700, 3000, 0.12)) };
-POINTELLE[EV.KO] = { peak: 0.72, sat: 1, v: [crack(0, 0.55), thud(0, 200, 60, 0.3, 0.5), ['triangle', 110, 110, 1.3, 0.3, 0, 0.002, 0, 0, 1]].concat(dots(0, 14, 0.3, 2000, 3600, 0.12), dots(0.3, 12, 0.4, 1000, 2000, 0.12), dotRun(0.75, 5, 0.1, 0.2, 1400, 700, 0.18)) };
-// ---------- A9: new-move sounds per painter (New-Moves-N1), drafts until Gemini says APPROVE ----------
-// Each painter gives a root note, a signature tone (its timbre) and a sweep (how its brush moves); one template builds the 13 move sounds
-// so every painter's dash, throw and get-up sounds like that painter. Times in s; frames from sim.js CONFIG (DASH_F 14, THROW.hold 24, KNOCKDOWN 40).
-// A11: level of the toss's mid/high layers against its floor boom (keeps it under the super hit on phone speakers)
-const AUDIO_TOSS_MID = 0.3;
-// A11: latest end in seconds of any grab voice (the 0.4 s warning plus a short release)
-const AUDIO_GRAB_END = 0.46;
-// tossK / tossMid (A13): per-painter toss level and mid/high share; the toss sits 2+ dB under that painter's super above 500 Hz and A-weighted (audio-band.py)
-// and about 3-6 dB under it full range (A13 laptop note: A11's toss was as quiet as a light hit)
-const MOVE_STYLE = {
-  // Nocturne: star bells, swirling vibrato sweeps, D
-  swirl: { root: 587, tossK: 1.0, tone: bell,
-    sweep: (f0, f1, d, g, t) => [['sine', f0, f1, d, g, t, 0.01, 14, 0.05], ['triangle', f0 / 2, f1 / 2, d, g * 0.4, t, 0.01, 14, 0.05], ['sine', f0 * 3, f1 * 3, d, g * 0.3, t, 0.01, 14, 0.04]] },
-  // Quadra: square blocks, the sweep moves in exact steps (no glide)
-  grid: { root: 523, tossK: 1.0, tossMid: 0.6, tone: (f, t, g, d) => [['square', f, f, d * 0.9, g * 0.5, t, 0.002, 0, 0], ['sine', f * 4, f * 4, d * 0.5, g * 0.5, t, 0.001, 0, 0]],
-    sweep: (f0, f1, d, g, t) => { const o = []; for (let i = 0; i < 4; i++) { const f = f0 * Math.pow(f1 / f0, i / 3); o.push(['square', f, f, d / 4 * 0.9, g * 0.5, t + i * d / 4, 0.002, 0, 0], ['sine', f * 4, f * 4, d / 8, g * 0.4, t + i * d / 4, 0.001, 0, 0]); } return o; } },
-  // Vektor: sharp triangle zaps, straight-line sweeps
-  constellation: { root: 880, tossK: 1.0, tone: (f, t, g, d) => [['triangle', f * 1.06, f, d, g, t, 0.001, 0, 0], ['sine', f * 2, f * 2, d * 0.5, g * 0.3, t, 0.001, 0, 0]],
-    sweep: (f0, f1, d, g, t) => [['triangle', f0, f1, d, g, t, 0.002, 0, 0], ['sine', f0 * 2, f1 * 2, d, g * 0.35, t, 0.002, 0, 0]] },
-  // Gilda: gold partials, slow heavy sweeps with clinks riding on top
-  mosaic: { root: 392, tossK: 1.0, tone: gold,
-    sweep: (f0, f1, d, g, t) => [['triangle', f0, f1, d, g, t, d * 0.4, 0, 0], ['sine', f0 * 4, f1 * 4, d, g * 0.25, t, d * 0.4, 0, 0]].concat(clinks(t + d * 0.5, 2, g * 0.35, d * 0.2)) },
-  // Namiko: koto plucks, surging sweeps with a slow swell
-  wave: { root: 587, tossK: 1.0, tone: (f, t, g) => koto(f, t, g),
-    sweep: (f0, f1, d, g, t) => [['sine', f0, f1, d, g, t, d * 0.3, 3, 0.03], ['sine', f0 * 2, f1 * 2, d, g * 0.4, t, d * 0.3, 3, 0.03], ['sine', f0 * 4, f1 * 4, d * 0.7, g * 0.2, t + d * 0.2, d * 0.2, 3, 0.03]] },
-  // Wail: wavering bent tones, howling vibrato sweeps
-  howl: { root: 622, tossK: 0.85, tone: (f, t, g, d) => [['sine', f, f * 0.9, d, g, t, 0.005, 5, 0.05], ['sine', f * 1.5, f * 1.35, d, g * 0.4, t, 0.005, 5, 0.05]],
-    sweep: (f0, f1, d, g, t) => [['sawtooth', f0, f1, d, g * 0.25, t, 0.02, 5, 0.06], ['sine', f0, f1, d, g, t, 0.02, 5, 0.06], ['sine', f0 * 2, f1 * 2, d, g * 0.35, t, 0.02, 5, 0.06]] },
-  // Pointelle: tones are three quick dots, sweeps are dot runs
-  dot: { root: 659, tossK: 1.0, tone: (f, t, g) => [['sine', f, f, 0.04, g, t, 0.001, 0, 0], ['sine', f * 1.5, f * 1.5, 0.04, g * 0.8, t + 0.03, 0.001, 0, 0], ['sine', f * 2, f * 2, 0.05, g * 0.7, t + 0.06, 0.001, 0, 0]],
-    sweep: (f0, f1, d, g, t) => { const n = Math.max(4, Math.round(d / 0.025)); return dotRun(t, n, d / n, d / n, f0, f1, g); } }
-};
-function addMoves(set, S) {
-  const r = S.root, tn = S.tone, sw = S.sweep;
-  // A10 = v2 after Gemini pass 1 (all 7 APPROVE WITH CHANGES, laptop shape-audio-a9) and the laptop measurements:
-  // grab warning held through 0.4 s, toss >= 2 dB under the super and painter-led, land/toss carry more of the painter, accents later and softer,
-  // dash / throw reach / air start / get-up each get their own gesture
-  // dash (14 frames = 0.23 s): soft rising swish only (no end tone), quieter than the light hit
-  set[EV.DASH] = { peak: 0.17, v: sw(r * 0.75, r * 1.5, 0.18, 0.25, 0).concat(sw(r * 2, r * 3, 0.14, 0.05, 0.02)) };
-  // back-dash: the same brush pulled back (falling), darker and softer
-  set[EV.BACKDASH] = { peak: 0.16, v: sw(r * 1.5, r * 0.6, 0.18, 0.25, 0).concat(sw(r * 3, r * 1.5, 0.14, 0.05, 0.02)) };
-  // crouch: quiet cloth tuck with a tiny 1.5 kHz tick so it reads on phones, tiny tone on top
-  set[EV.CROUCH] = { peak: 0.13, v: [['sine', 320, 220, 0.05, 0.3, 0, 0.003, 0, 0], ['sine', 1600, 1500, 0.015, 0.1, 0, 0.001, 0, 0]].concat(tn(r * 2, 0, 0.1, 0.06)) };
-  // air attack start: an upward leap, the swish climbs and the tone lands at the top (2-3 dB under v1)
-  set[EV.AIR_START] = { peak: 0.27, v: sw(r, r * 3, 0.1, 0.22, 0).concat(tn(r * 3, 0.08, 0.14, 0.18)) };
-  // air attack contact: an overhead strike, crack + falling body + the painter's tone dropping in pitch
-  set[EV.AIR_HIT] = { peak: 0.6, sat: 1, v: [crack(0, 0.5), thud(0, 260, 90, 0.08, 0.28), ['sine', r * 4, r * 2.5, 0.05, 0.3, 0, 0.001, 0, 0]].concat(tn(r * 2, 0.01, 0.2, 0.25), sw(r * 3, r * 1.5, 0.12, 0.1, 0.02)) };
-  // landing after an air attack: small thump, the painter's own brush settling (sweep + tone carry the identity), 1.5 kHz tick
-  set[EV.LAND] = { peak: 0.26, sat: 1, v: [thud(0, 180, 90, 0.05, 0.16), ['sine', 1500, 1200, 0.025, 0.12, 0, 0.001, 0, 0]].concat(sw(r * 2, r, 0.08, 0.2, 0), tn(r * 1.5, 0.01, 0.16, 0.12)) };
-  // throw reach: an inward pull (falling sweep) ending in a small grasp tick, unlike the rising dash
-  set[EV.THROW_START] = { peak: 0.22, v: sw(r * 2.5, r * 1.2, 0.07, 0.22, 0).concat([['triangle', 900, 860, 0.02, 0.18, 0.07, 0.001, 0, 0]]) };
-  // grab: firm low clasp, then the painter's tone pulsing upward and louder for 0.4 s (the warning before the toss and the break window),
-  // under a slow swell; the level holds to the toss (v1 faded to -80 dB by 0.4 s in 5 sets)
-  set[EV.GRAB] = { peak: 0.5, v: [crack(0, 0.25), thud(0, 320, 200, 0.06, 0.4), ['sine', r * 0.5, r, 0.42, 0.12, 0, 0.36, 6, 0.02], ['sine', r * 2, r * 3, 0.42, 0.04, 0, 0.36, 6, 0.01]]
-    .concat(tn(r, 0.08, 0.07, 0.1), tn(r * 1.19, 0.16, 0.09, 0.1), tn(r * 1.33, 0.24, 0.11, 0.1), tn(r * 1.5, 0.32, 0.13, 0.12), tn(r * 1.78, 0.38, 0.13, 0.1)) };
-  // A11: the grab ends with its warning (0.46 s): no voice rings on under the toss or the break (wave's koto rang 0.4 s longer)
-  for (const w of set[EV.GRAB].v) if (w[5] + w[3] > AUDIO_GRAB_END) w[3] = Math.max(0.02, AUDIO_GRAB_END - w[5]);
-  // throw break / tech: two woody knocks pushed apart, tones falling away from each other (no chime)
-  set[EV.BREAK] = { peak: 0.42, v: [crack(0, 0.15), ['triangle', 520, 500, 0.04, 0.35, 0, 0.002, 0, 0], ['triangle', 700, 680, 0.04, 0.3, 0.07, 0.002, 0, 0], ['sine', 1400, 1350, 0.02, 0.12, 0, 0.001, 0, 0], ['sine', 1800, 1750, 0.02, 0.1, 0.07, 0.001, 0, 0]].concat(tn(r * 1.5, 0, 0.1, 0.1), tn(r, 0.07, 0.1, 0.12)) };
-  // toss = knockdown slam: crack, a shorter floor boom, the painter's falling sweep and tone lead (>= 2 dB under the super hit)
-  // A13: the floor boom is also a clean (unsaturated) sine pair under 300 Hz: weight on speakers without adding phone-band harmonics
-  // A11: toss mids lowered (phone check: it was 5-8 dB louder than the super above 500 Hz); TOSS_MID scales the crack, glint, sweep and tones
-  const m = S.tossMid || AUDIO_TOSS_MID;
-  set[EV.TOSS] = { peak: Math.min(0.85, 0.7 * (S.tossK || 1)), sat: 1, v: [crack(0, 0.5 * m), ['sine', 2400, 1300, 0.04, 0.2 * m, 0, 0.001, 0, 0], ['sine', 150, 50, 0.26, 1.1, 0, 0.001, 0, 0], ['sine', 280, 110, 0.1, 0.4, 0, 0.001, 0, 0], thud(0, 150, 50, 0.22, 0.28 * m), thud(0, 280, 110, 0.1, 0.14 * m)].concat(sw(r * 3, r * 0.75, 0.28, 0.32 * m, 0), tn(r * 2, 0.02, 0.28 * m, 0.3), tn(r, 0.05, 0.26 * m, 0.45)) };
-  // get-up: two quick steps up (root, then a fifth), no sweep, quiet
-  set[EV.GETUP] = { peak: 0.22, v: tn(r, 0, 0.16, 0.12).concat(tn(r * 1.5, 0.09, 0.18, 0.18), [['triangle', 300, 360, 0.05, 0.15, 0, 0.003, 0, 0]]) };
-  // combo landed (layered on the special hit): starts 40 ms after the hit so it doesn't mask it, softer, root-third-fifth an octave up
-  set[EV.COMBO] = { peak: 0.32, v: tn(r * 2, 0.04, 0.16, 0.14).concat(tn(r * 2.52, 0.08, 0.16, 0.14), tn(r * 3, 0.12, 0.18, 0.25)) };
-  // motion special/super landed (layered on the hit): warmer shimmer one octave lower than v1, 45 ms late, soft attack
-  set[EV.MOTION] = { peak: 0.25, v: tn(r * 2, 0.045, 0.16, 0.35).concat([['sine', r * 2, r * 3, 0.25, 0.08, 0.05, 0.04, 6, 0.01], ['sine', r * 3, r * 4, 0.2, 0.04, 0.06, 0.04, 6, 0.01]]) };
-}
-for (let i = 0; i < 7; i++) { const id = ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'][i]; addMoves([NOCTURNE, QUADRA, VEKTOR, GILDA, NAMIKO, WAIL, POINTELLE][i], MOVE_STYLE[id]); }
-// A11 Gilda (Gemini pass 2, APPROVE WITH CHANGES): ceramic/gold double-clink break, gong-like grab pulses, tile clinks on land and toss,
-// combo softer above 3.5 kHz, motion centred on 1.3-1.8 kHz
-GILDA[EV.BREAK] = { peak: 0.42, v: [crack(0, 0.12), ['triangle', 520, 500, 0.035, 0.22, 0, 0.002, 0, 0]].concat(clinks(0, 2, 0.2, 0.012), clinks(0.07, 2, 0.17, 0.012), gold(588, 0, 0.1, 0.12), gold(392, 0.07, 0.1, 0.14)) };
-// A13: gong pulses back up an octave (392-698 Hz, partials to 3.6 kHz) so the break-free cue carries on phones (A11 had 92% of its energy under 500 Hz)
-GILDA[EV.GRAB].v = [crack(0, 0.25), thud(0, 320, 200, 0.06, 0.4), ['sine', 196, 392, 0.42, 0.12, 0, 0.36, 4, 0.01]].concat(gold(392, 0.08, 0.08, 0.36), gold(466, 0.16, 0.1, 0.28), gold(523, 0.24, 0.12, 0.2), gold(587, 0.32, 0.14, 0.14), gold(698, 0.38, 0.14, 0.08), clinks(0.38, 2, 0.05, 0.02));
-GILDA[EV.LAND].v = GILDA[EV.LAND].v.concat(clinks(0.012, 2, 0.08, 0.018));
-GILDA[EV.TOSS].v = GILDA[EV.TOSS].v.concat(clinks(0.03, 6, 0.05, 0.022));
-// A13: the template's gold combo (A10) with the partials above 3.5 kHz 2.5 dB down
-GILDA[EV.COMBO] = { peak: 0.32, v: [[784, 0.04, 0.14], [988, 0.08, 0.14], [1176, 0.12, 0.25]].map(([f, t, d]) => GOLD.map((k, i) => ['sine', f * k, f * k, d / (1 + 0.6 * i), 0.16 / (1 + i) * (f * k > 3500 ? 0.6 : 1), t, 0.001, 0, 0])).flat() };
-GILDA[EV.MOTION] = { peak: 0.25, v: [['sine', 1568, 1568, 0.35, 0.16, 0.045, 0.02, 0, 0], ['sine', 1318, 1318, 0.3, 0.1, 0.05, 0.02, 0, 0], ['sine', 1760, 1760, 0.25, 0.07, 0.06, 0.02, 0, 0], ['sine', 784, 784, 0.35, 0.08, 0.045, 0.02, 0, 0]] };
-// painter id -> recipe set. Nocturne only until leo approves this set; the other 6 painters follow.
-// A5: the other 6 sets are drafts until Gemini approves each; SETS_LIVE (CONFIG.LIVE_SETS) decides which ones the game plays
-const SETS = { swirl: NOCTURNE, grid: QUADRA, constellation: VEKTOR, mosaic: GILDA, wave: NAMIKO, howl: WAIL, dot: POINTELLE };
 const PAINTER_IDS = ['swirl', 'grid', 'constellation', 'mosaic', 'wave', 'howl', 'dot'];
 
 // ---------- menu theme: 16 bars of 3/4 (A then B), D minor night waltz, 30 s ----------
@@ -403,7 +285,7 @@ async function renderTheme(sr) {
   for (let b = THEME_B; b < THEME_CHORDS.length; b++) for (let e = 0; e < 6; e++) { const f = mtof(THEME_CHORDS[b][ORDER[e]] + 12 + (e === 2 || e === 3 ? 12 * (e === 3) : 0)); star.push(['sine', f, f, beat * 0.6, M.counter * (e === 0 ? 1.2 : 1), b * bar + e * beat / 2, 0.01, 6, 0.006]); }
   await renderVoicesSliced(oc, panR, star, 0, null, themeGate);
   // brushed percussion: soft swish on beat 1, light taps on beats 2 and 3 (noise through a highpass, slow attack so it never reads as a click)
-  if (C.THEME_BRUSH) {
+  {
     const nb = oc.createBuffer(1, Math.ceil(0.4 * sr), sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = R() * 2 - 1;
     const hp = oc.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 2600; hp.Q.value = 1.1; hp.connect(bus);
     for (let b = 0; b < THEME_CHORDS.length; b++) for (let bt = 0; bt < 3; bt++) {
@@ -443,6 +325,7 @@ function setMode(m) {
   const name = AUD_CONFIG.MODES[m], t = A.ctx.currentTime;
   A.sfx.gain.setTargetAtTime(name === 'ON' || name === 'FX' ? AUD_CONFIG.SFX : 0, t, 0.02);
   A.music.gain.setTargetAtTime(name === 'ON' || name === 'MUSIC' ? AUD_CONFIG.MUSIC : 0, t, 0.02);
+  VO.bus.gain.setTargetAtTime(name === 'ON' || name === 'FX' ? AUD_CONFIG.VOICE_GAIN : 0, t, 0.02);
 }
 function buildChain() {
   const c = A.ctx, C = AUD_CONFIG;
@@ -456,6 +339,7 @@ function buildChain() {
   A.duck = c.createGain(); A.duck.connect(A.music);
   A.lp = c.createBiquadFilter(); A.lp.type = 'lowpass'; A.lp.connect(A.duck);
   for (let i = 0; i < C.VOICES; i++) { const p = c.createStereoPanner(); p.connect(A.sfx); A.voices.push(p); }
+  buildVoiceBus(c);
   setIntensity(A.intensity, true);
 }
 function setIntensity(v, now) {
@@ -466,7 +350,9 @@ function setIntensity(v, now) {
   A.duck.gain.setTargetAtTime(C.MUS_LOW + (C.MUS_HIGH - C.MUS_LOW) * k, t, tc);
 }
 // One-time unlock: call inside the first tap / key. Creates the context, starts the iOS keep-alive, bakes every buffer.
-function unlock() {
+// useCtx (test hook): an OfflineAudioContext to capture the live mix (tools/fight-capture.js); no keep-alive then
+function unlock(useCtx) {
+  if (useCtx && !A.ctx) { A.ctx = useCtx; buildChain(); setMode(0); A.bake = bake(); return A.bake; }
   if (A.ctx) { if (A.ctx.state !== 'running') A.ctx.resume().catch(() => {}); return A.bake; }
   const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null;
   A.ctx = new AC();
@@ -486,13 +372,12 @@ async function bake() {
   await yieldTask();
   // A17: one offline render at a time again (A16 rendered the theme beside the sets: two render threads starved the main thread on 2-core
   // machines, Q1 trace RunTask 19-32 ms around a 6-9 ms TimerFire). Fight sounds first, so they are ready early; the theme after.
-  for (let p = 0; p < PAINTER_IDS.length; p++) {
-    const set = AUD_CONFIG.LIVE_SETS.indexOf(PAINTER_IDS[p]) >= 0 ? SETS[PAINTER_IDS[p]] : null; A.buf[p] = [];
-    const mv = AUD_CONFIG.MOVE_SETS.indexOf(PAINTER_IDS[p]) >= 0, rs = [], ev = [];
-    for (let e = 0; e < EV_N; e++) { const r = e >= EV_MOVES ? (mv && set ? set[e] : null) : (set && set[e]) || UI[e]; A.buf[p][e] = null; if (r) { rs.push(r); ev.push(e); } }
-    const bs = await renderSet(rs, sr);
-    for (let i = 0; i < ev.length; i++) A.buf[p][ev[i]] = bs[i];
-  }
+  // the UI sounds (shared by every painter slot); a painter's fight sounds come from preparePainters() on the loading card
+  const ue = [EV.UI_MOVE, EV.UI_OK, EV.ROUND], ub = await renderSet(ue.map(e => UI[e]), sr);
+  for (let p = 0; p < PAINTER_IDS.length; p++) { A.buf[p] = new Array(EV_N).fill(null); for (let i = 0; i < ue.length; i++) A.buf[p][ue[i]] = ub[i]; }
+  // the sample kit (fetched since page load), then the fight-music instruments; both before sounds count as ready, never in a fight
+  await Promise.race([preloadKit(), new Promise(r => setTimeout(r, AUD_CONFIG.KIT_WAIT * 1000))]);
+  if (KIT.buf) await bakeFight(sr);
   A.ready = true;
   // A18: no theme bake here; startTheme() begins it from a menu (one offline render at a time: the sets are done)
   if (A.wantTheme) startTheme();
@@ -535,47 +420,113 @@ function painterIndex(a) { return a.p.aud; }
 
 // ---------- game hooks ----------
 // attach(g, sim, camRef): chain the sim's onHit. camRef() returns the camera x (view only).
-let SIM = null, CAMX = null, MOVES2 = false;
+let SIM = null, CAMX = null;
+// the rising (RISE) and third (BACK) specials sound like the special; a heavy-version special (a.hv, ended on HP or HK) adds the motion accent
+function isSpecial(mv) { return mv === SIM.MV.SPECIAL || mv === SIM.MV.RISE || mv === SIM.MV.BACK; }
 function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
-  const p = painterIndex(att), pan = panOf(def.x, CAMX ? CAMX() : def.x);
+  const p = painterIndex(att), pan = panOf(def.x, CAMX ? CAMX() : def.x), MV = SIM.MV;
   if (blocked) play(p, EV.BLOCK, pan);
-  else if (mv === SIM.MV.SUPER) play(p, EV.SUPER_HIT, pan);
-  else if (mv === SIM.MV.SPECIAL) play(p, EV.SPECIAL_HIT, pan);
-  // air hit and toss fall back to the approved light hit while their own sounds are off (CONFIG.MOVE_SETS)
-  // A15: A.buf[p] is undefined before the bake reaches painter p (or with sound never unlocked): guard it like play() does
-  else if (MOVES2 && mv === SIM.MV.AIR && A.buf[p] && A.buf[p][EV.AIR_HIT]) play(p, EV.AIR_HIT, pan);
-  else if (MOVES2 && mv === SIM.MV.THROW && A.buf[p] && A.buf[p][EV.TOSS]) play(p, EV.TOSS, pan);
+  else if (mv === MV.SUPER) play(p, EV.SUPER_HIT, pan);
+  else if (isSpecial(mv)) play(p, EV.SPECIAL_HIT, pan);
+  else if (mv === MV.AIR) play(p, EV.AIR_HIT, pan);
+  else if (mv === MV.THROW) play(p, EV.TOSS, pan);
+  else if (mv === MV.HEAVY) play(p, EV.HEAVY_HIT, pan);
+  else if (mv === MV.LOW) play(p, EV.LOW_HIT, pan);
+  else if (mv === MV.SWEEP) play(p, EV.SWEEP_HIT, pan);
   else play(p, EV.LIGHT_HIT, pan);
-  // A9: accents layered on a landed combo follow-up and on a motion special/super (+15% damage)
-  if (MOVES2 && !blocked) {
+  // accents layered on a landed combo follow-up and on a heavy-version special (sims before a.hv: the motion special or super)
+  if (!blocked) {
     if (att.combo) play(p, EV.COMBO, pan);
-    if (att.motion && (mv === SIM.MV.SPECIAL || mv === SIM.MV.SUPER)) play(p, EV.MOTION, pan);
+    if (att.hv !== undefined ? att.hv && isSpecial(mv) : att.motion && (isSpecial(mv) || mv === MV.SUPER)) play(p, EV.MOTION, pan);
   }
-  // KO plays from step() on the change to ST.KO: the toss and armour paths call onHit before the damage lands
-  if (!MOVES2 && def.hp <= 0) play(p, EV.KO, pan);
+  // KO plays from stepMoves() on the change to ST.KO: the toss and armour paths call onHit before the damage lands
+  // the music dips under every big hit, blocked too (B2 sim: a blocked super sat 0.5 dB over Pointelle's music); light hits dip only where a track sets duck
+  const big = isSpecial(mv) || mv === MV.SUPER || mv === MV.THROW || mv === MV.HEAVY || mv === MV.SWEEP;
+  if (FM.on && (big || !blocked)) fightDuck(big);
 }
 function attach(g, sim, camRef) {
-  SIM = sim; CAMX = camRef || null; MOVES2 = sim.ST.DASH !== undefined && sim.MV.THROW !== undefined;
+  SIM = sim; CAMX = camRef || null;
   A.lastSt[0] = A.lastSt[1] = 0; A.lastMv[0] = A.lastMv[1] = 0; A.lastCr[0] = A.lastCr[1] = 0; A.lastLd[0] = A.lastLd[1] = 0; A.lastGr[0] = A.lastGr[1] = 0;
   for (const p of sim.PAINTERS) { const i = PAINTER_IDS.indexOf(p.id); p.aud = i < 0 ? 0 : i; }
+  resetShouts();
   const prev = g.onHit;
   g.onHit = prev ? function (a, b, c, d, e, f, h, i) { prev(a, b, c, d, e, f, h, i); onHit(a, b, c, d, e, f, h, i); } : onHit;
+}
+// ---------- shouted move names: one shout per fighter at a time, on its own bus. Two strips per fighter, so a cut shout can fade while the next one starts.
+const VO = { bus: null, strip: [], pan: [], src: [null, null, null, null], cur: [0, 0], cool: new Float64Array(2), done: new Int8Array(2), held: new Int8Array(2), buf: [], slots: ['sp1', 'sp2', 'sp3', 'sup'] };
+function buildVoiceBus(c) {
+  VO.bus = c.createGain(); VO.bus.gain.value = AUD_CONFIG.VOICE_GAIN; VO.bus.connect(A.master);
+  for (let i = 0; i < 4; i++) { const g = c.createGain(), p = c.createStereoPanner(); g.connect(p); p.connect(VO.bus); VO.strip.push(g); VO.pan.push(p); }
+}
+// a failed load leaves that painter without shouts; nothing else changes
+async function loadVoices(id) {
+  const p = PAINTER_IDS.indexOf(id), u = AUD_CONFIG.VOICE_URL + '-' + id;
+  if (VO.buf[p] || AUD_CONFIG.VOICE_SETS.indexOf(id) < 0) return;
+  for (let k = 0; k < 2; k++) {
+    try {
+      const map = await (await fetch(u + '.json')).json(), ab = await (await fetch(u + '.mp3')).arrayBuffer(), b = await decodeKit(map, ab);
+      VO.buf[p] = VO.slots.map(s => b[id + '_' + s]); return;
+    } catch (e) { KIT.err = String(e); }
+  }
+}
+function stopShout(i, fade) {
+  const k = i * 2 + VO.cur[i], s = VO.src[k]; if (!s) return;
+  const t = A.ctx.currentTime, g = VO.strip[k].gain;
+  g.cancelScheduledValues(t); g.setValueAtTime(1, t); g.linearRampToValueAtTime(0, t + fade); s.stop(t + fade + 0.01); VO.src[k] = null;
+}
+// i: fighter side, slot: 0 special, 1 rising, 2 third, 3 super
+function shout(i, slot, p, pan, mirror) {
+  const set = VO.buf[p], C = AUD_CONFIG, t = A.ctx.currentTime; if (!set || !set[slot]) return;
+  if (slot < 3 && t < VO.cool[i]) return;
+  stopShout(i, C.VOICE_CUT); VO.cur[i] = 1 - VO.cur[i]; VO.cool[i] = t + C.VOICE_COOLDOWN;
+  const k = i * 2 + VO.cur[i], g = VO.strip[k].gain, s = A.ctx.createBufferSource();
+  if (VO.src[k]) { VO.src[k].stop(t); VO.src[k] = null; }
+  g.cancelScheduledValues(t); g.setValueAtTime(1, t); VO.pan[k].pan.setValueAtTime(pan, t);
+  s.buffer = set[slot]; s.playbackRate.value = mirror && i === 1 ? C.VOICE_MIRROR : 1; s.connect(VO.strip[k]); s.start(t + C.LEAD); VO.src[k] = s;
+  if (FM.on) { const d = FM.fduck.gain; d.cancelScheduledValues(t); d.setTargetAtTime(C.VOICE_DUCK, t, 0.02); d.setTargetAtTime(1, t + s.buffer.duration * 0.7, C.FIGHT_DUCK_S / 3); }
+}
+function resetShouts() { if (!A.ready) return; for (let i = 0; i < 2; i++) { stopShout(i, AUD_CONFIG.VOICE_CUT); VO.cool[i] = 0; VO.done[i] = 0; } }
+// once per sim step. The name starts on the move's first frame; a counter (Wail's Scream Counter) shouts when it catches a strike
+function stepShouts(g) {
+  if (g.over) { stopShout(0, AUD_CONFIG.VOICE_HIT_CUT); stopShout(1, AUD_CONFIG.VOICE_HIT_CUT); return; }
+  const ST = SIM.ST, MV = SIM.MV, p0 = painterIndex(g.f[0]), p1 = painterIndex(g.f[1]);
+  for (let i = 0; i < 2; i++) {
+    const a = g.f[i], p = i ? p1 : p0, back = MV.BACK !== undefined && a.st === ST.MOVE && a.mv === MV.BACK, counter = back && a.p.back.kind === 'counter';
+    if (a.st === ST.MOVE && a.mf === 1 && !counter) {
+      const slot = a.mv === MV.SPECIAL ? 0 : MV.RISE !== undefined && a.mv === MV.RISE ? 1 : back ? 2 : a.mv === MV.SUPER ? 3 : -1;
+      if (slot >= 0 && !VO.held[i]) shout(i, slot, p, panOf(a.x, CAMX ? CAMX() : a.x), p0 === p1);
+      VO.held[i] = 1;
+    } else if (a.st !== ST.MOVE || a.mf !== 1) VO.held[i] = 0;
+    const caught = counter && a.hitDone ? 1 : 0;
+    if (caught && !VO.done[i]) shout(i, 2, p, panOf(a.x, CAMX ? CAMX() : a.x), p0 === p1);
+    VO.done[i] = caught;
+    if (a.st === ST.KO) { stopShout(0, AUD_CONFIG.VOICE_HIT_CUT); stopShout(1, AUD_CONFIG.VOICE_HIT_CUT); }
+    else if (a.st === ST.HITSTUN || a.st === ST.GRABBED) stopShout(i, AUD_CONFIG.VOICE_HIT_CUT);
+  }
 }
 // step(g): call once per sim step; plays the audible tell at the first frame of a special, super or defence.
 function step(g) {
   if (!A.ready || !SIM) return;
+  const MV = SIM.MV;
   for (let i = 0; i < 2; i++) {
     const a = g.f[i];
     if (a.st === SIM.ST.MOVE && a.mf === 1) {
       const p = painterIndex(a), pan = panOf(a.x, CAMX ? CAMX() : a.x);
-      if (a.mv === SIM.MV.SPECIAL) play(p, EV.SPECIAL_TELL, pan);
-      else if (a.mv === SIM.MV.SUPER) play(p, EV.SUPER_TELL, pan);
-      else if (a.mv === SIM.MV.DEFENCE) play(p, EV.DEFENCE, pan);
-      else if (MOVES2 && a.mv === SIM.MV.AIR) play(p, EV.AIR_START, pan);
-      else if (MOVES2 && a.mv === SIM.MV.THROW) play(p, EV.THROW_START, pan);
+      // a counter stance (Wail's Scream Counter) is a guard: it sounds like defence, and its catch plays the special hit
+      if (a.mv === MV.BACK && a.p.back.kind === 'counter') play(p, EV.DEFENCE, pan);
+      else if (isSpecial(a.mv)) play(p, EV.SPECIAL_TELL, pan);
+      else if (a.mv === MV.SUPER) play(p, EV.SUPER_TELL, pan);
+      else if (a.mv === MV.DEFENCE) play(p, EV.DEFENCE, pan);
+      else if (a.mv === MV.AIR) play(p, EV.AIR_START, pan);
+      else if (a.mv === MV.THROW) play(p, EV.THROW_START, pan);
+      // heavy and sweep wind-ups (24-frame tells); one chained from a combo has a 10-frame start and no swell
+      else if (a.mv === MV.HEAVY && !a.chain) play(p, EV.HEAVY_START, pan);
+      else if (a.mv === MV.SWEEP && !a.chain) play(p, EV.SWEEP_START, pan);
     }
   }
-  if (MOVES2) stepMoves(g);
+  stepMoves(g);
+  if (VO.buf.length) stepShouts(g);
+  if (FM.on) fightTick(g);
 }
 // A9: move sounds from state changes since the last sim step (flags kept in preallocated Int8Arrays)
 function stepMoves(g) {
@@ -596,10 +547,925 @@ function stepMoves(g) {
   for (let i = 0; i < 2; i++) { const a = g.f[i]; A.lastSt[i] = a.st; A.lastMv[i] = a.st === ST.MOVE ? a.mv : 0; A.lastCr[i] = a.crouch ? 1 : 0; A.lastLd[i] = a.landed ? 1 : 0; A.lastGr[i] = a.grab ? 1 : 0; }
 }
 function pause(on) { if (!A.ctx) return; if (on) A.ctx.suspend().catch(() => {}); else A.ctx.resume().catch(() => {}); }
+// ---------- opening: one pre-rendered cue (stereo MP3) plus four narrator lines (audio-narrator.mp3/.json in the kit format).
+// preloadOpening() at page load; startOpening() on the first press (right after unlock()); openingCue(name) on each cue (OP_FRAME, OP_SEVEN,
+// OP_TAKE, OP_LAST start a line and dip the music; CUT brings it back to full; others are ignored); skipOpening() on skip.
+// The cue plays on the music bus (M-key MUSIC/OFF mute it), the narrator on the effects bus (FX/OFF); the music dips under each line.
+const OP = { p: null, buf: null, voice: null, words: {}, src: null, vsrc: null, gain: null, vgain: null, t0: -1 };
+const OP_LINES = { OP_FRAME: 'op_frame', OP_SEVEN: 'op_seven', OP_TAKE: 'op_take', OP_LAST: 'op_last' };
+function preloadOpening() {
+  if (OP.p) return OP.p;
+  const C = AUD_CONFIG, dec = ab => new OfflineAudioContext(2, 1, 48000).decodeAudioData(ab);
+  OP.p = (async () => {
+    for (let k = 0; k < 2 && !OP.buf; k++) { try { OP.buf = await dec(await (await fetch(C.OPENING_URL + '.mp3')).arrayBuffer()); } catch (e) { KIT.err = String(e); } }
+    for (let k = 0; k < 2 && !OP.voice; k++) {
+      try { const map = await (await fetch(C.NARRATOR_URL + '.json')).json(), ab = await (await fetch(C.NARRATOR_URL + '.mp3')).arrayBuffer(); OP.voice = await decodeKit(map, ab); } catch (e) { KIT.err = String(e); }
+    }
+    // once at load: where each line's words end, so the music comes back up right after them
+    if (OP.voice) for (const key in OP.voice) { const d = OP.voice[key].getChannelData(0); let i = d.length - 1; while (i > 0 && Math.abs(d[i]) < C.OPENING_WORD_FLOOR) i--; OP.words[key] = Math.min(OP.voice[key].duration, i / OP.voice[key].sampleRate + C.OPENING_WORD_HOLD); }
+    if (OP.t0 >= 0 && !OP.src && A.ctx) playOpeningFrom(A.ctx.currentTime - OP.t0);
+    return !!OP.buf;
+  })();
+  return OP.p;
+}
+function playOpeningFrom(off) {
+  if (!OP.buf || off >= OP.buf.duration) return;
+  const c = A.ctx, s = c.createBufferSource(); s.buffer = OP.buf; s.connect(OP.gain); s.start(c.currentTime + AUD_CONFIG.LEAD, Math.max(0, off)); OP.src = s;
+}
+// first press: the clock starts here (the opening's MUSIC cue is at 0). A cue still loading starts at the right offset when it arrives.
+function startOpening() {
+  if (!A.ctx) return false;
+  const c = A.ctx, C = AUD_CONFIG;
+  if (!OP.gain) { OP.gain = c.createGain(); OP.gain.connect(A.music); OP.vgain = c.createGain(); OP.vgain.gain.value = C.NARRATOR_GAIN; OP.vgain.connect(A.sfx); }
+  skipOpening(); OP.gain.gain.cancelScheduledValues(c.currentTime); OP.gain.gain.setValueAtTime(C.OPENING_LEVEL, c.currentTime);
+  OP.t0 = c.currentTime; preloadOpening(); playOpeningFrom(0);
+  return true;
+}
+function openingCue(name) {
+  if (OP.t0 < 0 || !A.ctx) return;
+  const c = A.ctx, C = AUD_CONFIG, t = c.currentTime + C.LEAD, g = OP.gain.gain;
+  // CUT: the flourish lands at full level even while the last word still rings
+  if (name === 'CUT') { g.cancelScheduledValues(t - 0.03); g.setTargetAtTime(C.OPENING_LEVEL, t - 0.03, 0.01); return; }
+  const key = OP_LINES[name], b = key && OP.voice && OP.voice[key]; if (!b) return;
+  if (OP.vsrc) OP.vsrc.stop(t);
+  OP.vgain.gain.cancelScheduledValues(t); OP.vgain.gain.setValueAtTime(C.NARRATOR_GAIN, t);
+  const s = c.createBufferSource(); s.buffer = b; s.connect(OP.vgain); s.start(t); OP.vsrc = s;
+  g.cancelScheduledValues(t); g.setTargetAtTime(C.OPENING_LEVEL * C.OPENING_DIP, t - 0.05, 0.04); g.setTargetAtTime(C.OPENING_LEVEL, t + (OP.words[key] || b.duration), 0.15);
+}
+// skip (or a new start): cue and narrator stop at once with a short fade
+function skipOpening() {
+  if (!A.ctx || !OP.gain) return;
+  const t = A.ctx.currentTime, f = AUD_CONFIG.OPENING_STOP;
+  OP.gain.gain.cancelScheduledValues(t); OP.gain.gain.setValueAtTime(OP.gain.gain.value, t); OP.gain.gain.linearRampToValueAtTime(0, t + f);
+  OP.vgain.gain.cancelScheduledValues(t); OP.vgain.gain.setValueAtTime(OP.vgain.gain.value, t); OP.vgain.gain.linearRampToValueAtTime(0, t + f);
+  if (OP.src) { OP.src.stop(t + f + 0.01); OP.src = null; } if (OP.vsrc) { OP.vsrc.stop(t + f + 0.01); OP.vsrc = null; }
+  OP.t0 = -1;
+}
+// ---------- end scenes. Winner's ending: the winner's own fight track, arranged once offline into one buffer (prepareEnding under a card),
+// then played like the opening: startEnding() at ENDING, endingCue(name) for the narrator lines, skipEnding() on skip or leaving.
+// Defeat and game over: one code-made chiptune for every fighter, startDefeat(over), skipDefeat(). Both scenes: music bus + narrator on the effects bus.
+const EN = { buf: null, id: '', src: null, vsrc: null, gain: null, vgain: null, t0: -1, voice: null, words: {}, vp: null, lose: null, over: null, dsrc: null, name: 0 };
+// cue names -> narrator-2 keys (NAME plays n_<winner id>)
+const EN_LINES = { E1: 'e_over', E2: 'e_hand', E3: 'e_left', D1: 'd_lose' };
+function enBus() {
+  if (EN.gain) return; const c = A.ctx;
+  EN.gain = c.createGain(); EN.gain.connect(A.music); EN.vgain = c.createGain(); EN.vgain.gain.value = AUD_CONFIG.NARRATOR_GAIN; EN.vgain.connect(A.sfx);
+}
+function preloadNarrator2() {
+  if (EN.vp) return EN.vp;
+  const C = AUD_CONFIG;
+  EN.vp = (async () => {
+    for (let k = 0; k < 2 && !EN.voice; k++) {
+      try { const map = await (await fetch(C.NARRATOR2_URL + '.json')).json(), ab = await (await fetch(C.NARRATOR2_URL + '.mp3')).arrayBuffer(); EN.voice = await decodeKit(map, ab); } catch (e) { KIT.err = String(e); }
+    }
+    if (EN.voice) for (const key in EN.voice) { const d = EN.voice[key].getChannelData(0); let i = d.length - 1; while (i > 0 && Math.abs(d[i]) < C.OPENING_WORD_FLOOR) i--; EN.words[key] = Math.min(EN.voice[key].duration, i / EN.voice[key].sampleRate + C.OPENING_WORD_HOLD); }
+    return !!EN.voice;
+  })();
+  return EN.vp;
+}
+// arrange the winner's track: layers build bloom by bloom, the Masterstroke on the name, a final hit that rings out. nameBeat on a bar line.
+async function prepareEnding(id, nameBeat) {
+  const C = AUD_CONFIG, p = PAINTER_IDS.indexOf(id); if (p < 0 || !A.ctx) return false;
+  preloadNarrator2();
+  if (!FM.tr[p]) await preparePainters([id]);
+  const tr = FM.tr[p]; if (!tr) return false;
+  const T = tr.score, bs = T.beatS, nb = Math.round((nameBeat || C.ENDING_NAME) / 4) * 4, endB = nb + C.ENDING_TAIL, nameT = nb * bs, endT = endB * bs;
+  const sr = A.ctx.sampleRate, len = endT + C.ENDING_RING, oc = new OfflineAudioContext(2, Math.ceil(len * sr), sr);
+  const bus = oc.createGain(); bus.gain.value = C.FIGHT_LEVEL;
+  const eq = oc.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = C.FIGHT_EQ[0]; eq.Q.value = C.FIGHT_EQ[1]; eq.gain.value = C.FIGHT_EQ[2];
+  const out = oc.createGain(); bus.connect(eq); eq.connect(out); out.connect(oc.destination);
+  out.gain.setValueAtTime(C.ENDING_START_GAIN, 0); out.gain.linearRampToValueAtTime(1, nameT - C.ENDING_BREATH * bs); out.gain.setValueAtTime(1, endT + 0.6); out.gain.linearRampToValueAtTime(0, len);
+  // layer gains: intensity steps up at each bloom (1 beat ramp), full at the name
+  const lay = [], blooms = []; for (let k = 0; k < 7; k++) blooms.push(C.ENDING_BLOOM + 2 * k);
+  for (let l = 0; l < 4; l++) { const g = oc.createGain(); g.connect(bus); lay.push(g); }
+  const cur = [0, 0, 0, 0], setI = (I, t, ramp) => { fightLayers(I); for (let l = 0; l < 4; l++) { cur[l] = FM.lv[l]; if (ramp) lay[l].gain.linearRampToValueAtTime(cur[l], t); else lay[l].gain.setValueAtTime(cur[l], t); } };
+  setI(C.ENDING_I[0], 0, false);
+  blooms.forEach((b, k) => { for (let l = 0; l < 4; l++) lay[l].gain.setValueAtTime(cur[l], b * bs); setI(C.ENDING_I[0] + (C.ENDING_I[1] - C.ENDING_I[0]) * (k + 1) / 7, (b + 1) * bs, true); });
+  const hitT = nameT + C.ENDING_HIT * bs; setI(C.ENDING_I[0], (nb - C.ENDING_BREATH) * bs, false); setI(1, hitT, false);
+  const strips = {}, strip = key => { if (!strips[key]) { const [l, pan] = key.split('|'), pn = oc.createStereoPanner(); pn.pan.value = +pan; pn.connect(lay[+l]); strips[key] = pn; } return strips[key]; };
+  const one = (S, i, t, dest, ring) => {
+    const s = oc.createBufferSource(), g = oc.createGain(); s.buffer = S.buf[i]; s.playbackRate.value = S.rate[i]; g.gain.value = S.gain[i]; s.connect(g); g.connect(dest); s.start(t);
+    const L = S.len[i]; if (L > 0 && !ring) { const e = t + L * S.beatS; g.gain.setValueAtTime(S.gain[i], e); g.gain.setTargetAtTime(0, e, 0.06); s.stop(e + 0.4); }
+  };
+  // the score from beat 0 up to the final hit
+  // node setup in slices (yields to the page every AUDIO_BUDGET ms), so the card keeps drawing
+  for (let loop = 0; loop * T.loopS < endT; loop++) for (let i = 0; i < T.n; i++) { const t = loop * T.loopS + T.beat[i] * bs; if (t >= endT) break; if (t >= 0) one(T, i, t, strip(T.strip[i]), false); if ((i & 31) === 0) await maybeYield(); }
+  // the Masterstroke right after the name, at full level whatever the layers
+  const rp = tr.rip, rb = oc.createGain(); rb.connect(bus); for (let i = 0; i < rp.n; i++) { const t = hitT + rp.beat[i] * rp.beatS; if (t < endT) one(rp, i, t, rb, false); }
+  // the final hit: every note on the score's first downbeat, all layers, left to ring
+  const fin = oc.createGain(); fin.connect(bus); for (let i = 0; i < T.n && T.beat[i] < 0.01; i++) one(T, i, endT, fin, true);
+  EN.buf = await oc.startRendering(); let pk = 0; for (let ch = 0; ch < 2; ch++) { const d = EN.buf.getChannelData(ch); for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk) pk = Math.abs(d[i]); }
+  if (pk > C.ENDING_PEAK) normalise(EN.buf, C.ENDING_PEAK); EN.id = id; EN.name = nameT;
+  // the ending already started while this was rendering: join at the elapsed offset
+  if (EN.t0 >= 0 && !EN.src) playEndingFrom(A.ctx.currentTime - EN.t0);
+  return true;
+}
+function playEndingFrom(off) {
+  if (!EN.buf || off >= EN.buf.duration) return;
+  const c = A.ctx, s = c.createBufferSource(); s.buffer = EN.buf; s.connect(EN.gain); s.start(c.currentTime + AUD_CONFIG.LEAD, Math.max(0, off)); EN.src = s;
+}
+// the ending's first frame: the clock starts here; an ending still rendering joins at the right offset when it is done
+function startEnding() {
+  if (!A.ctx) return false;
+  const c = A.ctx; enBus(); skipEnding();
+  EN.gain.gain.cancelScheduledValues(c.currentTime); EN.gain.gain.setValueAtTime(AUD_CONFIG.ENDING_LEVEL, c.currentTime);
+  EN.t0 = c.currentTime; playEndingFrom(0); return true;
+}
+// a narrator line over the ending or the game over: E1 E2 E3 D1, NAME (the winner's name, lighter dip). Other names (ENDING, HOLD) are ignored.
+function endingCue(name) {
+  if (!A.ctx || !EN.gain || !EN.voice) return;
+  const C = AUD_CONFIG, key = name === 'NAME' ? 'n_' + EN.id : EN_LINES[name], b = key && EN.voice[key]; if (!b) return;
+  const c = A.ctx, t = c.currentTime + C.LEAD, g = EN.gain.gain, lv = EN.dsrc ? C.DEFEAT_LEVEL : C.ENDING_LEVEL;
+  if (EN.vsrc) EN.vsrc.stop(t);
+  EN.vgain.gain.cancelScheduledValues(t); EN.vgain.gain.setValueAtTime(C.NARRATOR_GAIN, t);
+  const s = c.createBufferSource(); s.buffer = b; s.connect(EN.vgain); s.start(t); EN.vsrc = s;
+  g.cancelScheduledValues(t); g.setTargetAtTime(lv * (name === 'NAME' ? C.ENDING_NAME_DIP : C.ENDING_DIP), t - 0.05, 0.04); g.setTargetAtTime(lv, t + (EN.words[key] || b.duration), 0.15);
+}
+function enStop(t, f) {
+  EN.gain.gain.cancelScheduledValues(t); EN.gain.gain.setValueAtTime(EN.gain.gain.value, t); EN.gain.gain.linearRampToValueAtTime(0, t + f);
+  EN.vgain.gain.cancelScheduledValues(t); EN.vgain.gain.setValueAtTime(EN.vgain.gain.value, t); EN.vgain.gain.linearRampToValueAtTime(0, t + f);
+  for (const k of ['src', 'vsrc', 'dsrc']) if (EN[k]) { EN[k].stop(t + f + 0.01); EN[k] = null; }
+  EN.t0 = -1;
+}
+// skip or leave the ending: music and narrator stop at once; the arranged buffer is let go (memory)
+function skipEnding() { if (A.ctx && EN.gain) enStop(A.ctx.currentTime, AUD_CONFIG.OPENING_STOP); }
+// leaving the ending for the menu: stop, and let the arranged buffer go (memory)
+function stopEnding() { skipEnding(); EN.buf = null; EN.id = ''; }
+// ---- defeat: a short, sad, sober chiptune, one for all. D minor, slow, few notes, no arpeggio. Lead: F4 E4 D4 (defeat ends on the tonic);
+// game over: A4 G4 F4 E4 over a held A (the dominant): it stays open, the frame still waits. Rendered once (renderDefeat) on a loading card.
+const DEFEAT_NOTES = {
+  lose: { len: 2.4, lead: [[0.0, 65, 0.42], [0.42, 64, 0.42], [0.84, 62, 1.3]], bass: [[0.0, 38, 2.1]] },
+  over: { len: 3.8, lead: [[0.0, 69, 0.5], [0.5, 67, 0.5], [1.0, 65, 0.6], [1.6, 64, 1.9]], bass: [[0.0, 46, 1.0], [1.0, 45, 2.5]] } };
+async function renderDefeat() {
+  if (EN.lose || !A.ctx) return;
+  const C = AUD_CONFIG, sr = A.ctx.sampleRate;
+  for (const k of ['lose', 'over']) {
+    const D = DEFEAT_NOTES[k], oc = new OfflineAudioContext(1, Math.ceil(D.len * sr), sr), lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = C.DEFEAT_LP; lp.connect(oc.destination);
+    // pulse wave with the given duty, built once per render from its Fourier series
+    const N = 24, re = new Float32Array(N), im = new Float32Array(N); for (let h = 1; h < N; h++) im[h] = (2 / (h * Math.PI)) * Math.sin(h * Math.PI * C.DEFEAT_DUTY);
+    const pulse = oc.createPeriodicWave(re, im);
+    const voice = (t, m, d, wave, g0) => { const o = oc.createOscillator(), g = oc.createGain(); if (wave === 'pulse') o.setPeriodicWave(pulse); else o.type = wave; o.frequency.value = mtof(m);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(g0, t + 0.02); g.gain.setTargetAtTime(g0 * 0.7, t + 0.05, 0.2); g.gain.setTargetAtTime(0, t + d - 0.05, 0.12); o.connect(g); g.connect(lp); o.start(t); o.stop(t + d + 0.6); };
+    for (const [t, m, d] of D.lead) voice(t, m, d, 'pulse', 0.22);
+    for (const [t, m, d] of D.bass) voice(t, m, d, 'triangle', 0.3);
+    EN[k] = normalise(await oc.startRendering(), 0.85); await maybeYield();
+  }
+}
+function startDefeat(over) {
+  if (!A.ctx) return false;
+  const c = A.ctx, b = over ? EN.over : EN.lose; enBus(); skipEnding(); if (!b) return false;
+  EN.gain.gain.cancelScheduledValues(c.currentTime); EN.gain.gain.setValueAtTime(AUD_CONFIG.DEFEAT_LEVEL, c.currentTime);
+  const s = c.createBufferSource(); s.buffer = b; s.connect(EN.gain); s.start(c.currentTime + AUD_CONFIG.LEAD); EN.dsrc = s; return true;
+}
+const skipDefeat = skipEnding;
 function cycleMode() { setMode((A.mode + 1) % AUD_CONFIG.MODES.length); return AUD_CONFIG.MODES[A.mode]; }
 
-root.ShapeAudio = { CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, panOf,
+
+// ---------- F2 fight music + sampled hits (2026-12-22). leo on F1: "kiddish"; "serious but match the theme of this game"; "no need for vocal".
+// Gemini (music director, laptop shape-audio-f1\gemini-direction.md): real recorded instruments with code-made bass and processing,
+// noir harmony, a hard 4/4 with 3-against-4 cross-rhythms for the swirl, a Masterstroke string rip; instrumental only.
+// Samples: VSCO 2 CE (CC0) strings, piano, timpani, gong; MuldjordKit (CC BY 4.0, Lars Muldjord) drums. See CREDITS.
+// ---- sample kit: one MP3 holding every one-shot with gaps (audio-kit.mp3) and its map (audio-kit.json: [key, channels, start, frames]
+// at 48 kHz). A one-sample marker click at map.mark finds the decoder's priming offset, which differs between browsers.
+const KIT = { buf: null, p: null, err: null, shift: 0, pk: {} };
+async function decodeKit(map, ab) {
+  const sr = AUD_CONFIG.KIT_SR, k = sr / map.sr, all = await new OfflineAudioContext(2, 1, sr).decodeAudioData(ab), L = all.getChannelData(0), R = all.getChannelData(1);
+  const m0 = Math.round(map.mark * k), w = Math.round(0.08 * sr); let best = 0, at = m0;
+  for (let i = Math.max(0, m0 - w); i < Math.min(L.length, m0 + w); i++) { const a = Math.abs(L[i]); if (a > best) { best = a; at = i; } }
+  const sh = at - m0, out = {}; KIT.shift = sh;
+  for (const [key, ch, t, n] of map.s) {
+    const i0 = Math.round(t * k) + sh, fr = Math.min(Math.round(n * k), L.length - i0), b = new AudioBuffer({ length: fr, numberOfChannels: ch, sampleRate: sr });
+    b.copyToChannel(L.subarray(i0, i0 + fr), 0); if (ch > 1) b.copyToChannel(R.subarray(i0, i0 + fr), 1);
+    out[key] = b; await maybeYield();
+  }
+  return out;
+}
+// start fetching the kit early (no gesture needed: decoding uses an OfflineAudioContext); unlock() waits for it (capped by KIT_WAIT).
+// A core kit that fails twice leaves the menu and UI sounds only: fights are silent (no hit sounds, no music).
+function preloadKit(base) {
+  if (KIT.p) return KIT.p;
+  const u = base || AUD_CONFIG.KIT_URL;
+  KIT.p = (async () => {
+    for (let k = 0; k < 2; k++) {
+      try { const map = await (await fetch(u + '.json')).json(), ab = await (await fetch(u + '.mp3')).arrayBuffer(); KIT.buf = await decodeKit(map, ab); return KIT.buf; }
+      catch (e) { KIT.err = String(e); }
+    }
+    return null;
+  })();
+  return KIT.p;
+}
+// a painter's own instruments (audio-kit-<id>): two tries; a failed painter kit leaves that painter core-kit sounds and no fight music
+async function loadPainterKit(id) {
+  if (KIT.pk[id]) return KIT.pk[id];
+  const u = AUD_CONFIG.KIT_URL + '-' + id;
+  for (let k = 0; k < 2; k++) {
+    try { const map = await (await fetch(u + '.json')).json(), ab = await (await fetch(u + '.mp3')).arrayBuffer(); KIT.pk[id] = await decodeKit(map, ab); return KIT.pk[id]; }
+    catch (e) { KIT.err = String(e); }
+  }
+  return null;
+}
+// multisample instruments from kit keys '<inst>_<midi>' (pitched) or '<inst>_<n>' (round robin); built once after the kit loads
+const INST = {};
+function buildInstruments() {
+  for (const n in INST) delete INST[n];
+  const add = B => { for (const k in B) { const i = k.lastIndexOf('_'), name = k.slice(0, i), m = +k.slice(i + 1); (INST[name] = INST[name] || []).push([m, B[k]]); } };
+  add(KIT.buf); for (const id in KIT.pk) if (KIT.pk[id]) add(KIT.pk[id]);
+  for (const n in INST) INST[n].sort((a, b) => a[0] - b[0]);
+}
+// nearest sample to a midi note -> [buffer, playbackRate]; drums: rr picks the round-robin hit
+function pick(name, midi, rr) {
+  const L = INST[name]; if (!L) return null;
+  if (midi < 0) return [L[rr % L.length][1], 1];
+  let best = L[0]; for (const s of L) if (Math.abs(s[0] - midi) < Math.abs(best[0] - midi)) best = s;
+  return [best[1], Math.pow(2, (midi - best[0]) / 12)];
+}
+// ---- Nocturne: "Starry Night Noir". D minor at 144, 32 bars (A, B, A', B'). Lament bass D-C#-C-B-Bb-A, Phrygian bII (Eb),
+// tresillo 3-3-2 kick and bass under a hard backbeat, spiccato strings cycling three notes against four (the swirl),
+// solo violin melody (the café-town night), percussive upright piano, timpani and gong at the phrase heads.
+// chords: [bass midi, voicing midi...]
+const NOC_A = [[38, 50, 53, 57, 62], [37, 50, 53, 57, 61], [36, 48, 53, 57, 60], [35, 50, 55, 59, 62], [34, 50, 55, 58, 62], [33, 49, 52, 55, 57], [39, 51, 55, 58, 62], [33, 49, 52, 55, 58]];
+const NOC_B = [[43, 46, 50, 53, 57], [43, 46, 50, 53, 57], [38, 50, 53, 57, 64], [38, 50, 53, 57, 64], [34, 46, 50, 53, 57], [39, 51, 55, 58, 62], [33, 50, 52, 55, 57], [33, 49, 52, 55, 58]];
+// solo violin melody, 16 bars: [step, midi, length in 16ths]
+const NOC_MEL = [[[0, 69, 6], [6, 74, 4], [10, 77, 6]], [[0, 76, 8], [8, 74, 4], [12, 73, 4]], [[0, 74, 12], [12, 69, 4]], [[0, 71, 6], [6, 74, 4], [10, 79, 6]],
+  [[0, 77, 8], [8, 76, 4], [12, 74, 4]], [[0, 73, 12], [12, 76, 4]], [[0, 79, 6], [6, 82, 4], [10, 81, 6]], [[0, 79, 6], [6, 77, 4], [10, 76, 6]],
+  [[0, 74, 6], [6, 77, 4], [10, 81, 6]], [[0, 82, 8], [8, 81, 4], [12, 79, 4]], [[0, 81, 12], [12, 76, 4]], [[0, 77, 6], [6, 76, 4], [10, 74, 6]],
+  [[0, 76, 8], [8, 77, 4], [12, 81, 4]], [[0, 82, 6], [6, 79, 4], [10, 86, 6]], [[0, 86, 8], [8, 81, 8]], [[0, 85, 6], [6, 82, 4], [10, 81, 6]]];
+function composeNocturne(add) {
+  const R = rng32(1890), hum = s => (R() * 2 - 1) * s;
+  for (let b = 0; b < 32; b++) {
+    const sec = b < 8 ? 0 : b < 16 ? 1 : b < 24 ? 2 : 3, ch = (sec % 2 ? NOC_B : NOC_A)[b % 8], B = b * 4, s16 = s => B + s / 4;
+    const fill = b % 4 === 3, last = b === 31, v = ch.slice(1);
+    // drums (layer 0): tresillo kick 0-6-10 (3-3-2 against the 4/4 backbeat), snare on 2 and 4, 16th hats with an 8th accent
+    for (const s of fill ? [0, 6, 10] : [0, 6, 10, 14]) add(s16(s) + hum(0.004), 'KdrumC', -1, s ? 0.85 : 1, 0, 0, 0);
+    add(s16(4) + hum(0.004), 'SnareC', -1, 1, 0, 0, 0); add(s16(12) + hum(0.004), 'SnareC', -1, 1, 0, 0, 0);
+    for (let s = 0; s < 16; s++) if (!(s === 14 && !fill)) add(s16(s) + hum(0.006), 'HihatClosed', -1, (s % 4 === 0 ? 0.75 : s % 2 === 0 ? 0.5 : 0.3) * (0.85 + 0.3 * R()), s % 2 ? 1 : 0, 0.25, 0);
+    // ghost snares and the open hat at layer 1
+    for (const s of [7, 15]) add(s16(s) + hum(0.004), 'Snare', -1, 0.22, 1, 0.05, 0);
+    if (!fill) add(s16(14), 'HihatOpen', -1, 0.55, 1, 0.25, 0);
+    // bass (layer 0): contrabass spiccato doubled by the code-made grit bass, tresillo with the octave on the pickups
+    for (const s of [0, 3, 6, 8, 11, 14]) { const m = ch[0] + (s === 6 || s === 14 ? 12 : 0); add(s16(s), 'cbspic', m, s % 8 ? 0.75 : 1, 0, 0, 0); add(s16(s), 'grit', m, s % 8 ? 0.7 : 0.9, 0, 0, 0.22); }
+    // percussive piano (layer 0): low octave on 1, voicing stabs on the off-beats 3 and 10 (the tango "and")
+    // F2 pass 2: piano 2.5 dB up in the B sections (Gemini)
+    const pk = sec % 2 ? 1.33 : 1;
+    add(s16(0), 'piano', ch[0] + 12, 0.9 * pk, 0, -0.15, 0); add(s16(0), 'piano', ch[0] + 24, 0.7 * pk, 0, -0.15, 0);
+    for (const s of [3, 10]) for (const m of v) add(s16(s) + hum(0.003), 'piano', m, 0.45 * pk, 0, -0.15, 0);
+    // layer 1: cellos spiccato 8ths on root and fifth; violins + violas spiccato cycling 3 notes against the 16ths (the swirl)
+    for (let s = 0; s < 16; s += 2) add(s16(s), 'celspic', (s % 4 ? ch[0] + 19 : ch[0] + 12), s % 8 ? 0.6 : 0.85, 1, 0.2, 0);
+    const cyc = [v[1] + 12, v[3] + 12, v[2] + 12];
+    for (let s = 0; s < 16; s++) { const g = (b * 16 + s) % 3, m = cyc[g] + (sec >= 2 ? 12 : 0); add(s16(s) + hum(0.004), 'vlnspic', m, g === 0 ? 0.9 : 0.55, 1, -0.3, 0); if (g === 0) add(s16(s), 'vlaspic', m - 12, 0.6, 1, 0.3, 0); }
+    if (b % 4 === 0) add(B, 'timp', ch[0] < 36 ? ch[0] + 12 : ch[0], 1, 1, 0, 0);
+    if (ch[0] === 39) add(B, 'timp', 39, 0.9, 1, 0, 0);
+    // layer 2: solo violin melody (A' and B' an octave-true restatement), crash on the 8-bar heads, ride bell 8ths in the B sections
+    for (const n of NOC_MEL[b % 16]) add(s16(n[0]) + hum(0.006), 'vlnlead', n[1], 0.9, 2, 0.1, n[2] / 4);
+    if (b % 8 === 0) add(B, 'CrashL', -1, 0.9, 2, -0.3, 0);
+    if (sec % 2) for (let s = 0; s < 16; s += 2) add(s16(s), 'RideL', -1, s % 4 ? 0.35 : 0.55, 2, 0.35, 0);
+    // layer 3: cello tremolo tension under everything, tom fills into each phrase, china on the 16-bar heads, the melody doubled an octave down
+    add(B, 'celtrem', ch[0] + 12, 0.7, 3, -0.2, 4);
+    if (fill) for (const [s, t] of [[8, 'Tom1'], [10, 'Tom1'], [12, 'Tom4'], [13, 'Tom4'], [14, 'Tom4'], [15, 'Tom4']]) add(s16(s), t, -1, 0.8, 3, t === 'Tom1' ? 0.3 : -0.3, 0);
+    if (b % 16 === 0) add(B, 'China', -1, 0.7, 3, 0.3, 0);
+    for (const n of NOC_MEL[b % 16]) add(s16(n[0]), 'vlnlead', n[1] - 12, 0.44, 3, -0.15, n[2] / 4);
+    if (last) add(s16(12), 'gong', -1, 0.5, 3, 0, 0);
+  }
+}
+// Masterstroke rip: two octaves of D harmonic minor in spiccato 32nds into a crash, gong and timpani on the next downbeat
+function composeNocRip(add) {
+  const sc = [62, 64, 65, 67, 69, 70, 73, 74, 76, 77, 79, 81, 82, 85, 86];
+  for (let i = 0; i < sc.length; i++) { add(i / 8, 'vlnspic', sc[i], 0.6 + 0.4 * i / sc.length, 0, -0.2, 0); add(i / 8, 'vlaspic', sc[i] - 12, 0.5 + 0.3 * i / sc.length, 0, 0.2, 0); }
+  const t = sc.length / 8; add(t, 'CrashL', -1, 1, 0, -0.3, 0); add(t, 'China', -1, 0.8, 0, 0.3, 0); add(t, 'timp', 38, 1, 0, 0, 0); add(t, 'gong', -1, 0.7, 0, 0, 0); add(t, 'KdrumL', -1, 1, 0, 0, 0);
+}
+const FIGHT = { swirl: { bpm: 144, beats: 128, compose: composeNocturne, rip: composeNocRip,
+  // soft attack in seconds per instrument (F2 pass 2: violin attacks softened 5-15 ms)
+  att: { vlnlead: 0.01 },
+  // instrument levels (linear) before the layer gains
+  mix: { KdrumL: 0.9, KdrumC: 0.9, Snare: 0.55, SnareC: 0.6, HihatClosed: 0.22, HihatOpen: 0.2, RideL: 0.18, CrashL: 0.3, China: 0.22, Tom1: 0.45, Tom4: 0.5, cbspic: 0.5, grit: 0.32, piano: 0.3,
+    celspic: 0.32, vlnspic: 0.22, vlaspic: 0.2, timp: 0.6, vlnlead: 0.42, celtrem: 0.22, gong: 0.4 } } };
+// ---- F2 six-painter tracks (Gemini direction 2026-12-22, f2-six-direction-answer.md). Same engine as Nocturne: add(beat, instrument, midi, velocity,
+// layer 0-3, pan, held length in beats). Each painter's own instruments come from its kit file (audio-kit-<id>; Nocturne uses the core kit only).
+// Quadra: Mondrian's grid boogie hardened. C minor blues at 152, zero swing (strict straight 8ths on the grid), hard 2 and 4, stop-time blocks.
+const QD_BLUES = [0, 0, 0, 0, 5, 5, 0, 0, 8, 7, 0, 7];
+function composeQuadra(add) {
+  const R = rng32(1872), hum = s => (R() * 2 - 1) * s, C = 36;
+  // dominant bars (Ab7, G7#9) get a major third and the sharp 9 / flat 9 bite; minor bars a minor third and the flat 5 in the stabs
+  for (let b = 0; b < 24; b++) {
+    const B = b * 4, s8 = s => B + s / 2, ch = QD_BLUES[b % 12], dom = ch === 8 || ch === 7, root = C + ch, stop = b >= 12 && b < 16, fill = b % 4 === 3;
+    // layer 0: kit (stop-time in bars 13-16: kick + snare on 1 and the and-of-2 only), boogie left hand on piano, pizz walking bass + grit
+    if (stop) { add(B, 'KdrumC', -1, 1, 0, 0, 0); add(B, 'SnareC', -1, 0.9, 0, 0, 0); add(s8(3), 'KdrumC', -1, 0.9, 0, 0, 0); add(s8(3), 'SnareC', -1, 1, 0, 0, 0); }
+    else {
+      for (const s of [0, 3, 4]) add(s8(s) + hum(0.003), 'KdrumC', -1, s ? 0.8 : 1, 0, 0, 0);
+      add(s8(2), 'SnareC', -1, 1, 0, 0, 0); add(s8(6), 'SnareC', -1, 1, 0, 0, 0);
+      for (let s = 0; s < 8; s++) add(s8(s) + hum(0.003), 'HihatClosed', -1, s % 2 ? 0.35 : 0.6, 0, 0.25, 0);
+    }
+    // pack-1 review (Gemini): darker and lower boogie, minor third and flat five instead of bright turns, heavier left hand
+    const lh = [0, 7, 10, 7, 0, 3, 6, 7];
+    if (!stop) for (let s = 0; s < 8; s++) add(s8(s), 'piano', root + lh[s], s % 2 ? 0.7 : 0.95, 0, -0.15, 0);
+    const walk = dom ? [0, 6, 7, 10] : [0, 3, 5, 6];
+    for (let q = 0; q < 4; q++) { add(B + q, 'cbpizz', root + walk[q], q ? 0.8 : 1, 0, 0, 0); add(B + q, 'grit', root + walk[q], 0.6, 0, 0, 0.45); }
+    // layer 1: clave grid clicks (3-2 son clave, straight), open trumpet + trombone unison square stabs on the and-of-2 and on 4 (pack-1 review: the muted trumpet read comic)
+    for (const s of [0, 3, 6, 10, 12]) add(B + s / 4, 'claves', -1, 0.8, 1, 0.35, 0);
+    const vo = dom ? [4, 10, 15] : [3, 10, 6 + (b % 4 === 1 ? 0 : 8)];
+    for (const s of [3, 6]) for (const v of vo) { const m = root + 36 + v - 12 + (v > 12 ? -12 : 0) + 12; add(s8(s), 'trp', m, 0.42, 1, -0.3, 0.4); add(s8(s), 'tbn', m - 12, 0.42, 1, -0.3, 0.4); }
+    // layer 2: open trumpet + trombone block melody (a square 2-bar riff on the blue notes), ride 8ths
+    const RIFF = [[0, 72, 1], [1, 75, 1], [2, 77, 0.5], [2.5, 78, 0.5], [3, 79, 1]], RIFF2 = [[0, 79, 0.5], [0.5, 77, 0.5], [1, 75, 1], [2, 72, 2]];
+    for (const n of (b % 2 ? RIFF2 : RIFF)) { const m = n[1] + (ch === 5 ? 5 : ch === 8 ? 8 : ch === 7 ? 7 : 0) - (ch >= 7 ? 12 : 0); add(B + n[0], 'trp', m, 0.8, 2, 0.1, n[2]); add(B + n[0], 'tbn', m - 12, 0.7, 2, -0.1, n[2]); }
+    for (let s = 0; s < 8; s++) add(s8(s), 'RideL', -1, s % 2 ? 0.3 : 0.5, 2, 0.35, 0);
+    // layer 3: hammered octave piano blocks on 1 and 3, full brass punches on the and-of-4, crash on 4-bar heads, tom fills
+    for (const q of [0, 2]) for (const v of [0, 12, dom ? 16 : 15, 22]) add(B + q, 'piano', root + 24 + v, 0.6, 3, 0.15, 0);
+    for (const v of vo) { add(s8(7), 'trp', root + 24 + v, 0.75, 3, 0.2, 0); add(s8(7), 'tbn', root + 12 + v, 0.75, 3, -0.2, 0); }
+    if (b % 4 === 0) add(B, 'CrashL', -1, 0.8, 3, -0.3, 0);
+    if (fill) for (const [s, t] of [[4, 'Tom1'], [5, 'Tom1'], [6, 'Tom4'], [7, 'Tom4']]) add(s8(s), t, -1, 0.8, 3, t === 'Tom1' ? 0.3 : -0.3, 0);
+    if (b % 6 === 5) add(B + 3.5, 'loglo', -1, 0.7, 1, -0.35, 0);
+  }
+}
+// rip: stacked piano block chords climbing in straight 16ths, into a unison brass stab, a snare crack and a choked crash
+function composeQuadraRip(add) {
+  const st = [36, 39, 41, 42, 43, 46, 48, 51, 53, 54, 55, 58, 60, 63];
+  for (let i = 0; i < st.length; i++) for (const v of [0, 7, 12]) add(i / 4, 'piano', st[i] + 12 + v, 0.5 + 0.4 * i / st.length, 0, 0.1, 0);
+  const t = st.length / 4; add(t, 'trp', 72, 1, 0, 0.2, 0.5); add(t, 'tbn', 60, 1, 0, -0.2, 0.5); add(t, 'SnareC', -1, 1, 0, 0, 0); add(t, 'KdrumC', -1, 1, 0, 0, 0); add(t, 'CrashL', -1, 1, 0, -0.3, 0.6);
+}
+// Vektor: Kandinsky's colours as instruments (trumpet yellow, cello blue, horn and trombone red). E octatonic at 150: a 7/8 cello and
+// xylophone ostinato cuts across a locked 4/4 backbeat (they meet again every 7 bars). Bass moves on the minor-third axis E, G, A#, C#.
+const VK_OCT = [0, 1, 3, 4, 6, 7, 9, 10], VK_AX = [0, 0, 3, 3, 6, 6, 9, 9];
+const vkN = (deg, base) => base + 12 * Math.floor(deg / 8) + VK_OCT[((deg % 8) + 8) % 8];
+function composeVektor(add) {
+  const R = rng32(1866), hum = s => (R() * 2 - 1) * s, E = 40;
+  const SEVEN = [0, 3, 1, 4, 2, 5, 7];
+  let k7 = 0;
+  for (let b = 0; b < 28; b++) {
+    const B = b * 4, s8 = s => B + s / 2, ax = VK_AX[b % 8], root = E + ax, fill = b % 4 === 3, sec = b < 14 ? 0 : 1;
+    // layer 0: the locked 4/4 (kick 1 and 3 with a push on the and-of-3, snare 2 and 4 always), gritty bass, the 7/8 cello spiccato ostinato
+    for (const s of [0, 4, 5]) add(s8(s) + hum(0.003), 'KdrumC', -1, s ? 0.8 : 1, 0, 0, 0);
+    add(s8(2), 'SnareC', -1, 1, 0, 0, 0); add(s8(6), 'SnareC', -1, 1, 0, 0, 0);
+    for (let s = 0; s < 8; s++) add(s8(s) + hum(0.003), 'HihatClosed', -1, s % 2 ? 0.3 : 0.55, 0, 0.25, 0);
+    for (const s of [0, 3, 4, 7]) add(s8(s), 'grit', root - 12 + (s === 7 ? 6 : 0), 0.75, 0, 0, 0.4);
+    for (let s = 0; s < 8; s++, k7++) { const d = SEVEN[k7 % 7]; add(s8(s), 'celspic', vkN(d, root + 12), k7 % 7 ? 0.6 : 0.9, 0, -0.3, 0); }
+    // layer 1: xylophone shards (3-note triangles: the cello's 7/8 cell up two octaves, every other note), brake drum on the offbeats
+    for (let s = 1; s < 8; s += 2) { const d = SEVEN[(k7 + s) % 7] + 2; add(s8(s), 'xyl', vkN(d, root + 36), 0.6, 1, 0.3, 0); }
+    for (const s of [1, 5]) add(s8(s), 'brake', -1, 0.55, 1, -0.35, 0);
+    if (b % 2 === 0) add(B, 'timp', root < 44 ? root + 12 : root, 0.8, 1, 0, 0);
+    // layer 2: the trumpet and horn fanfare, geometric: lines and leaps in the octatonic, 4-bar phrases
+    const F = sec ? [[0, 8, 1], [1, 10, 0.5], [1.5, 11, 0.5], [2, 13, 2]] : [[0, 5, 1.5], [1.5, 8, 0.5], [2, 7, 1], [3, 4, 1]];
+    if (b % 2 === 0) for (const n of F) { add(B + n[0], 'trp', vkN(n[1], root + 24), 0.8, 2, 0.15, n[2]); add(B + n[0], 'hrnstac', vkN(n[1] - 3, root + 12), 0.7, 2, -0.15, 0); }
+    else add(B, 'hrn', vkN(4, root + 12), 0.6, 2, -0.15, 3.5);
+    // layer 3: red brass counter-line (trombone), xylophone doubled an octave down, anvil on the 4-bar heads, fills
+    for (const s of [0, 3, 6]) add(s8(s), 'tbn', vkN(s === 3 ? 2 : s === 6 ? 5 : 0, root), 0.7, 3, -0.2, 0.4);
+    for (let s = 1; s < 8; s += 2) { const d = SEVEN[(k7 + s) % 7] + 2; add(s8(s), 'xyl', vkN(d, root + 24), 0.45, 3, -0.3, 0); }
+    if (b % 4 === 0) { add(B, 'anvil', -1, 0.6, 3, 0.3, 0); add(B, 'CrashL', -1, 0.75, 3, -0.3, 0); }
+    if (fill) for (const [s, t] of [[4, 'Tom1'], [5, 'Tom1'], [6, 'Tom4'], [7, 'Tom4']]) add(s8(s), t, -1, 0.8, 3, 0, 0);
+  }
+}
+function composeVektorRip(add) {
+  for (let i = 0; i < 16; i++) { add(i / 4, 'trp', vkN(i, 64), 0.6 + 0.4 * i / 16, 0, 0.2, 0); add(i / 4, 'xyl', vkN(i, 76), 0.6, 0, -0.2, 0); if (i % 2 === 0) add(i / 4, 'hrnstac', vkN(i, 52), 0.7, 0, 0, 0); }
+  add(4, 'timp', 40, 1, 0, 0, 0); add(4, 'brake', -1, 1, 0, 0.3, 0); add(4, 'CrashL', -1, 1, 0, -0.3, 0); add(4, 'KdrumC', -1, 1, 0, 0, 0); add(4, 'anvil', -1, 0.8, 0, 0.3, 0);
+}
+// Gilda: Vienna 1900 gold. G harmonic minor at 134 (dotted beat), a driving, galloping 6/8, heavy backbeat on the second dotted beat.
+// Chromatic mediants Gm - Ebm - B - D7b9, then Gm - Cm - Eb - D7b9. One beat here = one dotted quarter (3 eighths).
+const GD_CH = [[43, 0], [39, 0], [47, 1], [38, 2], [43, 0], [36, 0], [39, 1], [38, 2]];
+const gdV = (r, q) => q === 2 ? [r + 4, r + 7, r + 10, r + 13] : q === 1 ? [r + 4, r + 7, r + 11] : [r + 3, r + 7, r + 12];
+function composeGilda(add) {
+  const R = rng32(1907), hum = s => (R() * 2 - 1) * s;
+  for (let b = 0; b < 32; b++) {
+    const B = b * 2, e = s => B + s / 3, [rt, q] = GD_CH[(b >> 1) % 8], v = gdV(rt, q), sec = b < 16 ? 0 : 1, fill = b % 4 === 3;
+    // layer 0: 6/8 kit (kick on 1, gallop on 3 and 6, snare on 4), gritty bass, low organ chords held over the bar
+    add(e(0) + hum(0.003), 'KdrumC', -1, 1, 0, 0, 0); add(e(2), 'KdrumC', -1, 0.7, 0, 0, 0); add(e(5), 'KdrumC', -1, 0.75, 0, 0, 0);
+    add(e(3), 'SnareC', -1, 1, 0, 0, 0);
+    for (let s = 0; s < 6; s++) add(e(s) + hum(0.004), 'HihatClosed', -1, s % 3 === 0 ? 0.6 : 0.3, 0, 0.25, 0);
+    for (const s of [0, 2, 3, 5]) add(e(s), 'grit', rt - 12 + (s === 5 ? 7 : 0), s ? 0.65 : 0.85, 0, 0, 0.3);
+    if (b % 2 === 0) for (const m of v.slice(0, 3)) add(B, 'organ', m + 12, 0.45, 0, -0.1, 3.8);
+    // layer 1: harp filigree (arpeggio up and back in 8ths), horn pulses on the dotted beats
+    const arp = [v[0] + 12, v[1] + 12, v[2] + 12, v[0] + 24, v[2] + 12, v[1] + 12];
+    for (let s = 0; s < 6; s++) add(e(s) + hum(0.004), 'harp', arp[s], s ? 0.6 : 0.8, 1, 0.3, 0);
+    for (const s of [0, 3]) add(e(s), 'hrnstac', v[1] + 12, 0.6, 1, -0.25, 0);
+    if (b % 4 === 0) add(B, 'timp', rt < 40 ? rt + 12 : rt, 0.8, 1, 0, 0);
+    // layer 2: the soaring theme (solo violin with the horn an octave down), string sustain under it
+    const TH = sec ? [[0, 12, 1], [1, 10, 0.67], [1.67, 9, 0.33]] : [[0, 7, 1.67], [1.67, 8, 0.33]];
+    for (const n of TH) { const m = rt + 24 + n[1] + (q === 2 ? -5 : 0); add(B + n[0], 'vlnlead', m, 0.85, 2, 0.1, n[2]); if (n[2] >= 1) add(B + n[0], 'hrn', m - 12, 0.55, 2, -0.1, n[2]); }
+    if (b % 2 === 0) add(B, 'vlnsus', v[2] + 12, 0.45, 2, 0.25, 3.8);
+    // layer 3: full organ high, cello tremolo, sparse gold (anvil on 8-bar heads, the bowed cymbal on 16-bar heads), heavy timpani pair
+    if (b % 2 === 0) for (const m of v) add(B, 'organ', m + 24, 0.35, 3, 0.15, 3.8);
+    add(B, 'celtrem', rt + 12, 0.6, 3, -0.2, 2);
+    if (b % 8 === 0) add(B, 'anvil', -1, 0.45, 3, 0.3, 0);
+    if (b % 16 === 0) add(B, 'cymbow', -1, 0.6, 3, -0.3, 0);
+    if (fill) { add(e(4), 'timp', rt < 40 ? rt + 12 : rt, 0.9, 3, 0, 0); add(e(5), 'timp', (rt < 40 ? rt + 12 : rt) - 5, 0.9, 3, 0, 0); add(e(5), 'Tom4', -1, 0.8, 3, -0.3, 0); }
+  }
+}
+function composeGildaRip(add) {
+  const sc = [55, 57, 58, 60, 62, 63, 66, 67, 69, 70, 72, 74, 75, 78, 79, 81];
+  add(0, 'cymswell', -1, 0.7, 0, 0, 0);
+  for (let i = 0; i < sc.length; i++) add(i / 8, 'harp', sc[i], 0.6 + 0.3 * i / sc.length, 0, i % 2 ? 0.3 : -0.3, 0);
+  const t = 2; for (const m of [55, 58, 62, 67, 70]) add(t, 'organ', m, 0.6, 0, 0, 2);
+  add(t, 'hrn', 55, 0.9, 0, -0.2, 1.5); add(t, 'anvil', -1, 0.8, 0, 0.3, 0); add(t, 'gong', -1, 0.6, 0, 0, 0); add(t, 'KdrumC', -1, 1, 0, 0, 0); add(t, 'timp', 43, 1, 0, 0, 0);
+}
+// Namiko: the great wave. F in-scale (Miyako-bushi F Gb Bb C Db) at 142, taiko floor rhythms locked to a hard snare backbeat.
+const NM_SC = [0, 1, 5, 7, 8];
+const nmN = (deg, base) => base + 12 * Math.floor(deg / 5) + NM_SC[((deg % 5) + 5) % 5];
+const NM_B = [41, 41, 37, 37, 46, 46, 48, 42];
+function composeNamiko(add) {
+  const R = rng32(1831), hum = s => (R() * 2 - 1) * s;
+  const MEL = [[[0, 7, 1.5], [1.5, 6, 0.5], [2, 5, 2]], [[0, 6, 0.5], [0.5, 7, 0.5], [1, 8, 1], [2, 7, 1], [3, 5, 1]], [[0, 5, 1], [1, 3, 1], [2, 4, 1.5], [3.5, 3, 0.5]], [[0, 2, 3], [3, 3, 1]]];
+  for (let b = 0; b < 32; b++) {
+    const B = b * 4, s16 = s => B + s / 4, bass = NM_B[b % 8], fill = b % 4 === 3, sec = b < 16 ? 0 : 1;
+    // layer 0: kit backbeat + taiko floor (bass drum, low tom, low log drum) in a syncopated 3-3-2-3-3-2, gritty bass
+    add(s16(0), 'KdrumC', -1, 1, 0, 0, 0); add(s16(10), 'KdrumC', -1, 0.8, 0, 0, 0);
+    add(s16(4), 'SnareC', -1, 1, 0, 0, 0); add(s16(12), 'SnareC', -1, 1, 0, 0, 0);
+    for (const s of [0, 3, 6, 8, 11, 14]) add(s16(s), s % 8 ? 'Tom4' : 'bassdrum', -1, s % 8 ? 0.6 : 0.8, 0, s % 8 ? -0.2 : 0, 0);
+    for (const s of [6, 14]) add(s16(s), 'loglo', -1, 0.7, 0, 0.3, 0);
+    for (let s = 0; s < 16; s += 2) add(s16(s) + hum(0.004), 'HihatClosed', -1, s % 4 ? 0.3 : 0.5, 0, 0.25, 0);
+    for (const s of [0, 6, 8, 14]) add(s16(s), 'grit', bass - 12, 0.75, 0, 0, 0.3);
+    // layer 1: dry koto-style harp octaves (attack hard, 8ths), conga accents
+    for (let s = 0; s < 16; s += 2) { const d = [0, 2, 3, 2, 4, 3, 2, 1][s / 2]; const m = nmN(d, bass + 24 - (bass > 44 ? 12 : 0)); add(s16(s), 'harp', m, 0.7, 1, 0.3, 0); if (s % 4 === 0) add(s16(s), 'harp', m + 12, 0.45, 1, 0.3, 0); }
+    for (const s of [3, 7, 11, 15]) add(s16(s), s % 8 === 7 ? 'tumba' : 'conga', -1, 0.6, 1, -0.3, 0);
+    // layer 2: cutting flute melody (hard-tongued staccato and held notes), string swells surging over 2 bars like a cresting wave
+    for (const n of MEL[b % 4]) { const m = nmN(n[1], 65 + (sec ? 12 : 0)); add(B + n[0], n[2] >= 1.5 ? 'fltsus' : 'flt', m, 0.8, 2, 0.1, n[2] >= 1.5 ? n[2] : 0); }
+    if (b % 2 === 0) add(B, 'vlnsus', nmN(3, bass + 24 - (bass > 44 ? 12 : 0)), 0.5, 2, -0.2, 7.5);
+    // layer 3: cello tremolo waves, pounding tom and log fills, gong on 8-bar heads, the flute doubled an octave up
+    add(B, 'celtrem', bass, 0.6, 3, -0.25, 4);
+    for (const n of MEL[b % 4]) add(B + n[0], 'flt', nmN(n[1], 77 + (sec ? 12 : 0)), 0.45, 3, 0.2, 0);
+    if (b % 8 === 0) add(B, 'gong', -1, 0.5, 3, 0, 0);
+    if (fill) for (const [s, t] of [[8, 'loghi'], [10, 'loghi'], [12, 'Tom4'], [13, 'Tom4'], [14, 'bassdrum'], [15, 'Tom4']]) add(s16(s), t, -1, 0.85, 3, 0, 0);
+  }
+}
+function composeNamikoRip(add) {
+  add(0, 'cymswell', -1, 0.8, 0, 0, 0); add(0, 'vlnsus', 65, 0.6, 0, -0.2, 2.5); add(0.5, 'vlnsus', 72, 0.6, 0, 0.2, 2); add(1, 'vlnsus', 77, 0.6, 0, 0, 1.5);
+  const t = 2.5; add(t, 'bassdrum', -1, 1, 0, 0, 0); add(t, 'gong', -1, 0.8, 0, 0, 0); add(t, 'KdrumC', -1, 1, 0, 0, 0);
+  for (let i = 0; i < 12; i++) add(t + i / 8, 'harp', nmN(14 - i, 53), 0.7, 0, i % 2 ? 0.3 : -0.3, 0);
+}
+// Wail: expressionist dread on a stomping 4/4 at 136, E flat minor. Minor-2nd clusters and tritones; low swells that start mid-bar and
+// cross the bar line like the wavy dusk bands. Trombone falls short and gritty, always layered, never a solo slide.
+function composeWail(add) {
+  const R = rng32(1893), hum = s => (R() * 2 - 1) * s, Eb = 39;
+  const RIFF = [0, 0, 6, 7, 0, 3, 6, 1];
+  for (let b = 0; b < 24; b++) {
+    const B = b * 4, s8 = s => B + s / 2, up = b % 8 >= 4 ? 5 : 0, rt = Eb + up, fill = b % 4 === 3;
+    // layer 0: stomp (kick on every beat, snare 2 and 4 with a flam), gritty bass + tuba riff with the tritone, contrabass pizz doubling
+    for (let q = 0; q < 4; q++) add(B + q + hum(0.003), 'KdrumC', -1, q % 2 ? 0.85 : 1, 0, 0, 0);
+    for (const q of [1, 3]) { add(B + q - 0.03, 'Snare', -1, 0.35, 0, 0.05, 0); add(B + q, 'SnareC', -1, 1, 0, 0, 0); }
+    for (let s = 0; s < 8; s++) add(s8(s) + hum(0.004), 'HihatClosed', -1, s % 2 ? 0.25 : 0.45, 0, 0.25, 0);
+    for (let s = 0; s < 8; s++) { const m = rt - 12 + RIFF[s]; add(s8(s), 'grit', m, s % 4 ? 0.6 : 0.85, 0, 0, 0.35); if (s % 2 === 0) add(s8(s), 'tuba', m + 12, s ? 0.6 : 0.8, 0, -0.1, 0); }
+    // layer 1: snaky bassoon ostinato (chromatic 8ths), low string swells starting on beat 3 and crossing the bar line
+    const SN = [12, 13, 12, 11, 12, 18, 17, 13];
+    for (let s = 0; s < 8; s++) add(s8(s), 'bsn', rt + SN[s], 0.6, 1, 0.25, 0);
+    add(B + 2, 'celtrem', rt + 12, 0.7, 1, -0.25, 3.5);
+    // layer 2: agonised unison lead (trombone stabs with bassoon), dissonant cluster tremolo (minor 2nds)
+    const LD = b % 2 ? [[0, 15], [1.5, 14], [2, 18], [3, 13]] : [[0, 12], [1, 13], [2, 18], [3.5, 17]];
+    for (const n of LD) { add(B + n[0], 'tbn', rt + n[1], 0.85, 2, 0.1, 0); add(B + n[0], 'bsn', rt + n[1], 0.5, 2, -0.1, 0); }
+    if (b % 2 === 0) for (const m of [rt + 24, rt + 25, rt + 30]) add(B, 'vlntrem', m, 0.4, 2, 0.3, 7.5);
+    // layer 3: short layered falls (trombone over low strings and the bowed cymbal) on the 2-bar heads, timpani, more cymbal shriek
+    if (b % 2 === 1) { add(B + 2, 'tbnfall', rt + 12, 0.8, 3, -0.2, 0.9); add(B + 2, 'celspic', rt + 12, 0.8, 3, 0, 0); }
+    if (b % 4 === 0) add(B, 'cymbow', -1, 0.55, 3, 0.3, 0);
+    for (const q of [0, 2]) add(B + q, 'timp', rt < 40 ? rt + 12 : rt, q ? 0.7 : 0.9, 3, 0, 0);
+    if (fill) for (const [s, t] of [[4, 'Tom1'], [5, 'Tom4'], [6, 'Tom4'], [7, 'Tom4']]) add(s8(s), t, -1, 0.85, 3, 0, 0);
+  }
+}
+function composeWailRip(add) {
+  add(0, 'cymbow', -1, 0.9, 0, 0, 0);
+  for (let i = 0; i < 6; i++) for (const d of [0, 1, 6]) add(i / 3, 'vlntrem', 63 + i * 2 + d, 0.3 + 0.1 * i, 0, 0.2, 0.4);
+  const t = 2; add(t, 'tbnfall', 63, 1, 0, -0.2, 1); add(t, 'tbnfall', 51, 1, 0, 0.2, 1); add(t, 'timp', 39, 1, 0, 0, 0); add(t, 'gong', -1, 0.8, 0, 0, 0); add(t, 'KdrumC', -1, 1, 0, 0, 0); add(t, 'celspic', 39, 1, 0, 0, 0);
+}
+// Pointelle: every note a dot. A minor / Dorian at 148, relentless 4/4 with interlocking 16th hockets, no sustained pads.
+// Chords: Am9 - D9 - Fmaj7#11 - E7#5 (the whole-tone point-cloud), then Am9 - G6/9 - Fmaj7#11 - E7#5.
+const PT_CH = [[45, [0, 3, 7, 10, 14]], [38, [0, 4, 7, 10, 14]], [41, [0, 4, 7, 11, 18]], [40, [0, 4, 8, 10, 14]], [45, [0, 3, 7, 10, 14]], [43, [0, 4, 7, 9, 14]], [41, [0, 4, 7, 11, 18]], [40, [0, 4, 8, 10, 14]]];
+function composePointelle(add) {
+  const R = rng32(1884), hum = s => (R() * 2 - 1) * s;
+  for (let b = 0; b < 32; b++) {
+    const B = b * 4, s16 = s => B + s / 4, [rt, iv] = PT_CH[b % 8], tone = k => rt + iv[k % 5] + 12 * Math.floor(k / 5), fill = b % 4 === 3, sec = b < 16 ? 0 : 1;
+    // layer 0: marching breakbeat (kick 1, the and-of-2 and 3; a dry snare on 2 and 4 with rim ghosts), staccato gritty bass, pizz cello + bass pulse
+    for (const s of [0, 6, 8]) add(s16(s), 'KdrumC', -1, s ? 0.8 : 1, 0, 0, 0);
+    for (const s of [4, 12]) add(s16(s), 'SnareC', -1, 1, 0, 0, 0);
+    for (const s of [7, 15]) add(s16(s), 'claves', -1, 0.35, 0, 0.3, 0);
+    for (let s = 0; s < 16; s++) add(s16(s) + hum(0.003), 'HihatClosed', -1, s % 4 === 0 ? 0.5 : 0.25, 0, 0.25, 0);
+    for (let s = 0; s < 16; s += 2) { add(s16(s), 'grit', rt - 12 + (s % 8 === 6 ? 7 : 0), 0.6, 0, 0, 0.12); if (s % 4 === 0) { add(s16(s), 'celpizz', rt, 0.7, 0, -0.2, 0); add(s16(s), 'cbpizz', rt - 12, 0.7, 0, 0, 0); } }
+    // layer 1: interlocking low 16th point-clouds (marimba on the even 16ths, viola pizz on the odd ones, chord tones only; pack-2 review: no bright xylophone)
+    for (let s = 0; s < 16; s++) { const k = 5 + ((s * 3 + b) % 7); add(s16(s) + hum(0.003), s % 2 ? 'vlapizz' : 'mar', tone(k), s % 4 === 0 ? 0.6 : 0.4, 1, s % 2 ? 0.35 : -0.35, 0); }
+    // layer 2: staccato mosaic melody shared between growling bassoon, low clarinet and cello pizz (each note a different colour dot; pack-2 review: out of the caper register)
+    const MEL = sec ? [[0, 9], [3, 8], [6, 7], [8, 9], [10, 11], [14, 10]] : [[0, 7], [2, 8], [6, 9], [8, 8], [11, 7], [14, 6]];
+    MEL.forEach((n, i) => { const ins = ['bsn', 'cla', 'celpizz'][i % 3], m = tone(n[1]) - (i % 3 === 1 ? 0 : 12); add(s16(n[0]), ins, m, 0.75, 2, [0.2, -0.2, 0][i % 3], 0); });
+    // layer 3: dense stipple over every register, bassoon bite, snare roll in 16ths at the phrase ends, crash chokes
+    for (let s = 0; s < 16; s += 1) if (R() < 0.45) add(s16(s), R() < 0.5 ? 'vlapizz' : 'celpizz', tone(3 + Math.floor(R() * 8)), 0.35, 3, R() * 0.8 - 0.4, 0);
+    for (const s of [0, 3, 10]) add(s16(s), 'bsn', tone(s === 10 ? 2 : 0), 0.6, 3, -0.15, 0);
+    if (fill) for (let s = 8; s < 16; s++) add(s16(s), 'Snare', -1, 0.25 + s * 0.03, 3, 0.05, 0);
+    // phrase turnarounds: b2 and b5 stabs (B flat, E flat) in bassoon and cello pizz
+    if (fill) for (const [s, m] of [[13, 46], [14, 51], [15, 46]]) { add(s16(s), 'bsn', m, 0.6, 3, -0.15, 0); add(s16(s), 'celpizz', m, 0.6, 3, 0.15, 0); }
+    if (b % 4 === 0) add(B, 'CrashL', -1, 0.75, 3, -0.3, 0.25);
+  }
+}
+function composePointelleRip(add) {
+  for (let i = 0; i < 24; i++) { const d = i / 8 * (1 - i / 60); const reg = [57, 69, 81, 64, 76][i % 5]; add(d, ['vlnpizz', 'mar', 'cla'][i % 3], reg + (i % 4) * 2, 0.5 + 0.4 * i / 24, 0, [-0.4, 0, 0.4][i % 3], 0); }
+  const t = 2.6; for (const m of [57, 64, 69, 72, 76]) { add(t, 'mar', m, 0.9, 0, -0.2, 0); add(t, 'vlnpizz', m + 12, 0.9, 0, 0.2, 0); add(t, 'cla', m, 0.8, 0, 0, 0); }
+  add(t, 'SnareC', -1, 1, 0, 0, 0); add(t, 'KdrumC', -1, 1, 0, 0, 0); add(t, 'CrashL', -1, 0.9, 0, 0, 0.3);
+}
+// gain: each track's level matched to Nocturne's music RMS (-30.7 dBFS on a 40 s mirror fight, measured per track)
+FIGHT.grid = { gain: 1.2, bpm: 152, beats: 96, compose: composeQuadra, rip: composeQuadraRip,
+  // pack-1 review: kick and snare +2.5 dB, gritty bass +3 dB, clave -3.5 dB
+  mix: { KdrumC: 1.2, SnareC: 0.8, HihatClosed: 0.22, RideL: 0.18, CrashL: 0.3, Tom1: 0.45, Tom4: 0.5, piano: 0.28, cbpizz: 0.4, grit: 0.28, claves: 0.17, trp: 0.3, tbn: 0.3, loglo: 0.35 } };
+// duck: Vektor's music 1 dB down under light hits (B2 sim: an air hit sat 2.8 dB over it in the 250 Hz octave)
+FIGHT.constellation = { gain: 1.55, duck: 0.89, bpm: 150, beats: 112, compose: composeVektor, rip: composeVektorRip,
+  mix: { KdrumC: 0.9, SnareC: 0.6, HihatClosed: 0.22, CrashL: 0.3, Tom1: 0.45, Tom4: 0.5, grit: 0.32, celspic: 0.34, xyl: 0.2, brake: 0.25, timp: 0.55, trp: 0.3, hrnstac: 0.3, hrn: 0.25, tbn: 0.3, anvil: 0.25 } };
+// duck: Gilda's music 3 dB down under light hits (B2 sim: her quiet harp-scrape light hits sat 1.5 dB over the organ and strings at 500 Hz)
+FIGHT.mosaic = { gain: 1.17, duck: 0.71, bpm: 134, beats: 64, compose: composeGilda, rip: composeGildaRip, att: { vlnlead: 0.01, organ: 0.02, vlnsus: 0.04, hrn: 0.02 },
+  // pack-1 review: drums and bass forward from bar 1 (snare +3.5 dB, kick and bass +2.5 dB)
+  mix: { KdrumC: 1.2, SnareC: 0.9, HihatClosed: 0.2, Tom4: 0.5, grit: 0.4, organ: 0.16, harp: 0.3, hrnstac: 0.28, hrn: 0.24, timp: 0.55, vlnlead: 0.4, vlnsus: 0.2, celtrem: 0.2, anvil: 0.2, cymbow: 0.25, cymswell: 0.3, gong: 0.4 } };
+// duck: Namiko's music 1 dB down under light hits (R2 2026-12-22, run 51063964538: a light hit sat 2.9 dB over the music at 500 Hz, gate 3 dB)
+FIGHT.wave = { gain: 1.23, duck: 0.89, bpm: 142, beats: 128, compose: composeNamiko, rip: composeNamikoRip, att: { fltsus: 0.02, vlnsus: 0.3 },
+  mix: { KdrumC: 0.9, SnareC: 0.6, HihatClosed: 0.2, Tom4: 0.55, bassdrum: 0.6, loglo: 0.4, loghi: 0.4, grit: 0.3, harp: 0.34, conga: 0.3, tumba: 0.3, flt: 0.34, fltsus: 0.3, vlnsus: 0.22, celtrem: 0.2, gong: 0.4, cymswell: 0.3 } };
+// fight-band (2026-12-22): a light hit sat 2.3 dB over Wail's music in the 500 Hz octave; tuba, bassoon, cello tremolo and trombone came down 1-2.5 dB
+FIGHT.howl = { gain: 1.38, bpm: 136, beats: 96, compose: composeWail, rip: composeWailRip, att: { vlntrem: 0.25, celtrem: 0.3 },
+  mix: { KdrumC: 0.9, Snare: 0.5, SnareC: 0.6, HihatClosed: 0.2, Tom1: 0.45, Tom4: 0.5, grit: 0.32, tuba: 0.26, bsn: 0.2, celtrem: 0.21, tbn: 0.25, vlntrem: 0.16, tbnfall: 0.26, celspic: 0.3, cymbow: 0.25, timp: 0.55, gong: 0.4 } };
+// duck: music gain under every light hit (Pointelle only, pack-2 review: louder bass and quieter dot hits left the worst hit under the 3 dB gate)
+FIGHT.dot = { gain: 1.1, duck: 0.79, bpm: 148, beats: 128, compose: composePointelle, rip: composePointelleRip,
+  mix: { KdrumC: 1.27, SnareC: 0.85, Snare: 0.5, HihatClosed: 0.2, claves: 0.22, CrashL: 0.28, grit: 0.4, celpizz: 0.32, cbpizz: 0.4, mar: 0.24, cla: 0.3, vlapizz: 0.22, bsn: 0.28 } };
+
+// F2 pass 2 (Gemini: more snare crack and kick click): high-shelved copies of a kit instrument, rendered once at bake
+async function bakeClick(sr, from, to, hz, db) {
+  for (const k in KIT.buf) {
+    if (k.slice(0, k.lastIndexOf('_')) !== from) continue;
+    const b = KIT.buf[k], oc = new OfflineAudioContext(b.numberOfChannels, b.length, sr), s = oc.createBufferSource(), f = oc.createBiquadFilter();
+    f.type = 'highshelf'; f.frequency.value = hz; f.gain.value = db; s.buffer = b; s.connect(f); f.connect(oc.destination); s.start(0);
+    KIT.buf[to + k.slice(k.lastIndexOf('_'))] = await oc.startRendering(); await maybeYield();
+  }
+}
+// code-made instruments added to the kit at bake: the gritty electric bass (saw + square through a drive and a lowpass), D2
+async function bakeGrit(sr) {
+  const oc = new OfflineAudioContext(1, Math.ceil(0.6 * sr), sr), f = mtof(38);
+  const sh = oc.createWaveShaper(); sh.curve = satCurve(3); sh.oversample = '4x';
+  const lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.4; lp.frequency.setValueAtTime(1800, 0); lp.frequency.exponentialRampToValueAtTime(420, 0.3);
+  const e = oc.createGain(); e.gain.setValueAtTime(0.0001, 0); e.gain.linearRampToValueAtTime(1, 0.004); e.gain.setTargetAtTime(0.5, 0.05, 0.1); e.gain.setTargetAtTime(0.0001, 0.35, 0.06);
+  sh.connect(lp); lp.connect(e); e.connect(oc.destination);
+  for (const [t, m, g, dt] of [['sawtooth', 1, 0.5, -7], ['sawtooth', 1, 0.5, 7], ['square', 0.5, 0.45, 0]]) { const o = oc.createOscillator(), og = oc.createGain(); o.type = t; o.frequency.value = f * m; o.detune.value = dt; og.gain.value = g; o.connect(og); og.connect(sh); o.start(0); o.stop(0.6); }
+  return normalise(await oc.startRendering(), 0.9);
+}
+// fight-music state; strips (panner -> layer gain) built once at bake; per note: one buffer source and one gain (velocity, length)
+const FM = { on: false, ready: false, bus: null, eq: null, lm: null, fduck: null, lay: [], lv: new Float32Array(4), tr: {}, cur: null, strip: {}, keys: {}, want: -1,
+  t0: 0, loop: 0, i: 0, k: 0, over: false, ripArm: true, ripAt: -1, ri: 0 };
+function compileScore(T, compose, strips) {
+  const ev = [], rr = {};
+  compose((beat, inst, midi, vel, layer, pan, len) => {
+    const r = (rr[inst] = (rr[inst] || 0) + 1), p = pick(inst, midi, r); if (!p) return;
+    const key = layer + '|' + pan; if (!(key in strips)) strips[key] = null;
+    ev.push([beat, p[0], p[1], vel * (T.mix[inst] || 0.3) * (T.gain || 1), layer, key, len, (T.att && T.att[inst]) || 0]);
+  });
+  ev.sort((a, b) => a[0] - b[0]);
+  const n = ev.length, o = { n, beat: new Float32Array(n), buf: [], rate: new Float32Array(n), gain: new Float32Array(n), layer: new Uint8Array(n), strip: [], len: new Float32Array(n), att: new Float32Array(n), beatS: 60 / T.bpm };
+  for (let i = 0; i < n; i++) { const e = ev[i]; o.beat[i] = e[0]; o.buf.push(e[1]); o.rate[i] = e[2]; o.gain[i] = e[3]; o.layer[i] = e[4]; o.strip.push(e[5]); o.len[i] = e[6]; o.att[i] = e[7]; }
+  o.loopS = T.beats * o.beatS;
+  return o;
+}
+async function bakeFight(sr) {
+  if (!KIT.buf) return;
+  KIT.buf.grit_38 = await bakeGrit(sr); await bakeClick(sr, 'KdrumL', 'KdrumC', 3500, 6); await bakeClick(sr, 'Snare', 'SnareC', 2500, 3.5); buildInstruments();
+  const c = A.ctx, C = AUD_CONFIG;
+  FM.bus = c.createGain(); FM.bus.gain.value = C.FIGHT_LEVEL;
+  FM.eq = c.createBiquadFilter(); FM.eq.type = 'peaking'; FM.eq.frequency.value = C.FIGHT_EQ[0]; FM.eq.Q.value = C.FIGHT_EQ[1]; FM.eq.gain.value = C.FIGHT_EQ[2];
+  FM.lm = c.createBiquadFilter(); FM.lm.type = 'peaking'; FM.lm.frequency.value = C.FIGHT_LOWMID[0]; FM.lm.Q.value = C.FIGHT_LOWMID[1]; FM.lm.gain.value = 0;
+  FM.fduck = c.createGain(); FM.bus.connect(FM.lm); FM.lm.connect(FM.eq); FM.eq.connect(FM.fduck); FM.fduck.connect(A.duck);
+    for (let l = 0; l < 4; l++) { const g = c.createGain(); g.gain.value = 0; g.connect(FM.bus); FM.lay.push(g); }
+  // the rip plays at full level whatever the layers: its strip keys are routed to the bus directly
+  FM.ripBus = c.createGain(); FM.ripBus.connect(FM.bus);
+  FM.ready = true;
+}
+// ---- per-fight preparation: the two fighters' kits, scores and sampled sounds, made on the loading card (the integrator calls
+// preparePainters([p1, p2]) there and waits, capped). Other painters are let go, so memory holds the core kit plus two painters at most.
+const PREP = {}; let PREPQ = Promise.resolve();
+// painters with their own kit file (Nocturne plays from the core kit)
+const OWN_KIT = id => id !== 'swirl';
+function preparePainters(ids) { PREPQ = PREPQ.then(() => prepare(ids)).catch(e => { KIT.err = String(e); return false; }); return PREPQ; }
+async function prepare(ids) {
+  if (A.ready) {
+    for (let p = 0; p < VO.buf.length; p++) if (VO.buf[p] && ids.indexOf(PAINTER_IDS[p]) < 0) VO.buf[p] = null;
+    for (const id of ids) if (PAINTER_IDS.indexOf(id) >= 0) await loadVoices(id);
+  }
+  if (!A.ready || !KIT.buf || !FM.ready) return false;
+  const want = ids.filter(id => PAINTER_IDS.indexOf(id) >= 0);
+  for (const id in PREP) if (want.indexOf(id) < 0 && !(FM.on && FM.cur === FM.tr[PAINTER_IDS.indexOf(id)])) release(id);
+  for (const id of want) if (!PREP[id] && OWN_KIT(id)) await loadPainterKit(id);
+  buildInstruments();
+  const sr = A.ctx.sampleRate;
+  for (const id of want) {
+    if (PREP[id]) continue;
+    // a painter whose own kit failed gets no fight music, and its sounds render from the core kit's layers alone (its tint layers drop out)
+    const p = PAINTER_IDS.indexOf(id), kitOk = !OWN_KIT(id) || !!KIT.pk[id];
+    if (kitOk) { const T = FIGHT[id]; FM.tr[p] = { score: compileScore(T, T.compose, FM.keys), rip: compileScore(T, T.rip, FM.keys), duck: T.duck || 0 }; await maybeYield(); }
+    for (const e in HIT2[id]) { A.buf[p][EV[e]] = await renderHit2(HIT2[id][e], sr); await maybeYield(); }
+    PREP[id] = 1;
+  }
+  // the defeat chiptune, once, on the first fight's loading card
+  if (AUD_CONFIG.END_SCENES && !EN.lose) await renderDefeat();
+  for (const key in FM.keys) if (!FM.strip[key]) { const [l, pan] = key.split('|'), pn = A.ctx.createStereoPanner(); pn.pan.value = +pan; pn.connect(FM.lay[+l]); FM.strip[key] = pn; }
+  if (FM.want >= 0 && !FM.on && FM.tr[FM.want]) startFight(PAINTER_IDS[FM.want]);
+  return true;
+}
+// let a painter go: its score, its kit and its sampled sounds
+function release(id) {
+  const p = PAINTER_IDS.indexOf(id);
+  FM.tr[p] = null; for (const e in HIT2[id]) A.buf[p][EV[e]] = null;
+  delete KIT.pk[id]; delete PREP[id];
+}
+function fightLayers(I) {
+  const at = AUD_CONFIG.FIGHT_LAYER_AT, w = AUD_CONFIG.FIGHT_LAYER_W;
+  for (let l = 0; l < 4; l++) { const x = (I - at[l]) / w + 0.5; FM.lv[l] = x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
+}
+function startFight(id) {
+  const p = PAINTER_IDS.indexOf(id);
+  if (!A.ctx || !FM.ready) return false;
+  // not prepared yet: the music starts when preparePainters() finishes for this painter
+  if (!FM.tr[p]) { stopFight(); FM.want = p; return false; }
+  stopFight();
+  const C = AUD_CONFIG, t = A.ctx.currentTime;
+  FM.cur = FM.tr[p]; FM.on = true; FM.t0 = t + C.FIGHT_START; FM.loop = 0; FM.i = 0; FM.k = 0; FM.over = false; FM.ripArm = true; FM.ripAt = -1; FM.ri = 0;
+  fightLayers(C.FIGHT_I0);
+  for (let l = 0; l < 4; l++) { FM.lay[l].gain.cancelScheduledValues(t); FM.lay[l].gain.setValueAtTime(0, t); FM.lay[l].gain.linearRampToValueAtTime(FM.lv[l], FM.t0 + 0.05); }
+  return true;
+}
+function stopFight() {
+  FM.want = -1; resetShouts();
+  if (!FM.on) return; FM.on = false;
+  const t = A.ctx.currentTime; for (let l = 0; l < 4; l++) { FM.lay[l].gain.cancelScheduledValues(t); FM.lay[l].gain.setTargetAtTime(0, t, AUD_CONFIG.FIGHT_STOP / 3); }
+}
+function fightIntensity(g) {
+  const C = AUD_CONFIG, a = g.f[0], b = g.f[1], hp = (a.hp < b.hp ? a.hp : b.hp) / SIM.CONFIG.HP;
+  const s0 = SIM.shareOf(g, 0), s1 = SIM.shareOf(g, 1), sm = (s0 > s1 ? s0 : s1) / SIM.CONFIG.SUPER_SHARE;
+  // Masterstroke: arm the rip when the fuller meter is below full, fire it once when it fills
+  if (sm < 0.95) FM.ripArm = true; else if (FM.ripArm && !g.over) { FM.ripArm = false; FM.ripAt = 0; }
+  let I = C.FIGHT_I0 + C.FIGHT_I_HP * (1 - hp) + C.FIGHT_I_SUPER * (sm > 1 ? 1 : sm);
+  if (SIM.CONFIG.ROUND_FRAMES - g.frame < C.FIGHT_I_CLOCK_F) I += C.FIGHT_I_CLOCK;
+  if ((a.st === SIM.ST.MOVE && a.mv === SIM.MV.SUPER) || (b.st === SIM.ST.MOVE && b.mv === SIM.MV.SUPER)) I = 1;
+  if (g.over) I = 0;
+  return I;
+}
+// one note: a buffer source into a gain (velocity; a held note gets its release) into its pan strip
+function note(tr, i, t, dest) {
+  const c = A.ctx, s = c.createBufferSource(), g = c.createGain(), L = tr.len[i];
+  s.buffer = tr.buf[i]; s.playbackRate.value = tr.rate[i];
+  // F2 pass 2: a soft bow attack (s) for the solo violin
+  if (tr.att[i] > 0) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(tr.gain[i], t + tr.att[i]); } else g.gain.value = tr.gain[i];
+  s.connect(g); g.connect(dest); s.start(t);
+  if (L > 0) { const e = t + L * tr.beatS; g.gain.setValueAtTime(tr.gain[i], e); g.gain.setTargetAtTime(0, e, 0.06); s.stop(e + 0.4); }
+}
+function fightTick(g) {
+  const C = AUD_CONFIG, T = FM.cur, now = A.ctx.currentTime;
+  if (++FM.k >= C.FIGHT_INT_EVERY || g.over !== FM.over) {
+    FM.k = 0; FM.over = g.over; fightLayers(fightIntensity(g));
+    const tc = g.over ? C.FIGHT_KO_FADE / 3 : C.FIGHT_LAYER_FADE / 3;
+    for (let l = 0; l < 4; l++) FM.lay[l].gain.setTargetAtTime(FM.lv[l], now, tc);
+    FM.lm.gain.setTargetAtTime(C.FIGHT_LOWMID[2] * (FM.lv[2] > FM.lv[3] ? FM.lv[2] : FM.lv[3]), now, tc);
+  }
+  const tr = T.score, end = now + C.FIGHT_LOOKAHEAD;
+  // the rip starts on the next beat after the Masterstroke fills
+  if (FM.ripAt === 0) { const b = (now + 0.05 - FM.t0) / tr.beatS; FM.ripAt = FM.t0 + Math.ceil(b) * tr.beatS; FM.ri = 0; }
+  if (FM.ripAt > 0) {
+    const rp = T.rip;
+    for (let guard = 0; guard < 16 && FM.ri < rp.n; guard++) { const t = FM.ripAt + rp.beat[FM.ri] * rp.beatS; if (t > end) break; if (t >= now) note(rp, FM.ri, t, FM.ripBus); FM.ri++; }
+    if (FM.ri >= rp.n) FM.ripAt = -1;
+  }
+  for (let guard = 0; guard < 96; guard++) {
+    const t = FM.t0 + FM.loop * tr.loopS + tr.beat[FM.i] * tr.beatS;
+    if (t > end) break;
+    if (t >= now && FM.lv[tr.layer[FM.i]] > 0.01) note(tr, FM.i, t, FM.strip[tr.strip[FM.i]]);
+    if (++FM.i >= tr.n) { FM.i = 0; FM.loop++; }
+  }
+}
+function fightDuck(heavy) {
+  const C = AUD_CONFIG, t = A.ctx.currentTime, g = FM.fduck.gain;
+  g.cancelScheduledValues(t); g.setTargetAtTime(heavy ? C.FIGHT_DUCK_HEAVY : FM.cur.duck || C.FIGHT_DUCK, t, 0.005); g.setTargetAtTime(1, t + 0.05, C.FIGHT_DUCK_S / 3);
+}
+// ---- F2 sampled hits and move sounds: one buffer per event, rendered once at bake.
+// s: kit layers [instrument, midi or -1, gain, delay s, lowpass Hz, highpass Hz, round robin, fade-in s, rate x, cut s] (trailing fields optional)
+// n: noise layers [delay s, length s, band from Hz, band to Hz, Q, gain, attack s]: dry air whooshes, cloth and brush (one shared noise buffer)
+// fade: end fade in s. Nocturne v2 pass 2 (Gemini pass 1): no code tones left; bow-bite / canvas-slap on light and air, a 3-note string
+// swirl-whip on the special and super tells, wood-on-string and a circular brush sweep on block. Serious, painterly, instrumental only.
+const WHIP = (m, d, g) => [['vlnspic', m, g, d, 0, 0, 0, 0, 0, 0.1], ['vlnspic', m + 3, g, d + 0.02, 0, 0, 0, 0, 0, 0.1], ['vlnspic', m + 7, g * 1.1, d + 0.04, 0, 0, 0, 0, 0, 0.14]];
+const HIT2 = { swirl: {
+  // light: kick and snare crack, closed-hat tick, a 30 ms bow-bite and a canvas slap on top (the 1-4 kHz layer)
+  LIGHT_HIT: { max: 0.35, peak: 0.62, s: [['KdrumL', -1, 0.4, 0, 3000, 0], ['Snare', -1, 1, 0, 0, 450], ['HihatClosed', -1, 0.4, 0, 0, 0], ['vlnspic', 86, 0.35, 0, 0, 1500, 0, 0, 0, 0.03]], n: [[0, 0.03, 2600, 1800, 1, 0.5, 0.001]] },
+  // special: kick, low tom and a D timpani under a snare crack, cellos and basses digging in on D (thick paint landing)
+  SPECIAL_HIT: { max: 0.9, peak: 0.86, s: [['KdrumL', -1, 1, 0, 0, 0], ['Tom4', -1, 0.8, 0, 0, 0], ['timp', 38, 0.8, 0, 0, 0], ['Snare', -1, 0.55, 0, 0, 300], ['celspic', 50, 0.45, 0, 0, 0], ['cbspic', 38, 0.55, 0, 0, 0], ['China', -1, 0.22, 0.01, 7000, 0]] },
+  // super: sharper crack (snare, high-passed china, closed hat), orchestral bass drum, two timpani, low strings; 1.2 s tail
+  // super hit and KO normalised to 0.88 (was 0.9: over the 0.89 clip ceiling the audio check holds every buffer to)
+  SUPER_HIT: { max: 1.2, fade: 0.35, peak: 0.88, s: [['bassdrum', -1, 1, 0, 0, 0], ['KdrumL', -1, 0.9, 0, 0, 0], ['timp', 38, 1, 0, 0, 0], ['timp', 34, 0.7, 0.14, 0, 0], ['gong', -1, 0.3, 0, 0, 0], ['CrashL', -1, 0.45, 0, 0, 0], ['China', -1, 0.45, 0, 0, 1500], ['Snare', -1, 0.9, 0, 0, 300], ['HihatClosed', -1, 0.4, 0, 0, 0], ['celspic', 50, 0.5, 0, 0, 0], ['cbspic', 38, 0.6, 0, 0, 0], ['vlaspic', 62, 0.3, 0, 0, 0]] },
+  // block: bright 2-4 kHz clack, wood-on-string (a struck cello note cut short), a circular brush sweep up and back
+  BLOCK: { max: 0.25, peak: 0.6, s: [['Snare', -1, 0.8, 0, 0, 1800], ['HihatClosed', -1, 0.8, 0, 0, 0], ['Tom1', -1, 0.35, 0, 1800, 0], ['celspic', 62, 0.4, 0, 0, 400, 0, 0, 0, 0.05]], n: [[0.02, 0.08, 1500, 3500, 1.2, 0.45, 0.03], [0.1, 0.1, 3500, 1500, 1.2, 0.35, 0.02]] },
+  // KO: deeper, a 2.5 s gong (one at pitch, one a fifth down), bass drum, timpani falling a fourth, low piano and basses on D
+  KO: { max: 2.5, fade: 0.6, peak: 0.88, pre: 0.06, s: [['bassdrum', -1, 1, 0, 0, 0], ['timp', 38, 1, 0, 0, 0], ['timp', 34, 0.85, 0.28, 0, 0], ['gong', -1, 0.8, 0, 0, 0], ['gong', -1, 0.6, 0, 0, 0, 0, 0, 0.67], ['China', -1, 0.4, 0, 0, 0], ['CrashL', -1, 0.4, 0, 0, 0], ['piano', 38, 0.6, 0, 0, 0], ['piano', 26, 0.7, 0, 0, 0], ['cbspic', 38, 0.6, 0, 0, 0]] },
+  // air hit: the light hit with more snare and a tom (a strike from above), bow-bite and slap a step lower
+  AIR_HIT: { max: 0.4, peak: 0.66, s: [['KdrumL', -1, 0.7, 0, 4500, 0], ['Snare', -1, 1, 0, 0, 250], ['Tom1', -1, 0.5, 0, 0, 0], ['HihatClosed', -1, 0.3, 0, 0, 0], ['vlnspic', 81, 0.35, 0, 0, 1200, 0, 0, 0, 0.035]], n: [[0, 0.035, 2200, 1500, 1, 0.5, 0.001]] },
+  // toss: a knockdown slam on the floor boards plus a 600 Hz-1.5 kHz wooden knock, under the super
+  TOSS: { max: 0.9, peak: 0.8, s: [['bassdrum', -1, 0.9, 0, 0, 0], ['KdrumL', -1, 0.9, 0, 0, 0], ['Tom4', -1, 0.8, 0.01, 0, 0], ['Snare', -1, 0.6, 0.01, 0, 400], ['Tom1', -1, 0.8, 0.01, 1500, 600], ['Snare', -1, 0.45, 0.01, 1500, 600]] },
+  // levels (A-weighted energy, pass 2 render): tells about 6 dB under their hit, accents about 6 dB under the light hit, grab about the light hit
+  // tells: the 3-note swirl-whip (D F A) over a cello tremolo swell and a rising air sweep; the super adds a cymbal swell and timpani
+  SPECIAL_TELL: { max: 0.5, fade: 0.08, peak: 0.15, s: WHIP(74, 0, 0.6).concat([['celtrem', 50, 0.5, 0, 1600, 0, 0, 0.3]]), n: [[0, 0.4, 600, 2500, 0.9, 0.35, 0.3]] },
+  SUPER_TELL: { max: 0.7, fade: 0.1, peak: 0.26, s: WHIP(62, 0, 0.6).concat(WHIP(74, 0.06, 0.6), [['celtrem', 38, 0.7, 0, 1600, 0, 0, 0.5], ['CrashL', -1, 0.45, 0, 6000, 0, 0, 0.5], ['timp', 38, 0.5, 0, 0, 0]]), n: [[0, 0.6, 400, 2500, 0.9, 0.4, 0.5]] },
+  // defence: wood on string (struck cello, cut short), a muted tom and a short brush
+  DEFENCE: { max: 0.25, peak: 0.35, s: [['celspic', 62, 0.6, 0, 0, 300, 0, 0, 0, 0.05], ['Tom1', -1, 0.3, 0, 3000, 0]], n: [[0, 0.12, 2000, 3500, 1.2, 0.2, 0.02]] },
+  // moves: dry air whooshes and cloth (filtered noise), no tones
+  DASH: { max: 0.25, peak: 0.17, s: [], n: [[0, 0.2, 500, 1800, 0.8, 1, 0.08]] },
+  BACKDASH: { max: 0.25, peak: 0.15, s: [], n: [[0, 0.2, 1800, 500, 0.8, 1, 0.06]] },
+  CROUCH: { max: 0.08, peak: 0.1, s: [], n: [[0, 0.06, 900, 600, 0.7, 1, 0.01]] },
+  AIR_START: { max: 0.25, peak: 0.24, s: [['vlnspic', 81, 0.15, 0.12, 0, 1200, 0, 0, 0, 0.05]], n: [[0, 0.18, 400, 2200, 0.8, 1, 0.12]] },
+  LAND: { max: 0.3, peak: 0.26, s: [['KdrumL', -1, 0.6, 0, 1500, 0], ['Tom4', -1, 0.3, 0, 0, 0]], n: [[0, 0.08, 700, 400, 0.8, 0.5, 0.005]] },
+  THROW_START: { max: 0.15, peak: 0.22, s: [['Snare', -1, 0.2, 0.07, 0, 2000, 0, 0, 0, 0.04]], n: [[0, 0.1, 1500, 700, 0.8, 1, 0.04]] },
+  // grab: a clasp, then a cello swell and the strings climbing for the 0.4 s warning (ends by 0.46 s, before the toss or the break)
+  GRAB: { max: 0.46, fade: 0.04, peak: 0.28, s: [['Snare', -1, 0.5, 0, 0, 800, 0, 0, 0, 0.06], ['Tom1', -1, 0.4, 0, 0, 0, 0, 0, 0, 0.08], ['celtrem', 50, 0.8, 0, 1600, 0, 0, 0.35], ['vlnspic', 69, 0.3, 0.08, 0, 0, 0, 0, 0, 0.07], ['vlnspic', 74, 0.33, 0.16, 0, 0, 0, 0, 0, 0.07], ['vlnspic', 77, 0.36, 0.24, 0, 0, 0, 0, 0, 0.07], ['vlnspic', 81, 0.4, 0.32, 0, 0, 0, 0, 0, 0.1]] },
+  // break: two wooden knocks pushed apart
+  BREAK: { max: 0.2, peak: 0.42, s: [['Snare', -1, 0.6, 0, 5000, 1500, 0, 0, 0, 0.05], ['Tom1', -1, 0.5, 0.07, 0, 0, 0, 0, 0, 0.06], ['celspic', 57, 0.3, 0.07, 0, 300, 0, 0, 0, 0.05]] },
+  GETUP: { max: 0.25, peak: 0.2, s: [['KdrumL', -1, 0.3, 0.1, 1200, 0]], n: [[0, 0.15, 600, 1400, 0.8, 0.6, 0.06]] },
+  // accents on top of the hit, 40 ms late: the swirl-whip for a combo, a string shimmer for a motion special/super
+  // F2 pass 3 (Gemini pass 2, required): the accents were pitched string whips that fired fast in busy exchanges and clashed with the chords.
+  // Now pitch-neutral and dry: a brush flick (combo) and a bow scrape (motion), low-passed at 3.8 kHz, about 7 dB under pass 2
+  COMBO: { max: 0.12, peak: 0.2, lp: 3800, s: [['Snare', -1, 0.25, 0.04, 3800, 2000, 0, 0, 0, 0.025]], n: [[0.04, 0.07, 2600, 1400, 1, 1, 0.004]] },
+  MOTION: { max: 0.25, peak: 0.092, lp: 3800, s: [], n: [[0.045, 0.18, 900, 2200, 2.5, 1, 0.03], [0.05, 0.16, 1400, 3000, 3, 0.6, 0.05]] },
+  // B1 moves. heavy wind-up (24-frame tell, 0.4 s): cello tremolo swelling with a rising air sweep and an open hat (the 1-4 kHz layer)
+  HEAVY_START: { max: 0.4, peak: 0.3, s: [['celtrem', 38, 0.8, 0, 1600, 0, 0, 0.32], ['HihatOpen', -1, 1.2, 0, 0, 1800, 0, 0.3], ['vlaspic', 62, 0.25, 0.3, 0, 0]], n: [[0, 0.38, 300, 1500, 0.8, 0.5, 0.3]] },
+  // heavy hit: weightier than light, lighter than special
+  HEAVY_HIT: { max: 0.55, peak: 0.74, s: [['KdrumL', -1, 1, 0, 0, 0], ['Tom4', -1, 0.6, 0, 0, 0], ['Snare', -1, 0.9, 0, 0, 300], ['celspic', 50, 0.35, 0, 0, 0], ['HihatClosed', -1, 0.35, 0, 0, 0]] },
+  // low poke: short and dry
+  LOW_HIT: { max: 0.18, peak: 0.52, s: [['Tom1', -1, 0.6, 0, 2500, 0], ['Snare', -1, 0.55, 0, 0, 700], ['KdrumL', -1, 0.35, 0, 2000, 0]] },
+  // sweep wind-up: a low floor swipe (air sweep near the floor), open hat and cello tremolo rising in
+  SWEEP_START: { max: 0.4, peak: 0.24, s: [['HihatOpen', -1, 1.2, 0, 6000, 1200, 0, 0.26], ['celtrem', 33, 0.5, 0, 1200, 0, 0, 0.26]], n: [[0, 0.32, 400, 900, 0.8, 0.6, 0.22]] },
+  // sweep hit then the fall: contact, then a body landing on the boards 0.17 s later
+  SWEEP_HIT: { max: 0.85, peak: 0.76, s: [['Snare', -1, 0.8, 0, 0, 400], ['KdrumL', -1, 0.6, 0, 0, 0], ['bassdrum', -1, 0.8, 0.17, 0, 0], ['Tom4', -1, 0.7, 0.17, 0, 0], ['timp', 33, 0.5, 0.17, 0, 0], ['HihatClosed', -1, 0.65, 0, 0, 0]] }
+} };
+// ---- F2 six-painter sound sets: one template (Nocturne's approved weights, peaks and pass-3 accents), each painter tints it with its
+// own instruments (Gemini direction). Combo and motion stay the quiet, pitch-neutral brush flick and bow scrape for every painter
+// (pass-2 lesson: pitched accents fired fast in busy exchanges and clashed with the chords).
+function hit2Set(o) {
+  const r = o.root;
+  const N = HIT2.swirl, k = (a, b) => a.concat(b || []);
+  return {
+    LIGHT_HIT: { max: 0.35, peak: 0.62, s: k([['KdrumL', -1, 0.4, 0, 3000, 0], ['Snare', -1, 1, 0, 0, 450], ['HihatClosed', -1, 0.4, 0, 0, 0]], o.light), n: o.lightN || [[0, 0.03, 2600, 1800, 1, 0.5, 0.001]] },
+    SPECIAL_HIT: { max: 0.9, peak: 0.86, s: k([['KdrumL', -1, 1, 0, 0, 0], ['Tom4', -1, 0.8, 0, 0, 0], ['timp', r, 0.8, 0, 0, 0], ['Snare', -1, 0.55, 0, 0, 300]], o.special), n: o.specialN },
+    SUPER_HIT: { max: 1.2, fade: 0.35, peak: 0.88, s: k([['bassdrum', -1, 1, 0, 0, 0], ['KdrumL', -1, 0.9, 0, 0, 0], ['timp', r, 1, 0, 0, 0], ['timp', r - 4, 0.7, 0.14, 0, 0], ['CrashL', -1, 0.45, 0, 0, 0], ['China', -1, 0.45, 0, 0, 1500], ['Snare', -1, 0.9, 0, 0, 300], ['HihatClosed', -1, 0.4, 0, 0, 0]], o.super), n: o.superN },
+    BLOCK: { max: 0.25, peak: 0.6, s: k([['Snare', -1, 0.6, 0, 0, 1800], ['HihatClosed', -1, 0.6, 0, 0, 0], ['Tom1', -1, 0.3, 0, 1800, 0]], o.block), n: o.blockN || [[0.02, 0.08, 1500, 3500, 1.2, 0.45, 0.03], [0.1, 0.1, 3500, 1500, 1.2, 0.35, 0.02]] },
+    KO: { max: 2.5, fade: 0.6, peak: 0.88, pre: 0.06, s: k([['bassdrum', -1, 1, 0, 0, 0], ['timp', r, 1, 0, 0, 0], ['timp', r - 4, 0.85, 0.28, 0, 0], ['gong', -1, 0.8, 0, 0, 0], ['gong', -1, 0.6, 0, 0, 0, 0, 0, 0.67], ['China', -1, 0.4, 0, 0, 0], ['CrashL', -1, 0.4, 0, 0, 0]], o.ko) },
+    AIR_HIT: { max: 0.4, peak: 0.66, s: k([['KdrumL', -1, 0.7, 0, 4500, 0], ['Snare', -1, 1, 0, 0, 250], ['Tom1', -1, 0.5, 0, 0, 0], ['HihatClosed', -1, 0.3, 0, 0, 0]], o.air), n: o.lightN || [[0, 0.035, 2200, 1500, 1, 0.5, 0.001]] },
+    TOSS: { max: 0.9, peak: 0.8, s: k([['bassdrum', -1, 0.9, 0, 0, 0], ['KdrumL', -1, 0.9, 0, 0, 0], ['Tom4', -1, 0.8, 0.01, 0, 0], ['Snare', -1, 0.6, 0.01, 0, 400], ['Tom1', -1, 0.8, 0.01, 1500, 600], ['Snare', -1, 0.45, 0.01, 1500, 600]], o.toss), n: o.tossN },
+    SPECIAL_TELL: { max: 0.5, fade: 0.08, peak: 0.15, s: o.tellS, n: o.tellSN || [[0, 0.4, 600, 2500, 0.9, 0.35, 0.3]] },
+    SUPER_TELL: { max: 0.7, fade: 0.1, peak: 0.26, s: k([['CrashL', -1, 0.45, 0, 6000, 0, 0, 0.5], ['timp', r, 0.5, 0, 0, 0]], o.tellU), n: o.tellUN || [[0, 0.6, 400, 2500, 0.9, 0.4, 0.5]] },
+    DEFENCE: { max: 0.25, peak: 0.35, s: o.def, n: [[0, 0.12, 2000, 3500, 1.2, 0.2, 0.02]] },
+    DASH: N.DASH, BACKDASH: N.BACKDASH, CROUCH: N.CROUCH, LAND: N.LAND, THROW_START: N.THROW_START, GETUP: N.GETUP, COMBO: N.COMBO, MOTION: N.MOTION,
+    AIR_START: { max: 0.25, peak: 0.24, s: o.airStart || [], n: [[0, 0.18, 400, 2200, 0.8, 1, 0.12]] },
+    GRAB: { max: 0.46, fade: 0.04, peak: 0.28, s: k([['Snare', -1, 0.5, 0, 0, 800, 0, 0, 0, 0.06], ['Tom1', -1, 0.4, 0, 0, 0, 0, 0, 0, 0.08]], o.grab) },
+    BREAK: { max: 0.2, peak: 0.42, s: o.brk },
+    HEAVY_START: { max: 0.4, peak: 0.3, s: k([['HihatOpen', -1, 1.2, 0, 0, 1800, 0, 0.3]], o.heavyStart), n: [[0, 0.38, 300, 1500, 0.8, 0.5, 0.3]] },
+    HEAVY_HIT: { max: 0.55, peak: 0.74, s: k([['KdrumL', -1, 1, 0, 0, 0], ['Tom4', -1, 0.6, 0, 0, 0], ['Snare', -1, 0.9, 0, 0, 300], ['HihatClosed', -1, 0.35, 0, 0, 0]], o.heavy) },
+    LOW_HIT: { max: 0.18, peak: 0.52, s: k([['Tom1', -1, 0.6, 0, 2500, 0], ['Snare', -1, 0.55, 0, 0, 700], ['KdrumL', -1, 0.35, 0, 2000, 0]], o.low) },
+    SWEEP_START: { max: 0.4, peak: 0.24, s: k([['HihatOpen', -1, 1.2, 0, 6000, 1200, 0, 0.26]], o.sweepStart), n: [[0, 0.32, 400, 900, 0.8, 0.6, 0.22]] },
+    SWEEP_HIT: { max: 0.85, peak: 0.76, s: k([['Snare', -1, 0.8, 0, 0, 400], ['KdrumL', -1, 0.6, 0, 0, 0], ['bassdrum', -1, 0.8, 0.17, 0, 0], ['Tom4', -1, 0.7, 0.17, 0, 0], ['timp', r - 5, 0.5, 0.17, 0, 0], ['HihatClosed', -1, 0.65, 0, 0, 0]], o.sweep), n: o.sweepN }
+  };
+}
+// a short figure: notes [inst, midi] spaced dt apart from t0, each cut to len s
+const FIG = (inst, notes, t0, dt, g, len, hp) => notes.map((m, i) => [inst, m, g, t0 + i * dt, 0, hp || 0, 0, 0, 0, len]);
+// Quadra: claves and dry log drums over the kit (never bare wood blocks), square 2-beat brass bursts, C
+HIT2.grid = hit2Set({ root: 36,
+  light: [['claves', -1, 0.45, 0, 0, 0, 0, 0, 0, 0.05], ['loghi', -1, 0.35, 0, 0, 0, 0, 0, 0, 0.05]],
+  special: [['loglo', -1, 0.7, 0, 0, 0], ['claves', -1, 0.4, 0, 0, 0], ['cbpizz', 36, 0.5, 0, 0, 0], ['piano', 36, 0.5, 0, 0, 0], ['piano', 48, 0.4, 0, 0, 0], ['China', -1, 0.22, 0.01, 7000, 0]],
+  super: [['loglo', -1, 0.7, 0, 0, 0], ['trp', 60, 0.5, 0, 0, 0, 0, 0, 0, 0.3], ['tbn', 48, 0.5, 0, 0, 0, 0, 0, 0, 0.3], ['piano', 36, 0.5, 0, 0, 0], ['piano', 48, 0.4, 0, 0, 0]],
+  block: [['claves', -1, 0.7, 0, 0, 0], ['Snare', -1, 0.4, 0, 0, 3000, 0, 0, 0, 0.03]],
+  ko: [['trp', 60, 0.4, 0, 0, 0], ['tbn', 48, 0.45, 0, 0, 0], ['piano', 24, 0.6, 0, 0, 0], ['piano', 36, 0.5, 0, 0, 0]],
+  air: [['claves', -1, 0.4, 0, 0, 0, 0, 0, 0, 0.05]], toss: [['loglo', -1, 0.6, 0.01, 0, 0]],
+  tellS: FIG('piano', [36, 36], 0, 0.12, 0.7, 0.1).concat(FIG('piano', [48, 48], 0, 0.12, 0.5, 0.1), FIG('tbn', [48, 48], 0, 0.12, 0.6, 0.09), [['claves', -1, 0.3, 0, 0, 0], ['claves', -1, 0.3, 0.12, 0, 0]]),
+  tellU: FIG('piano', [24, 36], 0, 0.14, 0.7, 0.2).concat(FIG('tbn', [43, 43], 0, 0.14, 0.7, 0.1), FIG('piano', [42, 42], 0, 0.14, 0.4, 0.1), [['loglo', -1, 0.5, 0, 0, 0], ['loglo', -1, 0.5, 0.14, 0, 0]]),
+  def: [['claves', -1, 0.6, 0, 0, 0], ['loglo', -1, 0.4, 0, 0, 0, 0, 0, 0, 0.06]],
+  grab: FIG('piano', [36, 39, 42, 43], 0.08, 0.08, 0.45, 0.08).concat(FIG('tbn', [48, 51, 54, 55], 0.08, 0.08, 0.4, 0.07)),
+  brk: [['claves', -1, 0.6, 0, 0, 0], ['loghi', -1, 0.5, 0.07, 0, 0, 0, 0, 0, 0.06]],
+  heavyStart: [['cbpizz', 36, 0.5, 0.3, 0, 0]], heavy: [['loglo', -1, 0.5, 0, 0, 0], ['claves', -1, 0.35, 0, 0, 0]],
+  low: [['claves', -1, 0.3, 0, 0, 0, 0, 0, 0, 0.04]], sweepStart: [['loglo', -1, 0.3, 0.28, 0, 0]], sweep: [['loglo', -1, 0.6, 0.17, 0, 0]] });
+// Vektor: metallic-geometric edge (brake drum and anvil pings on the heavy drums), angular 3-note xylophone/horn intervals, E
+HIT2.constellation = hit2Set({ root: 40,
+  light: [['brake', -1, 0.35, 0, 0, 1500, 0, 0, 0, 0.05]],
+  special: [['anvil', -1, 0.45, 0, 0, 0, 0, 0, 0, 0.3], ['brake', -1, 0.4, 0, 0, 0], ['celspic', 52, 0.4, 0, 0, 0]],
+  super: [['anvil', -1, 0.5, 0, 0, 0], ['brake', -1, 0.5, 0, 0, 0], ['hrnstac', 52, 0.5, 0, 0, 0], ['trp', 64, 0.4, 0, 0, 0, 0, 0, 0, 0.3]],
+  block: [['brake', -1, 0.6, 0, 0, 0, 0, 0, 0, 0.06]],
+  ko: [['anvil', -1, 0.5, 0, 0, 0], ['hrn', 40, 0.5, 0, 0, 0], ['celspic', 40, 0.5, 0, 0, 0]],
+  air: [['brake', -1, 0.35, 0, 0, 1500, 0, 0, 0, 0.05]], toss: [['brake', -1, 0.5, 0.01, 0, 0]],
+  tellS: FIG('xyl', [76, 82, 88], 0, 0.03, 0.6, 0.12).concat(FIG('hrnstac', [52, 58], 0, 0.06, 0.5, 0.15)),
+  tellU: FIG('xyl', [76, 82, 88, 94], 0, 0.03, 0.6, 0.12).concat(FIG('hrnstac', [52, 58, 64], 0.04, 0.05, 0.6, 0.2), FIG('trp', [64, 70, 76], 0.06, 0.05, 0.5, 0.15)),
+  def: [['brake', -1, 0.6, 0, 0, 0, 0, 0, 0, 0.05], ['Tom1', -1, 0.3, 0, 3000, 0]],
+  grab: [['brake', -1, 0.5, 0.0, 0, 0, 0, 0, 0, 0.05]].concat(FIG('hrnstac', [40, 43, 46, 49], 0.08, 0.08, 0.45, 0.08), FIG('celspic', [40, 43, 46, 49], 0.08, 0.08, 0.4, 0.08)),
+  brk: [['brake', -1, 0.6, 0, 0, 0, 0, 0, 0, 0.05], ['Tom1', -1, 0.5, 0.07, 0, 0, 0, 0, 0, 0.06]],
+  heavyStart: [['hrnstac', 46, 0.4, 0.3, 0, 0]], heavy: [['brake', -1, 0.45, 0, 0, 0], ['anvil', -1, 0.25, 0, 0, 0, 0, 0, 0, 0.15]],
+  low: [['brake', -1, 0.3, 0, 0, 0, 0, 0, 0, 0.04]], sweepStart: [['celspic', 40, 0.3, 0.28, 0, 0]], sweep: [['brake', -1, 0.5, 0, 0, 0]] });
+// Gilda: heavy drum and timpani bodies gilded with a subtle metallic sheen (damped anvil, triangle), a dry harp-string scrape on lights, G
+HIT2.mosaic = hit2Set({ root: 43,
+  light: [['harp', 79, 0.4, 0, 0, 1500, 0, 0, 0, 0.03]],
+  special: [['anvil', -1, 0.3, 0, 0, 0, 0, 0, 0, 0.25], ['celspic', 55, 0.4, 0, 0, 0], ['harp', 43, 0.4, 0, 0, 0]],
+  super: [['anvil', -1, 0.45, 0, 0, 0], ['tri', -1, 0.25, 0, 0, 0], ['organ', 55, 0.3, 0, 0, 0, 0, 0, 0, 0.8], ['hrnstac', 55, 0.5, 0, 0, 0]],
+  block: [['anvil', -1, 0.45, 0, 0, 0, 0, 0, 0, 0.08], ['tri', -1, 0.2, 0, 0, 0, 0, 0, 0, 0.05]],
+  ko: [['anvil', -1, 0.4, 0, 0, 0], ['organ', 55, 0.4, 0, 0, 0], ['organ', 62, 0.3, 0, 0, 0], ['hrn', 43, 0.5, 0, 0, 0]],
+  air: [['harp', 74, 0.4, 0, 0, 1500, 0, 0, 0, 0.035]], toss: [['anvil', -1, 0.25, 0.01, 0, 0, 0, 0, 0, 0.2]],
+  tellS: FIG('harp', [67, 70, 74, 79], 0, 0.025, 0.6, 0.15).concat([['cymswell', -1, 0.4, 0, 0, 0, 0, 0.3]]),
+  tellU: FIG('harp', [55, 58, 62, 67, 70, 74, 79, 82], 0, 0.025, 0.6, 0.2).concat([['cymswell', -1, 0.5, 0, 0, 0, 0, 0.45]]),
+  def: [['anvil', -1, 0.4, 0, 0, 0, 0, 0, 0, 0.05], ['harp', 55, 0.3, 0, 0, 0, 0, 0, 0, 0.05]],
+  grab: FIG('harp', [50, 55, 58, 62], 0.08, 0.08, 0.4, 0.07).concat([['hrn', 43, 0.45, 0.06, 0, 0, 0, 0.3, 0, 0.38], ['organ', 55, 0.3, 0.06, 0, 0, 0, 0.3, 0, 0.38]]),
+  brk: [['anvil', -1, 0.5, 0, 0, 0, 0, 0, 0, 0.04], ['Tom1', -1, 0.5, 0.07, 0, 0, 0, 0, 0, 0.06]],
+  heavyStart: [['organ', 55, 0.35, 0, 0, 0, 0, 0.3]], heavy: [['anvil', -1, 0.25, 0, 0, 0, 0, 0, 0, 0.12], ['celspic', 55, 0.35, 0, 0, 0]],
+  low: [['harp', 55, 0.3, 0, 0, 0, 0, 0, 0, 0.04]], sweepStart: [['celtrem', 43, 0.4, 0, 1200, 0, 0, 0.26]], sweep: [['anvil', -1, 0.2, 0.17, 0, 0, 0, 0, 0, 0.15]] });
+// Namiko: deep taiko and log-drum thuds with water-spray noise whips; tells are a surging wave swell and a sharp harp pluck, F
+const SPRAY = (t, g) => [t, 0.06, 6000, 2500, 0.8, g, 0.002];
+HIT2.wave = hit2Set({ root: 41,
+  light: [['loghi', -1, 0.4, 0, 0, 0, 0, 0, 0, 0.05]], lightN: [SPRAY(0, 0.6)],
+  special: [['loglo', -1, 0.8, 0, 0, 0], ['bassdrum', -1, 0.6, 0, 0, 0]], specialN: [SPRAY(0.01, 0.7), [0.06, 0.36, 3000, 900, 0.7, 0.6, 0.04]],
+  super: [['loglo', -1, 0.8, 0, 0, 0], ['gong', -1, 0.35, 0, 0, 0]], superN: [SPRAY(0, 0.8), [0.02, 0.5, 4000, 800, 0.7, 0.6, 0.02]],
+  block: [['loghi', -1, 0.8, 0, 0, 0, 0, 0, 0, 0.08]],
+  ko: [['loglo', -1, 0.8, 0, 0, 0], ['harp', 41, 0.4, 0, 0, 0], ['harp', 29, 0.4, 0, 0, 0]],
+  air: [['loghi', -1, 0.4, 0, 0, 0, 0, 0, 0, 0.05]], toss: [['loglo', -1, 0.8, 0.01, 0, 0]], tossN: [[0.02, 0.3, 3500, 800, 0.7, 0.6, 0.01]],
+  tellS: [['harp', 77, 0.7, 0.3, 0, 0, 0, 0, 0, 0.15]], tellSN: [[0, 0.35, 400, 3000, 0.8, 0.6, 0.3]],
+  tellU: [['harp', 77, 0.6, 0.45, 0, 0, 0, 0, 0, 0.2], ['harp', 89, 0.5, 0.45, 0, 0, 0, 0, 0, 0.2], ['cymswell', -1, 0.5, 0, 0, 0, 0, 0.45]], tellUN: [[0, 0.5, 300, 3500, 0.8, 0.7, 0.45]],
+  def: [['loghi', -1, 0.6, 0, 0, 0, 0, 0, 0, 0.06], ['harp', 53, 0.3, 0, 0, 0, 0, 0, 0, 0.05]],
+  grab: [['loglo', -1, 0.5, 0, 0, 0, 0, 0, 0, 0.06]].concat(FIG('harp', [41, 42, 46, 48], 0.08, 0.08, 0.45, 0.07), [['celtrem', 41, 0.4, 0.06, 1200, 0, 0, 0.3, 0, 0.38]]),
+  brk: [['loghi', -1, 0.6, 0, 0, 0, 0, 0, 0, 0.06], ['loglo', -1, 0.5, 0.07, 0, 0, 0, 0, 0, 0.06]],
+  heavyStart: [['loglo', -1, 0.3, 0.3, 0, 0]], heavy: [['loglo', -1, 0.6, 0, 0, 0]],
+  low: [['loghi', -1, 0.35, 0, 0, 0, 0, 0, 0, 0.04]], sweepStart: [['loglo', -1, 0.25, 0.28, 0, 0]], sweep: [['loglo', -1, 0.7, 0.17, 0, 0]], sweepN: [[0.18, 0.3, 3500, 700, 0.7, 0.5, 0.01]] });
+// Wail: thick low-mid impacts (drum, tuba, timpani) with bowed-cymbal grit; dark brass stab + slam; falls ultra-short, always layered, E flat
+HIT2.howl = hit2Set({ root: 39,
+  light: [['cymbow', -1, 0.3, 0, 0, 2000, 0, 0, 0, 0.06]],
+  special: [['tuba', 39, 0.5, 0, 0, 0, 0, 0, 0, 0.25], ['tbn', 51, 0.45, 0, 0, 0, 0, 0, 0, 0.2], ['cymbow', -1, 0.25, 0, 0, 0, 0, 0, 0, 0.2]],
+  super: [['tuba', 39, 0.6, 0, 0, 0], ['tbnfall', 51, 0.4, 0.02, 0, 0, 0, 0, 0, 0.35], ['celspic', 51, 0.4, 0, 0, 0], ['cymbow', -1, 0.35, 0, 0, 0]],
+  block: [['cymbow', -1, 0.3, 0, 0, 1500, 0, 0, 0, 0.05], ['tuba', 39, 0.25, 0, 0, 0, 0, 0, 0, 0.06]],
+  ko: [['tuba', 27, 0.5, 0, 0, 0], ['tbnfall', 51, 0.4, 0.05, 0, 0, 0, 0, 0, 0.6], ['cymbow', -1, 0.4, 0, 0, 0]],
+  air: [['cymbow', -1, 0.3, 0, 0, 2000, 0, 0, 0, 0.06]], toss: [['tuba', 39, 0.5, 0.01, 0, 0, 0, 0, 0, 0.25]],
+  tellS: [['celtrem', 51, 0.5, 0, 0, 0, 0, 0.12, 0, 0.3], ['celtrem', 52, 0.5, 0, 0, 0, 0, 0.12, 0, 0.3], ['tuba', 39, 0.35, 0.05, 0, 0, 0, 0.1, 0, 0.3]], tellSN: [[0, 0.2, 300, 1400, 0.9, 0.4, 0.15], [0.2, 0.2, 1400, 400, 0.9, 0.35, 0.01]],
+  tellU: [['vlntrem', 75, 0.5, 0, 0, 0, 0, 0.3, 0, 0.5], ['vlntrem', 76, 0.5, 0, 0, 0, 0, 0.3, 0, 0.5], ['vlntrem', 81, 0.4, 0, 0, 0, 0, 0.3, 0, 0.5], ['cymbow', -1, 0.5, 0, 0, 0, 0, 0.4]],
+  def: [['tuba', 39, 0.4, 0, 0, 0, 0, 0, 0, 0.06], ['Tom1', -1, 0.3, 0, 3000, 0]],
+  grab: [['tuba', 39, 0.4, 0, 0, 0, 0, 0, 0, 0.08], ['celtrem', 39, 0.45, 0.06, 1200, 0, 0, 0.3, 0, 0.38], ['celtrem', 40, 0.4, 0.06, 1200, 0, 0, 0.3, 0, 0.38], ['bsn', 45, 0.3, 0.2, 0, 0, 0, 0, 0, 0.2]],
+  brk: [['Tom1', -1, 0.6, 0, 0, 0, 0, 0, 0, 0.05], ['tuba', 39, 0.4, 0.07, 0, 0, 0, 0, 0, 0.06]],
+  heavyStart: [['tuba', 39, 0.35, 0.28, 0, 0]], heavy: [['tuba', 39, 0.45, 0, 0, 0, 0, 0, 0, 0.2], ['tbn', 51, 0.35, 0, 0, 0, 0, 0, 0, 0.15]],
+  low: [['tuba', 39, 0.25, 0, 0, 0, 0, 0, 0, 0.05]], sweepStart: [['cymbow', -1, 0.3, 0, 0, 0, 0, 0.25]], sweep: [['tuba', 27, 0.5, 0.17, 0, 0, 0, 0, 0, 0.3]] });
+// Pointelle: ultra-short layered transient dots (dry snare/rim, pizz snap, marimba mallet); tells a rapid 3-4 dot cluster, A
+HIT2.dot = hit2Set({ root: 45,
+  light: [['vlnpizz', 81, 0.4, 0, 0, 0, 0, 0, 0, 0.05], ['mar', 69, 0.35, 0, 0, 0, 0, 0, 0, 0.04], ['claves', -1, 0.25, 0, 0, 0]],
+  special: FIG('mar', [57, 64, 69], 0, 0.02, 0.4, 0.08).concat([['celpizz', 45, 0.5, 0, 0, 0], ['xyl', 81, 0.3, 0.04, 0, 0, 0, 0, 0, 0.06]]),
+  super: FIG('vlnpizz', [69, 72, 76, 81, 84], 0.02, 0.022, 0.35, 0.06).concat(FIG('mar', [57, 60, 64, 69], 0.03, 0.025, 0.35, 0.08), [['cbpizz', 33, 0.5, 0, 0, 0], ['cla', 57, 0.35, 0.13, 0, 0]]),
+  block: [['claves', -1, 0.6, 0, 0, 0], ['mar', 76, 0.35, 0, 0, 0, 0, 0, 0, 0.04]],
+  ko: [['cbpizz', 33, 0.6, 0, 0, 0], ['celpizz', 45, 0.5, 0, 0, 0]].concat(FIG('mar', [57, 64, 69, 72], 0.02, 0.03, 0.4, 0.3)),
+  air: [['vlnpizz', 76, 0.4, 0, 0, 0, 0, 0, 0, 0.05], ['mar', 64, 0.3, 0, 0, 0, 0, 0, 0, 0.04]], toss: [['celpizz', 45, 0.5, 0.01, 0, 0]],
+  tellS: FIG('celpizz', [45, 46, 52], 0, 0.035, 0.6, 0.08).concat(FIG('bsn', [33, 34, 40], 0, 0.035, 0.4, 0.07), FIG('claves', [-1, -1, -1], 0, 0.035, 0.3, 0.03)),
+  tellU: FIG('celpizz', [45, 46, 48, 52, 57, 58], 0, 0.03, 0.6, 0.08).concat(FIG('bsn', [33, 34, 36, 40], 0, 0.045, 0.4, 0.07), FIG('vlnpizz', [64, 69, 72], 0.2, 0.03, 0.45, 0.06), FIG('cla', [57, 64], 0.27, 0.04, 0.5, 0.06)),
+  def: [['claves', -1, 0.5, 0, 0, 0], ['celpizz', 57, 0.35, 0, 0, 0, 0, 0, 0, 0.05]],
+  grab: FIG('celpizz', [45, 48, 52, 57], 0.08, 0.08, 0.45, 0.07).concat(FIG('bsn', [33, 36, 40, 45], 0.08, 0.08, 0.35, 0.06)),
+  brk: [['claves', -1, 0.6, 0, 0, 0, 0, 0, 0, 0.05], ['mar', 57, 0.5, 0.07, 0, 0, 0, 0, 0, 0.06]],
+  heavyStart: [['celpizz', 45, 0.4, 0.3, 0, 0]], heavy: FIG('mar', [57, 64], 0, 0.02, 0.35, 0.06).concat([['celpizz', 45, 0.4, 0, 0, 0]]),
+  low: [['vlnpizz', 69, 0.3, 0, 0, 0, 0, 0, 0, 0.04]], sweepStart: [['celpizz', 45, 0.3, 0.28, 0, 0]], sweep: FIG('mar', [57, 52, 45], 0.17, 0.02, 0.2, 0.06) });
+// levels measured on the rendered sets (A-weighted energy against Nocturne's approved set): grabs whose figure rings longer are trimmed
+// to Nocturne's grab level, and Namiko's defence is raised 3 dB (its log drum carries little 1-4 kHz)
+// grabs matched to Nocturne's approved grab level (A-weighted energy, pack-1 renders)
+HIT2.grid.GRAB.peak = 0.17; HIT2.constellation.GRAB.peak = 0.23; HIT2.mosaic.GRAB.peak = 0.2; HIT2.wave.GRAB.peak = 0.36; HIT2.howl.GRAB.peak = 0.23;
+// pack-1 review: Quadra's special tell about 4 dB quieter than pack 1 (measured 49.3 -> 45.3)
+HIT2.grid.SPECIAL_TELL.peak = 0.125;
+// pack-1 review (optional items): Quadra's hottest wood hits 2 dB down; Vektor's and Gilda's special tells 3 and 2.5 dB down with highs softened; Gilda's defence ring 35 ms shorter
+HIT2.grid.LIGHT_HIT.peak *= 0.79; HIT2.grid.AIR_HIT.peak *= 0.79; HIT2.grid.LOW_HIT.peak *= 0.79;
+HIT2.constellation.SPECIAL_TELL.peak *= 0.71; HIT2.constellation.SPECIAL_TELL.lp = 4000;
+HIT2.mosaic.SPECIAL_TELL.peak *= 0.75; HIT2.mosaic.SPECIAL_TELL.lp = 4500; HIT2.mosaic.DEFENCE.max -= 0.035;
+// pack-2 review: Wail's special tell and defence dark (no high squeak: 2.2 kHz lowpass, low defence air), its block tail lowpassed at 3 kHz, a midrange knock under its low hit
+HIT2.howl.SPECIAL_TELL.lp = 2200; HIT2.howl.DEFENCE.lp = 2200; HIT2.howl.DEFENCE.n = [[0, 0.12, 600, 1400, 1.2, 0.2, 0.02]]; HIT2.howl.BLOCK.lp = 3000;
+HIT2.howl.LOW_HIT.n = [[0, 0.04, 600, 1400, 1.2, 0.25, 0.003]];
+// pack-2 review: Pointelle's tells low and dry, 2.5 dB down; its dot normals 2.5 dB down with highs softened above 4 kHz
+for (const e of ['SPECIAL_TELL', 'SUPER_TELL']) { HIT2.dot[e].peak *= 0.75; HIT2.dot[e].lp = 3500; }
+for (const e of ['LIGHT_HIT', 'AIR_HIT', 'LOW_HIT', 'HEAVY_HIT']) { HIT2.dot[e].peak *= 0.75; HIT2.dot[e].lp = 4000; }
+// audio-band gate (toss at least 2 dB under the super hit, loudest 50 ms, above 500 Hz and A-weighted): toss trimmed per painter by the measured excess + 0.3 dB
+HIT2.swirl.TOSS.peak *= 0.617; HIT2.grid.TOSS.peak *= 0.794; HIT2.constellation.TOSS.peak *= 0.692; HIT2.mosaic.TOSS.peak *= 0.716; HIT2.wave.TOSS.peak *= 0.881; HIT2.howl.TOSS.peak *= 0.767; HIT2.dot.TOSS.peak *= 0.871;
+// audio-band gate (1-4 kHz layer at or above -20 dB): Namiko's break gets a short 2.5 kHz wood-spray tick; Wail's block tail 2.6 kHz (light hit vs block contrast)
+HIT2.wave.BREAK.n = [[0, 0.04, 2000, 3200, 1.2, 0.9, 0.002]]; HIT2.howl.BLOCK.lp = 2600; HIT2.wave.DEFENCE.peak = 0.5;
+// fight-band: Namiko's special with a combo accent 40 ms later peaked the mix at 0.890 (gate 0.89): its spray tail now swells in after the accent
+HIT2.wave.SPECIAL_HIT.peak = 0.82; HIT2.dot.BREAK.peak = 0.3;
+let NOISE = null;
+function noiseBuf(sr) {
+  if (NOISE && NOISE.sampleRate === sr) return NOISE;
+  const R = rng32(4242), n = Math.ceil(sr * 1.2); NOISE = new AudioBuffer({ length: n, numberOfChannels: 1, sampleRate: sr });
+  const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = R() * 2 - 1;
+  return NOISE;
+}
+async function renderHit2(r, sr) {
+  let len = 0.05;
+  for (const l of r.s) { const p = pick(l[0], l[1], l[6] || 0); if (p) len = Math.max(len, l[3] + (l[9] ? l[9] + 0.012 : p[0].duration / (p[1] * (l[8] || 1)))); }
+  if (r.n) for (const z of r.n) len = Math.max(len, z[0] + z[1]);
+  len = Math.min(len, r.max || 2.5);
+  // pre: silence before the sound, s (the KO lands just after the finishing hit instead of on top of it: they summed past the clip ceiling)
+  const P = r.pre || 0; len += P;
+  const oc = new OfflineAudioContext(1, Math.ceil(len * sr), sr);
+  // optional low-pass on the whole sound (Hz)
+  let out = oc.destination; if (r.lp) { const f = oc.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = r.lp; f.connect(oc.destination); out = f; }
+  for (const l of r.s) {
+    const p = pick(l[0], l[1], l[6] || 0); if (!p) continue;
+    const s = oc.createBufferSource(), g = oc.createGain(), t0 = l[3] + P; s.buffer = p[0]; s.playbackRate.value = p[1] * (l[8] || 1);
+    if (l[7]) { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(l[2], t0 + l[7]); } else g.gain.setValueAtTime(l[2], 0);
+    if (l[9]) { g.gain.setValueAtTime(l[2], t0 + l[9]); g.gain.linearRampToValueAtTime(0, t0 + l[9] + 0.01); }
+    let n = s; if (l[4]) { const f = oc.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = l[4]; n.connect(f); n = f; }
+    if (l[5]) { const f = oc.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = l[5]; n.connect(f); n = f; }
+    n.connect(g); g.connect(out); s.start(t0); if (l[9]) s.stop(t0 + l[9] + 0.012);
+  }
+  if (r.n) for (const [t00, d, f0, f1, q, gn, at] of r.n) {
+    const t0 = t00 + P;
+    const s = oc.createBufferSource(), f = oc.createBiquadFilter(), g = oc.createGain(); s.buffer = noiseBuf(sr);
+    f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t0 + d);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gn, t0 + Math.max(0.001, at)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t0); s.stop(t0 + d + 0.01);
+  }
+  const b = await oc.startRendering(), dd = b.getChannelData(0), fl = Math.min(dd.length >> 1, Math.ceil((r.fade || 0.03) * sr));
+  for (let i = 0; i < fl; i++) dd[dd.length - 1 - i] *= i / fl;
+  return normalise(b, r.peak || 0.85);
+}
+
+root.ShapeAudio = { get voices() { return VO; }, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
-  renderSfx, renderSet, renderTheme, SETS, UI, THEME_CHORDS, THEME_MEL, mtof };
+  renderSfx, renderSet, renderTheme, UI, THEME_CHORDS, THEME_MEL, mtof };
 })(typeof window !== 'undefined' ? window : globalThis);

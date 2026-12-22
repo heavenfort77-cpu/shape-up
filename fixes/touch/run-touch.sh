@@ -4,8 +4,10 @@
 set -u
 F=$(cd "$(dirname "$0")" && pwd); G=$(cd "$1" && pwd); W=$(mktemp -d)
 build() { # $1 out dir, $2 touchpad source or "none"
-  rm -rf "$1"; cp -r "$G" "$1"; cp "$F"/base/*.html "$F"/base/*.js "$1"/
-  if [ "$2" != none ]; then cp "$2" "$1/touchpad.js"; python3 "$F/wire.py" "$F/base/index.html" "$1/index.html" >/dev/null || return 1; fi
+  # B1 12-22: a candidate (the game's own touchpad.js or a mutation of it) runs in the CURRENT game, already wired;
+  # "none" = the FP1 baseline (base/ files over the game, unwired), which must FAIL
+  rm -rf "$1"; cp -r "$G" "$1"
+  if [ "$2" != none ]; then cp "$2" "$1/touchpad.js"; else cp "$F"/base/*.html "$F"/base/*.js "$1"/; fi
   mkdir -p "$1/build"; python3 "$1/tools/build_single.py" >/dev/null
 }
 PASS=0; TOT=0; ok() { TOT=$((TOT+1)); if [ "$1" = 0 ]; then PASS=$((PASS+1)); echo "OK   $2"; else echo "FAIL $2"; fi; }
@@ -20,8 +22,8 @@ static() { # per-event functions in touchpad.js: no allocation, closures, chains
     }
     process.exit(bad ? 1 : 0);' "$1"
 }
-echo "== static (per-event code)"; static "$F/touchpad.js"; ok $? "static: touchpad.js per-event code clean"
-echo "== wired build"; build "$W/wired" "$F/touchpad.js"; node "$F/touch-check.js" "$W/wired" | tee "$W/wired.txt" | grep -E "^FAIL|touch-check:"; ok ${PIPESTATUS[0]} "touch-check on wired build"
+echo "== static (per-event code)"; static "$G/touchpad.js"; ok $? "static: touchpad.js per-event code clean"
+echo "== wired build"; build "$W/wired" "$G/touchpad.js"; node "$G/tools/touch-check.js" "$W/wired" | tee "$W/wired.txt" | grep -E "^FAIL|touch-check:"; ok ${PIPESTATUS[0]} "touch-check on wired build"
 echo "== baseline (unwired, the FP1 build's touch code): must FAIL"
 build "$W/base" none; node "$F/touch-check.js" "$W/base" > "$W/base.txt"; r=$?; grep -E "^FAIL" "$W/base.txt" | grep -E "THROW|throw|slide|sup|defence" | head -6
 [ $r != 0 ] && grep -q "slide gave" "$W/base.txt" && grep -q "Pixel 7: .* off screen" "$W/base.txt"; ok $? "baseline caught: portrait off screen + slide"
@@ -38,8 +40,8 @@ MUTS=(
 )
 for m in "${MUTS[@]}"; do
   IFS='|' read -r A B N <<< "$m"
-  python3 -c 'import sys; s=open(sys.argv[1]).read(); a,b=sys.argv[2],sys.argv[3]; assert s.count(a)==1, "mutation target not found: "+a; open(sys.argv[4],"w").write(s.replace(a,b))' "$F/touchpad.js" "$A" "$B" "$W/mut.js" || { ok 1 "mutation NOT APPLIED: $N"; continue; }
-  if [[ "$N" == *static* ]]; then static "$W/mut.js" >/dev/null; r=$?; else build "$W/mut" "$W/mut.js"; node "$F/touch-check.js" "$W/mut" > "$W/mut.txt"; r=$?; fi
+  python3 -c 'import sys; s=open(sys.argv[1]).read(); a,b=sys.argv[2],sys.argv[3]; assert s.count(a)==1, "mutation target not found: "+a; open(sys.argv[4],"w").write(s.replace(a,b))' "$G/touchpad.js" "$A" "$B" "$W/mut.js" || { ok 1 "mutation NOT APPLIED: $N"; continue; }
+  if [[ "$N" == *static* ]]; then static "$W/mut.js" >/dev/null; r=$?; else build "$W/mut" "$W/mut.js"; node "$G/tools/touch-check.js" "$W/mut" > "$W/mut.txt"; r=$?; fi
   [ $r != 0 ]; ok $? "mutation caught: $N $( [ -f $W/mut.txt ] && grep -m1 '^FAIL' $W/mut.txt | cut -c1-110)"; rm -f "$W/mut.txt"
 done
 echo "TOUCH CHECKS: $PASS of $TOT $( [ $PASS = $TOT ] && echo PASS || echo FAIL )"
