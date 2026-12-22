@@ -28,6 +28,34 @@
    "w": "sp1",
    "n": 16,
    "s0": 100
+  },
+  {
+   "f": "swirl",
+   "src": "qwen_ref0",
+   "w": "sup=Swirling Starfall!",
+   "n": 16,
+   "s0": 20
+  },
+  {
+   "f": "swirl",
+   "src": "qwen_ref0",
+   "w": "sup=Swirling Starfall!",
+   "n": 16,
+   "s0": 40
+  },
+  {
+   "f": "swirl",
+   "src": "qwen_ref0",
+   "w": "sup=Starfall!",
+   "n": 16,
+   "s0": 20
+  },
+  {
+   "f": "swirl",
+   "src": "qwen_ref0",
+   "w": "sup=Starfall!",
+   "n": 16,
+   "s0": 40
   }
  ]
 }

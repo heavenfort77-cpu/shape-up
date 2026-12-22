@@ -49,6 +49,6 @@ MIN_S = dict(sp1=.3, sp2=.3, sp3=.3, sup=.45)
 # the voice each fighter keeps (run 50994137669): the Qwen clip that shouts, is heard most often and fits the character's pitch (median Hz of its takes). Kokoro read calmly in all 7 (1-4 kHz 6 to 11 dB weaker), so none was kept
 VOICE = dict(swirl=('qwen_ref0', 275), grid=('qwen_ref1', 251), constellation=('qwen_ref2', 314), mosaic=('qwen_ref0', 413), wave=('qwen_ref2', 392), howl=('qwen_ref0', 446), dot=('qwen_ref2', 353))
 # other shouts tried for a slot, used only when the move is renamed with the fight-feel thread
-ALT = dict(howl_sp1=['Howling Ripple!'], mosaic_sp1=['Mosaic Palm!', 'Golden Tile!'])
+ALT = dict(swirl_sup=['Swirling Starfall!', 'Starfall!'], howl_sp1=['Howling Ripple!'], mosaic_sp1=['Mosaic Palm!', 'Golden Tile!'])
 # a take longer than its limit is sped up without changing the pitch, at most this much
 MAX_TEMPO = 1.25
