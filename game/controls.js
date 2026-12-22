@@ -86,7 +86,7 @@
     CMD_TITLE: 'COMMAND LIST',
     CMD_SPECIAL: 'Special', CMD_RISE: 'Rising special', CMD_BACK: 'Third special', CMD_DEF: 'Defence', CMD_SUPER: 'Super (bar READY)',
     CMD_WASH: 'Wash Guard',
-    CMD_FACING: 'Arrows: directions with your rival on the right. Light button: quicker. Heavy button: slower, further, harder.',
+    CMD_FACING: 'Arrows: directions with your rival on the right. Light: quicker. Heavy: slower, further, harder.',
     CMD_FACING_TOUCH: 'Arrows: roll your thumb on the D-pad, rival on the right. LP / LK quicker, HP / HK further and harder.',
     NOTE_proj: 'a shot', NOTE_mine: 'a mine set down ahead: it waits, then bursts', NOTE_field: 'a floor field that bites again and again',
     NOTE_grab: 'a grab: a guard cannot stop it', NOTE_counter: 'a stance: after its wind-up it catches a strike (not shots)',

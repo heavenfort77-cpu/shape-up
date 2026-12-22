@@ -102,15 +102,16 @@ const VIEW = {
   // T1 (leo 2026-12-21: "no combo, no tutorial for combo"): lessons shown in Training mode, one at a time, ticked when done
   LESSONS: true,
   // lesson order and text ({lp} etc. = the player's real keys or touch buttons; {throw} = both throw keys)
+  // R2 2026-12-22: each line fits the 600 px room in a wide fallback font too (DejaVu Sans on the Linux runner, run 51063964538)
   LESSON_LIST: [
-    ['combo', 'Chain: walk up close, press {lp}, then {hp} as it hits, then {spec}'],
+    ['combo', 'Chain: up close, press {lp}, then {hp} as it hits, then {spec}'],
     ['crouch', 'Crouch: hold {down} (add away for a low guard)'],
     ['dash', 'Dash: tap {right} twice quickly'],
     ['air', 'Air attack: jump with {up}, then {lp} in the air'],
     ['throw', 'Throw: walk up close, press {throw} together'],
     ['defence', 'Own defence: press {df} (not the same as holding back)'],
     // leo 12-22 (KOF light and heavy versions): the same motion on the heavy button is slower, goes further and hits harder
-    ['heavy', 'Heavy special: {spech} (slower, further, harder than {spec})'],
+    ['heavy', 'Heavy special: {spech} (slower, further, harder)'],
   ],
   LESSON_HEAD: 'LESSON {n} of {total}',
   LESSON_DONE: 'Nice!',

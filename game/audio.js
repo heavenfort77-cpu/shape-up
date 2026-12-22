@@ -1064,7 +1064,8 @@ FIGHT.constellation = { gain: 1.55, duck: 0.89, bpm: 150, beats: 112, compose: c
 FIGHT.mosaic = { gain: 1.17, duck: 0.71, bpm: 134, beats: 64, compose: composeGilda, rip: composeGildaRip, att: { vlnlead: 0.01, organ: 0.02, vlnsus: 0.04, hrn: 0.02 },
   // pack-1 review: drums and bass forward from bar 1 (snare +3.5 dB, kick and bass +2.5 dB)
   mix: { KdrumC: 1.2, SnareC: 0.9, HihatClosed: 0.2, Tom4: 0.5, grit: 0.4, organ: 0.16, harp: 0.3, hrnstac: 0.28, hrn: 0.24, timp: 0.55, vlnlead: 0.4, vlnsus: 0.2, celtrem: 0.2, anvil: 0.2, cymbow: 0.25, cymswell: 0.3, gong: 0.4 } };
-FIGHT.wave = { gain: 1.23, bpm: 142, beats: 128, compose: composeNamiko, rip: composeNamikoRip, att: { fltsus: 0.02, vlnsus: 0.3 },
+// duck: Namiko's music 1 dB down under light hits (R2 2026-12-22, run 51063964538: a light hit sat 2.9 dB over the music at 500 Hz, gate 3 dB)
+FIGHT.wave = { gain: 1.23, duck: 0.89, bpm: 142, beats: 128, compose: composeNamiko, rip: composeNamikoRip, att: { fltsus: 0.02, vlnsus: 0.3 },
   mix: { KdrumC: 0.9, SnareC: 0.6, HihatClosed: 0.2, Tom4: 0.55, bassdrum: 0.6, loglo: 0.4, loghi: 0.4, grit: 0.3, harp: 0.34, conga: 0.3, tumba: 0.3, flt: 0.34, fltsus: 0.3, vlnsus: 0.22, celtrem: 0.2, gong: 0.4, cymswell: 0.3 } };
 // fight-band (2026-12-22): a light hit sat 2.3 dB over Wail's music in the 500 Hz octave; tuba, bassoon, cello tremolo and trombone came down 1-2.5 dB
 FIGHT.howl = { gain: 1.38, bpm: 136, beats: 96, compose: composeWail, rip: composeWailRip, att: { vlntrem: 0.25, celtrem: 0.3 },
