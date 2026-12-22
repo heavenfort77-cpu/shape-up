@@ -1,0 +1,69 @@
+name: voices
+on:
+  push:
+    branches: [claude/project-thread-ctynuj]
+    paths: ['voices/RUN']
+permissions:
+  contents: write
+env:
+  HF_HUB_DISABLE_XET: '1'
+  UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+  UV_INDEX_STRATEGY: unsafe-best-match
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        f: [swirl, grid, constellation, mosaic, wave, howl, dot]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q uv
+          uv venv -q --python 3.11 q && uv pip install -q --python q/bin/python qwen-tts==0.1.1 soundfile torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python kokoro==0.9.4 soundfile pip torch==2.6.0+cpu 'transformers<5'
+      - run: k/bin/python voices/tools/gen_kokoro.py o ${{ matrix.f }} 2>&1 | tail -2
+      - run: NREF=3 q/bin/python voices/tools/gen_qwen.py o ${{ matrix.f }} 2>&1 | tail -5
+      - uses: actions/upload-artifact@v4
+        with: { name: 'refs-${{ matrix.f }}', path: o, retention-days: 7 }
+  shout:
+    needs: refs
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        f: [swirl, grid, constellation, mosaic, wave, howl, dot]
+        src: [qwen_ref0, qwen_ref1, qwen_ref2, kokoro_ref0, mix0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: 'refs-${{ matrix.f }}', path: o }
+      - run: |
+          pip install -q uv
+          uv venv -q --python 3.11 c && uv pip install -q --python c/bin/python chatterbox-tts==0.1.7 soundfile 'setuptools<80' torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python faster-whisper librosa soundfile
+      - run: c/bin/python voices/tools/gen_cb.py o ${{ matrix.f }} 6 ${{ matrix.src }} 2>&1 | grep done
+      - run: |
+          k/bin/python voices/tools/judge.py o 2>&1 | tail -5
+          mkdir -p s/${{ matrix.f }}/${{ matrix.src }}; mv o/judge.json s/${{ matrix.f }}/${{ matrix.src }}/
+          cp o/*_sp*_s*.wav o/*_sup_*.wav s/${{ matrix.f }}/${{ matrix.src }}/
+          cp o/*_ref*.wav s/${{ matrix.f }}/ || true
+      - uses: actions/upload-artifact@v4
+        with: { name: 'shout-${{ matrix.f }}-${{ matrix.src }}', path: s, retention-days: 7 }
+  collect:
+    needs: shout
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: ci-out, path: out }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'shout-*', path: s, merge-multiple: true }
+      - run: |
+          D=out/runs/voices-${{ github.run_id }}; mkdir -p $D
+          (cd s && zip -qr - .) > $D/takes.zip; ls -la $D
+          cd out; git config user.name heavenfort77-cpu; git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add runs/voices-${{ github.run_id }}; git commit -qm "voices run ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done
