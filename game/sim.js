@@ -215,7 +215,7 @@ const PAINTERS = [
   // B3 super Great Wave: one tall curl crosses the whole screen (too tall to jump: wash or guard it)
   // B3 balance (96-seed botpanel, Namiko 42%, already 43% before the supers): special dmg 12 -> 13, cooldown 100 -> 90; Great Wave size 70 -> 140
   { id: 'wave', name: 'Namiko', cls: 'circle', color: '#1e2a43', accent: '#d9d4b3',
-    special: { name: 'Foam Claw', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 22, reach: 140, h: 120, dmg: 13, y: 100, lunge: 120, blockRecover: 15, cd: 90 },
+    special: { name: 'Wave Claw', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 22, reach: 140, h: 120, dmg: 13, y: 100, lunge: 120, blockRecover: 15, cd: 90 },
     rise: { name: 'Rising Crest', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 26, reach: 80, h: 170, y: 120, dmg: 10, lunge: 40, cd: 60 },
     back: { name: 'Undertow', kind: 'melee', shape: 'rect', startup: 24, active: 10, recovery: 24, reach: 80, h: 26, y: 13, dmg: 11, lunge: 150, hl: 1, cd: 75, blockRecover: 16 },
     sup: { name: 'Great Wave', kind: 'proj', shape: 'circle', startup: 34, recovery: 30, speed: 420, size: 140, y: 70, dmg: 30 },
