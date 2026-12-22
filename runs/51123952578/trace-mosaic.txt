@@ -1,0 +1,11 @@
+mosaic: 479 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.2 ms
+  long 33 ms (draw JS 0.0 ms) before: warm 2 in load | warm 2 in load | warm 2 in load | warm 1 in load | warm 1 in load | warm 2 in load | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.0ms | first draw 3200x224 HTMLCanvasElement 0.1ms | side0 move 1 | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 320x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 0.0ms | first draw 640x448 HTMLCanvasElement 3.9ms
+mosaic rAF events 963 gaps>30ms 2
+  gap 37.6 ms: OfflineAudioRender thread:RunTask 408.0, CrRendererMain:RunTask 38.1, CrRendererMain:Commit 6.9
+  gap 34.7 ms: OfflineAudioRender thread:RunTask 408.0, CrRendererMain:RunTask 34.8, CrRendererMain:Commit 7.0
+JOB SECONDS 10
+e335873e58c894119e0633b6e897122b  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+5d25b53acbe876996841f5e07efc8b12  sim.js
+27d596f5d488783cf88f4dab3e43f7a2  arcade.js
+2760968c58517da7a318c88be9caac40  build/shape-up.html

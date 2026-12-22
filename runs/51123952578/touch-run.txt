@@ -1,0 +1,28 @@
+== static (per-event code)
+OK   static: touchpad.js per-event code clean
+== wired build
+touch-check: 974 of 974  PASS
+OK   touch-check on wired build
+== baseline (unwired, the FP1 build's touch code): must FAIL
+FAIL Pixel 7: defence off screen 386,775,56,56
+FAIL Pixel 7: sup off screen 450,775,56,56
+FAIL Pixel 7: throw off screen 514,775,56,56
+FAIL Pixel 7: throw label clipped
+FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+OK   baseline caught: portrait off screen + slide
+OK   baseline caught: THROW label clipped
+OK   mutation caught: 4-way pad, no diagonal FAIL Pixel 7: slide gave down > down > right > right > right > right+lp (want down > down+right > right)
+OK   mutation caught: no hit-test on move (old slide bug) FAIL Pixel 7: slide gave down > down > down > down > down > down+lp (want down > down+right > right)
+OK   mutation caught: THROW font back to 18 FAIL Pixel 7: throw label clipped
+OK   mutation caught: cells 64 px (overflow on 360 px phone) FAIL Pixel 7: right overlaps lp
+OK   mutation caught: release does nothing on blur FAIL Pixel 7: after blur the old finger still steers: down, lit buttons 1 (want -, 0)
+OK   mutation caught: second finger takes the first finger's slot FAIL Pixel 7: second finger LP while sliding thumb holds right gave lp
+OK   mutation caught: allocation in move (static) 
+TOUCH CHECKS: 11 of 11 PASS
+JOB SECONDS 622
+e335873e58c894119e0633b6e897122b  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+5d25b53acbe876996841f5e07efc8b12  sim.js
+27d596f5d488783cf88f4dab3e43f7a2  arcade.js
+2760968c58517da7a318c88be9caac40  build/shape-up.html
