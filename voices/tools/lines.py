@@ -1,7 +1,7 @@
 """Shape Up shouted attack lines: one CONFIG for text, voice and delivery (leo 2026-12-22: Qwen + Kokoro, then Chatterbox for emotion, must suit the art style).
 leo 2026-12-22: "it is like street fighter shouting their move, not a dialouge": every clip is the move's name only.
 leo 12-22: "yes but to match their art": the name comes from the painter's own shapes and paint, and the delivery performs the style.
-Renames asked of the fight-feel thread: Rising Whorl > Rising Swirl, Starry Sky > Swirling Starfall, Tile Palm > Golden Tile, Howl Ripple > Howling Ripple, Panel Drop > Red Panel, Tree Rise > Golden Branch, Great Curl > Wave Claw (Foam Claw was heard 0 of 6, Great Curl as 'great girl'), Sunday Park > Thousand Dots."""
+Renames asked of the fight-feel thread: Rising Whorl > Rising Swirl, Starry Sky > Swirling Starfall, Shard Volley > Shard Storm, Railing Rise > Bending Rail, Tile Palm > Golden Tile, Howl Ripple > Howling Ripple, Panel Drop > Red Panel, Tree Rise > Golden Branch, Great Curl > Wave Claw (Foam Claw was heard 0 of 6, Great Curl as 'great girl'), Sunday Park > Thousand Dots."""
 SLOTS = ['sp1', 'sp2', 'sp3', 'sup']
 # shared delivery words for every Qwen prompt; no real person or accent is imitated
 SHOUT = 'Yelling the names of special moves at full force like a fighter in an arcade fighting game, each name one explosive battle cry, loud projected chest voice, serious and intense, dry close microphone, no music, no reverb.'
@@ -19,7 +19,7 @@ FIGHTERS = {
     kokoro=dict(bf_emma=.6, af_heart=.4), speed=1.05, exag=[.6, .6, .65, .75]),
   # constellation: sharp, precise, accelerating
   'constellation': dict(name='Vektor', moves=['Shard Volley', 'Diagonal Snap', 'Orbit Mine', 'Convergence'],
-    lines=['Shard Volley!', 'Diagonal Snap!', 'Orbit Mine!', 'Convergence!'],
+    lines=['Shard Storm!', 'Diagonal Snap!', 'Orbit Mine!', 'Convergence!'],
     voice='A man in his twenties, bright clear tenor, sharp and commanding. Every shout is a spike: pointed hard consonants, fast, the pitch snaps straight up at the end.',
     kokoro=dict(am_michael=.45, bm_george=.2, am_fenrir=.35), speed=1.1, exag=[.75, .8, .7, .9]),
   # mosaic: regal, heavy, slow
@@ -34,7 +34,7 @@ FIGHTERS = {
     kokoro=dict(af_heart=.6, af_bella=.4), speed=1.05, exag=[.8, .85, .75, 1.0]),
   # howl: strained, wavering, on the edge
   'howl': dict(name='Wail', moves=['Howl Ripple', 'Railing Rise', 'Scream Counter', 'The Howl'],
-    lines=['Howling Ripple!', 'Railing Rise!', 'Scream Counter!', 'The Howl!'],
+    lines=['Howling Ripple!', 'Bending Rail!', 'Scream Counter!', 'The Howl!'],
     voice='A woman in her thirties, raw strained voice on the edge of breaking, anguished and haunted. Every shout is a scream with a long wavering vowel that bends up and down like a wavy line.',
     kokoro=dict(af_nicole=.3, bf_emma=.7), speed=.92, exag=[1.0, 1.0, 1.05, 1.25]),
   # dot: light, quick, staccato
@@ -49,6 +49,6 @@ MIN_S = dict(sp1=.3, sp2=.3, sp3=.3, sup=.45)
 # the voice each fighter keeps (run 50994137669): the Qwen clip that shouts, is heard most often and fits the character's pitch (median Hz of its takes). Kokoro read calmly in all 7 (1-4 kHz 6 to 11 dB weaker), so none was kept
 VOICE = dict(swirl=('qwen_ref0', 275), grid=('qwen_ref1', 251), constellation=('qwen_ref2', 314), mosaic=('qwen_ref0', 413), wave=('qwen_ref2', 392), howl=('qwen_ref0', 446), dot=('qwen_ref2', 353))
 # other shouts tried for a slot, used only when the move is renamed with the fight-feel thread
-ALT = dict(constellation_sp1=['Shard Storm!'], howl_sp2=['Crooked Rail!', 'Bending Rail!'])
+ALT = {}
 # a take longer than its limit is sped up without changing the pitch, at most this much
 MAX_TEMPO = 1.25
