@@ -30,6 +30,7 @@ jobs:
           - { name: win-slice-check, cmd: "node tools/win-slice-check.js", browser: true }
           - { name: moves2-check, cmd: "node tools/moves2-check.js", browser: false }
           - { name: wash-check, cmd: "node tools/wash-check.js && ! MUT=1 node tools/wash-check.js >/dev/null", browser: false }
+          - { name: specials-check, cmd: "node tools/specials-check.js && ! MUT=1 node tools/specials-check.js >/dev/null", browser: false }
           - { name: moves3-check, cmd: "node tools/moves3-check.js && ! MUT=1 node tools/moves3-check.js >/dev/null", browser: false }
           - { name: lesson-check, cmd: "node tools/lesson-check.js", browser: true }
           - { name: touch-pause-gaps, cmd: "node tools/touch-pause-gaps.js", browser: true }
