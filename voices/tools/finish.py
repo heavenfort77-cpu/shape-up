@@ -1,6 +1,7 @@
 """Pick, shape and pack. Usage: finish.py shape <takes dir> <out dir> <fight mix.mp3> <ids> ; finish.py pack <out dir>
 pick: the fighter's one voice (VOICE), best take per name that is still clear after shaping and over the fight mix. shape: one light effect per art style. pack: MP3 + map in the kit format of audio.js decodeKit()."""
-import sys, os, json, glob, subprocess, hashlib, itertools, numpy as np, soundfile as sf, librosa
+import os; os.environ.setdefault('HF_HUB_OFFLINE', '1') if os.path.isdir(os.environ.get('HF_HOME', '')) else None
+import sys, json, glob, subprocess, hashlib, itertools, numpy as np, soundfile as sf, librosa
 from scipy.signal import butter, sosfilt, fftconvolve
 from lines import *
 from judge import hear, words, trim, effort
@@ -109,10 +110,10 @@ def shape(D, O, mixf, ids):
                 m = best[2] if best else dict(key=key, line=t, takes_clear=f'0/{n}', ok=False, hits=0)
                 if best: sf.write(f'{O}/clips/{key}.wav', best[1], SR, subtype='PCM_16')
                 json.dump(m, open(f'{O}/clips/{key}.json', 'w')); print('PASS' if m['ok'] and m['hits'] == 3 else 'FAIL', key, t, m['takes_clear'], 'mix', m['hits'], '/3', [m.get(k) for k in ('dur', 'speech', 'tempo', 'tilt', 'f0', 'sim', 'peak', 'mix_heard', 'shout', 'adult', 'gap')], flush=True)
-def pack(O):
+def pack(O, ids=None):
     # one small file per painter, because the game loads only the two fighters of a match
     MARK, GAP = int(.1 * SR), int(.2 * SR); rep, tot = [], 0
-    for f in FIGHTERS:
+    for f in ids or FIGHTERS:
         t = MARK + GAP; m, parts = [], []
         for sl in SLOTS:
             k = f'{f}_{sl}'; x, _ = sf.read(f'{O}/clips/{k}.wav'); rep.append(json.load(open(f'{O}/clips/{k}.json'))); m.append([k, 1, t, len(x)]); parts.append((t, x)); t += len(x) + GAP
@@ -121,7 +122,10 @@ def pack(O):
         sf.write(O + '/_k.wav', b, SR, subtype='PCM_16'); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', O + '/_k.wav', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '96k', '-joint_stereo', '1', n + '.mp3'], check=True); os.remove(O + '/_k.wav')
         json.dump({'sr': SR, 'mark': MARK, 's': m}, open(n + '.json', 'w'), separators=(',', ':'))
         for e in ('.mp3', '.json'): tot += os.path.getsize(n + e); print(os.path.basename(n + e), os.path.getsize(n + e), hashlib.sha256(open(n + e, 'rb').read()).hexdigest())
-    json.dump(rep, open(O + '/report.json', 'w'), indent=1); print(len(rep), 'clips,', sum(r['ok'] and r['hits'] == 3 for r in rep), 'clear over the mix 3/3,', round(tot / 1e3), 'kB')
+    json.dump(rep, open(O + '/report.json', 'w'), indent=1)
+    # hard stop: a fighter whose names come from two base voices is not packed
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'onevoice.py'), O + '/report.json', O + '/report.json'], check=True)
+    print(len(rep), 'clips,', sum(r['ok'] and r['hits'] == 3 for r in rep), 'clear over the mix 3/3,', round(tot / 1e3), 'kB')
 if __name__ == '__main__':
-    if sys.argv[1] == 'pack': pack(sys.argv[2])
+    if sys.argv[1] == 'pack': pack(sys.argv[2], sys.argv[3].split(',') if len(sys.argv) > 3 else None)
     else: shape(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5].split(','))
