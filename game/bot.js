@@ -38,6 +38,9 @@ function threatReach(opp) {
 
 // N1: a bot flicking a direction key would double-tap by accident and dash; only planned dashes (bot.dashStep) may tap twice
 function botInput(g, me, opp, bot, inp) {
+  // FEEL1: during the sim's hitstop freeze the bot presses nothing and rolls no new choices (a press here would be buffered;
+  // spam-check run 50855131441: random presses buffered in the freeze lifted Vektor's back-off K spam to 38-41%)
+  if (me.hs > 0 || opp.hs > 0) { inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = false; return; }
   const planned = bot.dashStep === 2;
   const f = g.frame;
   // N1 motion input in progress: down, down-forward, forward (twice for the super), then the button
