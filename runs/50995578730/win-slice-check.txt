@@ -1,0 +1,36 @@
+size     stage          built  steps  worst-step-ms  frames  worst-frame-ms  >40ms
+desktop  swirl off          0         0           0.0     239            16.8  0
+desktop  swirl win          4         6           1.2     240            16.8  0
+desktop  grid off           0         0           0.0     239            16.8  0
+desktop  grid win           4         6           1.1     239            16.8  0
+desktop  constellation off  0         0           0.0     240            16.8  0
+desktop  constellation win  4         6           0.8     240            16.8  0
+desktop  mosaic off         0         0           0.0     239            16.8  0
+desktop  mosaic win         4         6           1.1     240            16.8  0
+desktop  wave off           0         0           0.0     240            16.8  0
+desktop  wave win           4         6           0.9     240            16.8  0
+desktop  howl off           0         0           0.0     240            16.8  0
+desktop  howl win           4         6           1.0     239            16.8  0
+desktop  dot off            0         0           0.0     239            16.8  0
+desktop  dot win            4         6           1.2     239            16.8  0
+phone    swirl off          0         0           0.0     240            16.8  0
+phone    swirl win          4         6           1.1     239            16.8  0
+phone    grid off           0         0           0.0     239            16.8  0
+phone    grid win           4         6           1.1     240            16.8  0
+phone    constellation off  0         0           0.0     239            16.8  0
+phone    constellation win  4         6           1.0     240            16.8  0
+phone    mosaic off         0         0           0.0     240            16.8  0
+phone    mosaic win         4         6           1.1     239            16.8  0
+phone    wave off           0         0           0.0     240            16.8  0
+phone    wave win           4         6           1.2     240            16.8  0
+phone    howl off           0         0           0.0     240            16.8  0
+phone    howl win           4         6           1.0     239            16.8  0
+phone    dot off            0         0           0.0     239            16.8  0
+phone    dot win            4         6           1.2     239            16.8  0
+WIN SLICE: PASS (7 stages x 2 sizes)
+JOB SECONDS 123
+727645d961ab11281e2342beaa4c977c  index.html
+7a115eb2b03e672667690eee35619bd3  audio.js
+0d225931fa1933de0f8150831ca933cb  sim.js
+1a1fd06cb492fac17f88068d2c67214b  arcade.js
+d21532b8346af762a3a8a460bf508cfa  build/shape-up.html
