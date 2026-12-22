@@ -1,0 +1,16 @@
+INFO font /usr/share/fonts/truetype/msttcorefonts/Arial_Black.ttf
+INFO picks override none
+FAIL fight shots: [('special', 'swirl_183.png'), ('defence', 'wave_174.png')]
+PASS screenshot 1 title from title.png (960, 540)
+PASS screenshot 2 select from select.png (960, 540)
+PASS screenshot 3 special from swirl_183.png (960, 540)
+PASS screenshot 4 defence from wave_174.png (960, 540)
+INFO cover = title screen, content 88 866 166 403
+PASS cover 630x500
+PASS Short length 49.0 s (< 60)
+PASS ffmpeg Short encode
+PASS Short 1080x1920 60/1 fps
+PASS Short duration 49.00 s
+PASS Short audio: mean_volume: -16.5 dB
+INFO source capture frames 13974, capture length 235.2 s
+RESULT FAIL 1

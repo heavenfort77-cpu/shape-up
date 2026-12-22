@@ -1,0 +1,11 @@
+ZIP 16291416 bytes, 79 files
+game commit c723c24d5523da53536207e515c196f9ad7cdc19
+b1e9d1dbd853bcbf77658ac2a7e9203d index.html
+5b7aee835ec0ded29f9cf2eb10963dd7 sim.js
+e6edc40c382c73b796bd9c62fb1fab80 arcade.js
+8511f8bb296a4a5bb2924c9506ab9303 audio.js
+36767b282cb5e29df00ade90142b7e0c moves7.js
+df0f44e867f53f75a86fa8e5c0dfdfb9 ending.js
+b124fad34b1232458e65dc6c8b34025c build/shape-up.html
+PASS all 75 audio and stage files in the zip
+PASS index.html at zip root

@@ -1,0 +1,12 @@
+PASS [blocked first-stage] game boots inside the cross-origin iframe
+PASS [blocked first-stage] opening -> controls card -> menu with Enter
+PASS [blocked first-stage] menu Enter -> arcade select
+PASS [blocked first-stage] pick swirl -> ladder
+PASS [blocked first-stage] ladder -> VS card -> fight (1.4 s)
+PASS [blocked first-stage] fight runs: hp 100,100 -> 15.299999999999985,100, round 1, scene fight
+PASS [blocked first-stage] no errors (scene fight, 0 errors)
+PASS [blocked first-stage] canvas not blank (luminance spread 55.3)
+FAIL [blocked first-stage] blocked file  is this fight's stage layer (constellation), drawn without it
+PASS [blocked first-stage] no failed requests (0)
+INFO [blocked first-stage] VS card capped 0, stage far px 1431, near px 1745
+RESULT FAIL 1
