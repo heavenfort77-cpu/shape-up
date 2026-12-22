@@ -329,6 +329,18 @@ const STG = { id: '', far: null, near: null, sc: 1, ready: 0, tiles: [null, null
   winC: [null, null, null, null], winBuilt: 0, win: -1, winA: 0, pid: ['', ''], drawn: false, lum: null };
 // I3: a stage image counts as ready only after it is decoded and has had its warm-up draw (warmStep adds to STG.ready)
 function stageImg(src) { const im = new Image(); im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); }; im.src = src; return im; }
+// R4 (next update; laptop 2026-12-22: with the map 1.5 s late the winner build ran during play in 2 of 4 fights): every arena's
+// luminance map is fetched once at page load and kept (7 x 87 KB); a fight whose map is still missing gets it when it arrives
+const LUM = { map: Object.create(null), wait: Object.create(null) };
+function lumFetch(pid) {
+  if (!LUM.wait[pid]) LUM.wait[pid] = fetch(VIEW.STAGE_DIR + pid + '_c_lum.json').then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) { LUM.wait[pid] = null; return null; }
+    const t = atob(j.b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); LUM.map[pid] = u; return u;
+  }, () => { LUM.wait[pid] = null; return null; });
+  return LUM.wait[pid];
+}
+// R4: the arenas' luminance maps load with the page, so the winner build always finds its map under the VS card
+if (VIEW.STAGE_WIN_SWAP) for (let i = 0; i < P.length; i++) lumFetch(P[i].id);
 function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
   const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, suf = small ? '_p' : '';
@@ -337,7 +349,7 @@ function loadStage(pid, p0, p1) {
     STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : 1;
     STG.far = stageImg(VIEW.STAGE_DIR + art + '_far' + suf + '.webp'); STG.near = stageImg(VIEW.STAGE_DIR + art + '_near' + suf + '.webp');
     // luminance map for the winner colour field (if it fails to load, the swap just stays off)
-    STG.lum = null; fetch(VIEW.STAGE_DIR + art + '_lum.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; const t = atob(j.b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); STG.lum = u; }, () => {});
+    STG.lum = LUM.map[pid] || null; if (!STG.lum) { const want = STG.id; lumFetch(pid).then(u => { if (u && STG.id === want) STG.lum = u; }); }
   }
   STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; WIN.step = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
   STG.tiles[0] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p0 + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p1 + '.webp');
@@ -410,7 +422,8 @@ function drawWin(k, ox, h, top) {
 function stageTiles(dt) {
   PAINT.step(dt, g.f[0].hp, g.f[1].hp, C.HP, g.frame, g.f[0].x, g.f[1].x);
   if (VIEW.STAGE_WIN_SWAP) {
-    if (STG.winBuilt < 4 && STG.drawn && STG.lum) stageBuildStep();
+    // R4: a map that arrives after the card is built only while a banner is up (round intro or end), never during active play
+    if (STG.winBuilt < 4 && STG.drawn && STG.lum && (scene !== 'fight' || bannerT > 0)) stageBuildStep();
     const want = STG.win >= 0 && (scene === 'end' || bannerT > 0) ? 1 : 0, step = dt / VIEW.STAGE_WIN_FADE;
     STG.winA = want > STG.winA ? Math.min(1, STG.winA + step) : Math.max(0, STG.winA - step);
   }
