@@ -1,6 +1,7 @@
 """Opening narrator (leo 2026-12-22: "audio it the way highlander did it . grand and flourish"): an original designed voice, no imitation of any actor, no regional accent.
-Usage: narrator.py kokoro|qwen <out> [voice] ; narrator.py cb <out> <ref tag> <takes> <first seed> ; narrator.py judge <out>"""
-import sys, os, json, time
+Usage: narrator.py kokoro|qwen <out> [voice] ; narrator.py cb <out> <ref tag> <takes> <first seed> [line key] ; narrator.py judge <out>"""
+import sys, os, json, re
+PAUSE = re.compile(r'[,.:] ')
 # lines: key -> text. The closing line is leo's exact wording
 LINES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'narrator-lines.json')))
 # the passage that sets the voice; never shipped
@@ -24,12 +25,15 @@ if __name__ == '__main__':
         import torch, soundfile as sf, librosa, numpy as np; from chatterbox.tts import ChatterboxTTS
         tag, n, s0 = sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); torch.set_num_threads(os.cpu_count()); m = ChatterboxTTS.from_pretrained('cpu'); meta = []
         m.prepare_conditionals(f'{out}/nar_{tag}.wav', exaggeration=.6); remb = m.conds.t3.speaker_emb[0].numpy()
-        for k, t in LINES.items():
+        only = sys.argv[6:] or list(LINES)
+        for k in only:
             for s in range(s0, s0 + n):
+                # every second group of six takes asks for a longer pause at the first comma or stop
+                t = LINES[k] if s // 6 % 2 == 0 else PAUSE.sub('... ', LINES[k], count=1)
                 # from restrained to grand; low cfg keeps the pace slow
                 ex = [.5, .7, .9][s % 3]; cfg = [.3, .2][s % 2]; torch.manual_seed(5000 + s); w = m.generate(t, exaggeration=ex, cfg_weight=cfg, temperature=.75)[0].numpy()
                 f = f'nar_{k}_{tag}_s{s}.wav'; sf.write(f'{out}/{f}', w, m.sr); e = m.ve.embeds_from_wavs([librosa.resample(w, orig_sr=m.sr, target_sr=16000)], sample_rate=16000)[0]
-                meta.append(dict(file=f, key=k, line=t, src=tag, seed=s, exag=ex, cfg=cfg, sim=round(float(np.dot(e, remb) / np.linalg.norm(e) / np.linalg.norm(remb)), 3)))
+                meta.append(dict(file=f, key=k, line=LINES[k], said=t, src=tag, seed=s, exag=ex, cfg=cfg, sim=round(float(np.dot(e, remb) / np.linalg.norm(e) / np.linalg.norm(remb)), 3)))
         json.dump(meta, open(f'{out}/nmeta.json', 'w'))
     if mode == 'judge':
         sys.argv = ['x', out]; import soundfile as sf; from judge import hear, words, trim, effort

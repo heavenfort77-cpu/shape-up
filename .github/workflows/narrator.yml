@@ -10,40 +10,24 @@ env:
   UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
   UV_INDEX_STRATEGY: unsafe-best-match
 jobs:
-  refs:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { v: [a, b] } }
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          pip install -q uv
-          uv venv -q --python 3.11 q && uv pip install -q --python q/bin/python qwen-tts==0.1.1 soundfile torch==2.6.0+cpu torchaudio==2.6.0+cpu
-          uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python kokoro==0.9.4 soundfile pip torch==2.6.0+cpu 'transformers<5'
-      - run: q/bin/python voices/tools/narrator.py qwen o ${{ matrix.v }} 2>&1 | tail -3
-      - if: matrix.v == 'a'
-        run: k/bin/python voices/tools/narrator.py kokoro o 2>&1 | tail -2
-      - uses: actions/upload-artifact@v4
-        with: { name: 'nrefs-${{ matrix.v }}', path: o, retention-days: 30 }
   speak:
-    needs: refs
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { src: [qwena0, qwena1, qwena2, qwenb0, qwenb1, qwenb2, kokoro0] } }
+    strategy: { fail-fast: false, matrix: { src: [qwenb1, qwena0], line: [frame, seven, take, end], first: [0, 12] } }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { pattern: 'nrefs-*', path: o, merge-multiple: true }
       - run: |
+          git fetch -q --depth 1 origin ci-out && git show FETCH_HEAD:runs/narrator-51015590271/takes.zip > t.zip
+          mkdir -p o && unzip -qj t.zip nar_${{ matrix.src }}.wav -d o
           pip install -q uv
           uv venv -q --python 3.11 c && uv pip install -q --python c/bin/python chatterbox-tts==0.1.7 soundfile 'setuptools<80' torch==2.6.0+cpu torchaudio==2.6.0+cpu
           uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python faster-whisper librosa soundfile
       - run: |
-          c/bin/python voices/tools/narrator.py cb o ${{ matrix.src }} 12 0 2>&1 | tail -1
+          c/bin/python voices/tools/narrator.py cb o ${{ matrix.src }} 12 ${{ matrix.first }} ${{ matrix.line }} 2>&1 | tail -1
           k/bin/python voices/tools/narrator.py judge o | tail -2
-          mkdir -p s/${{ matrix.src }}; mv o/njudge.json o/nar_*_s*.wav s/${{ matrix.src }}/; cp o/nar_${{ matrix.src }}.wav s/
+          D=s/${{ matrix.src }}-${{ matrix.line }}-${{ matrix.first }}; mkdir -p $D; mv o/njudge.json o/nar_*_s*.wav $D/
       - uses: actions/upload-artifact@v4
-        with: { name: 'nar-${{ matrix.src }}', path: s, retention-days: 7 }
+        with: { name: 'nar-${{ matrix.src }}-${{ matrix.line }}-${{ matrix.first }}', path: s, retention-days: 7 }
   collect:
     needs: speak
     if: always()
