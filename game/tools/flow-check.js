@@ -1,6 +1,6 @@
 // Flow check (V1): the whole player journey through the new modes in real Chromium pages. Prints PASS/FAIL lines only.
 // 1 menu -> arcade -> select -> ladder -> 6 wins -> champion; a loss gives retry of the same rival
-// 2 versus CPU and local 2P start fights; P2 keys move fighter 2 only
+// 2 versus CPU and training start fights
 // 3 online: two pages connect with the lobby's copy-paste codes, pick, fight 10 s with keys held, same state on both, no desync,
 //   then one page closes and the other shows "connection lost"
 // 4 no page errors; frame times logged (software GPU: correctness and counts only, not real fps)
@@ -44,6 +44,8 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
         // lose once: same rival again after continue
         await a.evaluate(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 1; });
         ok = ok && await until(a, () => scene === 'end' && ShapeArcade.A.endState === 'retry');
+        // the defeat scene ignores keys for its input grace (the key that lost the fight must not retry)
+        ok = ok && await until(a, () => ShapeArcade.A.defeat && ShapeArcade.A.defeat.t > ShapeEnding.DF.INPUT_GRACE);
         await a.keyboard.press('Enter');
         ok = ok && await until(a, () => scene === 'fight');
         ok = ok && await a.evaluate(c => cpu === c, seen[i]);
@@ -54,9 +56,14 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
       ok = ok && await until(a, (last) => last ? scene === 'champion' : scene === 'ladder', i === 5);
     }
     check(ok && new Set(seen).size === 6, `ladder: 6 different rivals, retry keeps the rival, champion screen (rivals ${seen.join(',')})`);
+    // the winner ending: the first key skips to the finished painting (after its input grace), Enter then goes to the menu
+    ok = await until(a, () => ShapeArcade.A.ending && ShapeArcade.A.ending.started && ShapeArcade.A.ending.t > ShapeEnding.EN.INPUT_GRACE);
+    check(ok, 'champion: the winner ending runs');
     await a.keyboard.press('Enter');
-    check(await a.evaluate(() => scene === 'menu'), 'champion Enter -> menu');
-    // ---- 2 versus CPU and local 2P ----
+    check(await a.evaluate(() => scene === 'champion' && ShapeArcade.A.ending.held), 'ending: Enter skips to the finished painting');
+    await a.keyboard.press('Enter');
+    check(await a.evaluate(() => scene === 'menu' && !ShapeArcade.A.ending), 'ending Enter -> menu');
+    // ---- 2 versus CPU and training ----
     // rows come from the menu itself: walk to "Versus CPU" with keys
     const row = async (p, mode) => { for (let i = 0; i < 8 && await p.evaluate(md => ShapeArcade.A.menuMode() !== md, mode); i++) await p.keyboard.press('ArrowDown'); };
     await row(a, 'cpu'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter');
@@ -68,7 +75,7 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
     check(await until(a, () => scene === 'fight' && ShapeArcade.A.mode === 'training' && ShapeArcade.A.cpu === null), 'training starts a fight with no CPU');
     await a.evaluate(() => { g.f[1].hp = 10; g.frame = 3700; });
     await a.waitForTimeout(500);
-    const tr = await a.evaluate(() => ({ sc: scene, hp: g.f[1].hp, full: S.CONFIG.HP, over: g.over, idle: !(inp[1].left || inp[1].right || inp[1].up || inp[1].down || inp[1].light || inp[1].special || inp[1].defence || inp[1].sup) }));
+    const tr = await a.evaluate(() => ({ sc: scene, hp: g.f[1].hp, full: S.CONFIG.HP, over: g.over, idle: !(inp[1].left || inp[1].right || inp[1].up || inp[1].down || inp[1].lp || inp[1].lk || inp[1].hp || inp[1].hk || inp[1].df) }));
     check(tr.sc === 'fight' && tr.hp === tr.full && !tr.over && tr.idle, `training: dummy refilled (hp ${tr.hp}), past the normal clock with no time-out (over ${tr.over}), dummy idle ${tr.idle}`);
     check(await a.evaluate(() => ShapeArcade.tag(1) === ShapeArcade.TEXT.TAG_DUMMY && ShapeArcade.tag(0) === ''), 'training: dummy tagged (dummy), not (CPU)');
     await a.keyboard.press('KeyP'); await a.waitForTimeout(200);
@@ -109,14 +116,14 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
       const r1 = await until(a, () => scene === 'ladder'); await T('BTN_LADDER_MENU'); const r2 = await until(a, () => scene === 'menu');
       await row(a, 'arcade'); await a.keyboard.press('Enter'); await a.keyboard.press('Enter'); await until(a, () => scene === 'ladder');
       await T('BTN_LADDER_FIGHT'); const r3 = await until(a, () => scene === 'fight');
-      await lose(); const r4 = await until(a, () => scene === 'end' && ShapeArcade.A.endState === 'retry');
+      await lose(); const r4 = await until(a, () => scene === 'end' && ShapeArcade.A.endState === 'retry' && ShapeArcade.A.defeat && ShapeArcade.A.defeat.t > ShapeEnding.DF.INPUT_GRACE);
       await a.evaluate(() => ShapeArcade.tap(30, 30)); await a.waitForTimeout(200); const r5 = await a.evaluate(() => scene === 'end');
-      await T('BTN_END_RETRY'); const r6 = await until(a, () => scene === 'fight');
-      await lose(); await until(a, () => scene === 'end'); await T('BTN_END_MENU'); const r7 = await until(a, () => scene === 'menu');
+      await T('BTN_DEF_RETRY'); const r6 = await until(a, () => scene === 'fight');
+      await lose(); await until(a, () => scene === 'end' && ShapeArcade.A.defeat && ShapeArcade.A.defeat.t > ShapeEnding.DF.INPUT_GRACE); await T('BTN_DEF_MENU'); const r7 = await until(a, () => scene === 'menu');
       check(r1 && r2 && r3 && r4 && r5 && r6 && r7, `phone arcade: ladder Menu ${r2}, ladder Fight ${r3}, loss screen stray tap stays ${r5}, Retry ${r6}, Menu ${r7}`);
     }
-    // leo 2026-12-21: 2P is online only; shared-keyboard 2P is switched off and not in the menu
-    check(await a.evaluate(() => !ShapeArcade.A.menuRows().includes('local') && ShapeArcade.AR_CONFIG.LOCAL_2P === false), 'menu: no shared-keyboard 2P (LOCAL_2P off)');
+    // leo 2026-12-21: 2P is online only; shared-keyboard 2P is removed (2026-12-22 cleanup)
+    check(await a.evaluate(() => !ShapeArcade.A.menuRows().includes('local') && !('LOCAL_2P' in ShapeArcade.AR_CONFIG)), 'menu: no shared-keyboard 2P (local mode removed)');
     await a.close();
     // ---- 3 online over WebRTC with the lobby ----
     const h = await page(), j = await page();

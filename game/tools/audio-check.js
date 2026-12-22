@@ -1,16 +1,17 @@
-// Audio check (batch A1). Prints PASS/FAIL lines only. Writes WAVs to reports/a1/wav/ for listening and the band check.
+// Audio check (F2, sampled sounds). Prints PASS/FAIL lines only. Writes WAVs to reports/a1/wav/ for listening.
+// Usage: SIM2=<folder with the game's sim.js + bot.js> KITDIR=<folder with audio-kit*.mp3/.json> node tools/audio-check.js
 // 1 static: per-event audio functions build no nodes (only createBufferSource), no new/array/object literals, no lookups
-// 2 render: every recipe renders in Chromium OfflineAudioContext, finite, peak <= 0.89
-// 3 live (move sounds off, as shipped; A9: only special/super/defence tells sound, air and throw starts are move sounds): unlock + bot-vs-bot fight with the real sim; events fire, nodes do not grow per event
-// 3b A9 live: the same fight on the new-moves sim (SIM2 env = folder with that sim.js + bot.js), every painter, move sounds on;
-//    sources must equal the events counted here independently (hits, accents, tells, dash, crouch, land, grab, break, get-up, KO)
-// 4 band + loop seam: python (tools/audio-band.py) on the WAVs
+// 2 render: UI sounds, the theme and every painter's 26 fight sounds (prepared two painters at a time) are finite, peak <= 0.89
+// 3 every move id in the sim (SIM.MV) makes a hit sound, blocked or not
+// 4 live: bot fights over every painter, prepared per fight; sources must equal the events counted here independently
+//   (hits, accents, tells, dash, crouch, land, grab, break, get-up, KO), and no other node is built
+// 5 hooks never throw before unlock, during the bake or before prepare; 6 the theme bake holds while a fight runs
 'use strict';
 const fs = require('fs'), path = require('path'), G = path.join(__dirname, '..');
 const SRC = fs.readFileSync(path.join(G, 'audio.js'), 'utf8');
 let fails = 0; const say = (ok, msg) => { console.log((ok ? 'PASS ' : 'FAIL ') + msg); if (!ok) fails++; };
 // ---- 1 static
-const HOT = ['play', 'duck', 'onHit', 'step', 'stepMoves', 'panOf', 'painterIndex', 'pause'];
+const HOT = ['play', 'duck', 'onHit', 'isSpecial', 'step', 'stepMoves', 'stepShouts', 'shout', 'stopShout', 'fightDuck', 'panOf', 'painterIndex', 'pause'];
 const BAD = [[/\bnew\s+\w/, 'new object'], [/=\s*\[\s*\]|\(\s*\[|\[\s*\.\.\./, 'array literal'], [/[=(,]\s*\{\s*[\w'"]+\s*:/, 'object literal'], [/\.(map|filter|reduce|forEach|sort|slice|concat|splice|indexOf|find)\(/, 'array chain/lookup'], [/querySelector|getElementById/, 'name lookup'], [/\.push\(/, 'push'], [/\.create(?!BufferSource)\w+\(/, 'node creation']];
 let sbad = 0;
 for (const name of HOT) {
@@ -27,50 +28,92 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
     while (i + 8 <= b.length) { const id = b.toString('ascii', i, i + 4), sz = b.readUInt32LE(i + 4); if (id === 'fmt ') rate = b.readUInt32LE(i + 16); if (id === 'data') dur = rate ? Math.min(sz, b.length - i - 8) / rate : 0; i += 8 + sz + (sz & 1); }
     const loops = /\.loop\s*=\s*true/.test(m[2]); say(!loops || dur >= 0.05, `static: inline WAV #${n} ${(dur * 1000).toFixed(0)} ms of samples${loops ? ', looped' : ''}`); }
   say(n > 0, `static: ${n} inline WAV(s) checked`); }
-// ---- 2-3 in Chromium
+// ---- 2-5 in Chromium, served over http (the kits load with fetch)
+const http = require('http'), SIMD = process.env.SIM2, KITDIR = process.env.KITDIR;
+if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit folder> node tools/audio-check.js'); process.exit(1); }
 (async () => {
+  const files = { '/sim.js': path.join(SIMD, 'sim.js'), '/bot.js': path.join(SIMD, 'bot.js'), '/audio.js': path.join(G, 'audio.js') };
+  const srv = http.createServer((q, r) => {
+    const u = q.url.split('?')[0];
+    if (u === '/') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end('<html><body></body></html>'); return; }
+    const f = files[u] || (/^\/audio-kit(-[a-z]+)?\.(json|mp3)$/.test(u) ? path.join(KITDIR, u.slice(1)) : null);
+    if (!f || !fs.existsSync(f)) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200); fs.createReadStream(f).pipe(r);
+  });
+  await new Promise(r => srv.listen(8776, r));
   const { chromium } = require('playwright');
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const pg = await b.newPage(); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
-  await pg.setContent('<html><body></body></html>');
-  await pg.addScriptTag({ path: path.join(G, 'sim.js') }); await pg.addScriptTag({ path: path.join(G, 'bot.js') }); await pg.addScriptTag({ path: path.join(G, 'audio.js') });
+  const errs = [];
+  const page = async (scripts) => { const pg = await b.newPage(); pg.on('pageerror', e => errs.push(String(e))); await pg.goto('http://localhost:8776/'); for (const f of scripts) await pg.addScriptTag({ url: '/' + f }); return pg; };
+  const pg = await page(['sim.js', 'bot.js', 'audio.js']);
   const r = await pg.evaluate(async () => {
-    const AU = ShapeAudio, out = { sfx: {}, theme: null };
-    // A11: this fight checks the core sounds with the move sounds off; the SIM2 fights check move sounds on (as shipped since A11) and off
-    AU.CONFIG.MOVE_SETS = [];
+    const AU = ShapeAudio, S = ShapeSim, B = ShapeBot, ST = S.ST, MV = S.MV, ids = AU.PAINTER_IDS, out = { sfx: {} };
     await AU.unlock();
-    const sr = AU.ctx.sampleRate; out.sr = sr;
-    const enc = d => Array.from(d);
-    for (let e = 0; e < AU.EV_NAMES.length; e++) { const bf = AU.buffers[0][e]; out.sfx['swirl_' + AU.EV_NAMES[e]] = bf ? enc(bf.getChannelData(0)) : null; }
-    // A5: every painter's draft set is rendered too (the game plays only CONFIG.LIVE_SETS)
-    for (const id of AU.PAINTER_IDS) { if (id === 'swirl') continue; const set = AU.SETS[id]; for (let e = 0; e < 8; e++) out.sfx[id + '_' + AU.EV_NAMES[e]] = enc((await AU.renderSfx(set[e], sr)).getChannelData(0)); }
-    // A9: every painter's new-move drafts (ids 11-23)
-    for (const id of AU.PAINTER_IDS) { const set = AU.SETS[id]; for (let e = 11; e < AU.EV_NAMES.length; e++) out.sfx[id + '_' + AU.EV_NAMES[e]] = enc((await AU.renderSfx(set[e], sr)).getChannelData(0)); }
-    // A18: the theme is baked only when a menu asks for it (startTheme), never by unlock alone
+    const sr = AU.ctx.sampleRate; out.sr = sr; out.kit = !!AU.kit.buf;
+    const enc = d => Array.from(d), FE = Object.keys(AU.HIT2.swirl).map(e => AU.EV[e]);
+    for (const e of [AU.EV.UI_MOVE, AU.EV.UI_OK, AU.EV.ROUND]) { const bf = AU.buffers[0][e]; out.sfx['ui_' + AU.EV_NAMES[e]] = bf ? enc(bf.getChannelData(0)) : null; }
+    out.missing = [];
+    for (let p = 0; p < 7; p += 2) {
+      const pair = [ids[p], ids[(p + 1) % 7]]; await AU.preparePainters(pair);
+      for (const id of pair) { const q = ids.indexOf(id); for (const e of FE) { const bf = AU.buffers[q][e]; if (!bf) out.missing.push(id + ':' + AU.EV_NAMES[e]); else out.sfx[id + '_' + AU.EV_NAMES[e]] = enc(bf.getChannelData(0)); } }
+    }
+    // the theme is baked only when a menu asks for it (startTheme), never by unlock alone
     out.themeAtUnlock = !!AU.theme; AU.startTheme(); await AU.themeDone(); AU.stopTheme();
     out.theme = [enc(AU.theme.getChannelData(0)), enc(AU.theme.getChannelData(1))];
-    // live: count sources created during a bot fight; the chain must not grow
-    const S = ShapeSim, B = ShapeBot, ctx = AU.ctx; let made = 0; const orig = ctx.createBufferSource.bind(ctx);
+    const ctx = AU.ctx; let made = 0; const orig = ctx.createBufferSource.bind(ctx); ctx.createBufferSource = () => { made++; return orig(); };
     let other = 0; for (const k of ['createGain', 'createOscillator', 'createBiquadFilter', 'createStereoPanner', 'createDynamicsCompressor', 'createWaveShaper']) { const o = ctx[k].bind(ctx); ctx[k] = (...a) => { other++; return o(...a); }; }
-    ctx.createBufferSource = () => { made++; return orig(); };
-    // two Nocturnes, expert bots, 3 rounds at full sim speed; every hit and tell is one source, no other node is built
-    const g = S.makeGame(); let hits = 0, tells = 0, kos = 0; const wasKO = [false, false];
-    g.onHit = () => { hits++; };
+    // 3: every move id sounds on a hit, blocked or not (one source each)
+    const g = S.makeGame(); AU.attach(g, S, () => 480); await AU.preparePainters(['swirl', 'dot']); S.resetRound(g, 0, 6);
+    out.mvSilent = [];
+    for (const k in MV) { if (k === 'NONE') continue; for (const bl of [false, true]) { const m0 = made; g.onHit(g, g.f[0], g.f[1], MV[k], 1, bl, false, 0); if (made === m0) out.mvSilent.push(k + (bl ? ' blocked' : '')); } }
+    out.mvN = Object.keys(MV).length - 1;
+    // and every move that has a start sound plays it on its first frame (scripted: bots rarely pick some moves, e.g. the rising special)
+    out.tellSilent = [];
+    for (const k of ['SPECIAL', 'RISE', 'BACK', 'SUPER', 'DEFENCE', 'AIR', 'THROW', 'HEAVY', 'SWEEP']) { if (MV[k] === undefined) continue; S.resetRound(g, 0, 6); const f = g.f[0]; f.st = ST.MOVE; f.mv = MV[k]; f.mf = 1; f.chain = false; const m0 = made; AU.step(g); if (made === m0) out.tellSilent.push(k); }
+    // 4: live bot fights, every painter on each side, prepared per fight (the loading card's work), music off (fight-band covers it)
+    made = 0; other = 0;
+    const c = { hit: 0, acc: 0, tell: 0, dash: 0, crouch: 0, land: 0, grab: 0, brk: 0, getup: 0, ko: 0, toss: 0, air: 0, heavy: 0, low: 0, sweep: 0, rise: 0, back: 0, counter: 0, hv: 0 };
+    const isSp = mv => mv === MV.SPECIAL || mv === MV.RISE || mv === MV.BACK;
+    g.onHit = (gg, att, def, mv, d, blocked) => {
+      c.hit++; if (mv === MV.THROW) c.toss++; if (mv === MV.AIR) c.air++; if (mv === MV.HEAVY) c.heavy++; if (mv === MV.LOW) c.low++; if (mv === MV.SWEEP) c.sweep++;
+      if (!blocked) { if (att.combo) c.acc++; if (att.hv !== undefined ? att.hv && isSp(mv) : att.motion && (isSp(mv) || mv === MV.SUPER)) { c.acc++; c.hv++; } }
+    };
     AU.attach(g, S, () => 480);
-    const i0 = S.makeInput(), i1 = S.makeInput();
-    for (let round = 0; round < 3; round++) {
-      S.resetRound(g, 0, 0); wasKO[0] = wasKO[1] = false;
+    const i0 = S.makeInput(), i1 = S.makeInput(), pv = [{}, {}];
+    let prepMade = 0;
+    for (let round = 0; round < 28 && (round < 7 || !(c.grab && c.toss && c.getup && c.air && c.dash && c.land && c.crouch && c.ko && c.heavy && c.low && c.sweep && c.rise && c.back)); round++) {
+      const a = round % 7, bb = (round + 3) % 7; const m0 = made, o0 = other; await AU.preparePainters([ids[a], ids[bb]]); prepMade += made - m0; other = o0; made = m0;
+      S.resetRound(g, a, bb);
+      for (let k = 0; k < 2; k++) { const f = g.f[k]; pv[k] = { st: f.st, cr: !!f.crouch, ld: !!f.landed, gr: !!f.grab, mv: f.st === ST.MOVE ? f.mv : 0 }; }
       const b0 = B.makeBot(B.PROFILES.expert, B.rng(11 + round)), b1 = B.makeBot(B.PROFILES.average, B.rng(77 + round));
       for (let f = 0; f < 60 * 60 && !g.over; f++) {
         B.botInput(g, g.f[0], g.f[1], b0, i0); B.botInput(g, g.f[1], g.f[0], b1, i1);
         S.step(g, i0, i1);
-        for (let k = 0; k < 2; k++) { const a = g.f[k]; if (a.st === S.ST.MOVE && a.mf === 1 && (a.mv === S.MV.SPECIAL || a.mv === S.MV.SUPER || a.mv === S.MV.DEFENCE)) tells++; if (a.st === S.ST.KO && !wasKO[k]) kos++; wasKO[k] = a.st === S.ST.KO; }
+        for (let k = 0; k < 2; k++) {
+          const x = g.f[k], o = g.f[1 - k], q = pv[k];
+          // tells: specials (incl. rising and third), super, defence, air and throw starts, heavy and sweep wind-ups unless chained; a counter stance sounds as defence
+          if (x.st === ST.MOVE && x.mf === 1) {
+            if (x.mv === MV.RISE) c.rise++; if (x.mv === MV.BACK) { c.back++; if (x.p.back.kind === 'counter') c.counter++; }
+            if (isSp(x.mv) || x.mv === MV.SUPER || x.mv === MV.DEFENCE || x.mv === MV.AIR || x.mv === MV.THROW || ((x.mv === MV.HEAVY || x.mv === MV.SWEEP) && !x.chain)) c.tell++;
+          }
+          if (x.st === ST.DASH && q.st !== ST.DASH) c.dash++;
+          if (x.crouch && !q.cr) c.crouch++;
+          if (x.landed && !q.ld) c.land++;
+          if (x.grab && !q.gr) c.grab++;
+          if (q.st === ST.GRABBED && x.st === ST.HITSTUN) c.brk++;
+          else if (k === 0 && x.st === ST.HITSTUN && o.st === ST.HITSTUN && q.st === ST.MOVE && q.mv === MV.THROW && pv[1].st === ST.MOVE && pv[1].mv === MV.THROW) c.brk++;
+          if (q.st === ST.DOWN && x.st === ST.IDLE) c.getup++;
+          if (x.st === ST.KO && q.st !== ST.KO) c.ko++;
+        }
+        for (let k = 0; k < 2; k++) { const x = g.f[k]; pv[k] = { st: x.st, cr: !!x.crouch, ld: !!x.landed, gr: !!x.grab, mv: x.st === ST.MOVE ? x.mv : 0 }; }
         AU.step(g);
       }
     }
-    out.live = { hits, tells, kos, made, other };
+    out.live = { c, made, other };
     return out;
   });
+  say(r.kit, 'core kit loaded');
+  say(!r.missing.length, `render: all 7 painters have all ${Object.keys(r.sfx).filter(k => k.startsWith('swirl_')).length} fight sounds${r.missing.length ? ' missing ' + r.missing.slice(0, 6).join(',') : ''}`);
   const okRender = Object.entries(r.sfx).every(([k, d]) => d && d.every(Number.isFinite));
   say(okRender, `render: ${Object.keys(r.sfx).length} buffers finite (7 painters + UI)`);
   const peaks = Object.entries(r.sfx).map(([k, d]) => [k, d.reduce((m, v) => Math.max(m, Math.abs(v)), 0)]);
@@ -78,66 +121,19 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
   let tp = 0; for (const ch of r.theme) for (const v of ch) if (Math.abs(v) > tp) tp = Math.abs(v);
   say(!r.themeAtUnlock, `theme not baked by unlock alone (A18)`);
   say(r.theme[0].every(Number.isFinite) && tp <= 0.89, `render: theme ${(r.theme[0].length / r.sr).toFixed(2)} s stereo, peak ${tp.toFixed(2)}`);
-  // WAVs
   const dir = path.join(G, 'reports', 'a1', 'wav'); fs.mkdirSync(dir, { recursive: true });
-  const wav = (chs, sr) => { const n = chs[0].length, c = chs.length, buf = Buffer.alloc(44 + n * c * 2); buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * c * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(c, 22); buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * c * 2, 28); buf.writeUInt16LE(c * 2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * c * 2, 40); for (let i = 0; i < n; i++) for (let k = 0; k < c; k++) buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, chs[k][i])) * 32767), 44 + (i * c + k) * 2); return buf; };
-  for (const [k, d] of Object.entries(r.sfx)) fs.writeFileSync(path.join(dir, `${k.replace(/^swirl_/, 'nocturne_')}.wav`), wav([d], r.sr));
+  const wav = (chs, sr) => { const n = chs[0].length, c = chs.length, buf = Buffer.alloc(44 + n * c * 2); buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * c * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(c, 22); buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * c * 2, 28); buf.writeUInt16LE(c * 2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * c * 2, 40); for (let i = 0; i < n; i++) for (let k = 0; k < c; k++) buf.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(chs[k][i] * 32767))), 44 + (i * c + k) * 2); return buf; };
+  for (const [k, d] of Object.entries(r.sfx)) fs.writeFileSync(path.join(dir, `${k}.wav`), wav([d], r.sr));
   fs.writeFileSync(path.join(dir, 'menu_theme_loop.wav'), wav(r.theme, r.sr));
-  const L = r.live, want = L.hits + L.tells + L.kos;
-  say(L.hits > 10, `live: ${L.hits} hits and ${L.tells} tells in 3 bot rounds`);
-  say(L.made === want, `live: ${L.made} sources for ${want} events (hits + tells + ${L.kos} KOs, exact)`);
-  say(L.other === 0, `live: ${L.other} other nodes built during the fight`);
-  for (const on of process.env.SIM2 ? [true, false] : []) {
-    const p2 = await b.newPage(); p2.on('pageerror', e => errs.push(String(e)));
-    await p2.setContent('<html><body></body></html>');
-    await p2.addScriptTag({ path: path.join(process.env.SIM2, 'sim.js') }); await p2.addScriptTag({ path: path.join(process.env.SIM2, 'bot.js') }); await p2.addScriptTag({ path: path.join(G, 'audio.js') });
-    const m = await p2.evaluate(async (on) => {
-      const AU = ShapeAudio, S = ShapeSim, B = ShapeBot, ST = S.ST, MV = S.MV;
-      AU.CONFIG.MOVE_SETS = on ? AU.PAINTER_IDS.slice() : [];
-      await AU.unlock(); const ctx = AU.ctx; let made = 0; const orig = ctx.createBufferSource.bind(ctx); ctx.createBufferSource = () => { made++; return orig(); };
-      let other = 0; for (const k of ['createGain', 'createOscillator', 'createBiquadFilter', 'createStereoPanner', 'createDynamicsCompressor', 'createWaveShaper']) { const o = ctx[k].bind(ctx); ctx[k] = (...a) => { other++; return o(...a); }; }
-      const nul = []; if (on) for (let p = 0; p < 7; p++) for (let e = 0; e < AU.EV_NAMES.length; e++) if (e < 8 || e > 10) { if (!AU.buffers[p][e]) nul.push(p + ':' + e); }
-      const c = { hit: 0, acc: 0, tell: 0, dash: 0, crouch: 0, land: 0, grab: 0, brk: 0, getup: 0, ko: 0, toss: 0, air: 0, tell3: 0 };
-      const g = S.makeGame(); g.onHit = (gg, att, def, mv, d, blocked) => { c.hit++; if (mv === MV.THROW) c.toss++; if (mv === MV.AIR) c.air++; if (!blocked) { if (att.combo) c.acc++; if (att.motion && (mv === MV.SPECIAL || mv === MV.SUPER)) c.acc++; } };
-      AU.attach(g, S, () => 480);
-      const i0 = S.makeInput(), i1 = S.makeInput(), pv = [{}, {}];
-      // A17: at least 7 rounds (every painter), and more (up to 28) until every move event has happened: bot changes made grabs rarer
-      for (let round = 0; round < 28 && (round < 7 || !(c.grab && c.toss && c.getup && c.air && c.dash && c.land && c.crouch && c.ko)); round++) {
-        S.resetRound(g, round % 7, (round + 3) % 7);
-        for (let k = 0; k < 2; k++) { const a = g.f[k]; pv[k] = { st: a.st, cr: !!a.crouch, ld: !!a.landed, gr: !!a.grab, mv: a.st === ST.MOVE ? a.mv : 0 }; }
-        const b0 = B.makeBot(B.PROFILES.expert, B.rng(11 + round)), b1 = B.makeBot(B.PROFILES.average, B.rng(77 + round));
-        for (let f = 0; f < 60 * 60 && !g.over; f++) {
-          B.botInput(g, g.f[0], g.f[1], b0, i0); B.botInput(g, g.f[1], g.f[0], b1, i1);
-          S.step(g, i0, i1);
-          for (let k = 0; k < 2; k++) {
-            const a = g.f[k], o = g.f[1 - k], q = pv[k];
-            if (a.st === ST.MOVE && a.mf === 1 && a.mv !== MV.LIGHT) { c.tell++; if (a.mv === MV.SPECIAL || a.mv === MV.SUPER || a.mv === MV.DEFENCE) c.tell3++; }
-            if (a.st === ST.DASH && q.st !== ST.DASH) c.dash++;
-            if (a.crouch && !q.cr) c.crouch++;
-            if (a.landed && !q.ld) c.land++;
-            if (a.grab && !q.gr) c.grab++;
-            if (q.st === ST.GRABBED && a.st === ST.HITSTUN) c.brk++;
-            else if (k === 0 && a.st === ST.HITSTUN && o.st === ST.HITSTUN && q.st === ST.MOVE && q.mv === MV.THROW && pv[1].st === ST.MOVE && pv[1].mv === MV.THROW) c.brk++;
-            if (q.st === ST.DOWN && a.st === ST.IDLE) c.getup++;
-            if (a.st === ST.KO && q.st !== ST.KO) c.ko++;
-          }
-          for (let k = 0; k < 2; k++) { const a = g.f[k]; pv[k] = { st: a.st, cr: !!a.crouch, ld: !!a.landed, gr: !!a.grab, mv: a.st === ST.MOVE ? a.mv : 0 }; }
-          AU.step(g);
-        }
-      }
-      return { c, made, other, nul };
-    }, on);
-    const c = m.c, want = on ? c.hit + c.acc + c.tell + c.dash + c.crouch + c.land + c.grab + c.brk + c.getup + c.ko : c.hit + c.tell3 + c.ko;
-    if (!on) { say(c.air > 0 && c.toss > 0, `moves off: ${c.air} air hits and ${c.toss} tosses happened`); say(m.made === want, `moves off (fallback): ${m.made} sources for ${want} events, every hit sounds (air/toss fall back to the light hit)`); say(m.other === 0, `moves off: ${m.other} other nodes`); continue; }
-    say(!m.nul.length, `moves: all 7 painters baked the 13 move sounds with MOVE_SETS on${m.nul.length ? ' missing ' + m.nul.join(',') : ''}`);
-    say(c.dash > 0 && c.crouch > 0 && c.land > 0 && c.grab > 0 && c.toss > 0 && c.getup > 0 && c.air > 0 && c.ko > 0, `moves live: ${JSON.stringify(c)}`);
-    say(m.made === want, `moves on (as shipped since A11): ${m.made} sources for ${want} events`);
-    say(m.other === 0, `moves live: ${m.other} other nodes built during the fight`);
-  }
-  // A14: hooks must never throw before unlock or while the bake is still running (A.buf[p] undefined crashed onHit on an air hit)
-  if (process.env.SIM2) {
-    const p3 = await b.newPage(); await p3.setContent('<html><body></body></html>');
-    await p3.addScriptTag({ path: path.join(process.env.SIM2, 'sim.js') }); await p3.addScriptTag({ path: path.join(G, 'audio.js') });
+  say(!r.tellSilent.length, `every move with a start sound plays it on frame 1${r.tellSilent.length ? ': silent ' + r.tellSilent.join(', ') : ''}`);
+  say(!r.mvSilent.length, `every move id (${r.mvN}) makes a hit sound, blocked or not${r.mvSilent.length ? ': silent ' + r.mvSilent.join(', ') : ''}`);
+  const L = r.live, c = L.c, want = c.hit + c.acc + c.tell + c.dash + c.crouch + c.land + c.grab + c.brk + c.getup + c.ko;
+  say(c.dash && c.crouch && c.land && c.grab && c.toss && c.getup && c.air && c.ko && c.heavy && c.low && c.sweep && c.back, `live: every move event the bots make happened (the rising special is checked scripted above) ${JSON.stringify(c)}`);
+  say(L.made === want, `live: ${L.made} sources for ${want} events (exact)`);
+  say(L.other === 0, `live: ${L.other} other nodes built during the fights`);
+  // A14: hooks must never throw before unlock, while the bake is still running or before prepare (A.buf[p] undefined crashed onHit on an air hit)
+  {
+    const p3 = await page(['sim.js', 'audio.js']);
     const e3 = await p3.evaluate(async () => {
       const AU = ShapeAudio, S = ShapeSim, g = S.makeGame(), errs = []; let calls = 0;
       AU.attach(g, S, () => 480);
@@ -145,15 +141,14 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
       hitAll();
       const bake = AU.unlock(); let ticks = 0;
       while (!AU.ready && ticks < 20000) { hitAll(); ticks++; await new Promise(r => setTimeout(r, 0)); }
-      await bake; hitAll();
+      await bake; hitAll(); await AU.preparePainters(['grid', 'wave']); hitAll();
       return { calls, ticks, errs: errs.slice(0, 3), n: errs.length };
     });
     say(e3.n === 0 && e3.ticks > 0, `hooks before unlock and during the bake: ${e3.calls} onHit calls over ${e3.ticks} bake ticks, ${e3.n} errors${e3.n ? ' ' + e3.errs.join(' | ') : ''}`);
   }
   // A18: a fight that starts during the theme bake holds it at the gate (nothing renders or allocates in the fight); the menu resumes it
   for (const at of ['graph', 'render']) {
-    const p4 = await b.newPage(); p4.on('pageerror', e => errs.push(String(e)));
-    await p4.setContent('<html><body></body></html>'); await p4.addScriptTag({ path: path.join(G, 'audio.js') });
+    const p4 = await page(['audio.js']);
     const h = await p4.evaluate(async (at) => {
       const AU = ShapeAudio, ctx = () => AU.ctx; let renders = 0;
       const OAC = window.OfflineAudioContext, sr0 = OAC.prototype.startRendering;
@@ -173,6 +168,6 @@ if (!sbad) say(true, `static: ${HOT.length} per-event functions clean`);
     say(h.held && h.stillHeld && h.done && h.renders === 1, `theme gate (fight starts during ${at}): held ${h.held}, still held ${h.stillHeld}, resumed and done ${h.done}, ${h.renders} theme render`);
   }
   say(!errs.length, `page errors: ${errs.length}${errs.length ? ' ' + errs[0] : ''}`);
-  await b.close();
+  await b.close(); srv.close();
   console.log(fails ? `AUDIO CHECK: FAIL ${fails}` : 'AUDIO CHECK: PASS'); process.exitCode = fails ? 1 : 0;
 })();

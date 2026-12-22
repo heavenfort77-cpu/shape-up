@@ -1,5 +1,5 @@
 // Shape Up game modes in the page: mode menu, arcade ladder (beat the other 6, be crowned best of the best),
-// versus CPU, local 2-player versus (one keyboard or two gamepads), and online 1v1 (rollback, WebRTC codes or the claude.ai room).
+// versus CPU and online 1v1 (rollback, WebRTC codes or the claude.ai room).
 // Loaded before the page's main script; it reads the page's globals (g, S, P, B, keys, scene, ...) only inside functions.
 'use strict';
 (function (root) {
@@ -7,23 +7,23 @@ const MO = root.ShapeModes, NET = root.ShapeNet, CPU = root.ShapeCPU;
 
 const AR_CONFIG = {
   // shared-keyboard 2P versus (leo 2026-12-21: "co op through IRT, not sharing a keyboard": off, online is the 2P mode)
-  LOCAL_2P: false,
-  // mode menu entries in order (labels are the keys of TEXT.MODES); 'local' shows only when LOCAL_2P is on
-  MODES: ['arcade', 'training', 'online', 'cpu', 'local'],
+  // mode menu entries in order (labels are the keys of TEXT.MODES); leo 2026-12-21: no shared-keyboard 2P (removed 2026-12-22)
+  MODES: ['arcade', 'training', 'online', 'cpu'],
   // training: round length in frames (never ends on the clock: 24 h at 60 Hz) and the dummy's HP share below which it is refilled
   TRAIN_ROUND_FRAMES: 5184000,
   TRAIN_REFILL: 0.5,
   // tap buttons (x, y, w, h on the 960x540 canvas; 56+ px tall so a phone thumb hits them): arcade loss screen and ladder card
   BTN_END_RETRY: [240, 340, 220, 64], BTN_END_MENU: [500, 340, 220, 64], BTN_END_MENU_ONLY: [370, 340, 220, 64],
   BTN_LADDER_FIGHT: [560, 448, 160, 56], BTN_LADDER_MENU: [740, 448, 160, 56],
+  // leo 2026-12-22: the arcade winner gets the painted ending (ending.js), a lost arcade fight the generic defeat scene
+  ENDING: true,
+  // defeat scene: Retry and Menu buttons sit under the frame from the first frame (Retry is reachable at once)
+  BTN_DEF_RETRY: [240, 452, 220, 64], BTN_DEF_MENU: [500, 452, 220, 64], BTN_DEF_MENU_ONLY: [370, 452, 220, 64],
   // PeerJS (short room codes), loaded only when online play opens
   PEER_LIB: 'lib/peerjs-1.5.4.min.js',
-  // P1 keys in local 2-player versus (left side of the keyboard)
-  P1_KEYS: { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyF: 'light', KeyG: 'special', KeyH: 'defence', KeyR: 'sup' },
-  // P2 keys in local 2-player versus (right side: arrows plus the keys under the right hand, or the number pad)
-  P2_KEYS: { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', Comma: 'light', Period: 'special', Slash: 'defence', Semicolon: 'sup', Numpad1: 'light', Numpad2: 'special', Numpad3: 'defence', Numpad5: 'sup' },
-  // gamepad buttons (standard mapping): A jump, X light, Y special, B defence, RB super, d-pad down crouch, LB throw
-  PAD: { up: [0, 12], light: [2], special: [3], defence: [1], sup: [5, 7], left: [14], right: [15], down: [13], throw: [4] },
+  // gamepad buttons (standard mapping), d-pad down crouch, d-pad up jump
+  // B1 (leo 12-22, LP HP LK HK): X light punch, A light kick, Y heavy punch, B heavy kick (SF pad layout), LT = DEF (own defence), LB = throw (LP+LK); no special button (leo 12-22: motions only)
+  PAD: { up: [12], lp: [2], lk: [0], hp: [3], hk: [1], df: [6], left: [14], right: [15], down: [13], throw: [4] },
   // gamepad stick dead zone
   PAD_DEAD: 0.5,
   // seconds between room hello messages while waiting for the other player
@@ -60,19 +60,17 @@ const AR_CONFIG = {
 };
 // every string shown to the player
 const TEXT = {
-  MODES: { arcade: 'Arcade', training: 'Training', cpu: 'Versus CPU', local: 'Versus 2P (same device)', online: 'Online versus (2 players)' },
-  MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'Learn combos and the new moves on a dummy', cpu: 'One match against a CPU painter.', local: 'P1: WASD + F G H, R super.  P2: arrows + , . /  ; super.  Gamepads work too.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
+  MODES: { arcade: 'Arcade', training: 'Training', cpu: 'Versus CPU', online: 'Online versus (2 players)' },
+  MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'Learn combos and the new moves on a dummy', cpu: 'One match against a CPU painter.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
   DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: '   (left/right to change)',
-  MENU_TITLE: 'SHAPE UP', MENU_SUB: 'There cannot be two bests.', MENU_KEYS: 'Up/down choose, Enter starts',
+  MENU_TITLE: 'SHAPE UP', MENU_SUB: 'Seven styles. One frame.', MENU_KEYS: 'Up/down choose, Enter starts',
   BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS',
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
-  LADDER_STORY: ['Seven styles. One canvas.', 'Each painter swears their way of seeing is the best.', 'There cannot be two bests.'],
-  CHAMP_TITLE: 'Best of the Best', CHAMP_SUB: ' has out-painted every style.', CHAMP_KEYS: 'Enter: back to the menu',
+  LADDER_STORY: ['Six rivals stand between you and the frame.', 'Beat each one and take their colour.', 'Only the last style standing hangs on the wall.'],
   LOST: ' wins this fight', RETRY: 'Enter: continue (retry this fight)    Esc: menu', OVER: 'Game over    Enter: menu',
   WIN_CPU: ' shapes up!', WIN_P: ' wins', AGAIN: 'Enter or tap: choose again',
   ONLINE_AGAIN: 'Enter: rematch    Esc: pick again', ONLINE_WAIT_AGAIN: 'Waiting for the other player...',
-  P2_PICK: 'P2 choose', P1_PICK: 'P1 choose', BOTH_READY: 'Enter to fight',
-  TAG_CPU: ' (CPU)', TAG_DUMMY: ' (dummy)', TAG_P1: ' (P1)', TAG_P2: ' (P2)', TAG_YOU: ' (you)', TAG_RIVAL: ' (rival)',
+  TAG_CPU: ' (CPU)', TAG_DUMMY: ' (dummy)', TAG_YOU: ' (you)', TAG_RIVAL: ' (rival)',
   NET_WAIT_PICK: 'Waiting for the other painter...', NET_LOST: 'Connection lost. Enter: menu', NET_PING: 'ping ', NET_MS: ' ms',
   NET_DESYNC: 'Out of sync: the match is stopped. Enter: menu',
   L_HOST: 'Host a game', L_JOIN: 'Join a game', L_CODE_IS: 'Your room code:', L_CODE_TELL: 'Tell it to your friend. The fight starts when they join.',
@@ -88,10 +86,12 @@ const TEXT = {
 };
 
 const A = {
-  mode: 'cpu', menu: 0, m: null, L: null, seenRound: -1, prevKo: 0, cpu: null, p2: 1, p2Ready: false, p1Ready: false,
-  keys2: Object.create(null), keys1: Object.create(null), pads: false,
+  mode: 'cpu', menu: 0, m: null, L: null, seenRound: -1, prevKo: 0, cpu: null,
+  pads: false,
   net: { link: null, sess: null, side: 0, myPick: -1, otherPick: -1, picked: false, again: [false, false], state: 'off', room: null, roomTried: false, helloT: 0, err: '' },
   endState: '', ui: null,
+  // F2 fight audio: the arena painter's id (sets the fight music) and whether both fighters' sounds are prepared
+  stageId: '', prep: true,
 };
 // dash pattern of the P2 cursor (built once)
 const DASH = [8, 6], NO_DASH = [];
@@ -105,6 +105,11 @@ function startFight(p0, p1, stageOf) {
   root.ShapeSim.CONFIG.ROUND_FRAMES = A.mode === 'training' ? AR_CONFIG.TRAIN_ROUND_FRAMES : ROUND_F0;
   pick = p0; cpu = p1;
   loadStage(P[stageOf].id, P[p0].id, P[p1].id);
+  // F2: both fighters' kits and scores are prepared under the VS card (the card's time cap still ends the wait)
+  A.stageId = P[stageOf].id; A.prep = false;
+  // arcade only: the end-scene narrator (defeat D1, winner lines) loads with the first ladder fight, not on the first ending (a game over can come first)
+  if (A.mode === 'arcade') au('preloadNarrator2');
+  root.ShapeAudio.preparePainters([P[p0].id, P[p1].id]).then(() => { A.prep = true; }, () => { A.prep = true; });
   MO.matchStart(m, p0, p1); A.seenRound = -1; A.prevKo = 0; A.endState = '';
   acc = 0;
   if (AR_CONFIG.LOAD_CARD) { scene = 'load'; LW.t = 0; LW.img.fill(null); LW.win = 0; LW.ws = 0; RH.r = 0; RH.done = !AR_CONFIG.REH; } else scene = 'fight';
@@ -164,7 +169,6 @@ function warmStates() {
 // page asks to start a match from the select screen
 function startMatch() {
   if (A.mode === 'arcade') { A.L = MO.makeLadder(P.length, pick, (Math.random() * 1e9) | 0, B.rng); scene = 'ladder'; return; }
-  if (A.mode === 'local') { if (!A.p1Ready) { A.p1Ready = true; return; } startFight(pick, A.p2, pick); return; }
   if (A.mode === 'online') { netPick(); return; }
   // training: the next painter stands still as a dummy, no CPU
   if (A.mode === 'training') { A.cpu = null; startFight(pick, (pick + 1) % P.length, pick); return; }
@@ -183,12 +187,40 @@ function ladderFight() {
 // one fixed step of the fight; called by the page's frame loop
 function steps(dt) {
   if (scene === 'load') {
-    const ok = loadStep(dt);
+    const ok = loadStep(dt) && A.prep && endingPrep();
     if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t >= AR_CONFIG.LOAD_CAP_S) { if (!ok) LW.capped++; scene = 'fight'; acc = 0; }
     return;
   }
+  if (scene === 'champion' || scene === 'end') { endStep(dt); return; }
   acc += dt;
   while (acc >= S.DT && scene === 'fight') { acc -= S.DT; one(); }
+}
+// the ending and the defeat scene in fixed steps; begun on their first step (after the page's scene-change audio)
+function endStep(dt) {
+  const e = scene === 'champion' ? A.ending : A.defeat;
+  if (!e) return;
+  if (!e.started) { e.begin(); A.endAcc = 0; }
+  A.endAcc += dt;
+  while (A.endAcc >= S.DT) { A.endAcc -= S.DT; e.step(S.DT); }
+}
+// optional sound hooks: audio.js adds prepareEnding/startEnding/endingCue/skipEnding/startDefeat/skipDefeat later;
+// until then the scenes run silent (leo 12-22: merge silent if the sound is not approved yet)
+function au(name, a, b) { const f = root.ShapeAudio && root.ShapeAudio[name]; if (typeof f === 'function') f(a, b); }
+// the last ladder fight's VS card also builds the winner's painting (~0.4 s on a software GPU, once per run);
+// true when ready or not needed. A.ending is dropped if the run ends another way (toMenu, back)
+function endingPrep() {
+  if (!AR_CONFIG.ENDING || A.mode !== 'arcade' || A.L.idx !== A.L.order.length - 1) return true;
+  const w = P[A.L.pick].id;
+  if (A.ending && A.ending.winner === w) return true;
+  A.ending = makeEnding(w);
+  // the winner's ending track is arranged offline under the same card (a cut card is fine: startEnding joins late)
+  au('prepareEnding', w, root.ShapeEnding.EN.NAME_BEAT);
+  return false;
+}
+function makeEnding(w) {
+  const F = root.ShapeAudio && root.ShapeAudio.FIGHT, rivals = A.L.order.map(i => P[i].id);
+  return root.ShapeEnding.createEnding(w, { painters: P, rivals, bpm: F && F[w] ? F[w].bpm : 0,
+    onStart: () => au('startEnding'), onCue: n => au('endingCue', n), onSkip: () => au('skipEnding') });
 }
 function one() {
   const m = A.m;
@@ -205,8 +237,7 @@ function one() {
     readPlayer(inp[0]); padRead(0, inp[0]);
     s.tick(NET.packInput(inp[0]), performance.now());
   } else {
-    if (A.mode === 'local') { readMap(A.keys1, inp[0]); padRead(0, inp[0]); readMap(A.keys2, inp[1]); padRead(1, inp[1]); }
-    else if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); idle(inp[1]); }
+    if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); idle(inp[1]); }
     else { readPlayer(inp[0]); padRead(0, inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); }
     // training dummy never goes down: refilled below TRAIN_REFILL of full HP, before the step so no single hit can KO it
     if (A.mode === 'training' && g.f[1].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[1].hp = S.CONFIG.HP;
@@ -222,13 +253,20 @@ function finish() {
   if (A.mode === 'arcade') {
     const r = MO.ladderResult(A.L, won);
     A.endState = r; scene = r === 'next' ? 'ladder' : r === 'champion' ? 'champion' : 'end';
+    if (!AR_CONFIG.ENDING) return;
+    // built under the VS card; a run that reached the champion without that card (LOAD_CARD off) builds it here, counted
+    if (r === 'champion' && !(A.ending && A.ending.winner === P[A.L.pick].id)) { A.ending = makeEnding(P[A.L.pick].id); A.endLate = (A.endLate || 0) + 1; }
+    if (r === 'retry' || r === 'over') {
+      const over = r === 'over';
+      A.defeat = root.ShapeEnding.createDefeat(P[pick].id, P[cpu].id, { painters: P, gameOver: over,
+        onStart: () => au('startDefeat', over), onCue: n => au('endingCue', n), onSkip: () => au('skipDefeat') });
+    }
     return;
   }
   if (A.mode === 'online') { A.net.again[0] = A.net.again[1] = false; }
   A.endState = 'done'; scene = 'end';
 }
-function idle(i) { i.left = i.right = i.up = i.down = i.light = i.special = i.defence = i.sup = false; }
-function readMap(k, i) { i.left = !!k.left; i.right = !!k.right; i.up = !!k.up; i.light = !!k.light; i.special = !!k.special; i.defence = !!k.defence; i.sup = !!k.sup; }
+function idle(i) { i.left = i.right = i.up = i.down = i.lp = i.lk = i.hp = i.hk = i.df = false; }
 // gamepads: pad n adds to player n's input (never clears keyboard input)
 function padRead(n, i) {
   if (!A.pads) return;
@@ -238,21 +276,18 @@ function padRead(n, i) {
   if (ax[0] < -dz || pb(bt, D.left)) i.left = true;
   if (ax[0] > dz || pb(bt, D.right)) i.right = true;
   if (ax[1] < -dz || pb(bt, D.up)) i.up = true;
-  if (pb(bt, D.light)) i.light = true;
-  if (pb(bt, D.special)) i.special = true;
-  if (pb(bt, D.defence)) i.defence = true;
-  if (pb(bt, D.sup)) i.sup = true;
-  // N1: stick or d-pad down = crouch; LB = throw (light + defence, as on the keyboard)
+  if (pb(bt, D.lp)) i.lp = true;
+  if (pb(bt, D.lk)) i.lk = true;
+  if (pb(bt, D.hp)) i.hp = true;
+  if (pb(bt, D.hk)) i.hk = true;
+  if (pb(bt, D.df)) i.df = true;
+  // N1: stick or d-pad down = crouch; LB = throw (J+K together, as on the keyboard)
   if (ax[1] > dz || pb(bt, D.down)) i.down = true;
-  if (pb(bt, D.throw)) { i.light = true; i.defence = true; }
+  if (pb(bt, D.throw)) { i.lp = true; i.lk = true; }
 }
 function pb(bt, list) { for (let k = 0; k < list.length; k++) { const b = bt[list[k]]; if (b && b.pressed) return true; } return false; }
 addEventListener('gamepadconnected', () => { A.pads = true; });
 
-// ---------- keys ----------
-function release() { for (const k in A.keys1) A.keys1[k] = false; for (const k in A.keys2) A.keys2[k] = false; }
-addEventListener('blur', release);
-document.addEventListener('visibilitychange', release);
 // leave any fight or screen for the menu (touch pause overlay, Esc in training): the match is dropped, a new one starts fresh
 function toMenu() {
   const m = A.m; if (m) { m.done = true; m.banner = 0; m.ko = 0; }
@@ -260,7 +295,7 @@ function toMenu() {
   root.ShapeSim.CONFIG.ROUND_FRAMES = ROUND_F0;
   back();
 }
-function back() { A.p1Ready = false; A.p2Ready = false; scene = 'menu'; netClose(); }
+function back() { scene = 'menu'; A.ending = null; A.defeat = null; netClose(); }
 // returns true when the key was used here (the page then ignores it)
 function key(e) {
   const c = e.code;
@@ -276,25 +311,25 @@ function key(e) {
     return true;
   }
   if (scene === 'ladder') { if (c === 'Enter' || c === 'Space' || c === 'KeyJ') ladderFight(); else if (c === 'Escape') back(); return true; }
-  if (scene === 'champion') { if (c === 'Enter' || c === 'Space') back(); return true; }
+  if (scene === 'champion') {
+    // before the hold any key skips to the finished painting; at the hold Enter/Space/J go back to the menu
+    const e = A.ending;
+    if (!e) { back(); return true; }
+    if (e.held && c !== 'Enter' && c !== 'Space' && c !== 'KeyJ') return true;
+    if (e.input() === 'done') back();
+    return true;
+  }
   if (scene === 'lobby') { if (c === 'Escape') back(); return true; }
   if (scene === 'select') {
     if (c === 'Escape') { back(); return true; }
     if (A.mode === 'online' && A.net.picked) return true;
-    if (A.mode === 'local' && A.p1Ready) {
-      const n = P.length;
-      if (c === 'ArrowRight' || c === 'KeyD') A.p2 = (A.p2 + 1) % n;
-      else if (c === 'ArrowLeft' || c === 'KeyA') A.p2 = (A.p2 + n - 1) % n;
-      else if (c === 'ArrowDown' || c === 'KeyS') A.p2 = A.p2 + 4 < n ? A.p2 + 4 : A.p2 % 4;
-      else if (c === 'ArrowUp' || c === 'KeyW') A.p2 = A.p2 >= 4 ? A.p2 - 4 : Math.min(A.p2 + 4, n - 1);
-      else if (c === 'Enter' || c === 'Space' || c === 'KeyJ' || c === 'Comma') startFight(pick, A.p2, pick);
-      return true;
-    }
     return false;
   }
   if (scene === 'end') {
     if (A.mode === 'arcade') {
-      if (A.endState === 'retry' && (c === 'Enter' || c === 'Space')) ladderFight();
+      if (A.defeat && A.defeat.t < root.ShapeEnding.DF.INPUT_GRACE) return true;
+      if (A.defeat && !A.defeat.rest && (c === 'Enter' || c === 'Space' || c === 'Escape')) A.defeat.input();
+      if (A.endState === 'retry' && (c === 'Enter' || c === 'Space')) { A.defeat = null; ladderFight(); }
       else if (c === 'Escape' || ((c === 'Enter' || c === 'Space') && A.endState === 'over')) back();
       return true;
     }
@@ -304,27 +339,21 @@ function key(e) {
       else if (c === 'Escape') { A.net.link.sendCtl({ t: 'repick' }); netRepick(); }
       return true;
     }
-    if (c === 'Enter' || c === 'Space') { A.p1Ready = false; scene = 'select'; }
+    if (c === 'Enter' || c === 'Space') { scene = 'select'; }
     else if (c === 'Escape') back();
     return true;
   }
   if (scene === 'fight') {
-    if (A.mode === 'local') { const a = AR_CONFIG.P1_KEYS[c], b = AR_CONFIG.P2_KEYS[c]; if (a) A.keys1[a] = true; if (b) A.keys2[b] = true; return !!(a || b) || c === 'KeyJ' || c === 'KeyK' || c === 'KeyL' || c === 'KeyI'; }
     // training: Esc and P pause like every fight (page pause panel; Q there goes to the menu through toMenu)
     // online cannot pause: the other player's game would wait
     if (A.mode === 'online' && (c === 'Escape' || c === 'KeyP')) return true;
   }
   return false;
 }
-function keyup(e) {
-  const a = AR_CONFIG.P1_KEYS[e.code], b = AR_CONFIG.P2_KEYS[e.code];
-  if (a) A.keys1[a] = false; if (b) A.keys2[b] = false;
-  return false;
-}
 // CPU difficulty (easy / normal / hard), changed with left/right on the menu and remembered on this device
 const DIFFS = ['easy', 'normal', 'hard'];
-// menu rows: MODES minus local 2P while it is switched off (built once)
-const MENU = AR_CONFIG.MODES.filter(m => m !== 'local' || AR_CONFIG.LOCAL_2P);
+// menu rows (built once)
+const MENU = AR_CONFIG.MODES;
 function setDiff(d) {
   const i = Math.max(0, Math.min(DIFFS.length - 1, DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + d));
   MO.MODES_CONFIG.DIFFICULTY = DIFFS[i];
@@ -332,7 +361,7 @@ function setDiff(d) {
 }
 try { const d = localStorage.getItem('shapeup.difficulty'); if (DIFFS.indexOf(d) >= 0) MO.MODES_CONFIG.DIFFICULTY = d; } catch (e) { /* storage off */ }
 function chooseMode(md) {
-  A.mode = md; A.p1Ready = false;
+  A.mode = md;
   if (md === 'online') { scene = 'lobby'; lobbyShow('start'); return; }
   scene = 'select';
 }
@@ -351,13 +380,14 @@ function tap(x, y) {
     return true;
   }
   if (scene === 'ladder') { if (inBtn(AR_CONFIG.BTN_LADDER_MENU, x, y)) back(); else ladderFight(); return true; }
-  if (scene === 'champion') { back(); return true; }
+  if (scene === 'champion') { key({ code: 'Enter' }); return true; }
   // arcade loss: Retry or Menu buttons (a tap elsewhere does nothing, so a stray tap never starts a fight)
   if (scene === 'end' && A.mode === 'arcade') {
     const K = AR_CONFIG;
-    if (A.endState === 'over') { if (inBtn(K.BTN_END_MENU_ONLY, x, y)) back(); }
-    else if (inBtn(K.BTN_END_MENU, x, y)) back();
-    else if (inBtn(K.BTN_END_RETRY, x, y)) key({ code: 'Enter' });
+    const d = !!A.defeat, mo = d ? K.BTN_DEF_MENU_ONLY : K.BTN_END_MENU_ONLY, mn = d ? K.BTN_DEF_MENU : K.BTN_END_MENU, rt = d ? K.BTN_DEF_RETRY : K.BTN_END_RETRY;
+    if (A.endState === 'over') { if (inBtn(mo, x, y)) back(); }
+    else if (inBtn(mn, x, y)) back();
+    else if (inBtn(rt, x, y)) key({ code: 'Enter' });
     return true;
   }
   if (scene === 'end') { key({ code: 'Enter' }); return true; }
@@ -369,7 +399,8 @@ function tap(x, y) {
 function draw() {
   if (scene === 'menu') { drawMenu(); return true; }
   if (scene === 'ladder') { drawLadder(); return true; }
-  if (scene === 'champion') { drawChampion(); return true; }
+  if (scene === 'champion') { if (A.ending) A.ending.draw(cx); return true; }
+  if (scene === 'end' && A.defeat) { drawDefeat(); return true; }
   if (scene === 'lobby') { cx.fillStyle = AR_CONFIG.COL_BG; cx.fillRect(0, 0, 960, 540); return true; }
   if (scene === 'load') { drawLoad(); return true; }
   return false;
@@ -457,28 +488,20 @@ function drawLadder() {
   button(K.BTN_LADDER_FIGHT, TEXT.BTN_FIGHT, true); button(K.BTN_LADDER_MENU, TEXT.BTN_MENU, false);
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.textAlign = 'center'; cx.fillText(TEXT.LADDER_KEYS, 730, 528); cx.textAlign = 'left';
 }
-function drawChampion() {
-  const K = AR_CONFIG, i = A.L.pick, p = P[i];
-  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
-  portrait(i, 330, 150, 300, 262, false);
-  // crown of the painter's own colours over the portrait
-  cx.fillStyle = K.COL_HI; cx.beginPath(); cx.moveTo(400, 140); cx.lineTo(420, 80); cx.lineTo(450, 120); cx.lineTo(480, 64); cx.lineTo(510, 120); cx.lineTo(540, 80); cx.lineTo(560, 140); cx.closePath(); cx.fill();
-  cx.strokeStyle = p.accent; cx.lineWidth = 4; cx.stroke();
-  cx.textAlign = 'center'; cx.fillStyle = K.COL_HI; cx.font = 'bold 44px system-ui'; cx.fillText(TEXT.CHAMP_TITLE, 480, 460);
-  cx.fillStyle = K.COL_TEXT; cx.font = '20px system-ui'; cx.fillText(p.name + TEXT.CHAMP_SUB, 480, 492);
-  cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.CHAMP_KEYS, 480, 522); cx.textAlign = 'left';
+// the arcade loss: the defeat scene (ending.js) fills the screen, the key line and Retry/Menu buttons sit under it
+function drawDefeat() {
+  const K = AR_CONFIG;
+  A.defeat.draw(cx);
+  cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.textAlign = 'center';
+  cx.fillText(A.endState === 'over' ? TEXT.OVER : TEXT.RETRY, 480, 444); cx.textAlign = 'left';
+  if (A.endState === 'over') button(K.BTN_DEF_MENU_ONLY, TEXT.BTN_MENU, true);
+  else { button(K.BTN_DEF_RETRY, TEXT.BTN_RETRY, true); button(K.BTN_DEF_MENU, TEXT.BTN_MENU, false); }
 }
 // drawn over the select screen
 function selectOverlay() {
   const K = AR_CONFIG;
   cx.textAlign = 'center'; cx.font = 'bold 18px system-ui';
-  if (A.mode === 'local') {
-    if (A.p1Ready) {
-      const i = A.p2, x = 60 + (i % 4) * 215, y = 120 + Math.floor(i / 4) * 190;
-      cx.strokeStyle = K.COL_HI; cx.lineWidth = 3; cx.setLineDash(DASH); cx.strokeRect(x - 7, y - 7, 209, 184); cx.setLineDash(NO_DASH);
-      cx.fillStyle = K.COL_HI; cx.fillText(TEXT.P2_PICK + ': ' + P[A.p2].name + '  ·  ' + TEXT.BOTH_READY, 480, 520);
-    } else { cx.fillStyle = K.COL_TEXT; cx.fillText(TEXT.P1_PICK, 480, 520); }
-  } else if (A.mode === 'online' && A.net.picked) { cx.fillStyle = K.COL_HI; cx.fillText(TEXT.NET_WAIT_PICK, 480, 520); }
+  if (A.mode === 'online' && A.net.picked) { cx.fillStyle = K.COL_HI; cx.fillText(TEXT.NET_WAIT_PICK, 480, 520); }
   cx.textAlign = 'left';
 }
 // end-of-match text for the page's end screen
@@ -492,8 +515,7 @@ function endText() {
   else if (A.mode === 'online') {
     t1 = P[m.winner === 0 ? m.p0 : m.p1].name + TEXT.WIN_P;
     t2 = A.net.again[A.net.side] ? TEXT.ONLINE_WAIT_AGAIN : TEXT.ONLINE_AGAIN;
-  } else if (A.mode === 'local') { t1 = P[m.winner === 0 ? m.p0 : m.p1].name + (m.winner === 0 ? TEXT.TAG_P1 : TEXT.TAG_P2) + TEXT.WIN_P; t2 = TEXT.AGAIN; }
-  else { t1 = m.winner === 0 ? P[m.p0].name + TEXT.WIN_CPU : P[m.p1].name + TEXT.WIN_P; t2 = TEXT.AGAIN; }
+  } else { t1 = m.winner === 0 ? P[m.p0].name + TEXT.WIN_CPU : P[m.p1].name + TEXT.WIN_P; t2 = TEXT.AGAIN; }
   cx.fillText(t1, 480, 250); cx.font = '18px system-ui'; cx.fillText(t2, 480, 300);
   if (A.mode === 'arcade' && !A.endState.startsWith('net') && A.endState !== 'desync') {
     if (A.endState === 'over') button(K.BTN_END_MENU_ONLY, TEXT.BTN_MENU, true);
@@ -503,7 +525,6 @@ function endText() {
 }
 // name tag in the HUD for fighter i
 function tag(i) {
-  if (A.mode === 'local') return i ? TEXT.TAG_P2 : TEXT.TAG_P1;
   if (A.mode === 'online') return (i === A.net.side) ? TEXT.TAG_YOU : TEXT.TAG_RIVAL;
   if (A.mode === 'training') return i ? TEXT.TAG_DUMMY : '';
   return i ? TEXT.TAG_CPU : '';
@@ -669,5 +690,5 @@ function roomProbe(done) {
 // read-only test hooks: menu rows and the highlighted row's mode
 A.menuRows = () => MENU.slice();
 A.menuMode = () => MENU[A.menu];
-root.ShapeArcade = { AR_CONFIG, TEXT, A, LW, RH, startMatch, toMenu, steps, key, keyup, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
+root.ShapeArcade = { AR_CONFIG, TEXT, A, LW, RH, startMatch, toMenu, steps, key, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

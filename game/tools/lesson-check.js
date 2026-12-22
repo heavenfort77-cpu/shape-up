@@ -19,7 +19,7 @@ const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
   chk(await ev(() => scene === 'menu'), 'menu not reached');
   // the menu lists Training: walk down to it with real keys
   let found = false;
-  for (let i = 0; i < 6 && !found; i++) { found = await ev(() => (() => { const C = ShapeArcade.AR_CONFIG, M = C.MODES.filter(m => m !== 'local' || C.LOCAL_2P); return M[ShapeArcade.A.menu] === 'training'; })()); if (!found) { await tap('ArrowDown'); await wait(120); } }
+  for (let i = 0; i < 6 && !found; i++) { found = await ev(() => (() => { const C = ShapeArcade.AR_CONFIG, M = C.MODES; return M[ShapeArcade.A.menu] === 'training'; })()); if (!found) { await tap('ArrowDown'); await wait(120); } }
   if (process.env.LESSON_SHIM && !found) { await ev(() => { ShapeArcade.A.menu = 0; }); }
   chk(found || !!process.env.LESSON_SHIM, 'Training not found in the menu');
   await tap('Enter'); await wait(400); await tap('Enter');
@@ -29,14 +29,24 @@ const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
   chk(await ev(() => scene === 'fight' && ShapeArcade.A.mode === 'training'), 'training fight did not start');
   await pg.waitForFunction(() => bannerT <= 0, null, { timeout: 15000 }).catch(() => {});
   await wait(400);
-  const lesson = () => ev(() => LES.i), close = async (d) => { for (let i = 0; i < 80 && await ev(() => g.f[1].x - g.f[0].x) > d; i++) { await K.down('KeyD'); await wait(60); } await K.up('KeyD'); await wait(150); };
+  const lesson = () => ev(() => LES.i), close = async (d) => { for (let i = 0; i < 80 && await ev(() => g.f[1].x - g.f[0].x) > d; i++) { await K.down(KC.right); await wait(60); } await K.up(KC.right); await wait(150); };
+  // B1: the player's keys come from the page's keymap (first key bound to each action), never hard-coded letters
+  const KC = await ev(() => { const o = {}; for (const c in KEYMAP) if (!o[KEYMAP[c]]) o[KEYMAP[c]] = c; return o; });
+  const mash = async (code, n) => { for (let i = 0; i < n; i++) { await tap(code, 25); await wait(25); } };
+  // 236 rolled with real keys (rival on the right): down, down+right, right, then the button; the family is the played painter's special
+  const fam = await ev(() => g.f[0].p.special.btn === 'k' ? { l: 'lk', h: 'hk' } : { l: 'lp', h: 'hp' });
+  fam.l = KC[fam.l]; fam.h = KC[fam.h];
+  const roll = async (code) => { await K.down(KC.down); await wait(34); await K.down(KC.right); await wait(34); await K.up(KC.down); await wait(34); await tap(code, 40); await K.up(KC.right); await wait(30); };
   const doLesson = {
-    combo: async () => { await close(100); await tap('KeyJ', 40); await wait(70); await tap('KeyK', 120); },
-    crouch: async () => { await K.down('KeyS'); await wait(250); await K.up('KeyS'); },
-    dash: async () => { await tap('KeyA', 40); await wait(400); await tap('KeyD', 40); await wait(160); await tap('KeyD', 40); },
-    air: async () => { await tap('KeyW', 60); await wait(150); await tap('KeyJ', 60); },
-    throw: async () => { await close(80); await tap('KeyU', 60); },
-    motion: async () => { await K.down('KeyS'); await wait(50); await K.down('KeyD'); await wait(50); await K.up('KeyS'); await wait(40); await tap('KeyK', 60); await K.up('KeyD'); },
+    // chain: LP, then HP pressed while the poke hits, then the special's motion + its light button while the heavy hits (leo 12-22: no SP key)
+    combo: async () => { await close(100); await tap(KC.lp, 40); await wait(40); await mash(KC.hp, 5); for (let i = 0; i < 3; i++) await roll(fam.l); },
+    crouch: async () => { await K.down(KC.down); await wait(250); await K.up(KC.down); },
+    dash: async () => { await tap(KC.left, 40); await wait(400); await tap(KC.right, 40); await wait(160); await tap(KC.right, 40); },
+    air: async () => { await tap(KC.up, 60); await wait(150); await tap(KC.lp, 60); },
+    throw: async () => { await close(80); await K.down(KC.lp); await K.down(KC.lk); await wait(60); await K.up(KC.lp); await K.up(KC.lk); },
+    defence: async () => { await tap(KC.df, 60); },
+    // the heavy special: the same motion ended on the heavy button of the move's family, as the panel says
+    heavy: async () => { await wait(300); await roll(fam.h); },
   };
   // FP1: every lesson line fits inside the 620 px panel (600 px text room) at the panel's font
   const wide = await ev(() => { const c = document.createElement('canvas').getContext('2d'); c.font = 'bold 19px system-ui'; return LES.text.filter(t => c.measureText(t).width > 600); });
