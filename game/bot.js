@@ -178,9 +178,10 @@ function botCore(g, me, opp, bot, inp) {
     if (!p.on || p.owner === me.side || p.moveStart !== n.ms) { bot.tracked.splice(i, 1); continue; }
     const dist = (me.x - p.x) * Math.sign(p.vx), t = dist / Math.max(1, Math.abs(p.vx)) * 60;
     if (dist < -30) { bot.tracked.splice(i, 1); continue; }
-    const d = me.p.defence;
     if (p.ground && n.plan < .6 && t < 14 && t > 4) { bot.jumpAt = f; continue; }
-    if ((d.kind === 'reflect' || d.kind === 'wall') && n.plan >= .4 && t < 22 && t > d.startup + 1) { bot.defAt = f; continue; }
+    // B2: every painter's wash takes a shot (Nocturne's fresh wash sends it back)
+    // a wash with too few tiles is thin (chip), so then it blocks and keeps walking in between shots instead
+    if (n.plan >= .4 && t < 22 && t > C.WASH.startup + 1 && S.shareOf(g, me.side) * C.TILES >= C.WASH.costHeavy) { bot.defAt = f; continue; }
     if (t < 30) bot.blockUntil = Math.max(bot.blockUntil, f + 6);
   }
   const back = () => { if (me.face === 1) inp.left = true; else inp.right = true; };
@@ -283,7 +284,7 @@ function botCore(g, me, opp, bot, inp) {
   if (dist < C.HEAVY.reach + C.BODY_W - 5 && R() < pr.aggro * POKE_RATE * 0.6) { inp.heavy = true; return; }
   const specReach = s.kind === 'proj' ? 9999 : s.reach + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W - 10;
   // no shooting into a raised reflect or wall (the shot would come back or die): walk in to poke instead
-  const shield = s.kind === 'proj' && opp.st === ST.MOVE && opp.mv === MV.DEFENCE && opp.p.defence.kind !== 'armor';
+  const shield = s.kind === 'proj' && opp.st === ST.MOVE && opp.mv === MV.DEFENCE;
   if (shield) { fwd(); return; }
   if (dist < specReach && R() < pr.aggro * 0.5) { inp.special = true; return; }
   if (s.kind === 'proj' && dist > 300) { if (R() < .3) back(); return; }

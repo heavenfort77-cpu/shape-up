@@ -54,13 +54,18 @@ const CONFIG = {
   LIGHT: { startup: 5, active: 3, recovery: 11, dmg: 3, reach: 62 },
   // tell floor in frames: specials and supers must give at least this long a warning (0.4 s)
   TELL_MIN: 24,
-  // reflect reach in px and the speed factor of a reflected projectile (gives the attacker a fair warning)
+  // reflect: view radius of Nocturne's wash in px (index.html), and the speed factor of a shot her fresh wash sends back (gives the attacker a fair warning)
   REFLECT_R: 140,
   REFLECT_SPEED: 0.5,
   // frames a reflected projectile hangs in place before flying back (its own tell)
   REFLECT_HOLD: 24,
-  // damage factor taken through armour
-  ARMOR: 0.65,
+  // B2 Wash Guard on L (plan page 12-22, my pick per leo "just do"): the painter's own paint takes the hit instead of the body.
+  // startup/active/recovery frames (the same for all 7); a hit on the wash costs owned stage tiles instead of health:
+  // costLight for light/low pokes, costHeavy for heavies, sweeps, air attacks and specials, costSuper for supers. With too few tiles the wash is thin: chip as a block.
+  // fresh: a hit in the first `fresh` active frames is soaked: no cost, `steal` of the attacker's tiles turn into the defender's, plus the painter's soak.
+  // soak values: stop = attacker frozen this many extra frames (Quadra); push = attacker knockback factor (Vektor glance, Namiko carry x2);
+  // wrap = attacker stagger frames (Wail); gild = tiles stolen by Gilda (her wash recovers gildSlow frames later); scatter = extra tiles Pointelle paints
+  WASH: { startup: 1, active: 36, recovery: 16, fresh: 6, costLight: 1, costHeavy: 2, costSuper: 3, steal: 2, stop: 8, push: 2.5, wrap: 14, gild: 3, gildSlow: 6, scatter: 3 },
   // leo 2026-12-20 (option A): a lunging special rides through light pokes during its lunge; the poke still deals damage (on/off)
   LUNGE_ARMOR_LIGHT: true,
   // longest forward lunge of any special, px
@@ -154,7 +159,7 @@ const CONFIG = {
 
 // Painters: original characters inspired by art styles (owner decision 2026-12-20: inspired, not the real artists).
 // leo 2026-12-20: roster locked at 7, Monolith (block) removed.
-// Shape class drives clashes. special: the faction attack; defence: the faction defence.
+// Shape class drives clashes. special: the faction attack; defence: kind = how the view draws the wash, soak = what a fresh wash does (CONFIG.WASH).
 // startup/active/recovery in frames; speed px/s; size px; dmg per hit.
 // N1 2026-12-21 air: the air attack's hit shape in the painter's style (box centre dx forward, dy above the feet; circle uses w/2), all about 2,800 px2 and reaching 70 px in front;
 // dash: the dash ease in the painter's motion style (same length and distance for all)
@@ -164,43 +169,43 @@ const PAINTERS = [
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 11 -> 10 (59% with combos: its point-blank comet always lands the follow-up)
   { id: 'swirl', name: 'Nocturne', cls: 'circle', color: '#386c9f', accent: '#dddc8e',
     special: { kind: 'proj', shape: 'circle', startup: 16, recovery: 20, speed: 480, size: 22, dmg: 10, y: 60 },
-    defence: { kind: 'reflect', startup: 4, active: 30, recovery: 16 },
+    defence: { kind: 'reflect', soak: 'reflect' },
     air: { shape: 'circle', dx: 40, dy: 14, w: 60, h: 60 }, dash: 'smooth' },
   // leo 2026-12-20 "Quadra spams K and wins": bar reach 380 -> 320 (380 covered the whole camera view), -4 on block (blockRecover 14 vs BLOCKSTUN 10), cooldown 85; dmg stays 10 (12 won 70% once the CPU counters blocked hits)
   { id: 'grid', name: 'Quadra', cls: 'line', color: '#e03128', accent: '#f5d10e',
     special: { kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 320, h: 18, dmg: 10, y: 70, cd: 85, blockRecover: 14 },
-    defence: { kind: 'wall', startup: 6, active: 60, recovery: 14 },
+    defence: { kind: 'wall', soak: 'stop' },
     air: { shape: 'rect', dx: 56, dy: -10, w: 28, h: 100 }, dash: 'step' },
   // leo 2026-12-20 "Vektor spams K and wins": startup 16 -> 20 and speed 560 -> 500 (41% of hits came under 0.4 s warning), cooldown 80; K4: the fan lands once (first triangle), so dmg per volley 12
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 12 -> 11, cooldown 80 -> 85 (54-55% with combos and motion specials)
   { id: 'constellation', name: 'Vektor', cls: 'point', color: '#a34928', accent: '#bf974d',
     special: { kind: 'proj', shape: 'tri', startup: 20, recovery: 22, speed: 500, size: 14, dmg: 11, y: 60, count: 3, spread: 120, cd: 85 },
-    defence: { kind: 'reflect', startup: 4, active: 24, recovery: 18 },
+    defence: { kind: 'reflect', soak: 'glance' },
     air: { shape: 'circle', dx: 40, dy: 0, w: 60, h: 60 }, dash: 'sharp' },
   // K4 2026-12-20: cooldown 110 (hold back + K beat the in-game CPU 38% at 90, 32 seeds)
   // leo 2026-12-21 (F2 card, "go on"): special dmg 13 -> 12 (Gilda 56% overall, 65 vs Namiko; run-F2-fairness-120seeds)
   { id: 'mosaic', name: 'Gilda', cls: 'block', color: '#c9962b', accent: '#3b6e4a',
     special: { kind: 'proj', shape: 'circle', startup: 20, recovery: 20, speed: 300, size: 30, dmg: 12, y: 60, cd: 110 },
-    defence: { kind: 'armor', startup: 4, active: 40, recovery: 14 },
+    defence: { kind: 'armor', soak: 'gild' },
     air: { shape: 'rect', dx: 43, dy: 10, w: 54, h: 54 }, dash: 'slow' },
   // leo 2026-12-20 (option A follow-up): the armoured lunge is a big commitment, so it is -5 when blocked (blockRecover 15: too short for a poke to punish, but the turn is lost); dmg 11 -> 10
   // leo 2026-12-21 (F2 card, "go on"): special dmg 10 -> 11 (Namiko 44% overall, 35 vs Quadra and Gilda)
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 11 -> 12, cooldown 110 -> 100, curl centre y 120 -> 100 so the crash also hits a crouch (40-42%)
   { id: 'wave', name: 'Namiko', cls: 'circle', color: '#1e2a43', accent: '#d9d4b3',
     special: { kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 22, reach: 140, h: 120, dmg: 12, y: 100, lunge: 120, blockRecover: 15, cd: 100 },
-    defence: { kind: 'wall', startup: 6, active: 50, recovery: 16 },
+    defence: { kind: 'wall', soak: 'carry' },
     air: { shape: 'circle', dx: 40, dy: 20, w: 60, h: 60 }, dash: 'surge' },
   // K4 2026-12-20: cooldown 90, dmg 12 -> 11 (59% after the K4 fixes)
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): cooldown stays 90 (100 tried while tuning)
   { id: 'howl', name: 'Wail', cls: 'line', color: '#c3561e', accent: '#2e372e',
     special: { kind: 'proj', shape: 'rect', startup: 18, recovery: 18, speed: 360, size: 34, dmg: 11, y: 0, ground: true, cd: 90 },
-    defence: { kind: 'wall', startup: 6, active: 50, recovery: 16 },
+    defence: { kind: 'wall', soak: 'wrap' },
     air: { shape: 'rect', dx: 30, dy: 10, w: 80, h: 35 }, dash: 'smooth' },
   // leo 2026-12-20 (option A follow-up): dot rush -5 on block (blockRecover 15), cooldown 90
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): cooldown 110 -> 90, blockRecover 15 -> 14 (-4 on block; 40-46% once the CPU ducks pokes)
   { id: 'dot', name: 'Pointelle', cls: 'point', color: '#2d4f8a', accent: '#e8d26a',
     special: { kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 20, reach: 150, h: 90, dmg: 2, y: 55, multi: 6, lunge: 100, cd: 90, blockRecover: 14 },
-    defence: { kind: 'reflect', startup: 4, active: 28, recovery: 18 },
+    defence: { kind: 'reflect', soak: 'scatter' },
     air: { shape: 'rect', dx: 43, dy: 6, w: 54, h: 54 }, dash: 'stipple' },
 ];
 // ===================== end CONFIG =====================
@@ -240,7 +245,7 @@ function makeFighter(side) {
     mv: MV.NONE, mf: 0, hitDone: 0, multiLeft: 0, cd: 0, blocking: false, defOn: false,
     moveStart: 0, wins: 0,
     crouch: false, airT: 0, airUsed: false, airSu: 0, landed: 0, grab: 0, protect: 0, combo: 0, comboUntil: -1,
-    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, motion: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1 };
+    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, motion: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1, defSlow: 0, washMs: -1 };
 }
 
 function makeGame() {
@@ -258,7 +263,7 @@ function resetRound(g, p0, p1) {
     a.face = i ? -1 : 1; a.hp = CONFIG.HP; a.st = ST.IDLE; a.stun = 0; a.mv = MV.NONE; a.mf = 0;
     a.hitDone = 0; a.multiLeft = 0; a.cd = 0; a.blocking = false; a.defOn = false; a.moveStart = 0;
     a.crouch = false; a.airT = 0; a.airUsed = false; a.airSu = 0; a.landed = 0; a.grab = 0; a.protect = 0; a.combo = 0; a.comboUntil = -1;
-    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.motion = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1;
+    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.motion = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1; a.defSlow = 0; a.washMs = -1;
   }
   for (let i = 0; i < g.proj.length; i++) g.proj[i].on = false;
   g.tiles.fill(-1); g.frame = 0; g.over = false; g.winner = -1;
@@ -292,19 +297,19 @@ function paint(g, side, x, n) {
 function actionable(a) { return a.st === ST.IDLE && a.y === 0; }
 
 function startMove(g, a, mv) {
-  a.st = ST.MOVE; a.mv = mv; a.mf = 0; a.hitDone = 0; a.moveStart = g.frame; a.vx = 0; a.crouch = false; a.combo = 0; a.chain = 0; a.grab = 0; a.motion = 0;
+  a.st = ST.MOVE; a.mv = mv; a.mf = 0; a.hitDone = 0; a.moveStart = g.frame; a.defSlow = 0; a.washMs = -1; a.vx = 0; a.crouch = false; a.combo = 0; a.chain = 0; a.grab = 0; a.motion = 0;
   a.multiLeft = mv === MV.SPECIAL || mv === MV.SUPER ? (a.p.special.multi || 1) : 1;
   if (mv === MV.SPECIAL || mv === MV.SUPER) a.cd = a.p.special.cd || CONFIG.SPECIAL_CD;
 }
 
 function moveData(a) {
   // returns [startup, active, recovery] for the current move
-  const L = CONFIG.LIGHT, s = a.p.special, d = a.p.defence;
+  const L = CONFIG.LIGHT, s = a.p.special;
   if (a.mv === MV.LIGHT) return T3(L.startup, L.active, L.recovery);
   if (a.mv === MV.HEAVY) { const H = CONFIG.HEAVY; return T3(a.chain ? H.startup : Math.max(CONFIG.TELL_MIN, H.startup), H.active, H.recovery); }
   if (a.mv === MV.LOW) { const W = CONFIG.LOW; return T3(W.startup, W.active, W.recovery); }
   if (a.mv === MV.SWEEP) { const W = CONFIG.SWEEP; return T3(a.chain ? W.startup : Math.max(CONFIG.TELL_MIN, W.startup), W.active, W.recovery); }
-  if (a.mv === MV.DEFENCE) return T3(d.startup, d.active, d.recovery);
+  if (a.mv === MV.DEFENCE) { const W = CONFIG.WASH; return T3(W.startup, W.active, W.recovery + (a.defSlow || 0)); }
   if (a.mv === MV.AIR) return T3(a.airSu, CONFIG.AIR.active, CONFIG.AIR.land);
   if (a.mv === MV.THROW) { const T = CONFIG.THROW; return T3(T.startup, T.active, a.grab ? T.hold + T.after : T.recovery); }
   const sup = a.mv === MV.SUPER;
@@ -373,19 +378,56 @@ function meleeBox(a) {
   return _box;
 }
 
+// B2 Wash Guard: up to n tiles owned by `from`, nearest x first, turn to `to` (-1 = bare canvas). Returns how many turned.
+function washTiles(g, from, x, n, to) {
+  const tw = CONFIG.ARENA_W / CONFIG.TILES, c = Math.max(0, Math.min(CONFIG.TILES - 1, Math.floor(x / tw)));
+  let done = 0;
+  for (let r = 0; r < CONFIG.TILES && done < n; r++) {
+    for (let s = -1; s <= 1 && done < n; s += 2) {
+      const t = c + (r === 0 ? 0 : s * r);
+      if (t >= 0 && t < CONFIG.TILES && g.tiles[t] === from) { g.tiles[t] = to; done++; }
+      if (r === 0) break;
+    }
+  }
+  return done;
+}
+function owned(g, side) { let n = 0; for (let i = 0; i < CONFIG.TILES; i++) if (g.tiles[i] === side) n++; return n; }
+// a hit on an active wash: paid in tiles (no health), thin when the tiles run out (chip as a block); fresh = soaked, with the painter's soak
+function washHit(g, att, def, dmg, mv, x, isProj, start) {
+  const W = CONFIG.WASH, back = att.x < def.x ? 1 : -1, fresh = def.mf <= W.startup + W.fresh;
+  const cost = mv === MV.SUPER ? W.costSuper : mv === MV.LIGHT || mv === MV.LOW ? W.costLight : W.costHeavy;
+  let d = 0;
+  // the later hits of one multi-hit move or one volley are paid with its first hit
+  const again = def.washMs === start; def.washMs = start;
+  if (again) d = 0;
+  else if (fresh) {
+    const soak = def.p.defence.soak;
+    washTiles(g, att.side, x, soak === 'gild' ? W.gild : W.steal, def.side);
+    if (soak === 'gild') def.defSlow = W.gildSlow;
+    if (soak === 'scatter') paint(g, def.side, def.x, W.scatter);
+  } else if (owned(g, def.side) >= cost) washTiles(g, def.side, x, cost, -1);
+  else d = dmg * CONFIG.CHIP;
+  def.hp -= d;
+  logHit(g, att, def, mv, d, true, isProj, start);
+  // the wash holds (the defender stays in the move) and the attacker is pushed off it as from a block
+  if (!isProj) att.vx = -back * CONFIG.KNOCK * 0.6;
+  hitstop(att, def, CONFIG.HITSTOP.block);
+  if (fresh && !again && !isProj) {
+    const soak = def.p.defence.soak;
+    if (soak === 'stop') att.hs += W.stop;
+    else if (soak === 'glance') att.vx *= W.push;
+    else if (soak === 'carry') att.vx *= W.push * 2;
+    else if (soak === 'wrap') { att.st = ST.HITSTUN; att.stun = W.wrap; att.mv = MV.NONE; att.vx = 0; }
+  }
+  if (def.hp <= 0) { def.hp = 0; def.st = ST.KO; g.over = true; g.winner = att.side; }
+  return true;
+}
+
 function applyHit(g, att, def, dmg, mv, x, isProj, start) {
   // returns true if the hit connected (blocked or not)
   if (def.st === ST.KO || def.st === ST.GRABBED || def.st === ST.DOWN) return false;
   const back = (att.x < def.x) ? 1 : -1;
-  if (def.mv === MV.DEFENCE && def.st === ST.MOVE && def.defOn) {
-    const k = def.p.defence.kind;
-    if (isProj && (k === 'reflect' || k === 'wall')) return false;
-    if (k === 'armor') {
-      dmg *= CONFIG.ARMOR; logHit(g, att, def, mv, dmg, false, isProj, start); def.hp -= dmg; paint(g, att.side, x, 1); hitstop(att, def, CONFIG.HITSTOP.armor);
-      if (def.hp <= 0) { def.hp = 0; def.st = ST.KO; g.over = true; g.winner = att.side; }
-      return true;
-    }
-  }
+  if (def.mv === MV.DEFENCE && def.st === ST.MOVE && def.defOn) return washHit(g, att, def, dmg, mv, x, isProj, start);
   if (CONFIG.LUNGE_ARMOR_LIGHT && mv === MV.LIGHT && def.st === ST.MOVE && (def.mv === MV.SPECIAL || def.mv === MV.SUPER) && def.p.special.lunge && def.mf <= moveData(def)[0]) {
     logHit(g, att, def, mv, dmg, false, isProj, start); def.hp -= dmg; paint(g, att.side, x, 1); hitstop(att, def, CONFIG.HITSTOP.armor);
     if (def.hp <= 0) { def.hp = 0; def.st = ST.KO; g.over = true; g.winner = att.side; }
@@ -712,13 +754,12 @@ function stepProj(g) {
     const def = g.f[1 - p.owner], att = g.f[p.owner];
     // a held or knocked-down fighter cannot be hit: shots pass over
     if (def.st === ST.GRABBED || def.st === ST.DOWN) continue;
-    // defence: reflect sends it back as the defender's; wall stops it
-    if (def.mv === MV.DEFENCE && def.defOn && p.y < def.y + CONFIG.BODY_H + 30) {
-      const k = def.p.defence.kind, dx = Math.abs(p.x - def.x);
-      if (k === 'reflect' && dx < CONFIG.REFLECT_R) { p.owner = def.side; p.vx = -p.vx * CONFIG.REFLECT_SPEED; p.vy = -p.vy; p.moveStart = g.frame; p.hold = CONFIG.REFLECT_HOLD; p.mv = MV.DEFENCE; continue; }
-      if (k === 'wall' && dx < 90) { p.on = false; continue; }
-    }
     if (projHits(p, def)) {
+      // B2: Nocturne's fresh wash sends a shot back as hers (it hangs REFLECT_HOLD frames first, its own tell); any other wash takes it in washHit
+      if (def.mv === MV.DEFENCE && def.defOn && def.p.defence.soak === 'reflect' && def.mf <= CONFIG.WASH.startup + CONFIG.WASH.fresh) {
+        washTiles(g, p.owner, p.x, CONFIG.WASH.steal, def.side);
+        p.owner = def.side; p.vx = -p.vx * CONFIG.REFLECT_SPEED; p.vy = -p.vy; p.moveStart = g.frame; p.hold = CONFIG.REFLECT_HOLD; p.mv = MV.DEFENCE; continue;
+      }
       applyHit(g, att, def, p.dmg, p.mv, p.x, true, p.moveStart); p.on = false;
       // a volley (several shots from one press) lands once: its other shots fade on the first contact, so a fan is coverage, not a 3-hit combo
       for (let j = 0; j < P.length; j++) { const q = P[j]; if (q.on && q.owner === p.owner && q.moveStart === p.moveStart && q.mv === p.mv) q.on = false; }

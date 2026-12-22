@@ -11,7 +11,7 @@ const FEEL_CONFIG = {
   // screen shake on/off
   SHAKE_ON: true,
   // screen shake peak in screen px per hit kind (blocked hits use block)
-  SHAKE: { light: 3, special: 7, super: 12, air: 5, throw: 9, block: 2, multi: 2, armor: 3, ko: 16, heavy: 6, low: 2, sweep: 6 },
+  SHAKE: { light: 3, special: 7, super: 12, air: 5, throw: 9, block: 2, multi: 2, wash: 3, ko: 16, heavy: 6, low: 2, sweep: 6 },
   // screen shake fade per second (exponential; higher = shorter)
   SHAKE_FADE: 14,
   // paint splash on/off
@@ -19,7 +19,7 @@ const FEEL_CONFIG = {
   // splash pool size (fixed; the oldest piece is reused when full)
   POOL: 120,
   // splash pieces per hit kind
-  BITS: { light: 7, special: 14, super: 24, air: 9, throw: 14, block: 4, multi: 4, armor: 6, ko: 34, heavy: 16, low: 6, sweep: 12 },
+  BITS: { light: 7, special: 14, super: 24, air: 9, throw: 14, block: 4, multi: 4, wash: 8, ko: 34, heavy: 16, low: 6, sweep: 12 },
   // B1 (leo's recordings 12-22): size factor of the heavy and sweep burst (heavy about as tall as the fighter)
   BIG_HEAVY: 1.45,
   // low poke: a small flat splat ring at the foe's feet instead of a burst; its speed factor
@@ -68,9 +68,9 @@ let seed = 12345;
 // cheap view-only random (no allocation; never used by the sim)
 function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
 
-function kindOf(mv, blocked, multi, armor) {
+function kindOf(mv, blocked, multi, wash) {
+  if (wash) return 'wash';
   if (blocked) return 'block';
-  if (armor) return 'armor';
   if (multi) return 'multi';
   return MVK[mv] || 'special';
 }
@@ -90,11 +90,12 @@ function burst(id, x, y, dir, k) {
 // sim onHit hook: (g, att, def, mv, dmg, blocked, isProj, start). y is world height above the ground (sim units).
 function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
   if (!K.ON) return;
-  const armor = !blocked && def.mv === F.S.MV.DEFENCE && def.defOn && def.p.defence.kind === 'armor';
-  const k = kindOf(mv, blocked, !isProj && att.multiLeft > 1 && mv !== F.S.MV.LIGHT, armor);
+  // B2 Wash Guard: the defender's own paint takes the hit, so the splash is in the defender's colours
+  const wash = def.st === F.S.ST.MOVE && def.mv === F.S.MV.DEFENCE && def.defOn;
+  const k = kindOf(mv, blocked, !isProj && att.multiLeft > 1 && mv !== F.S.MV.LIGHT, wash);
   addShake(k);
   const dir = att.x < def.x ? 1 : -1, low = k === 'low' || k === 'sweep';
-  burst(att.p.id, def.x - dir * 18, def.y + (low ? 6 : 62), dir, k);
+  burst(k === 'wash' ? def.p.id : att.p.id, def.x - dir * 18, def.y + (low ? 6 : 62), dir, k);
   if (K.MARK_ON && (k === 'heavy' || k === 'sweep' || k === 'special' || k === 'super')) {
     const m = MARKS[def.side], pal = K.PAL[att.p.id] || K.PAL.swirl;
     m.on = true; m.t = 0; m.col = pal[0]; m.kind = K.KIND[att.p.id] || 0; m.dx = -dir * 10; m.oy = low ? 22 : 62; m.rot = rnd() * 6.283;
