@@ -14,16 +14,19 @@ for f in ids:
         m.prepare_conditionals(ref, exaggeration=F['exag'][0])
         if gen is not None: m.conds.gen = gen
         remb = m.conds.t3.speaker_emb[0].numpy()
-        for i, sl in enumerate(SLOTS):
-            for s in range(seeds):
+        # optional 5th argument: only these slots, each with its own shout text if given, for example sp1=Great Curl!;sup  (6th: first seed)
+        todo = [(p.split('=') + [''])[:2] for p in sys.argv[5].split(';')] if len(sys.argv) > 5 else [(x, '') for x in SLOTS]; s0 = int(sys.argv[6]) if len(sys.argv) > 6 else 0
+        for sl, alt in todo:
+            i = SLOTS.index(sl); line = alt or F['lines'][i]
+            for s in range(s0, s0 + seeds):
                 # odd seeds push the emotion further with a lower cfg (the authors' advice for dramatic speech)
                 ex = F['exag'][i] * (1.25 if s % 2 else 1); cfg = .3 if s % 2 else .45
                 torch.manual_seed(1000 + 37 * s + i); t = time.time()
-                w = m.generate(F['lines'][i], exaggeration=ex, cfg_weight=cfg, temperature=.8)[0].numpy()
-                n = f'{f}_{sl}_{tag}_s{s}.wav'; sf.write(f'{out}/{n}', w, m.sr)
+                w = m.generate(line, exaggeration=ex, cfg_weight=cfg, temperature=.8)[0].numpy()
+                n = f'{f}_{sl}_{tag}_' + (''.join(c for c in alt.lower() if c.isalpha()) + '_' if alt else '') + f's{s}.wav'; sf.write(f'{out}/{n}', w, m.sr)
                 import librosa
                 e = m.ve.embeds_from_wavs([librosa.resample(w, orig_sr=m.sr, target_sr=16000)], sample_rate=16000)[0]
                 sim = float(np.dot(e, remb) / np.linalg.norm(e) / np.linalg.norm(remb))
-                meta.append(dict(file=n, f=f, slot=sl, src=tag, seed=s, exag=round(ex, 2), cfg=cfg, sim=round(sim, 3)))
+                meta.append(dict(file=n, f=f, slot=sl, src=tag, line=line, seed=s, exag=round(ex, 2), cfg=cfg, sim=round(sim, 3)))
         print(f, tag, 'done', round(time.time() - t, 1), 's last', flush=True)
 json.dump(meta, open(f'{out}/meta_{"_".join(ids + sys.argv[4:5])}.json', 'w'))

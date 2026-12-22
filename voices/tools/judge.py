@@ -2,7 +2,7 @@
 import sys, os, json, glob, re, numpy as np, soundfile as sf, librosa
 from faster_whisper import WhisperModel
 from lines import *
-out = sys.argv[1]; W = WhisperModel('small.en', device='cpu', compute_type='int8')
+out = sys.argv[1] if len(sys.argv) > 1 else '.'; W = WhisperModel('small.en', device='cpu', compute_type='int8')
 norm = lambda s: re.sub(r'[^a-z ]', '', s.lower().replace('-', ' ').replace('colour', 'color')).split()
 SAME = {'1000': 'thousand', 'guilded': 'gilded'}
 def words(s): return [SAME.get(x, x) for x in norm(s.replace('1,000', 'thousand').replace('1000', 'thousand'))]
@@ -22,7 +22,7 @@ def hear(w, sr):
 if __name__ == '__main__':
     rows = []
     for r in sum((json.load(open(p)) for p in glob.glob(out + '/meta_*.json')), []):
-        w, sr = sf.read(f"{out}/{r['file']}"); w = trim(w, sr); i = SLOTS.index(r['slot']); t = FIGHTERS[r['f']]['lines'][i]
+        w, sr = sf.read(f"{out}/{r['file']}"); w = trim(w, sr); i = SLOTS.index(r['slot']); t = r.get('line') or FIGHTERS[r['f']]['lines'][i]
         h, lp = hear(w, sr); tilt, f0, f90 = effort(w, sr); d = len(w) / sr
         r.update(line=t, heard=h, ok=''.join(words(h)) == ''.join(words(t)), lp=round(lp, 2), dur=round(d, 2), tilt=round(tilt, 1), f0=round(f0), f90=round(f90)); rows.append(r)
     json.dump(rows, open(out + '/judge.json', 'w'), indent=0)
