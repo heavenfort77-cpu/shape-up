@@ -157,6 +157,7 @@ const CONFIG = {
 
 // Painters: original characters inspired by art styles (owner decision 2026-12-20: inspired, not the real artists).
 // leo 2026-12-20: roster locked at 7, Monolith (block) removed.
+// Move names (special, rise, back, sup .name) are the one list: the command list and the shouted names read them (movelist-check).
 // Shape class drives clashes. special: the faction attack; defence: kind = how the view draws the wash, soak = what a fresh wash does (CONFIG.WASH).
 // startup/active/recovery in frames; speed px/s; size px; dmg per hit.
 // N1 2026-12-21 air: the air attack's hit shape in the painter's style (box centre dx forward, dy above the feet; circle uses w/2), all about 2,800 px2 and reaching 70 px in front;
@@ -168,7 +169,7 @@ const PAINTERS = [
   // B2 623 Rising Swirl (renamed from Rising Whorl 12-22: clearer when shouted): a yellow spiral stroke climbs in front (2 hits). 214 Night Flame: a dark flame stroke lunges low (crouch to block)
   // B3 super Starry Sky: five swirling stars gather over the rival, then fall (each 70 px apart; one lands)
   { id: 'swirl', name: 'Nocturne', cls: 'circle', color: '#386c9f', accent: '#dddc8e',
-    special: { kind: 'proj', shape: 'circle', startup: 16, recovery: 20, speed: 480, size: 22, dmg: 10, y: 60 },
+    special: { name: 'Spiral Comet', kind: 'proj', shape: 'circle', startup: 16, recovery: 20, speed: 480, size: 22, dmg: 10, y: 60 },
     rise: { name: 'Rising Swirl', kind: 'melee', shape: 'circle', startup: 24, active: 10, recovery: 26, reach: 60, h: 150, y: 120, dmg: 5, multi: 2, cd: 60 },
     back: { name: 'Night Flame', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 24, reach: 90, h: 30, y: 15, dmg: 10, lunge: 110, hl: 1, cd: 75, blockRecover: 16 },
     sup: { name: 'Starry Sky', kind: 'proj', shape: 'circle', startup: 34, recovery: 30, onFoe: 1, fall: 1, count: 5, gap: 70, speed: 480, size: 24, y: 390, dmg: 26 },
@@ -178,7 +179,7 @@ const PAINTERS = [
   // B2 623 Vertical Line: a black bar shoots straight up. 214 Red Panel: a hop, then a red panel stamps down (overhead: stand to block)
   // B3 super Composition: grid lines close on the rival's spot for 0.67 s (a back dash gets out), then the cells fill red, yellow, blue
   { id: 'grid', name: 'Quadra', cls: 'line', color: '#e03128', accent: '#f5d10e',
-    special: { kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 320, h: 18, dmg: 10, y: 70, cd: 85, blockRecover: 14 },
+    special: { name: 'Ruler Rush', kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 320, h: 18, dmg: 10, y: 70, cd: 85, blockRecover: 14 },
     rise: { name: 'Vertical Line', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 28, reach: 60, h: 220, y: 130, dmg: 11, cd: 60 },
     back: { name: 'Red Panel', kind: 'melee', shape: 'rect', startup: 30, active: 6, recovery: 24, reach: 70, h: 80, y: 60, dmg: 12, lunge: 60, hl: 2, cd: 75, blockRecover: 16 },
     sup: { name: 'Composition', kind: 'mine', shape: 'rect', startup: 34, recovery: 30, onFoe: 1, size: 100, y: 0, fuse: 40, life: 8, dmg: 28 },
@@ -189,7 +190,7 @@ const PAINTERS = [
   // B2 623 Diagonal Snap: one shard flies up at 45 degrees. 214 Orbit Mine: a circle hangs 200 px ahead and bursts after 1 s
   // B3 super Convergence: triangles fly in from every edge to the rival's spot, meeting after 0.67 s
   { id: 'constellation', name: 'Vektor', cls: 'point', color: '#a34928', accent: '#bf974d',
-    special: { kind: 'proj', shape: 'tri', startup: 20, recovery: 22, speed: 500, size: 14, dmg: 11, y: 60, count: 3, spread: 120, cd: 85 },
+    special: { name: 'Shard Volley', kind: 'proj', shape: 'tri', startup: 20, recovery: 22, speed: 500, size: 14, dmg: 11, y: 60, count: 3, spread: 120, cd: 85 },
     rise: { name: 'Diagonal Snap', kind: 'proj', shape: 'tri', startup: 24, recovery: 26, speed: 420, rise: 1, size: 18, dmg: 9, y: 90, cd: 60 },
     back: { name: 'Orbit Mine', kind: 'mine', shape: 'circle', startup: 24, recovery: 24, at: 200, size: 40, dmg: 9, y: 100, fuse: 60, life: 8, cd: 120 },
     sup: { name: 'Convergence', kind: 'mine', shape: 'circle', startup: 34, recovery: 30, onFoe: 1, size: 50, y: 70, fuse: 40, life: 8, dmg: 26 },
@@ -201,7 +202,7 @@ const PAINTERS = [
   // B3 super Tree of Life: a grab super; a gold tree wraps the rival (no block, no wash)
   // B3 balance (96-seed botpanel, Gilda 56-57%): special dmg 12 -> 11, Golden Embrace dmg 14 -> 12
   { id: 'mosaic', name: 'Gilda', cls: 'block', color: '#c9962b', accent: '#3b6e4a',
-    special: { kind: 'proj', shape: 'circle', startup: 20, recovery: 20, speed: 300, size: 30, dmg: 11, y: 60, cd: 110 },
+    special: { name: 'Tile Palm', kind: 'proj', shape: 'circle', startup: 20, recovery: 20, speed: 300, size: 30, dmg: 11, y: 60, cd: 110 },
     rise: { name: 'Golden Branch', kind: 'melee', shape: 'rect', startup: 24, active: 12, recovery: 26, reach: 90, h: 160, y: 110, dmg: 3.5, multi: 3, cd: 60 },
     back: { name: 'Golden Embrace', kind: 'grab', startup: 24, active: 4, recovery: 34, reach: 70, dmg: 12, cd: 90 },
     sup: { name: 'Tree of Life', kind: 'grab', startup: 34, active: 6, recovery: 40, reach: 90, dmg: 30 },
@@ -214,7 +215,7 @@ const PAINTERS = [
   // B3 super Great Wave: one tall curl crosses the whole screen (too tall to jump: wash or guard it)
   // B3 balance (96-seed botpanel, Namiko 42%, already 43% before the supers): special dmg 12 -> 13, cooldown 100 -> 90; Great Wave size 70 -> 140
   { id: 'wave', name: 'Namiko', cls: 'circle', color: '#1e2a43', accent: '#d9d4b3',
-    special: { kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 22, reach: 140, h: 120, dmg: 13, y: 100, lunge: 120, blockRecover: 15, cd: 90 },
+    special: { name: 'Foam Claw', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 22, reach: 140, h: 120, dmg: 13, y: 100, lunge: 120, blockRecover: 15, cd: 90 },
     rise: { name: 'Rising Crest', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 26, reach: 80, h: 170, y: 120, dmg: 10, lunge: 40, cd: 60 },
     back: { name: 'Undertow', kind: 'melee', shape: 'rect', startup: 24, active: 10, recovery: 24, reach: 80, h: 26, y: 13, dmg: 11, lunge: 150, hl: 1, cd: 75, blockRecover: 16 },
     sup: { name: 'Great Wave', kind: 'proj', shape: 'circle', startup: 34, recovery: 30, speed: 420, size: 140, y: 70, dmg: 30 },
@@ -225,7 +226,7 @@ const PAINTERS = [
   // B2 623 Railing Rise: a diagonal rail sweeps up. 214 Scream Counter: a stance that catches a strike and answers with bands (shots and throws are not caught); it catches only after its 0.4 s wind-up, so the stance is the striker's tell
   // B3 super The Howl: the sky bands warp and a wide ring of bands bursts round her
   { id: 'howl', name: 'Wail', cls: 'line', color: '#c3561e', accent: '#2e372e',
-    special: { kind: 'proj', shape: 'rect', startup: 18, recovery: 18, speed: 360, size: 34, dmg: 11, y: 0, ground: true, cd: 90 },
+    special: { name: 'Howl Ripple', kind: 'proj', shape: 'rect', startup: 18, recovery: 18, speed: 360, size: 34, dmg: 11, y: 0, ground: true, cd: 90 },
     rise: { name: 'Railing Rise', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 26, reach: 110, h: 120, y: 140, dmg: 10, cd: 60 },
     back: { name: 'Scream Counter', kind: 'counter', startup: 24, active: 24, recovery: 26, dmg: 9, cd: 90 },
     sup: { name: 'The Howl', kind: 'melee', shape: 'rect', startup: 34, active: 12, recovery: 34, reach: 170, h: 140, y: 70, dmg: 26 },
@@ -236,7 +237,7 @@ const PAINTERS = [
   // B2 623 Parasol Rise: the parasol opens and dots rise (4 hits). 214 Dot Field: a 120 px patch of dots on the floor, 2 s (gone about 1 s before the next can be set), hurts the foe who stands in it (crouch to block)
   // B3 super Thousand Dots: a storm of dots bursts in front of her (her punish, as the Dot Rush; 12-22: set on the rival's spot she won 36%)
   { id: 'dot', name: 'Pointelle', cls: 'point', color: '#2d4f8a', accent: '#e8d26a',
-    special: { kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 20, reach: 150, h: 90, dmg: 2, y: 55, multi: 6, lunge: 100, cd: 90, blockRecover: 14 },
+    special: { name: 'Dot Rush', kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 20, reach: 150, h: 90, dmg: 2, y: 55, multi: 6, lunge: 100, cd: 90, blockRecover: 14 },
     rise: { name: 'Parasol Rise', kind: 'melee', shape: 'circle', startup: 24, active: 12, recovery: 26, reach: 70, h: 140, y: 130, dmg: 2.5, multi: 4, cd: 60 },
     back: { name: 'Dot Field', kind: 'field', shape: 'field', startup: 24, recovery: 24, at: 160, size: 120, dmg: 3, y: 0, life: 120, rehit: 30, hl: 1, cd: 210 },
     sup: { name: 'Thousand Dots', kind: 'melee', shape: 'rect', startup: 34, active: 10, recovery: 34, reach: 140, h: 150, y: 75, dmg: 26 },
