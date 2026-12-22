@@ -1,0 +1,46 @@
+allchecks run 50985357701 commit d251a6f711937d5abc84d0fcb17e0b365cc8caaf ref claude/project-thread-feynpg
+PASS audio-check+band (27 s)
+    PASS wave toss vs super (A): -4.1 dB
+    PASS howl toss vs super (hp500): -7.0 dB
+    PASS howl toss vs super (A): -3.7 dB
+    PASS dot toss vs super (hp500): -4.4 dB
+    PASS dot toss vs super (A): -3.4 dB
+    PASS loop seam ch0: 0.0002 vs 0.0426
+    PASS loop seam ch1: 0.0004 vs 0.0273
+    AUDIO BAND: PASS
+PASS flow-check (55 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 606/606, 21 checksums compared, 0 differ, desyncs 0, rollbacks 2/1, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (22 of 22)
+PASS ladder-check (16 s)
+    PASS hard: human final 43% (<= 60, a real step up)
+    PASS normal: first-timer fight 1 73% (>= 60)
+    PASS easy: first-timer final 55% (>= 50)
+    PASS hard: human final 43% (>= 20)
+    PASS normal ladder runs, human-like: cleared 14/14, 7.4 fights per run (6 = no losses)
+    PASS normal: CPU visibly defends (defence moves 1.4 + blocks 5.2 per min, moves >= 1, total >= 3) and jumps 13.7/min (>= 2)
+    PASS every fight ended (stuck 0)
+    LADDER CHECK: PASS (12 of 12)
+PASS moves2-check (0 s)
+    MOVES2 CHECK: PASS (156 of 156)
+PASS moves3-check (0 s)
+    MOVES3 CHECK: PASS (185 of 185)
+PASS mutation-test (5 s)
+    MUTATION TEST: PASS
+PASS spam-check (51 s)
+      Nocturne     1   0   6   0   0   0   0   0   0   0   0   2   0  20   2   4  16  16  16   0  20   9   8  PASS
+      Quadra       2   0   3   0   0   0   0   0   0   0   0   2   0  20   2   3  17  17  17   0  20   9   8  PASS
+      Vektor       4   0  22   0   0   0   0   0   0   0   0   2   0  18   2   1  18  18  18   0  18   8   8  PASS
+      Gilda        0   0   2   0   0   0   0   0   0   0   0   2   0  20   2   8  18  18  18   0  20   9   8  PASS
+      Namiko       0   0   7   0   0   0   0   0   0   0   0   2   0  20   2   4  16  16  16   0  20   9   8  PASS
+      Wail         0   0  12   0   0   0   0   0   0   0   0   2   0  20   2   4  17  17  17   0  20   9   8  PASS
+      Pointelle    0   0   1   0   0   0   0   0   0   0   0   2   0  18   2   1  18  18  18   0  18   8   8  PASS
+    SPAM CHECK: PASS, 322 of 322 cells pass (pattern win <= 35%)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (117 per-frame functions)
+ALLCHECKS: 8 PASS, 0 FAIL, 0 MEASURE of 8 jobs (expected 29 jobs)
