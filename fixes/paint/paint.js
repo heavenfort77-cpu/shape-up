@@ -9,7 +9,9 @@ const PAINT_CONFIG = {
   // master switch (false = the arena keeps its own colours during the round)
   ON: true,
   // spots across and down the arena, and how far a spot sits off its cell centre (share of a cell)
-  COLS: 8, ROWS: 5, JITTER: 0.3,
+  COLS: 8, ROWS: 4, JITTER: 0.25,
+  // world y where the spots start: above it is only seen while jumping, so a patch there would be missed
+  SPOT_Y0: 195,
   // largest patch in px on the desktop picture (phones use the stage's own scale), and the smallest as a share of it
   W: 640, H: 448, MIN: 0.36,
   // arena area painted by a hit that takes all the health (1 = exactly the arena; patches overlap, so more is needed to fill it)
@@ -28,8 +30,8 @@ const PAINT_CONFIG = {
   EDGE: 2.5, EDGE_SKY: 0.95, EDGE_MID: 0.7, EDGE_ZONE: 0.3,
   // how brushwork and outline mix in behind the fighters: dark stays dark there, so the fighters' light outlines keep standing out
   OP_ZONE: 'multiply', OPE_ZONE: 'overlay',
-  // a patch lands within this many world px of the fighter who was hit, so it is on screen
-  NEAR: 300,
+  // a patch lands within this many world px of the middle of the view (half the view is 264), so every hit is seen; the view stays inside CAM_MIN and CAM_MAX
+  NEAR: 190, CAM_MIN: 264, CAM_MAX: 696,
   // world y where the middle band and the fighter zone start, and the arena's top and bottom
   MID_Y: 305, ZONE_Y: 335, Y0: 120, Y1: 480,
   // size of the prepared shape and brushwork pictures against the largest patch
@@ -42,9 +44,10 @@ const cxs = new Float32Array(N), cys = new Float32Array(N), own = new Int8Array(
 // patches still spreading: side, spot, steps left, seconds to the next step, which layer the step still owes (1 = near done, far next), size share, mirrored
 const side = new Int8Array(M), spot = new Uint8Array(M), left = new Uint8Array(M), wait = new Float32Array(M), half = new Uint8Array(M), size = new Float32Array(M), mir = new Uint8Array(M);
 // per attacker: the victim's health already painted, health last seen and since which sim frame, sim frame of the last paint, its patch, its damage
-const done = new Float32Array(2), seen = new Float32Array(2), since = new Int32Array(2), last = new Int32Array(2), cur = new Int8Array(2), dmg = new Float32Array(2);
+// (health is kept in full precision: rounded copies never equal a scaled damage value such as 87.6, and the paint would wait for ever)
+const done = new Float64Array(2), seen = new Float64Array(2), since = new Int32Array(2), last = new Int32Array(2), cur = new Int8Array(2), dmg = new Float32Array(2);
 const layer = [null, null], lctx = [null, null], ART = {};
-let S = null, tmp = null, tctx = null, brushes = null, built = 0, next = 0, turn = 0, fresh = true, stamps = 0, patches = 0;
+let S = null, tmp = null, tctx = null, brushes = null, built = 0, next = 0, turn = 0, fresh = true, full0 = 0, stamps = 0, patches = 0;
 
 // fixed random so every device paints the same shapes
 let seed = 1; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -52,8 +55,8 @@ let seed = 1; function rnd() { seed = (seed * 16807) % 2147483647; return seed /
 // new round, rematch, end of the loading rehearsal: the arena is clean again, with another order of spots
 function reset(round) {
   for (let i = 0; i < N; i++) {
-    const c = (i * 17 + (round | 0) * 7) % N, a = c * 2.4;
-    cxs[i] = (c % K.COLS + 0.5 + Math.cos(a) * K.JITTER) / K.COLS; cys[i] = (((c / K.COLS) | 0) + 0.5 + Math.sin(a) * K.JITTER) / K.ROWS;
+    const c = (i * 19 + (round | 0) * 7) % N, a = c * 2.4;
+    cxs[i] = (c % K.COLS + 0.5 + Math.cos(a) * K.JITTER) / K.COLS; cys[i] = (K.SPOT_Y0 - K.Y0 + (((c / K.COLS) | 0) + 0.5 + Math.sin(a) * K.JITTER) / K.ROWS * (K.Y1 - K.SPOT_Y0)) / (K.Y1 - K.Y0);
   }
   own.fill(-1); left.fill(0); half.fill(0); built = 0; next = 0; turn = 0; fresh = true; patches = 0;
 }
@@ -107,7 +110,7 @@ function shape(pid) {
       for (let i = 0; i < 430; i++) { const a = i * 2.39996, r = Math.sqrt(i / 430), z = R(5.2, 8.6) * (1.25 - r * 0.55); if (r + rnd() * 0.16 > t * 1.1) continue; k.beginPath(); k.arc(Math.cos(a) * r * 148, Math.sin(a) * r * 102, z, 0, 6.2832); k.fill(); }
     } else {
       // Nocturne: a swirl, one thick stroke winding outward
-      k.lineWidth = 30; k.beginPath(); for (let a = 0; a <= t * 15.5; a += 0.1) k.lineTo(Math.cos(a) * a * 8.6, Math.sin(a) * a * 6); k.stroke();
+      k.lineWidth = 38; k.beginPath(); for (let a = 0; a <= t * 15; a += 0.1) k.lineTo(Math.cos(a) * a * 8.6, Math.sin(a) * a * 6); k.stroke();
     }
     k.restore();
   }
@@ -173,7 +176,7 @@ function stamp(i, L) {
 function band(b, bx, bw, y0, y1, w, h, a) { if (y1 - y0 < 1) return; tctx.globalAlpha = a; tctx.drawImage(b, bx, y0 / h * b.height, bw, (y1 - y0) / h * b.height, 0, y0, w, y1 - y0); }
 // size share of a patch for d = damage as a share of full health
 function share(d) { return Math.min(1, Math.max(K.MIN, Math.sqrt(d * K.COVER * S.near.width * S.near.height / (K.W * K.H * S.sc * S.sc)))); }
-// the next spot for this painter near the fighter who was hit (vx): one nobody painted, else one the other painter holds, else simply the next
+// the next spot for this painter that is on screen (vx = middle of the view): one nobody painted, else one the other painter holds, else simply the next
 function pickSpot(o, vx) {
   const c = vx / 960, r = K.NEAR / 960;
   for (let w = 0; w < 3; w++) for (let j = 0; j < N; j++) { const n = (turn + j) % N; if (Math.abs(cxs[n] - c) < r && (w === 2 || own[n] === (w ? 1 - o : -1))) { turn = (n + 1) % N; return n; } }
@@ -195,7 +198,7 @@ function hit(o, d, f, vx) {
 // once per drawn frame of a fight (not while paused). hp0, hp1 = health left, full = full health, f = sim frame, x0, x1 = where they stand. dt 0 = the loading card's rehearsal: no waiting
 function step(dt, hp0, hp1, full, f, x0, x1) {
   if (!K.ON || !S || S.ready < 4 || S.winBuilt < 4) return;
-  if (fresh) { fresh = false; done[0] = seen[0] = hp1; done[1] = seen[1] = hp0; since.fill(f); last.fill(-9999); cur.fill(-1); }
+  if (fresh) { fresh = false; full0 = full; done[0] = seen[0] = hp1; done[1] = seen[1] = hp0; since.fill(f); last.fill(-9999); cur.fill(-1); }
   if (built < 6) { build(); return; }
   for (let o = 0; o < 2; o++) {
     const v = o ? hp0 : hp1;
@@ -203,7 +206,7 @@ function step(dt, hp0, hp1, full, f, x0, x1) {
     // health back up (training refill): nothing to paint, count from here
     if (v > done[o]) done[o] = v;
     // a multi-hit move keeps its first patch waiting DELAY frames only from the first hit that is still there
-    if (v < done[o] && (f - since[o] >= K.DELAY || f - last[o] <= K.JOIN || dt === 0)) { const d = (done[o] - v) / full; done[o] = v; hit(o, d, f, o ? x0 : x1); }
+    if (v < done[o] && (f - since[o] >= K.DELAY || f - last[o] <= K.JOIN || dt === 0)) { const d = (done[o] - v) / full; done[o] = v; hit(o, d, f, Math.min(K.CAM_MAX, Math.max(K.CAM_MIN, (x0 + x1) / 2))); }
   }
   const every = K.SPREAD_S / K.GROW; let n = K.STAMPS;
   for (let i = 0; i < M; i++) if (left[i] && wait[i] > 0) wait[i] -= dt || 1;
@@ -217,6 +220,8 @@ function near() { return K.ON && built > 1 ? layer[1] : S.near; }
 // graphics memory lost: build everything again; the arena starts clean and the next hits paint it
 function lost() { for (const k in ART) delete ART[k]; reset(0); }
 
-const API = { PAINT_CONFIG, init, reset, step, far, near, lost, own, left, size, side, spot, stamps: () => stamps, patches: () => patches, ready: () => built >= 6 };
+const API = { PAINT_CONFIG, init, reset, step, far, near, lost, own, left, size, side, spot, stamps: () => stamps, patches: () => patches,
+  // for the checks: health points of damage already turned into paint by attacker o
+  spent: o => full0 - done[o], ready: () => built >= 6 };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PAINT = API;
 })(this);

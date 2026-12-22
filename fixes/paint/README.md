@@ -10,7 +10,12 @@
 2. `python3 fixes/paint/tools/wire_paint.py <gameDir>` (7 edits in index.html, each must match once).
 3. static-check.js: add PAINT_HOT (2 lines, see game/tools/static-check.js on branch claude/project-thread-me241g).
 4. allchecks: add `node tools/paint-check.js`. paint.js joins the published file list.
-## Checks (see branch for the tools)
-- paint-check PASS desktop and phone; static-check PASS 126. hud-check on half-painted arenas PASS (23 backgrounds).
-- Fighter stand-out on 84 painted mixes (7 arenas x 6 opponents x half and lost fight): 83 of 84 at EDGE_ZONE 0.4; then 0.3, and the 8 hardest mixes re-run (the failing one included): 8 of 8.
-- Cost, software GPU only (paint-perf, 1 run each, 12 s): fps 59.7 off, 58.9 on; frames over 34 ms 0 and 0. Laptop real-GPU run: see below when done.
+## Fixed 2026-12-22 (leo: "a few character who is not changing the background")
+- Cause 1: health was kept in Float32Array, so after a scaled damage value (e.g. 87.6) the "has it settled" test never passed and that attacker stopped painting for the round. Removed by: Float64Array. Proof: paint-moves, rounds with unpainted damage 1 to 5 of 14 for every fighter before, 0 of 6 for all 7 after.
+- Cause 2: some spots were outside the view, so the hit painted unseen. Removed by: spots only within the view (NEAR, SPOT_Y0). Proof: smallest visible change of a hit was 0.0% for 6 of 7 fighters before, 1.9% to 5.6% after.
+## Checks (allchecks: add paint-check.js and paint-moves.js)
+- paint-check PASS (desktop, phone), paint-moves PASS 7 of 7 fighters, static-check PASS 126.
+- hud-check on half-painted arenas PASS (23 backgrounds), run before the two fixes.
+- Fighter stand-out on 84 painted mixes, fixed version: see full3: 84 of 84.
+- Laptop timing (Radeon 780M, 165 Hz), run by leo on dfa92f5, the version BEFORE the fixes: fps 165 off and on, p95 6.2 ms both, no long frames, but one ON run painted nothing, so NOT a pass. The fixed version has not been timed on the laptop.
+- Software GPU, fixed version, 1 run each: fps 59.8 off, 58.4 on, no frame over 34 ms.

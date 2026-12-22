@@ -20,7 +20,7 @@ async function run(b, name, opt) {
     let most = 0; const tick = (n, dt) => { for (; n > 0; n--) { const s = PAINT.stamps(); g.frame++; stageTiles(dt || 1 / 60); most = Math.max(most, PAINT.stamps() - s); } };
     const c0 = sum(clean(STG.near)), f0 = sum(clean(STG.far));
     // 1: a plain hit, a six-hit rush (2 frames apart), a three-shot volley (6 frames apart)
-    fresh(); g.f[1].hp -= 8; tick(60); o.one = PAINT.patches(); for (let i = 0; i < 6; i++) { g.f[1].hp -= 2; tick(2); } tick(60); o.rush = PAINT.patches() - o.one; for (let i = 0; i < 3; i++) { g.f[0].hp -= 4; tick(6); } tick(120); o.volley = PAINT.patches() - o.one - o.rush;
+    fresh(); g.f[1].hp -= 7.3; tick(60); o.one = PAINT.patches(); for (let i = 0; i < 6; i++) { g.f[1].hp -= 2; tick(2); } tick(60); o.rush = PAINT.patches() - o.one; for (let i = 0; i < 3; i++) { g.f[0].hp -= 4; tick(6); } tick(120); o.volley = PAINT.patches() - o.one - o.rush;
     // 2: a finished arena stays still, and the draws of the stage stay two
     const s1 = PAINT.stamps(); tick(120); o.idle = PAINT.stamps() - s1; o.painted = sum(PAINT.near()) !== c0;
     // 3: new round
