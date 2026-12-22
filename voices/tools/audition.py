@@ -7,7 +7,7 @@ if mode == 'qwen':
     import torch, soundfile as sf; from qwen_tts import Qwen3TTSModel
     m = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign', device_map='cpu', dtype=torch.float32)
     for s in range(int(sys.argv[5])):
-        torch.manual_seed(500 + s); w, sr = m.generate_voice_design(text=' '.join(FIGHTERS[f]['lines'] * 2), language='English', instruct=VOICE3[f][b] + ' ' + SHOUT3, max_new_tokens=300); sf.write(f'{out}/{f}_a{b}s{s}_ref.wav', w[0], sr)
+        torch.manual_seed(500 + s); w, sr = m.generate_voice_design(text=' '.join(FIGHTERS[f]['lines'] * 2), language='English', instruct=VOICE3[f][b] + ' ' + (SHOUT2 if b > 7 else SHOUT3), max_new_tokens=300); sf.write(f'{out}/{f}_a{b}s{s}_ref.wav', w[0], sr)
 else:
     import librosa; from shoutgate import score; from voicefeat import feats
     R = []

@@ -94,3 +94,16 @@ VOICE3 = {
            'A tragic stage actress in her fifties, deep hoarse voice, harrowing and raw. Every shout is anguish pressed out of the chest.',
            'A thin man in his late thirties, high strained raspy voice, terrified and raging. Every shout is raw and uncontrolled.'] }
 EXAG2.update({'wave': [.8, .85, .8, 1.0], 'howl': [.9, .9, .9, 1.1]})
+
+# Namiko, second audition: worded like the briefs that gave Gilda (deep rich contralto, regal, weighty) and Pointelle (mature stage actress, fencing master), which passed the adult gate at natural pitch
+VOICE3['wave'] += [
+  'A mature stage actress with a powerful belting voice, furious. Every shout surges up and crashes down like a wave.',
+  'A woman of forty with a clear ringing mezzo, a naginata master yelling at every strike. Each shout swells and lands hard.',
+  'A woman in her forties, deep rich contralto, fierce and imposing. Every shout is heavy and rolling like the sea, with full resonant vowels.',
+  'A mature opera mezzo, dark dramatic chest voice, enraged. Every shout crests on the last word.',
+  'A woman of fifty, commanding and battle-worn, full rich voice with resonance. Every shout is slow to start and breaks with great weight.',
+  'A mature stage actress playing a sea goddess in anger, powerful full voice, wide open vowels, thunderous.',
+  'A woman in her forties, strong clear chest voice, a sword teacher shouting commands in a storm. Fierce, short, weighty.',
+  'A mature woman with a rich brassy belting voice, furious and proud. Every shout rolls forward and hits.',
+  'A woman of forty-five, dramatic mezzo, regal and fierce. Every shout is broad and powerful like a breaker on rocks.',
+  'A mature stage actress, smoky powerful voice, deadly serious. Every shout rises from low to high and slams down.']

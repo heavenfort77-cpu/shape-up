@@ -39,7 +39,7 @@ def mosaic(x): # a gold hall
 def wave(x): # the word crashes and a dark swell rolls out behind it. No bright hiss: any foam noise above 1.5 kHz turned "claw" into "cloth" (4 of 4 takes)
     x = pad(x, .42); e = lp(dly(env(x, .02, .12), .09), 9, 1); n = band(np.random.default_rng(3).standard_normal(len(x)), 180, 700); return x + FX * (.12 * under(x, e) * n / n.std() + .2 * under(x, room(x, .45, 2200, 4)))
 def howl(x): # the pitch bends like the bands, more towards the end
-    x = pad(x, .35); t = np.arange(len(x)) / SR; d = .0011 * FX * np.clip(t / .5, 0, 1); y = vary(x, d * (1 + np.sin(2 * np.pi * 5.2 * t))); return y + FX * .28 * under(y, room(y, .55, 3500, 5))
+    x = pad(x, .35); t = np.arange(len(x)) / SR; d = .0003 * FX * np.clip(t / .5, 0, 1); y = vary(x, d * (1 + np.sin(2 * np.pi * 5.2 * t))); return y + FX * .28 * under(y, room(y, .55, 3500, 5))
 def dot(x): # the end scatters into a few small dots
     n = len(x); x = pad(x, .3); g = int(.028 * SR); w = np.hanning(g); y = x.copy()
     for k in range(4):
