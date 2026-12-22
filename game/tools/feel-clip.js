@@ -26,7 +26,7 @@ const FRAMES = 240;
     const url = await pg.evaluate((f) => {
       const c = __cap, i0 = c.i0, i1 = c.i1;
       // p0: poke (f 4-8), poke into special combo (f 50-54, K 60-64), blocked poke (f 120-124), super with a full meter (f 170-174)
-      i0.light = (f >= 4 && f <= 8) || (f >= 50 && f <= 54) || (f >= 120 && f <= 124); i0.special = f >= 60 && f <= 64; i0.sup = f >= 170 && f <= 174;
+      i0.lp = (f >= 4 && f <= 8) || (f >= 50 && f <= 54) || (f >= 120 && f <= 124); i0.sp = (f >= 60 && f <= 64) || (f >= 170 && f <= 174); i0.hp = f >= 170 && f <= 174;
       i0.right = f >= 30 && f <= 46;
       // p1 stands still, then guards (holds away = right, it faces left) from f 100 to 150
       i1.right = f >= 100 && f <= 150;

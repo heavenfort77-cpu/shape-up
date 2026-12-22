@@ -5,6 +5,8 @@
 // 3. That player then drives sim.js with those keys only: jump, block (hold away), special, super (after the bar is white),
 //    for all 7 painters. Misreaders (block toward the rival, super before white) must fail, proving the wording matters.
 // 4. Card/strip per-frame draw makes 0 canvases or gradients. Every CTRL_TEXT key is non-empty.
+// 5. B1 (leo 12-22 "allow rebind of key"): the key page rebinds, swaps a clash, refuses reserved keys, saves, survives a reload,
+//    resets; the card shows the new keys. Attack rows are named LP HP LK HK, never by letter.
 'use strict';
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -16,19 +18,27 @@ const ctrlSrc = fs.readFileSync(path.join(G, 'controls.js'), 'utf8');
 const fails = []; let checks = 0;
 const chk = (ok, msg) => { checks++; if (!ok) fails.push(msg); };
 
-// real bindings from index.html
-const km = html.match(/const KEYMAP = (\{[^}]*\})/);
-chk(!!km, 'KEYMAP not found in index.html');
+// real bindings: the default map in controls.js, which index.html loads (B1)
+const km = ctrlSrc.match(/const DEFAULT_KEYS = (\{[^}]*\})/);
+chk(!!km, 'DEFAULT_KEYS not found in controls.js');
+chk(/const KEYMAP = ShapeControls\.loadKeys\(\)/.test(html), 'index.html does not load the keymap from controls.js');
 const KEYMAP = Function('return ' + km[1])();
 const TOUCH = [...html.matchAll(/<button data-k="(\w+)">([^<]+)<\/button>/g)].map(m => ({ k: m[1], label: m[2] }));
 chk(TOUCH.length >= 7, 'touch buttons not found');
-// the HUD's white-bar rule must be the same condition the sim uses for super
-chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer uses C.SUPER_SHARE');
+// the bar's ready rule must be the same condition the sim uses for super (before HUD1: white bar in index.html; after: READY in hud.js)
+const HUD1 = fs.existsSync(path.join(G, 'hud.js')) && /HUD\.draw\(\)/.test(html);
+const hudSrc = HUD1 ? fs.readFileSync(path.join(G, 'hud.js'), 'utf8') : '', gName = HUD1 ? hudSrc.match(/GAUGE_NAME: '([^']+)'/)[1].toLowerCase() : '';
+if (HUD1) chk(/need = C\.SUPER_SHARE \* C\.TILES/.test(hudSrc) && /ready = s\[2\] >= need/.test(hudSrc), 'HUD READY no longer uses C.SUPER_SHARE');
+else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer uses C.SUPER_SHARE');
 
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 960, height: 540 } });
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.setContent(`<body style="margin:0"><canvas id=c width=960 height=540></canvas><script>${ctrlSrc}</script></body>`);
+  // served from a real origin so localStorage works (the saved keymap is part of what is checked)
+  const PAGE = `<body style="margin:0"><canvas id=c width=960 height=540></canvas><script>${ctrlSrc}</script></body>`;
+  await pg.route('http://shape.test/**', r => r.fulfill({ contentType: 'text/html', body: PAGE }));
+  await pg.goto('http://shape.test/');
+  await pg.evaluate(() => localStorage.clear()); await pg.reload();
   const res = await pg.evaluate(({ KEYMAP, TOUCH }) => {
     const SC = ShapeControls, out = {};
     out.emptyText = Object.keys(SC.CTRL_TEXT).filter(k => !SC.CTRL_TEXT[k]);
@@ -56,8 +66,36 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
     for (let i = 0; i < 60; i++) kb.hintStep(1 / 60, false);
     out.hintGone = kb.hintA === 0;
     out.allocs = allocs;
+    // keyboard paging: Enter -> page 2 -> key page; Esc closes; taps never reach the key page
+    const k2 = SC.createControls({ keymap: SC.loadKeys() }); k2.show();
+    out.kgrace = k2.key('Enter') === ''; k2.t = 1;
+    out.kpage = k2.key('Enter') === 'page' && k2.page === 1; k2.t = 1;
+    out.kkeys = k2.key('Enter') === 'page' && k2.page === 2;
+    out.kesc = k2.key('Escape') === 'close' && !k2.open;
+    // rebinding on the key page (rows in KEY_ROWS order: left right up down lp hp lk hk df sp throw, then reset, done)
+    let told = 0; const live = SC.loadKeys();
+    const kc = SC.createControls({ keymap: live, onKeys: () => told++ }); kc.show(); kc.t = 1; kc.key('Enter'); kc.t = 1; kc.key('Enter');
+    const pick = n => { while (kc.sel !== n) kc.key('ArrowDown'); };
+    pick(4); kc.key('Enter'); kc.key('KeyF');
+    out.bindF = live.KeyF === 'lp' && !live.KeyU && told === 1 && kc.shown.includes('LP#0:F');
+    pick(5); kc.key('Enter'); kc.key('KeyJ');
+    out.swap = live.KeyJ === 'hp' && live.KeyI === 'lk' && /J was LK/.test(kc.msg) && kc.shown.includes('LK#0:I');
+    pick(4); kc.key('Enter'); kc.key('KeyP');
+    out.reserved = live.KeyP === undefined && /kept for pause/.test(kc.msg);
+    pick(4); kc.key('Enter'); kc.key('Escape');
+    out.cancel = live.KeyF === 'lp' && kc.open;
+    out.saved = localStorage.getItem(SC.CTRL.STORE) || '';
+    out.superText = SC.superText(live); out.throwText = SC.throwText(live);
+    let one = new Set(); for (const c in live) one.add(c);
+    out.oneAction = one.size === Object.keys(live).length;
     return out;
   }, { KEYMAP, TOUCH });
+  // a reload keeps the rebind; reset brings the defaults back and saves them
+  await pg.reload();
+  const re = await pg.evaluate(() => { const SC = ShapeControls, m = SC.loadKeys(); const r = { F: m.KeyF, J: m.KeyJ, I: m.KeyI };
+    const kc = SC.createControls({ keymap: m }); kc.show(); kc.t = 1; kc.key('Enter'); kc.t = 1; kc.key('Enter');
+    while (kc.sel !== 11) kc.key('ArrowDown'); kc.key('Enter'); r.reset = JSON.stringify(m) === JSON.stringify(SC.DEFAULT_KEYS); r.msg = kc.msg;
+    r.store = localStorage.getItem(SC.CTRL.STORE); return r; });
   await b.close();
   chk(errs.length === 0, 'page errors ' + errs.join('|'));
   chk(res.emptyText.length === 0, 'empty text keys ' + res.emptyText);
@@ -66,6 +104,16 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
   chk(res.page, 'card did not turn to the new-moves page on the first input');
   chk(res.grace2, 'page 2 closed inside the input grace');
   chk(res.close, 'card did not close on input');
+  chk(res.kgrace && res.kpage && res.kkeys && res.kesc, `keyboard paging: grace ${res.kgrace} page ${res.kpage} keys ${res.kkeys} esc ${res.kesc}`);
+  chk(res.bindF, 'rebinding LP to F did not take, or the card or the game was not told');
+  chk(res.swap, 'binding a key that LK had did not swap LK onto the old HP key with a clear message');
+  chk(res.reserved, 'the pause key P could be taken');
+  chk(res.cancel, 'Esc while waiting for a key did not keep the old key');
+  chk(res.oneAction, 'a key ended up on two actions');
+  chk(/"KeyF":"lp"/.test(res.saved), 'the rebind was not saved');
+  chk(res.superText === 'O+J' && res.throwText === 'F+I', `prompts do not follow the new keys: super ${res.superText}, throw ${res.throwText}`);
+  chk(re.F === 'lp' && re.J === 'hp' && re.I === 'lk', 'the rebind did not survive a reload ' + JSON.stringify(re));
+  chk(re.reset && /default/.test(re.msg) && re.store && JSON.parse(re.store).KeyU === 'lp', 'reset did not restore and save the default keys');
   chk(res.hintGone, 'hint strip did not fade out after round 1');
   chk(res.help.has && res.help.w >= 44 && res.help.h >= 44 && res.help.inView, 'touch ? button missing, under 44 px or off screen ' + JSON.stringify(res.help));
   chk(res.help.helped === 1, 'touch ? button did not call onHelp');
@@ -73,7 +121,8 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
   chk(res.tc.some(l => /\?/.test(l) && /again/.test(l)), 'touch card does not say how to reopen it');
 
   // literal reader: card rows -> key codes
-  const ROWACT = { MOVE: ['left', 'right'], JUMP: ['up'], BLOCK: ['left', 'right'], LIGHT: ['light'], SPECIAL: ['special'], DEFENCE: ['defence'], SUPER: ['sup'], CROUCH: ['down'], THROW: ['throw'] };
+  const ROWACT = { MOVE: ['left', 'right'], JUMP: ['up'], BLOCK: ['left', 'right'], LP: ['lp'], HP: ['hp'], LK: ['lk'], HK: ['hk'], DF: ['df'], SP: ['sp'], SUPER: ['sp', 'hp'],
+    CROUCH: ['down'], THROW: ['lp', 'lk', 'throw'], BREAK: ['lp', 'lk', 'throw'], LOW: ['down', 'lk'], SWEEP: ['down', 'hk'], COMBO: ['lp', 'hp', 'sp'], AIR: ['up', 'lp'], MOTION: ['down', 'right', 'lp'] };
   const name2codes = {}; for (const c in res.pretty) (name2codes[res.pretty[c]] = name2codes[res.pretty[c]] || []).push(c);
   const read = {};
   for (const line of res.kb) {
@@ -92,12 +141,17 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
   }
   // leo 2026-12-21: 2 players play online, each on their own device with the solo keys; no shared-keyboard card
   chk(res.kb.some(l => /AWAY/.test(l)), 'card does not say to hold AWAY to block');
-  chk(res.kb.some(l => /white/.test(l)), 'card does not say when super works');
+  if (HUD1) {
+    chk(res.kb.some(l => /READY/.test(l)) && !res.kb.some(l => /white|Shape bar/.test(l)), 'card does not say when super works');
+    chk(res.kb.some(l => l.toLowerCase().includes(gName)) && res.tc.some(l => l.toLowerCase().includes(gName)), 'card does not use the power bar name shown in the fight');
+  } else chk(res.kb.some(l => /white/.test(l)), 'card does not say when super works');
+  // attack rows say LP HP LK HK (names survive any rebind), and none says a letter key in its text
+  for (const t of ['LP', 'HP', 'LK', 'HK']) chk(res.kb.some(l => l.startsWith(t + ' ')), `card has no ${t} row text`);
 
   // the fresh player plays with keys read from the card only
   const keyOf = (row, action) => read[row].find(c => KEYMAP[c] === action);
-  // the game's own mapping (index.html readPlayer): throw = light + defence
-  function press(inp, codes) { for (const k in inp) inp[k] = false; for (const c of codes) { const a = KEYMAP[c]; if (a === 'throw') { inp.light = true; inp.defence = true; } else inp[a] = true; } }
+  // the game's own mapping (index.html readPlayer): a throw key = LP + LK
+  function press(inp, codes) { for (const k in inp) inp[k] = false; for (const c of codes) { const a = KEYMAP[c]; if (a === 'throw') { inp.lp = true; inp.lk = true; } else inp[a] = true; } }
   const results = [];
   for (let pi = 0; pi < P.length; pi++) {
     const r = { name: P[pi].name };
@@ -112,7 +166,7 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
       for (let f = 0; f < 600 && !g.over; f++) {
         press(a, [keyOf('BLOCK', dirAction)]);
         for (const k in d) d[k] = false;
-        if (g.f[1].x - g.f[0].x > 70) d.left = true; else d.light = (f % 20) < 2;
+        if (g.f[1].x - g.f[0].x > 70) d.left = true; else d.lp = (f % 20) < 2;
         S.step(g, a, d);
       }
       return { blocked, hit };
@@ -121,18 +175,18 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
     r.block = good.blocked > 0 && good.hit === 0; r.blockToward = bad.hit > 0;
     // special
     g = S.makeGame(); S.resetRound(g, pi, (pi + 1) % P.length); i0 = S.makeInput(); i1 = S.makeInput();
-    press(i0, [read.SPECIAL[0]]); let sp = false; for (let f = 0; f < 10; f++) { S.step(g, i0, i1); if (g.f[0].mv === MV.SPECIAL) sp = true; }
+    press(i0, [read.SP[0]]); let sp = false; for (let f = 0; f < 10; f++) { S.step(g, i0, i1); if (g.f[0].mv === MV.SPECIAL) sp = true; }
     r.special = sp;
     // super: press it at once (bar not white: must not fire), then walk in and land lights until the bar is white, then press it
     g = S.makeGame(); S.resetRound(g, pi, (pi + 1) % P.length); i0 = S.makeInput(); i1 = S.makeInput();
-    let early = false; press(i0, [read.SUPER[0]]); for (let f = 0; f < 10; f++) { S.step(g, i0, i1); if (g.f[0].mv === MV.SUPER) early = true; }
+    let early = false; press(i0, read.SUPER); for (let f = 0; f < 10; f++) { S.step(g, i0, i1); if (g.f[0].mv === MV.SUPER) early = true; }
     r.superEarlyBlocked = !early;
     let white = -1, sup = false;
     for (let f = 0; f < 60 * 90 && !g.over; f++) {
       if (S.shareOf(g, 0) >= C.SUPER_SHARE && white < 0) white = f;
-      if (white >= 0) press(i0, [read.SUPER[0]]);
+      if (white >= 0) press(i0, read.SUPER);
       else if (g.f[1].x - g.f[0].x > 60) press(i0, [keyOf('MOVE', 'right')]);
-      else press(i0, f % 30 < 2 ? [read.SPECIAL[0]] : (f % 10 < 2 ? [read.LIGHT[0]] : []));
+      else press(i0, f % 30 < 2 ? [read.SP[0]] : (f % 10 < 2 ? [read.LP[0]] : []));
       S.step(g, i0, i1);
       if (g.f[0].mv === MV.SUPER) { sup = true; break; }
       if (g.f[1].hp <= 0 || g.over) { S.resetRound(g, pi, (pi + 1) % P.length); }
@@ -145,7 +199,7 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
     g = S.makeGame(); S.resetRound(g, pi, (pi + 1) % P.length); i0 = S.makeInput(); i1 = S.makeInput();
     let held = false;
     for (let f = 0; f < 600 && !held; f++) {
-      if (g.f[1].x - g.f[0].x > C.BODY_W + 20) press(i0, [keyOf('MOVE', 'right')]); else press(i0, f % 4 === 0 ? [read.THROW[0]] : []);
+      if (g.f[1].x - g.f[0].x > C.BODY_W + 20) press(i0, [keyOf('MOVE', 'right')]); else press(i0, f % 4 === 0 ? read.THROW : []);
       S.step(g, i0, i1); if (g.f[1].st === S.ST.GRABBED) held = true;
     }
     r.throw = held;

@@ -36,19 +36,20 @@ const TOUCH_CFG = {
   MAX_POINTERS: 10,
 };
 // key name -> bit (d-pad first, then actions)
-const NAMES = ['left', 'up', 'down', 'right', 'light', 'special', 'defence', 'sup', 'throw'];
+// B1 2026-12-22 (leo: four attack buttons): lp, hp, lk, hk, sp = easy special, df = own defence, throw = LP+LK in one touch
+const NAMES = ['left', 'up', 'down', 'right', 'lp', 'lk', 'hp', 'hk', 'sp', 'df', 'throw'];
 const BIT = Object.create(null); for (let i = 0; i < NAMES.length; i++) BIT[NAMES[i]] = 1 << i;
 // d-pad cell of each direction (col, row in a 3 x 3 cross)
 const PAD_CELL = { up: [1, 0], left: [0, 1], right: [2, 1], down: [1, 2] };
-// action grid like the keyboard: U I above J K L
-const ACT_AREA = { throw: 'throw', sup: 'sup', light: 'light', special: 'special', defence: 'defence' };
+// action grid like the keyboard's 2x2 block: punches over kicks, light left, heavy right; SP and DEF on the right, THROW under them
+const ACT_AREA = { lp: 'lp', hp: 'hp', sp: 'sp', lk: 'lk', hk: 'hk', df: 'df', throw: 'throw' };
 
 function css(C) {
   const pad = 3 * C.CELL, act = 3 * C.CELL + 2 * C.GAP;
   return '#touch.tp{left:0;right:0;bottom:' + C.BOTTOM + 'px;padding:0 ' + C.SIDE + 'px;justify-content:space-between;align-items:flex-end;pointer-events:none}' +
     '#touch.tp .tp-pad{position:relative;display:block;width:' + pad + 'px;height:' + pad + 'px;pointer-events:auto;touch-action:none}' +
     '#touch.tp .tp-act{display:grid;grid-template-columns:repeat(3,' + C.CELL + 'px);grid-auto-rows:' + C.CELL + 'px;gap:' + C.GAP + 'px;width:' + act + 'px;' +
-    'grid-template-areas:"throw sup ." "light special defence";pointer-events:auto;touch-action:none}' +
+    'grid-template-areas:"lp hp sp" "lk hk df" ". . throw";pointer-events:auto;touch-action:none}' +
     '#touch.tp button{box-sizing:border-box;width:' + C.CELL + 'px;height:' + C.CELL + 'px;padding:0;margin:0;border-radius:12px;border:2px solid ' + C.EDGE +
     ';background:' + C.FILL + ';color:#fff;font:bold ' + C.FONT + 'px system-ui,sans-serif;overflow:hidden;white-space:nowrap;touch-action:none;pointer-events:none}' +
     '#touch.tp .tp-pad button{position:absolute}' +
@@ -56,7 +57,7 @@ function css(C) {
     '#touch.tp button.tp-on{background:' + C.LIT + '}';
 }
 
-// el: the #touch div with its 9 buttons (data-k); keys: the game's held-key object; onFirst: called on every touch down (audio unlock)
+// el: the #touch div with its 11 buttons (data-k); keys: the game's held-key object; onFirst: called on every touch down (audio unlock)
 function attach(el, keys, onFirst, cfg) {
   const C = Object.assign({}, TOUCH_CFG, cfg || {});
   if (typeof document !== 'undefined' && !document.getElementById('tp-style')) {
@@ -75,15 +76,15 @@ function attach(el, keys, onFirst, cfg) {
   // fixed state, no allocation per event
   const MAXP = C.MAX_POINTERS;
   const pid = new Float64Array(MAXP).fill(-1), pmask = new Uint16Array(MAXP);
-  const padR = new Float64Array(4), actR = new Float64Array(5 * 4);
-  const ACT_KEYS = ['light', 'special', 'defence', 'sup', 'throw'];
+  const ACT_KEYS = ['lp', 'lk', 'hp', 'hk', 'sp', 'df', 'throw'];
+  const padR = new Float64Array(4), actR = new Float64Array(ACT_KEYS.length * 4);
   const btnList = NAMES.map(k => btn[k] || null);
   let applied = 0, dirty = true;
 
   function readRects() {
     const r = pad.getBoundingClientRect(); if (!r.width) return false;
     padR[0] = r.left; padR[1] = r.top; padR[2] = r.width; padR[3] = r.height;
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < ACT_KEYS.length; i++) {
       const b = btn[ACT_KEYS[i]]; const q = b ? b.getBoundingClientRect() : null;
       actR[i * 4] = q ? q.left : -1e9; actR[i * 4 + 1] = q ? q.top : -1e9; actR[i * 4 + 2] = q ? q.width : 0; actR[i * 4 + 3] = q ? q.height : 0;
     }
@@ -101,7 +102,7 @@ function attach(el, keys, onFirst, cfg) {
       if (ay > C.DIAG * ax) m |= dy < 0 ? BIT.up : BIT.down;
       return m;
     }
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < ACT_KEYS.length; i++) {
       const o = i * 4;
       if (x >= actR[o] && x <= actR[o] + actR[o + 2] && y >= actR[o + 1] && y <= actR[o + 1] + actR[o + 3]) return BIT[ACT_KEYS[i]];
     }

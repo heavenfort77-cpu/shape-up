@@ -1,5 +1,7 @@
 // Shape Up: controls card (after the title, before select; again from pause) and the in-fight key hint strip.
 // Own file: index.html wires it in (integrator thread). Key names are read from the game's real KEYMAP and touch buttons.
+// B1 2026-12-22 (leo: "allow rebind of key"): the keyboard map lives here (DEFAULT_KEYS), is saved between visits, and page 3
+// of the card rebinds it. Attacks are named LP HP LK HK on screen, never by letter, so a rebind changes every prompt.
 // Card and strip are drawn ONCE into offscreen canvases; per frame = drawImage + one prompt fillText.
 (function (root) {
   'use strict';
@@ -22,7 +24,13 @@
     // keycap size on the card and on the strip (px)
     CAP: 30, STRIP_CAP: 20,
     // card rows start here and step this far (px)
-    ROW_Y0: 132, ROW_STEP: 44,
+    ROW_Y0: 132, ROW_STEP: 40,
+    // page 2 (more moves) row step, and the key page's first row and step (px)
+    ROW_STEP2: 34, KEY_Y0: 112, KEY_STEP: 30,
+    // key page: highlight of the chosen row, colour of the clash / refusal message
+    SEL_BG: '#3a2f1a', MSG_COL: '#ffb36b',
+    // localStorage key of the saved keyboard map (v1 = LP HP LK HK actions)
+    STORE: 'shapeup.keys.v1',
     // hint strip: y of its centre line, background, fade time (s)
     STRIP_Y: 522, STRIP_BG: 'rgba(11,10,13,0.72)', STRIP_FADE: 0.6,
     // inputs ignored for this long after the card opens (so the key that opened it does not close it)
@@ -42,9 +50,12 @@
     MOVE: 'Walk',
     JUMP: 'Jump (add a direction to leap)',
     BLOCK: 'Block: hold AWAY from your rival',
-    LIGHT: 'Light attack: fast poke',
-    SPECIAL: 'Special: signature attack',
-    DEFENCE: 'Defence: reflect, wall or armour',
+    LP: 'LP light punch: fast poke',
+    HP: 'HP heavy punch: slower, hits hard',
+    LK: 'LK light kick (with down: low poke)',
+    HK: 'HK heavy kick (with down: sweep, knocks down)',
+    DF: 'DEF: your painter\'s own defence (not the same as holding back)',
+    SP: 'SP easy special (or a motion, below)',
     SUPER: 'Super: when your Shape bar is white',
     HEAD_METER: 'The Shape bar',
     METER_1: 'Land hits to repaint the stage in your style.',
@@ -59,25 +70,53 @@
     HELP_BTN: '?',
     HELP_LABEL: 'Pause and show controls',
     // gamepad line (local 2P): {up} etc. are filled from the real pad mapping
-    PAD_LINE: 'Gamepads (pad 1 = Player 1, pad 2 = Player 2): {left} / {right} walk, {up} jump, {light} light, {special} special, {defence} defence, {sup} super.',
+    PAD_LINE: 'Gamepads (pad 1 = Player 1, pad 2 = Player 2): {left} / {right} walk, {up} jump, {lp} LP, {hp} HP, {lk} LK, {hk} HK, {df} DEF, {sp} SP, {throw} throw.',
     PAUSE_TOUCH: 'Pause and see this card again: the ? button, top right.',
     // N1 second page (new moves, 2026-12-21)
     TITLE2: 'MORE MOVES',
     CROUCH: 'Crouch: hold. Add AWAY for a low guard (block jump attacks standing)',
     DASH: 'Dash: tap toward twice (away twice: back-dash)',
-    AIR: 'Air attack: light while in the air',
-    THROW: 'Throw: up close, beats any guard (or light + defence)',
-    BREAK: 'Break a throw: defence when grabbed',
-    COMBO: 'Combo: up close, light, then special as the poke hits',
-    MOTION: 'Motion: down, down-forward, forward + special (stronger); twice + super',
+    AIR: 'Air attack: any attack while in the air',
+    THROW: 'Throw: LP + LK together up close (add away: throw behind)',
+    BREAK: 'Break a throw: LP + LK as you are grabbed',
+    LOW: 'Low poke: beats a standing guard',
+    SWEEP: 'Sweep: low, knocks down',
+    COMBO: 'Chain: LP, then HP as it hits, then SP or a special',
+    MOTION: 'Special: down, down-forward, forward + LP or HP (stronger than SP)',
+    SUPMOTION: 'Super: the special motion twice + LP or HP',
     PROMPT_MORE_KEYS: 'Enter: more moves',
+    PROMPT_KEYS_PAGE: 'Enter: change keys    Esc: play',
+    // key page (keyboard only)
+    TITLE3: 'CHANGE KEYS',
+    KEY_HELP: 'Up / Down arrows: choose.  Enter: change.  Esc: done.',
+    KEY_WAIT: 'press the new key  (Esc: keep the old one)',
+    KEY_NONE: '(none)',
+    KEY_RESET: 'Reset all keys to default',
+    KEY_DONE: 'Done',
+    KEY_SWAP: '{key} was {old}: {old} now uses {prev}',
+    KEY_LOST: '{key} was {old}: {old} now has no key',
+    KEY_KEPT: '{key} is kept for {what}',
+    KEY_SAME: '{key} is already {act}',
+    KEY_RESET_DONE: 'All keys back to default',
+    KEY_SAVED: 'Saved: {act} is {key}',
+    KEY_UNSAVED: 'Changed, but this browser could not save it',
     PROMPT_MORE_TOUCH: 'Tap: more moves',
     TWICE: 'x2',
-    STRIP_MOVE: 'move', STRIP_JUMP: 'jump', STRIP_BLOCK: 'hold back: block', STRIP_LIGHT: 'light',
-    STRIP_SPECIAL: 'special', STRIP_DEFENCE: 'defence', STRIP_SUPER: 'super (white bar)',
+    STRIP_MOVE: 'move', STRIP_JUMP: 'jump', STRIP_BLOCK: 'hold back: block', STRIP_LP: 'LP', STRIP_HP: 'HP', STRIP_LK: 'LK', STRIP_HK: 'HK', STRIP_DF: 'DEF',
+    STRIP_SPECIAL: 'special', STRIP_SUPER: 'super (white bar)',
   };
   // keys that are not game actions but appear on the card (the game handles these in index.html)
   const EXTRA_KEYS = { pause: ['KeyP', 'Escape'], card: ['KeyC'], confirm: ['Enter', 'Space'] };
+  // default keyboard map (leo 12-22 via coordinator: a 2x2 block under the right hand, punches over kicks, light left, heavy right;
+  // throw = LP + LK = U + J; L = the painter's own defence (leo 12-22), O = SP easy special). Actions only: the sim, the net and the bots never see a key.
+  const DEFAULT_KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
+    KeyU: 'lp', KeyI: 'hp', KeyJ: 'lk', KeyK: 'hk', KeyL: 'df', KeyO: 'sp' };
+  // keys a player cannot take: the game uses them for pause, this card, sound and menus ({what} in the refusal)
+  const RESERVED = { Escape: 'pause', KeyP: 'pause', KeyC: 'this card', KeyM: 'sound', Enter: 'menus', Tab: 'the browser', F5: 'the browser' };
+  // the key page lists these, in this order, with these names
+  const KEY_ROWS = ['left', 'right', 'up', 'down', 'lp', 'hp', 'lk', 'hk', 'df', 'sp', 'throw'];
+  const ACT_NAME = { left: 'Left', right: 'Right', up: 'Jump', down: 'Crouch', lp: 'LP light punch', hp: 'HP heavy punch', lk: 'LK light kick', hk: 'HK heavy kick',
+    df: 'DEF own defence', sp: 'SP easy special', throw: 'Throw in one key (optional)' };
   // ===================== end CONTROLS CONFIG =====================
 
   const PRETTY = { ArrowLeft: '\u2190', ArrowRight: '\u2192', ArrowUp: '\u2191', ArrowDown: '\u2193', Escape: 'Esc', Enter: 'Enter', Space: 'Space',
@@ -112,35 +151,76 @@
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     return w;
   }
-  function caps(g, x, y, s, labels, font) {
+  function caps(g, x, y, s, labels, font, sep) {
     for (let i = 0; i < labels.length; i++) {
-      if (i) { g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT; g.textBaseline = 'middle'; g.fillText('/', x + 3, y); g.textBaseline = 'alphabetic'; x += 14; }
+      if (i) { g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT; g.textBaseline = 'middle'; g.fillText(sep || '/', x + 3, y); g.textBaseline = 'alphabetic'; x += 14; }
       x += cap(g, x, y, s, labels[i], font) + 2;
     }
     return x;
   }
 
-  // the rows of the card, in order. keys: function(binding set) -> list of keycap labels
+  // the rows of the card, in order. keys: function(binding set) -> list of keycap labels; sep: drawn between caps ('/' = or)
   const ROWS = [
     { text: 'MOVE', keys: b => b.left.concat(b.right) },
     { text: 'JUMP', keys: b => b.up },
     { text: 'BLOCK', keys: b => b.left.concat(b.right), hold: true },
-    { text: 'LIGHT', keys: b => b.light },
-    { text: 'SPECIAL', keys: b => b.special },
-    { text: 'DEFENCE', keys: b => b.defence },
-    { text: 'SUPER', keys: b => b.sup },
+    { text: 'LP', keys: b => b.lp },
+    { text: 'HP', keys: b => b.hp },
+    { text: 'LK', keys: b => b.lk },
+    { text: 'HK', keys: b => b.hk },
+    { text: 'DF', keys: b => b.df },
+    { text: 'SP', keys: b => b.sp },
+    { text: 'SUPER', keys: b => b.sp.slice(0, 1).concat(b.hp.slice(0, 1)), sep: '+' },
   ];
-  // N1: page 2 rows (note = small text after the keycaps)
+  // N1 + B1: page 2 rows (note = small text after the keycaps)
   const ROWS2 = [
     { text: 'CROUCH', keys: b => b.down, hold: true },
     { text: 'DASH', keys: b => b.right, note: 'TWICE' },
-    { text: 'AIR', keys: b => b.up.concat(b.light) },
-    { text: 'THROW', keys: b => b.throw },
-    { text: 'BREAK', keys: b => b.defence },
-    { text: 'COMBO', keys: b => b.light.concat(b.special) },
-    { text: 'MOTION', keys: b => b.down.concat(b.right, b.special) },
+    { text: 'AIR', keys: b => b.up.slice(0, 1).concat(b.lp.slice(0, 1)), sep: ',' },
+    // throw and break: the THROW button / throw key when there is one, else LP + LK together
+    { text: 'THROW', keys: b => b.throw.length ? b.throw.slice(0, 1) : b.lp.slice(0, 1).concat(b.lk.slice(0, 1)), sep: '+' },
+    { text: 'BREAK', keys: b => b.throw.length ? b.throw.slice(0, 1) : b.lp.slice(0, 1).concat(b.lk.slice(0, 1)), sep: '+' },
+    { text: 'LOW', keys: b => b.down.slice(0, 1).concat(b.lk.slice(0, 1)), sep: '+' },
+    { text: 'SWEEP', keys: b => b.down.slice(0, 1).concat(b.hk.slice(0, 1)), sep: '+' },
+    { text: 'COMBO', keys: b => b.lp.slice(0, 1).concat(b.hp.slice(0, 1), b.sp.slice(0, 1)), sep: '>' },
+    { text: 'MOTION', keys: b => b.down.slice(0, 1).concat(b.right.slice(0, 1), b.lp.slice(0, 1)), sep: ',' },
+    { text: 'SUPMOTION', keys: b => b.lp.slice(0, 1), note: 'TWICE' },
   ];
-  const ACTIONS = ['left', 'right', 'up', 'down', 'light', 'special', 'defence', 'sup', 'throw'];
+  const ACTIONS = ['left', 'right', 'up', 'down', 'lp', 'hp', 'lk', 'hk', 'df', 'sp', 'throw'];
+
+  // ---- saved keyboard map: one object, changed in place, so the game's KEYMAP reference stays live ----
+  let live = null;
+  function validMap(m) {
+    if (!m || typeof m !== 'object') return false;
+    const has = Object.create(null);
+    for (const c in m) { if (typeof c !== 'string' || RESERVED[c] || ACTIONS.indexOf(m[c]) < 0) return false; has[m[c]] = true; }
+    for (const a of ACTIONS) if (a !== 'throw' && !has[a]) return false;
+    return true;
+  }
+  function loadKeys() {
+    if (live) return live;
+    live = Object.create(null);
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(CTRL.STORE) || 'null'); } catch (e) { saved = null; }
+    const src = validMap(saved) ? saved : DEFAULT_KEYS;
+    for (const c in src) live[c] = src[c];
+    return live;
+  }
+  function saveKeys(m) {
+    try { localStorage.setItem(CTRL.STORE, JSON.stringify(m)); return true; } catch (e) { return false; }
+  }
+  // the super, said with the player's own keys: keyboard 'L+I' (SP + HP), touch 'SP+HP'
+  function superText(keymap, touch) {
+    if (touch) return 'SP+HP';
+    const m = keymap || loadKeys(), sp = codesFor(m, 'sp')[0], hp = codesFor(m, 'hp')[0];
+    return (sp ? keyName(sp) : 'SP') + '+' + (hp ? keyName(hp) : 'HP');
+  }
+  // the throw (and its break) with the player's keys: keyboard 'U+J' (LP + LK), touch 'THROW'
+  function throwText(keymap, touch) {
+    if (touch) return 'THROW';
+    const m = keymap || loadKeys(), lp = codesFor(m, 'lp')[0], lk = codesFor(m, 'lk')[0];
+    return (lp ? keyName(lp) : 'LP') + '+' + (lk ? keyName(lk) : 'LK');
+  }
 
   // binding sets: action -> keycap labels
   function keyBindings(keymap) {
@@ -159,118 +239,125 @@
   // opts: { keymap, keymap2 (optional, local P2), pad (optional, action -> gamepad button indices), touchButtons [{k, label}], touch (bool), onHelp }
   function createControls(opts) {
     const W = 960, H = 540;
-    const sets = [];
-    if (opts.touch) sets.push({ head: CTRL_TEXT.HEAD_TOUCH, b: touchBindings(opts.touchButtons || []) });
-    else {
-      sets.push({ head: opts.keymap2 ? CTRL_TEXT.HEAD_P1 : CTRL_TEXT.HEAD_KEYS, b: keyBindings(opts.keymap) });
-      if (opts.keymap2) sets.push({ head: CTRL_TEXT.HEAD_P2, b: keyBindings(opts.keymap2) });
-    }
-    const superKey = sets[0].b.sup[0] || '?';
-    const subs = { super: superKey, pause: EXTRA_KEYS.pause.map(keyName).join(' or '), card: keyName(EXTRA_KEYS.card[0]) };
+    const card = makeCanvas(W, H), card2 = makeCanvas(W, H), card3 = makeCanvas(W, H), strip = makeCanvas(W, 30);
     // every string the card shows, kept for the instruction audit
     const shown = [];
+    const st = { open: false, t: 0, hintA: 0, page: 0, card, card2, card3, strip, shown, sets: null, helpBtn: null,
+      prompt: '', promptMore: '', sel: 0, wait: false, msg: '', keysPage: !opts.touch && !opts.keymap2 };
+    // draws pages 1-2 and the hint strip from the current bindings (at start and after a rebind; never per frame)
+    function build() {
+      shown.length = 0;
+      const sets = [];
+      if (opts.touch) sets.push({ head: CTRL_TEXT.HEAD_TOUCH, b: touchBindings(opts.touchButtons || []) });
+      else {
+        sets.push({ head: opts.keymap2 ? CTRL_TEXT.HEAD_P1 : CTRL_TEXT.HEAD_KEYS, b: keyBindings(opts.keymap) });
+        if (opts.keymap2) sets.push({ head: CTRL_TEXT.HEAD_P2, b: keyBindings(opts.keymap2) });
+      }
+      st.sets = sets;
+      const subs = { super: superText(opts.keymap, opts.touch), pause: EXTRA_KEYS.pause.map(keyName).join(' or '), card: keyName(EXTRA_KEYS.card[0]) };
 
-    // ---- card, built once ----
-    const card = makeCanvas(W, H), g = card.getContext('2d');
-    g.fillStyle = CTRL.BG; g.fillRect(0, 0, W, H);
-    g.strokeStyle = CTRL.EDGE; g.lineWidth = 3; g.strokeRect(14, 14, W - 28, H - 28);
-    g.fillStyle = CTRL.TEXT; g.font = CTRL.TITLE_FONT; g.textAlign = 'center'; g.fillText(CTRL_TEXT.TITLE, W / 2, 66); g.textAlign = 'left';
-    shown.push(CTRL_TEXT.TITLE);
-    // rows: one keycap column per binding set, then the text
-    const colW = sets.length > 1 ? 215 : 230, x0 = 40, textX = x0 + colW * sets.length + 6;
-    g.font = CTRL.HEAD_FONT; g.fillStyle = CTRL.GOLD;
-    sets.forEach((s, i) => { g.fillText(s.head, x0 + i * colW, 108); shown.push(s.head); });
-    ROWS.forEach((r, ri) => {
-      const y = CTRL.ROW_Y0 + ri * CTRL.ROW_STEP;
-      sets.forEach((s, i) => {
-        const labels = r.keys(s.b);
-        let x = caps(g, x0 + i * colW, y, CTRL.CAP, labels, CTRL.CAP_FONT);
-        shown.push(r.text + '#' + i + ':' + labels.join('|'));
-        if (r.hold) { g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT; g.textBaseline = 'middle'; g.fillText('hold', x + 2, y); g.textBaseline = 'alphabetic'; }
+      // ---- card: built once, and again only after a rebind ----
+      const g = card.getContext('2d'); g.clearRect(0, 0, W, H);
+      g.fillStyle = CTRL.BG; g.fillRect(0, 0, W, H);
+      g.strokeStyle = CTRL.EDGE; g.lineWidth = 3; g.strokeRect(14, 14, W - 28, H - 28);
+      g.fillStyle = CTRL.TEXT; g.font = CTRL.TITLE_FONT; g.textAlign = 'center'; g.fillText(CTRL_TEXT.TITLE, W / 2, 66); g.textAlign = 'left';
+      shown.push(CTRL_TEXT.TITLE);
+      // rows: one keycap column per binding set, then the text
+      const colW = sets.length > 1 ? 215 : 230, x0 = 40, textX = x0 + colW * sets.length + 6;
+      g.font = CTRL.HEAD_FONT; g.fillStyle = CTRL.GOLD;
+      sets.forEach((s, i) => { g.fillText(s.head, x0 + i * colW, 108); shown.push(s.head); });
+      ROWS.forEach((r, ri) => {
+        const y = CTRL.ROW_Y0 + ri * CTRL.ROW_STEP;
+        sets.forEach((s, i) => {
+          const labels = r.keys(s.b);
+          let x = caps(g, x0 + i * colW, y, CTRL.CAP, labels, CTRL.CAP_FONT, r.sep);
+          shown.push(r.text + '#' + i + ':' + labels.join('|'));
+          if (r.hold) { g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT; g.textBaseline = 'middle'; g.fillText('hold', x + 2, y); g.textBaseline = 'alphabetic'; }
+        });
+        g.fillStyle = CTRL.TEXT; g.font = CTRL.ROW_FONT; g.textBaseline = 'middle';
+        g.fillText(CTRL_TEXT[r.text], textX + (sets.length > 1 ? 0 : 0), y); g.textBaseline = 'alphabetic';
+        shown.push(CTRL_TEXT[r.text]);
       });
-      g.fillStyle = CTRL.TEXT; g.font = CTRL.ROW_FONT; g.textBaseline = 'middle';
-      g.fillText(CTRL_TEXT[r.text], textX + (sets.length > 1 ? 0 : 0), y); g.textBaseline = 'alphabetic';
-      shown.push(CTRL_TEXT[r.text]);
-    });
-    // meter panel (right side, or under the rows when there are two key columns)
-    const px = sets.length > 1 ? 40 : 620, py = sets.length > 1 ? 440 : 112, pw = sets.length > 1 ? 880 : 300;
-    if (sets.length === 1) {
-      g.fillStyle = CTRL.PANEL; g.fillRect(px - 14, py - 6, pw + 4, 300);
-      g.fillStyle = CTRL.GOLD; g.font = CTRL.HEAD_FONT; g.fillText(CTRL_TEXT.HEAD_METER, px, py + 18); shown.push(CTRL_TEXT.HEAD_METER);
-      // picture: health bar, filling meter, white ready meter
-      const bx = px, bw = 220;
-      g.fillStyle = '#333'; g.fillRect(bx, py + 40, bw, 14); g.fillStyle = CTRL.HP_COL; g.fillRect(bx, py + 40, bw * 0.7, 14);
-      g.fillStyle = '#333'; g.fillRect(bx, py + 58, bw, 8); g.fillStyle = CTRL.METER_COL; g.fillRect(bx, py + 58, bw * 0.45, 8);
-      g.fillStyle = '#333'; g.fillRect(bx, py + 84, bw, 14); g.fillStyle = CTRL.HP_COL; g.fillRect(bx, py + 84, bw * 0.55, 14);
-      g.fillStyle = CTRL.READY_COL; g.fillRect(bx, py + 102, bw, 8);
-      g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT; g.fillText('filling', bx + bw + 8, py + 66); g.fillText('ready', bx + bw + 8, py + 110);
-      g.fillStyle = CTRL.TEXT; g.font = CTRL.ROW_FONT;
-      const lines = [CTRL_TEXT.METER_1, CTRL_TEXT.METER_2, fill(CTRL_TEXT.METER_3, subs)];
-      let ly = py + 146;
-      for (const l of lines) { ly = wrap(g, l, px, ly, pw - 16, 22) + 8; shown.push(l); }
-    }
-    else {
-      g.fillStyle = CTRL.TEXT; g.font = CTRL.ROW_FONT;
-      g.fillText(CTRL_TEXT.METER_SHORT, 40, CTRL.ROW_Y0 + ROWS.length * CTRL.ROW_STEP + 28); shown.push(CTRL_TEXT.METER_SHORT);
-    }
-    // gamepad line, when the game passes its pad mapping (action -> button indices)
-    if (opts.pad && !opts.touch) {
-      const pm = {}; for (const a of ACTIONS) pm[a] = (opts.pad[a] || []).map(i => PAD_NAMES[i] || ('button ' + i)).join(' or ');
-      const padLine = fill(CTRL_TEXT.PAD_LINE, pm);
-      g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT; wrap(g, padLine, 40, CTRL.ROW_Y0 + ROWS.length * CTRL.ROW_STEP + 52, 720, 18); shown.push(padLine);
-    }
-    // pause line: keys on keyboard, the '?' button on touch
-    {
-      g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT;
-      const pauseLine = opts.touch ? CTRL_TEXT.PAUSE_TOUCH : fill(CTRL_TEXT.PAUSE, subs);
-      g.fillText(pauseLine, 40, CTRL.ROW_Y0 + ROWS.length * CTRL.ROW_STEP + (sets.length > 1 ? -2 : 4)); shown.push(pauseLine);
-    }
-    const prompt = opts.touch ? CTRL_TEXT.PROMPT_TOUCH : CTRL_TEXT.PROMPT_KEYS;
-    shown.push(prompt);
-    // ---- N1 page 2 (new moves), built once, same columns as page 1 ----
-    const card2 = makeCanvas(W, H), g2 = card2.getContext('2d');
-    g2.fillStyle = CTRL.BG; g2.fillRect(0, 0, W, H);
-    g2.strokeStyle = CTRL.EDGE; g2.lineWidth = 3; g2.strokeRect(14, 14, W - 28, H - 28);
-    g2.fillStyle = CTRL.TEXT; g2.font = CTRL.TITLE_FONT; g2.textAlign = 'center'; g2.fillText(CTRL_TEXT.TITLE2, W / 2, 66); g2.textAlign = 'left';
-    shown.push(CTRL_TEXT.TITLE2);
-    g2.font = CTRL.HEAD_FONT; g2.fillStyle = CTRL.GOLD;
-    sets.forEach((s, i) => g2.fillText(s.head, x0 + i * colW, 108));
-    ROWS2.forEach((r, ri) => {
-      const y = CTRL.ROW_Y0 + ri * CTRL.ROW_STEP;
-      sets.forEach((s, i) => {
-        const labels = r.keys(s.b).filter(Boolean);
-        const x = caps(g2, x0 + i * colW, y, CTRL.CAP, labels, CTRL.CAP_FONT);
-        shown.push(r.text + '#' + i + ':' + labels.join('|'));
-        const note = r.hold ? 'hold' : r.note ? CTRL_TEXT[r.note] : '';
-        if (note) { g2.fillStyle = CTRL.DIM; g2.font = CTRL.SMALL_FONT; g2.textBaseline = 'middle'; g2.fillText(note, x + 2, y); g2.textBaseline = 'alphabetic'; }
+      // meter panel (right side, or under the rows when there are two key columns)
+      const px = sets.length > 1 ? 40 : 620, py = sets.length > 1 ? 440 : 112, pw = sets.length > 1 ? 880 : 300;
+      if (sets.length === 1) {
+        g.fillStyle = CTRL.PANEL; g.fillRect(px - 14, py - 6, pw + 4, 300);
+        g.fillStyle = CTRL.GOLD; g.font = CTRL.HEAD_FONT; g.fillText(CTRL_TEXT.HEAD_METER, px, py + 18); shown.push(CTRL_TEXT.HEAD_METER);
+        // picture: health bar, filling meter, white ready meter
+        const bx = px, bw = 220;
+        g.fillStyle = '#333'; g.fillRect(bx, py + 40, bw, 14); g.fillStyle = CTRL.HP_COL; g.fillRect(bx, py + 40, bw * 0.7, 14);
+        g.fillStyle = '#333'; g.fillRect(bx, py + 58, bw, 8); g.fillStyle = CTRL.METER_COL; g.fillRect(bx, py + 58, bw * 0.45, 8);
+        g.fillStyle = '#333'; g.fillRect(bx, py + 84, bw, 14); g.fillStyle = CTRL.HP_COL; g.fillRect(bx, py + 84, bw * 0.55, 14);
+        g.fillStyle = CTRL.READY_COL; g.fillRect(bx, py + 102, bw, 8);
+        g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT; g.fillText('filling', bx + bw + 8, py + 66); g.fillText('ready', bx + bw + 8, py + 110);
+        g.fillStyle = CTRL.TEXT; g.font = CTRL.ROW_FONT;
+        const lines = [CTRL_TEXT.METER_1, CTRL_TEXT.METER_2, fill(CTRL_TEXT.METER_3, subs)];
+        let ly = py + 146;
+        for (const l of lines) { ly = wrap(g, l, px, ly, pw - 16, 22) + 8; shown.push(l); }
+      }
+      else {
+        g.fillStyle = CTRL.TEXT; g.font = CTRL.ROW_FONT;
+        g.fillText(CTRL_TEXT.METER_SHORT, 40, CTRL.ROW_Y0 + ROWS.length * CTRL.ROW_STEP + 28); shown.push(CTRL_TEXT.METER_SHORT);
+      }
+      // gamepad line, when the game passes its pad mapping (action -> button indices)
+      if (opts.pad && !opts.touch) {
+        const pm = {}; for (const a of ACTIONS) pm[a] = (opts.pad[a] || []).map(i => PAD_NAMES[i] || ('button ' + i)).join(' or ');
+        const padLine = fill(CTRL_TEXT.PAD_LINE, pm);
+        g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT; wrap(g, padLine, 40, CTRL.ROW_Y0 + ROWS.length * CTRL.ROW_STEP + 52, 720, 18); shown.push(padLine);
+      }
+      // pause line: keys on keyboard, the '?' button on touch
+      {
+        g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT;
+        const pauseLine = opts.touch ? CTRL_TEXT.PAUSE_TOUCH : fill(CTRL_TEXT.PAUSE, subs);
+        g.fillText(pauseLine, 40, CTRL.ROW_Y0 + ROWS.length * CTRL.ROW_STEP + (sets.length > 1 ? -2 : 4)); shown.push(pauseLine);
+      }
+      st.prompt = opts.touch ? CTRL_TEXT.PROMPT_TOUCH : CTRL_TEXT.PROMPT_KEYS_PAGE;
+      shown.push(st.prompt);
+      // ---- N1 page 2 (new moves), built once, same columns as page 1 ----
+      const g2 = card2.getContext('2d'); g2.clearRect(0, 0, W, H);
+      g2.fillStyle = CTRL.BG; g2.fillRect(0, 0, W, H);
+      g2.strokeStyle = CTRL.EDGE; g2.lineWidth = 3; g2.strokeRect(14, 14, W - 28, H - 28);
+      g2.fillStyle = CTRL.TEXT; g2.font = CTRL.TITLE_FONT; g2.textAlign = 'center'; g2.fillText(CTRL_TEXT.TITLE2, W / 2, 66); g2.textAlign = 'left';
+      shown.push(CTRL_TEXT.TITLE2);
+      g2.font = CTRL.HEAD_FONT; g2.fillStyle = CTRL.GOLD;
+      sets.forEach((s, i) => g2.fillText(s.head, x0 + i * colW, 108));
+      ROWS2.forEach((r, ri) => {
+        const y = CTRL.ROW_Y0 + ri * CTRL.ROW_STEP2;
+        sets.forEach((s, i) => {
+          const labels = r.keys(s.b).filter(Boolean);
+          const x = caps(g2, x0 + i * colW, y, CTRL.CAP, labels, CTRL.CAP_FONT, r.sep);
+          shown.push(r.text + '#' + i + ':' + labels.join('|'));
+          const note = r.hold ? 'hold' : r.note ? CTRL_TEXT[r.note] : '';
+          if (note) { g2.fillStyle = CTRL.DIM; g2.font = CTRL.SMALL_FONT; g2.textBaseline = 'middle'; g2.fillText(note, x + 2, y); g2.textBaseline = 'alphabetic'; }
+        });
+        g2.fillStyle = CTRL.TEXT; g2.font = CTRL.ROW_FONT; g2.textBaseline = 'middle';
+        wrap(g2, CTRL_TEXT[r.text], textX, y - (g2.measureText(CTRL_TEXT[r.text]).width > W - 40 - textX ? 9 : 0), W - 40 - textX, 18); g2.textBaseline = 'alphabetic';
+        shown.push(CTRL_TEXT[r.text]);
       });
-      g2.fillStyle = CTRL.TEXT; g2.font = CTRL.ROW_FONT; g2.textBaseline = 'middle';
-      wrap(g2, CTRL_TEXT[r.text], textX, y - (g2.measureText(CTRL_TEXT[r.text]).width > W - 40 - textX ? 9 : 0), W - 40 - textX, 18); g2.textBaseline = 'alphabetic';
-      shown.push(CTRL_TEXT[r.text]);
-    });
-    const promptMore = opts.touch ? CTRL_TEXT.PROMPT_MORE_TOUCH : CTRL_TEXT.PROMPT_MORE_KEYS;
-    shown.push(promptMore);
+      st.promptMore = opts.touch ? CTRL_TEXT.PROMPT_MORE_TOUCH : CTRL_TEXT.PROMPT_MORE_KEYS;
+      shown.push(st.promptMore);
 
-    // ---- hint strip, built once (first binding set, first key per action) ----
-    const strip = makeCanvas(W, 30), s2 = strip.getContext('2d'), b0 = sets[0].b;
-    s2.fillStyle = CTRL.STRIP_BG; s2.fillRect(0, 0, W, 30);
-    const items = [
-      [[b0.left[0], b0.right[0]], CTRL_TEXT.STRIP_MOVE], [[b0.up[0]], CTRL_TEXT.STRIP_JUMP], [[], CTRL_TEXT.STRIP_BLOCK],
-      [[b0.light[0]], CTRL_TEXT.STRIP_LIGHT], [[b0.special[0]], CTRL_TEXT.STRIP_SPECIAL],
-      [[b0.defence[0]], CTRL_TEXT.STRIP_DEFENCE], [[b0.sup[0]], CTRL_TEXT.STRIP_SUPER],
-    ];
-    // measure, then centre
-    let total = 0;
-    s2.font = CTRL.STRIP_FONT;
-    for (const it of items) total += it[0].length * (CTRL.STRIP_CAP + 4) + s2.measureText(it[1]).width + 22;
-    let sx = Math.max(8, (W - total) / 2);
-    for (const it of items) {
-      for (const k of it[0]) sx += cap(s2, sx, 15, CTRL.STRIP_CAP, k || '?', CTRL.STRIP_CAP_FONT) + 4;
-      s2.fillStyle = CTRL.TEXT; s2.font = CTRL.STRIP_FONT; s2.textBaseline = 'middle'; s2.fillText(it[1], sx + 2, 16); s2.textBaseline = 'alphabetic';
-      sx += s2.measureText(it[1]).width + 22;
+      // ---- hint strip, built once (first binding set, first key per action) ----
+      const s2 = strip.getContext('2d'), b0 = sets[0].b; s2.clearRect(0, 0, W, 30);
+      s2.fillStyle = CTRL.STRIP_BG; s2.fillRect(0, 0, W, 30);
+      const items = [
+        [[b0.left[0], b0.right[0]], CTRL_TEXT.STRIP_MOVE], [[b0.up[0]], CTRL_TEXT.STRIP_JUMP], [[], CTRL_TEXT.STRIP_BLOCK],
+        [[b0.lp[0]], CTRL_TEXT.STRIP_LP], [[b0.hp[0]], CTRL_TEXT.STRIP_HP], [[b0.lk[0]], CTRL_TEXT.STRIP_LK], [[b0.hk[0]], CTRL_TEXT.STRIP_HK],
+        [[b0.df[0]], CTRL_TEXT.STRIP_DF], [[b0.sp[0]], CTRL_TEXT.STRIP_SPECIAL], [[b0.sp[0], b0.hp[0]], CTRL_TEXT.STRIP_SUPER],
+      ];
+      // measure, then centre
+      let total = 0;
+      s2.font = CTRL.STRIP_FONT;
+      for (const it of items) total += it[0].length * (CTRL.STRIP_CAP + 4) + s2.measureText(it[1]).width + 22;
+      let sx = Math.max(8, (W - total) / 2);
+      for (const it of items) {
+        for (const k of it[0]) sx += cap(s2, sx, 15, CTRL.STRIP_CAP, k || '?', CTRL.STRIP_CAP_FONT) + 4;
+        s2.fillStyle = CTRL.TEXT; s2.font = CTRL.STRIP_FONT; s2.textBaseline = 'middle'; s2.fillText(it[1], sx + 2, 16); s2.textBaseline = 'alphabetic';
+        sx += s2.measureText(it[1]).width + 22;
+      }
+
     }
-
-    const st = { open: false, t: 0, hintA: 0, page: 0, card, card2, strip, shown, sets, helpBtn: null };
+    build();
     // touch: a '?' button (pauses and opens this card), since phones have no pause key. Made once; the game passes onHelp.
     if (opts.touch && typeof document !== 'undefined') {
       const h = document.createElement('button');
@@ -281,19 +368,91 @@
       document.body.appendChild(h);
       st.helpBtn = h;
     }
-    st.show = function () { st.open = true; st.t = 0; st.page = 0; };
+    st.show = function () { st.open = true; st.t = 0; st.page = 0; st.wait = false; st.msg = ''; };
     st.step = function (dt) { if (st.open) st.t += dt; };
-    // returns 'close' when the card is dismissed, 'page' when it turns to page 2 (N1 new moves), '' when the input is ignored
+    // a tap (touch, mouse): page 1 -> page 2 -> close. Returns 'close', 'page' or '' (ignored)
     st.input = function () {
       if (!st.open || st.t < CTRL.INPUT_GRACE) return '';
       if (st.page === 0) { st.page = 1; st.t = 0; return 'page'; }
       st.open = false; return 'close';
     };
+
+    // ---- page 3: change keys (keyboard only). Drawn into card3 on each key event, never per frame ----
+    const KEY_ITEMS = KEY_ROWS.length + 2;
+    function act(c) { return opts.keymap[c]; }
+    function buildKeys() {
+      const k = card3.getContext('2d'), m = opts.keymap;
+      k.clearRect(0, 0, W, H);
+      k.fillStyle = CTRL.BG; k.fillRect(0, 0, W, H);
+      k.strokeStyle = CTRL.EDGE; k.lineWidth = 3; k.strokeRect(14, 14, W - 28, H - 28);
+      k.fillStyle = CTRL.TEXT; k.font = CTRL.TITLE_FONT; k.textAlign = 'center'; k.fillText(CTRL_TEXT.TITLE3, W / 2, 66);
+      k.font = CTRL.SMALL_FONT; k.fillStyle = CTRL.DIM; k.fillText(CTRL_TEXT.KEY_HELP, W / 2, 90); k.textAlign = 'left';
+      for (let i = 0; i < KEY_ITEMS; i++) {
+        const y = CTRL.KEY_Y0 + i * CTRL.KEY_STEP;
+        if (i === st.sel) { k.fillStyle = CTRL.SEL_BG; k.fillRect(150, y - CTRL.KEY_STEP / 2 + 1, 660, CTRL.KEY_STEP - 2); }
+        k.fillStyle = CTRL.TEXT; k.font = CTRL.ROW_FONT; k.textBaseline = 'middle';
+        if (i < KEY_ROWS.length) {
+          const a = KEY_ROWS[i];
+          k.fillText(ACT_NAME[a], 170, y);
+          if (st.wait && i === st.sel) { k.fillStyle = CTRL.GOLD; k.fillText(CTRL_TEXT.KEY_WAIT, 430, y); }
+          else { const c = codesFor(m, a); if (c.length) caps(k, 430, y, 26, c.map(keyName), CTRL.CAP_FONT); else { k.fillStyle = CTRL.DIM; k.fillText(CTRL_TEXT.KEY_NONE, 430, y); } }
+        } else k.fillText(i === KEY_ROWS.length ? CTRL_TEXT.KEY_RESET : CTRL_TEXT.KEY_DONE, 170, y);
+        k.textBaseline = 'alphabetic';
+      }
+      if (st.msg) { k.fillStyle = CTRL.MSG_COL; k.font = CTRL.HEAD_FONT; k.textAlign = 'center'; k.fillText(st.msg, W / 2, H - 34); k.textAlign = 'left'; }
+    }
+    function changed(msg) {
+      st.msg = saveKeys(opts.keymap) ? msg : CTRL_TEXT.KEY_UNSAVED;
+      build(); buildKeys();
+      if (opts.onKeys) opts.onKeys();
+    }
+    // bind code to action a: it replaces a's first key; a key that belonged to another action swaps over (a clear answer, never two actions on one key)
+    function bind(a, code) {
+      const m = opts.keymap, prev = m[code];
+      if (RESERVED[code]) { st.msg = fill(CTRL_TEXT.KEY_KEPT, { key: keyName(code), what: RESERVED[code] }); return; }
+      if (prev === a) { st.msg = fill(CTRL_TEXT.KEY_SAME, { key: keyName(code), act: ACT_NAME[a] }); return; }
+      const old = codesFor(m, a)[0];
+      if (old) delete m[old];
+      m[code] = a;
+      if (!prev) { changed(fill(CTRL_TEXT.KEY_SAVED, { act: ACT_NAME[a], key: keyName(code) })); return; }
+      if (old) m[old] = prev;
+      changed(fill(old ? CTRL_TEXT.KEY_SWAP : CTRL_TEXT.KEY_LOST, { key: keyName(code), old: ACT_NAME[prev], prev: old ? keyName(old) : '' }));
+    }
+    function resetKeys() {
+      const m = opts.keymap;
+      for (const c in m) delete m[c];
+      for (const c in DEFAULT_KEYS) m[c] = DEFAULT_KEYS[c];
+      changed(CTRL_TEXT.KEY_RESET_DONE);
+    }
+    // a key press while the card is up. Returns 'close', 'page' or ''
+    st.key = function (code) {
+      if (!st.open) return '';
+      if (st.page === 2) {
+        if (st.wait) { st.wait = false; if (code !== 'Escape') bind(KEY_ROWS[st.sel], code); else st.msg = ''; buildKeys(); return ''; }
+        if (code === 'ArrowUp') { st.sel = (st.sel + KEY_ITEMS - 1) % KEY_ITEMS; st.msg = ''; buildKeys(); return ''; }
+        if (code === 'ArrowDown') { st.sel = (st.sel + 1) % KEY_ITEMS; st.msg = ''; buildKeys(); return ''; }
+        if (code === 'Enter' || code === 'Space') {
+          if (st.sel < KEY_ROWS.length) { st.wait = true; st.msg = ''; buildKeys(); return ''; }
+          if (st.sel === KEY_ROWS.length) { resetKeys(); return ''; }
+          st.open = false; return 'close';
+        }
+        if (code === 'Escape' || code === 'KeyC') { st.open = false; return 'close'; }
+        return '';
+      }
+      if (st.t < CTRL.INPUT_GRACE) return '';
+      if (code === 'Escape' || code === 'KeyC') { st.open = false; return 'close'; }
+      if (code !== 'Enter' && code !== 'Space') return '';
+      if (st.page === 0) { st.page = 1; st.t = 0; return 'page'; }
+      if (st.page === 1 && st.keysPage) { st.page = 2; st.t = 0; st.sel = 0; st.wait = false; st.msg = ''; buildKeys(); return 'page'; }
+      st.open = false; return 'close';
+    };
     st.draw = function (cx) {
       cx.save();
-      cx.drawImage(st.page ? card2 : card, 0, 0);
-      cx.globalAlpha = 0.55 + 0.45 * Math.sin(st.t * 3.2);
-      cx.fillStyle = CTRL.TEXT; cx.font = CTRL.PROMPT_FONT; cx.textAlign = 'right'; cx.fillText(st.page ? prompt : promptMore, W - 40, H - 34);
+      cx.drawImage(st.page === 2 ? card3 : st.page ? card2 : card, 0, 0);
+      if (st.page < 2) {
+        cx.globalAlpha = 0.55 + 0.45 * Math.sin(st.t * 3.2);
+        cx.fillStyle = CTRL.TEXT; cx.font = CTRL.PROMPT_FONT; cx.textAlign = 'right'; cx.fillText(st.page ? st.prompt : st.promptMore, W - 40, H - 34);
+      }
       cx.restore();
     };
     // hint strip: on = (fight scene and first round). Fades; nothing drawn once faded.
@@ -318,5 +477,5 @@
     return y + lh;
   }
 
-  root.ShapeControls = { CTRL, CTRL_TEXT, EXTRA_KEYS, keyName, codesFor, createControls };
+  root.ShapeControls = { CTRL, CTRL_TEXT, EXTRA_KEYS, DEFAULT_KEYS, RESERVED, ACTIONS, keyName, codesFor, createControls, loadKeys, superText, throwText };
 })(typeof window !== 'undefined' ? window : globalThis);
