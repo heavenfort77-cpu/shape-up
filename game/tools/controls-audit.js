@@ -22,8 +22,9 @@ chk(!!km, 'KEYMAP not found in index.html');
 const KEYMAP = Function('return ' + km[1])();
 const TOUCH = [...html.matchAll(/<button data-k="(\w+)">([^<]+)<\/button>/g)].map(m => ({ k: m[1], label: m[2] }));
 chk(TOUCH.length >= 7, 'touch buttons not found');
-// the HUD's white-bar rule must be the same condition the sim uses for super
-chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer uses C.SUPER_SHARE');
+// HUD1 (2026-12-22): the bar's READY rule must be the same condition the sim uses for super, and the card must use the bar's name
+const hudSrc = fs.readFileSync(path.join(G, 'hud.js'), 'utf8'), gName = hudSrc.match(/GAUGE_NAME: '([^']+)'/)[1].toLowerCase();
+chk(/need = C\.SUPER_SHARE \* C\.TILES/.test(hudSrc) && /ready = s\[2\] >= need/.test(hudSrc) && /HUD\.draw\(\)/.test(html), 'HUD READY no longer uses C.SUPER_SHARE');
 
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 960, height: 540 } });
@@ -92,7 +93,8 @@ chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no longer 
   }
   // leo 2026-12-21: 2 players play online, each on their own device with the solo keys; no shared-keyboard card
   chk(res.kb.some(l => /AWAY/.test(l)), 'card does not say to hold AWAY to block');
-  chk(res.kb.some(l => /white/.test(l)), 'card does not say when super works');
+  chk(res.kb.some(l => /READY/.test(l)) && !res.kb.some(l => /white|Shape bar/.test(l)), 'card does not say when super works');
+  chk(res.kb.some(l => l.toLowerCase().includes(gName)) && res.tc.some(l => l.toLowerCase().includes(gName)), 'card does not use the power bar name shown in the fight');
 
   // the fresh player plays with keys read from the card only
   const keyOf = (row, action) => read[row].find(c => KEYMAP[c] === action);
