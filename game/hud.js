@@ -7,8 +7,8 @@
 const HUD_CFG = {
   // name of the power bar shown to the player (waiting on leo's pick)
   GAUGE_NAME: 'MASTERSTROKE',
-  // word on the bar when the super can be used, and before the key for the local player
-  READY: 'READY', PRESS: ': PRESS ',
+  // word on the bar when the super can be used; the local player also sees the prompt given to HUD.setPrompt after it
+  READY: 'READY', SEP: ': ',
   // strip size on the 960x540 canvas (px); must stay above VIEW.HEAD_TOP (86)
   W: 960, H: 86,
   // slab behind everything, ring round the slab, empty part of a bar
@@ -47,14 +47,16 @@ const HUD_PHONE = {
 const Hc = HUD_CFG;
 // brush-stroke end of a bar: how far each bristle row runs past or short of the edge (px)
 const BRISTLE = new Int8Array([0, 3, 1, 4, 2, 5, 1, 3]);
-let strip = null, q = null, superKey = '', dirty = 0;
+let strip = null, q = null, prompt = '', dirty = 0;
 // what each side shows now: health, trail (x10), tiles owned, pulse phase, wins, local player
 const N = 6, shown = [new Int32Array(N).fill(-1), new Int32Array(N).fill(-1)], want = new Int32Array(N);
 const label = ['', ''], ids = ['', ''], trail = new Float64Array(2), hold = new Int32Array(2), lastHp = new Float64Array(2);
 let lastFrame = 0, clock = -2, clockNet = false;
 
-function init(key, touch) {
-  superKey = key; if (touch) Object.assign(Hc, HUD_PHONE);
+// how to do the super right now, e.g. 'PRESS I' or 'TAP SP'; the controls code calls this at load and after every rebind. '' = just READY
+function setPrompt(t) { if (t === prompt) return; prompt = t; shown[0][0] = shown[1][0] = -1; }
+function init(touch) {
+  if (touch) Object.assign(Hc, HUD_PHONE);
   if (strip) return;
   strip = document.createElement('canvas'); strip.width = Hc.W; strip.height = Hc.H; q = strip.getContext('2d');
 }
@@ -96,7 +98,7 @@ function redrawSide(i, a, s, need) {
   q.textBaseline = 'middle';
   if (ready) {
     q.font = Hc.F_READY; q.fillStyle = Hc.TEXT_ON; q.textAlign = 'center';
-    q.fillText(s[5] ? Hc.READY + Hc.PRESS + superKey : Hc.READY, x0 + d * Hc.GA_W / 2, Hc.GA_Y + Hc.GA_H / 2 + 1);
+    q.fillText(s[5] && prompt ? Hc.READY + Hc.SEP + prompt : Hc.READY, x0 + d * Hc.GA_W / 2, Hc.GA_Y + Hc.GA_H / 2 + 1, Hc.GA_W - 12);
   } else { q.fillStyle = Hc.SLAB; for (let k = 1; k < 4; k++) q.fillRect(x0 + d * Hc.GA_W * k / 4 - 1, Hc.GA_Y, 2, Hc.GA_H); }
   // bottom row: painter name on the outside, power bar name beside its bar, round pips under the health bar's inner end
   q.font = Hc.F_NAME; q.textAlign = i ? 'right' : 'left';
@@ -151,5 +153,5 @@ function draw() {
   cx.drawImage(strip, 0, 0);
 }
 // redraws: read-only counter for the check (parts redrawn so far)
-root.HUD = { HUD_CFG, init, draw, get redraws() { return dirty; }, get trail() { return trail; } };
+root.HUD = { HUD_CFG, init, setPrompt, get prompt() { return prompt; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
 })(window);

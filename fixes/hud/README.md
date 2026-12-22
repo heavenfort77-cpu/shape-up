@@ -8,3 +8,4 @@ Sample waiting on leo's pick of the name. Not wired, not published.
 - Checks to add: tools/hud-check.js <gameDir> [out] [phone]. Changed on purpose: static-check.js (+8 functions), controls-audit.js (READY rule instead of white bar).
 - Run on FEEL1 + COLOR1 + HUD1: hud-check PASS (23 backgrounds, desktop and phone), static 119, controls-audit 120/120, flow 22/22, lessons 6, key pause 26/26, touch pause 50/50.
 - Not run: with wire_b1, title, net, stage-perf and long-frame jobs, real-GPU timing (shared round).
+- Ready prompt: HUD.setPrompt(text), called at load and after every rebind by the controls code; '' shows plain READY. Until the new controls land, wire_hud.py passes the current super key.

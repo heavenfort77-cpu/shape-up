@@ -7,7 +7,7 @@ def one(a, b):
     if n != 1: sys.exit('FAIL wire_hud: %d matches for %r' % (n, a[:70]))
     s = s.replace(a, b)
 one('<script src="audio.js"></script>', '<script src="audio.js"></script>\n<script src="hud.js"></script>')
-one("  LES.all = fill(", "  HUD.init(kn('sup'), TOUCH);\n  LES.all = fill(")
+one("  LES.all = fill(", "  HUD.init(TOUCH); HUD.setPrompt('PRESS ' + kn('sup'));\n  LES.all = fill(")
 s, n = re.subn(r"function drawHud\(\) \{.*?\n\}\n", "// HUD1: bars, names, round pips and clock live in hud.js (redrawn only on change)\nfunction drawHud() { HUD.draw(); ShapeArcade.netHud(); }\n", s, flags=re.S)
 if n != 1: sys.exit('FAIL wire_hud: drawHud matched %d' % n)
 open(p, 'w').write(s)
