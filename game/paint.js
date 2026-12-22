@@ -25,7 +25,7 @@ const PAINT_CONFIG = {
   // brushwork strength above the fighters' heads, at head height and behind the fighters (lower so they stand out)
   BRUSH_SKY: 0.9, BRUSH_MID: 0.35, BRUSH_ZONE: 0.5,
   // thin outline round each shape, px at the prepared size, and its strength in the same three bands
-  EDGE: 2.5, EDGE_SKY: 0.95, EDGE_MID: 0.7, EDGE_ZONE: 0.4,
+  EDGE: 2.5, EDGE_SKY: 0.95, EDGE_MID: 0.7, EDGE_ZONE: 0.3,
   // how brushwork and outline mix in behind the fighters: dark stays dark there, so the fighters' light outlines keep standing out
   OP_ZONE: 'multiply', OPE_ZONE: 'overlay',
   // a patch lands within this many world px of the fighter who was hit, so it is on screen
