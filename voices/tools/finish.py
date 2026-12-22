@@ -100,8 +100,8 @@ def shape(D, O, mixf, ids):
     for f in ids:
         for i, sl in enumerate(SLOTS):
             for t in [FIGHTERS[f]['lines'][i]] + ALT.get(f'{f}_{sl}', []):
-                c = sorted([r for r in rows if r['f'] == f and r['src'] == VOICE[f][0] and r['slot'] == sl and words(r['line']) == words(t) and r['ok'] and MIN_S[sl] <= r['dur'] <= MAX_S[sl] * MAX_TEMPO], key=score, reverse=True)
-                n = sum(r['f'] == f and r['src'] == VOICE[f][0] and r['slot'] == sl and words(r['line']) == words(t) for r in rows); key = f'{f}_{sl}' + ('' if t == FIGHTERS[f]['lines'][i] else '_' + ''.join(q for q in t.lower() if q.isalpha())); best = None
+                c = sorted([r for r in rows if r['f'] == f and r['src'] == VOICE[f][0] and r['slot'] == sl and ''.join(words(r['line'])) == ''.join(words(t)) and r['ok'] and MIN_S[sl] <= r['dur'] <= MAX_S[sl] * MAX_TEMPO], key=score, reverse=True)
+                n = sum(r['f'] == f and r['src'] == VOICE[f][0] and r['slot'] == sl and ''.join(words(r['line'])) == ''.join(words(t)) for r in rows); key = f'{f}_{sl}' + ('' if t == FIGHTERS[f]['lines'][i] else '_' + ''.join(q for q in t.lower() if q.isalpha())); best = None
                 if os.path.exists(f'{O}/clips/{key}.json') and json.load(open(f'{O}/clips/{key}.json'))['hits'] == 3: continue
                 for r in c[int(os.environ.get("FROM", 0)):][:int(os.environ.get("TRY", 20))]:
                     w, sr = sf.read(r['path']); x = finish(w, sr, f, sl); h = hear(x, SR)[0]; ok = ''.join(words(h)) == ''.join(words(t)); g = gate(x) if f in NEW else {}; ok = ok and g.get('gate', True); hits, mh = over_mix(x, mix, t) if ok else (0, [])

@@ -47,7 +47,7 @@ FIGHTERS = {
 MAX_S = dict(sp1=1.3, sp2=1.3, sp3=1.3, sup=2.0)
 MIN_S = dict(sp1=.3, sp2=.3, sp3=.3, sup=.45)
 # the voice each fighter keeps (run 50994137669): the Qwen clip that shouts, is heard most often and fits the character's pitch (median Hz of its takes). Kokoro read calmly in all 7 (1-4 kHz 6 to 11 dB weaker), so none was kept
-VOICE = dict(swirl=('qwen_ref0', 275), grid=('pick0', 430), constellation=('qwen_ref2', 314), mosaic=('qwen_ref0', 413), wave=('pick0', 370), howl=('a2s0', 320), dot=('pick1', 395))
+VOICE = dict(swirl=('qwen_ref0', 275), grid=('pick0', 430), constellation=('qwen_ref2', 314), mosaic=('qwen_ref0', 413), wave=('a4s2', 460), howl=('a2s0', 320), dot=('pick1', 395))
 # try another base voice without editing: VO="wave:a17s3:400"
 import os
 if os.environ.get('VO'): _f, _t, _h = os.environ['VO'].split(':'); VOICE[_f] = (_t, int(_h))
