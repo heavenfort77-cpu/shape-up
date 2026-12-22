@@ -1,0 +1,127 @@
+size     stage          built  steps  worst-step-ms  frames  worst-frame-ms  >40ms
+desktop  swirl off          0         0           0.0     238            33.4  0
+STEP desktop swirl #0 lut 0.40 ms scene=load cardT=0.12 at=102ms heapDeltaKB=120
+STEP desktop swirl #1 field0 1.60 ms scene=load cardT=0.13 at=118ms heapDeltaKB=74
+STEP desktop swirl #2 field1 0.30 ms scene=load cardT=0.15 at=135ms heapDeltaKB=70
+STEP desktop swirl #3 lut 0.10 ms scene=load cardT=0.17 at=151ms heapDeltaKB=111
+STEP desktop swirl #4 field2 0.30 ms scene=load cardT=0.18 at=181ms heapDeltaKB=0
+STEP desktop swirl #5 field3 0.50 ms scene=load cardT=0.20 at=193ms heapDeltaKB=0
+desktop  swirl win          4         6           1.6     235            50.1  1
+note desktop swirl: 1 long frame(s) with no build step in them (swap off run: 0)
+desktop  grid off           0         0           0.0     238            33.4  0
+STEP desktop grid #0 lut 0.30 ms scene=load cardT=0.13 at=120ms heapDeltaKB=112
+STEP desktop grid #1 field0 1.60 ms scene=load cardT=0.15 at=138ms heapDeltaKB=67
+STEP desktop grid #2 field1 0.30 ms scene=load cardT=0.17 at=154ms heapDeltaKB=70
+STEP desktop grid #3 lut 0.10 ms scene=load cardT=0.18 at=171ms heapDeltaKB=111
+STEP desktop grid #4 field2 0.40 ms scene=load cardT=0.20 at=192ms heapDeltaKB=0
+STEP desktop grid #5 field3 0.80 ms scene=load cardT=0.22 at=215ms heapDeltaKB=0
+desktop  grid win           4         6           1.6     234            50.0  1
+note desktop grid: 1 long frame(s) with no build step in them (swap off run: 0)
+desktop  constellation off  0         0           0.0     238            50.0  1
+STEP desktop constellation #0 lut 0.40 ms scene=load cardT=0.12 at=99ms heapDeltaKB=112
+STEP desktop constellation #1 field0 1.90 ms scene=load cardT=0.13 at=116ms heapDeltaKB=67
+STEP desktop constellation #2 field1 0.50 ms scene=load cardT=0.15 at=132ms heapDeltaKB=70
+STEP desktop constellation #3 lut 0.10 ms scene=load cardT=0.17 at=149ms heapDeltaKB=111
+STEP desktop constellation #4 field2 0.40 ms scene=load cardT=0.18 at=173ms heapDeltaKB=0
+STEP desktop constellation #5 field3 2.70 ms scene=load cardT=0.20 at=188ms heapDeltaKB=6
+desktop  constellation win  4         6           2.7     236            50.0  1
+note desktop constellation: 1 long frame(s) with no build step in them (swap off run: 1)
+desktop  mosaic off         0         0           0.0     238            33.4  0
+STEP desktop mosaic #0 lut 0.20 ms scene=load cardT=0.10 at=102ms heapDeltaKB=112
+STEP desktop mosaic #1 field0 2.90 ms scene=load cardT=0.12 at=113ms heapDeltaKB=74
+STEP desktop mosaic #2 field1 0.40 ms scene=load cardT=0.13 at=129ms heapDeltaKB=70
+STEP desktop mosaic #3 lut 0.20 ms scene=load cardT=0.15 at=146ms heapDeltaKB=111
+STEP desktop mosaic #4 field2 8.20 ms scene=load cardT=0.17 at=163ms heapDeltaKB=0 SLOW OVER
+STEP desktop mosaic #5 field3 0.20 ms scene=load cardT=0.18 at=180ms heapDeltaKB=0
+desktop  mosaic win         4         6           8.2     234            49.9  1
+FAIL desktop mosaic: build step 8.2 ms
+note desktop mosaic: 1 long frame(s) with no build step in them (swap off run: 0)
+desktop  wave off           0         0           0.0     240            33.4  0
+STEP desktop wave #0 lut 0.30 ms scene=load cardT=0.10 at=97ms heapDeltaKB=112
+STEP desktop wave #1 field0 3.50 ms scene=load cardT=0.12 at=113ms heapDeltaKB=67 SLOW
+STEP desktop wave #2 field1 0.50 ms scene=load cardT=0.13 at=129ms heapDeltaKB=70
+STEP desktop wave #3 lut 0.10 ms scene=load cardT=0.15 at=146ms heapDeltaKB=111
+STEP desktop wave #4 field2 0.30 ms scene=load cardT=0.17 at=170ms heapDeltaKB=0
+STEP desktop wave #5 field3 0.30 ms scene=load cardT=0.18 at=184ms heapDeltaKB=0
+desktop  wave win           4         6           3.5     234            66.7  1
+note desktop wave: 1 long frame(s) with no build step in them (swap off run: 0)
+desktop  howl off           0         0           0.0     239            33.4  0
+STEP desktop howl #0 lut 0.40 ms scene=load cardT=0.13 at=97ms heapDeltaKB=112
+STEP desktop howl #1 field0 1.50 ms scene=load cardT=0.15 at=113ms heapDeltaKB=67
+STEP desktop howl #2 field1 7.80 ms scene=load cardT=0.17 at=131ms heapDeltaKB=70 SLOW OVER
+STEP desktop howl #3 lut 0.20 ms scene=load cardT=0.18 at=155ms heapDeltaKB=111
+STEP desktop howl #4 field2 0.50 ms scene=load cardT=0.20 at=166ms heapDeltaKB=0
+STEP desktop howl #5 field3 0.30 ms scene=load cardT=0.22 at=180ms heapDeltaKB=0
+desktop  howl win           4         6           7.8     238            50.0  1
+FAIL desktop howl: build step 7.8 ms
+note desktop howl: 1 long frame(s) with no build step in them (swap off run: 0)
+desktop  dot off            0         0           0.0     238            33.3  0
+STEP desktop dot #0 lut 0.30 ms scene=load cardT=0.12 at=106ms heapDeltaKB=112
+STEP desktop dot #1 field0 2.00 ms scene=load cardT=0.13 at=122ms heapDeltaKB=74
+STEP desktop dot #2 field1 0.40 ms scene=load cardT=0.15 at=139ms heapDeltaKB=70
+STEP desktop dot #3 lut 0.10 ms scene=load cardT=0.17 at=156ms heapDeltaKB=111
+STEP desktop dot #4 field2 0.30 ms scene=load cardT=0.18 at=177ms heapDeltaKB=0
+STEP desktop dot #5 field3 0.70 ms scene=load cardT=0.20 at=190ms heapDeltaKB=0
+desktop  dot win            4         6           2.0     234            50.0  2
+note desktop dot: 2 long frame(s) with no build step in them (swap off run: 0)
+phone    swirl off          0         0           0.0     241            16.8  0
+STEP phone swirl #0 lut 0.30 ms scene=load cardT=0.08 at=78ms heapDeltaKB=112
+STEP phone swirl #1 field0 2.70 ms scene=load cardT=0.10 at=90ms heapDeltaKB=75
+STEP phone swirl #2 field1 0.40 ms scene=load cardT=0.12 at=107ms heapDeltaKB=70
+STEP phone swirl #3 lut 0.20 ms scene=load cardT=0.13 at=123ms heapDeltaKB=111
+STEP phone swirl #4 field2 0.10 ms scene=load cardT=0.15 at=140ms heapDeltaKB=0
+STEP phone swirl #5 field3 6.10 ms scene=load cardT=0.17 at=158ms heapDeltaKB=0 SLOW OVER
+phone    swirl win          4         6           6.1     239            33.4  0
+FAIL phone swirl: build step 6.1 ms
+phone    grid off           0         0           0.0     239            16.8  0
+STEP phone grid #0 lut 0.30 ms scene=load cardT=0.08 at=78ms heapDeltaKB=112
+STEP phone grid #1 field0 1.80 ms scene=load cardT=0.10 at=95ms heapDeltaKB=74
+STEP phone grid #2 field1 0.30 ms scene=load cardT=0.12 at=112ms heapDeltaKB=70
+STEP phone grid #3 lut 0.10 ms scene=load cardT=0.13 at=128ms heapDeltaKB=111
+STEP phone grid #4 field2 0.20 ms scene=load cardT=0.15 at=145ms heapDeltaKB=0
+STEP phone grid #5 field3 0.30 ms scene=load cardT=0.17 at=166ms heapDeltaKB=0
+phone    grid win           4         6           1.8     238            33.4  0
+phone    constellation off  0         0           0.0     241            16.8  0
+STEP phone constellation #0 lut 0.30 ms scene=load cardT=0.08 at=70ms heapDeltaKB=127
+STEP phone constellation #1 field0 2.10 ms scene=load cardT=0.10 at=86ms heapDeltaKB=75
+STEP phone constellation #2 field1 0.40 ms scene=load cardT=0.12 at=103ms heapDeltaKB=70
+STEP phone constellation #3 lut 0.20 ms scene=load cardT=0.13 at=120ms heapDeltaKB=111
+STEP phone constellation #4 field2 0.10 ms scene=load cardT=0.15 at=139ms heapDeltaKB=0
+STEP phone constellation #5 field3 3.20 ms scene=load cardT=0.17 at=153ms heapDeltaKB=0 SLOW
+phone    constellation win  4         6           3.2     238            49.9  1
+note phone constellation: 1 long frame(s) with no build step in them (swap off run: 0)
+phone    mosaic off         0         0           0.0     239            33.3  0
+STEP phone mosaic #0 lut 0.20 ms scene=load cardT=0.10 at=91ms heapDeltaKB=112
+STEP phone mosaic #1 field0 1.60 ms scene=load cardT=0.12 at=107ms heapDeltaKB=-284
+STEP phone mosaic #2 field1 0.40 ms scene=load cardT=0.13 at=124ms heapDeltaKB=70
+STEP phone mosaic #3 lut 0.20 ms scene=load cardT=0.15 at=143ms heapDeltaKB=111
+STEP phone mosaic #4 field2 0.90 ms scene=load cardT=0.17 at=157ms heapDeltaKB=0
+STEP phone mosaic #5 field3 0.30 ms scene=load cardT=0.18 at=174ms heapDeltaKB=0
+phone    mosaic win         4         6           1.6     238            33.4  0
+phone    wave off           0         0           0.0     240            16.8  0
+STEP phone wave #0 lut 0.40 ms scene=load cardT=0.10 at=82ms heapDeltaKB=112
+STEP phone wave #1 field0 2.50 ms scene=load cardT=0.12 at=98ms heapDeltaKB=67
+STEP phone wave #2 field1 0.30 ms scene=load cardT=0.13 at=115ms heapDeltaKB=70
+STEP phone wave #3 lut 0.10 ms scene=load cardT=0.15 at=131ms heapDeltaKB=111
+STEP phone wave #4 field2 0.20 ms scene=load cardT=0.17 at=150ms heapDeltaKB=0
+STEP phone wave #5 field3 0.30 ms scene=load cardT=0.18 at=165ms heapDeltaKB=0
+phone    wave win           4         6           2.5     239            33.3  0
+phone    howl off           0         0           0.0     240            16.8  0
+STEP phone howl #0 lut 0.50 ms scene=load cardT=0.10 at=90ms heapDeltaKB=112
+STEP phone howl #1 field0 1.60 ms scene=load cardT=0.12 at=106ms heapDeltaKB=67
+STEP phone howl #2 field1 0.50 ms scene=load cardT=0.13 at=123ms heapDeltaKB=70
+STEP phone howl #3 lut 0.10 ms scene=load cardT=0.15 at=140ms heapDeltaKB=111
+STEP phone howl #4 field2 0.20 ms scene=load cardT=0.17 at=166ms heapDeltaKB=0
+STEP phone howl #5 field3 0.20 ms scene=load cardT=0.18 at=173ms heapDeltaKB=0
+phone    howl win           4         6           1.6     236            50.0  1
+note phone howl: 1 long frame(s) with no build step in them (swap off run: 0)
+phone    dot off            0         0           0.0     238            33.2  0
+STEP phone dot #0 lut 0.50 ms scene=load cardT=0.10 at=95ms heapDeltaKB=112
+STEP phone dot #1 field0 2.30 ms scene=load cardT=0.12 at=111ms heapDeltaKB=74
+STEP phone dot #2 field1 0.50 ms scene=load cardT=0.13 at=128ms heapDeltaKB=70
+STEP phone dot #3 lut 0.20 ms scene=load cardT=0.15 at=145ms heapDeltaKB=111
+STEP phone dot #4 field2 0.20 ms scene=load cardT=0.17 at=163ms heapDeltaKB=0
+STEP phone dot #5 field3 0.30 ms scene=load cardT=0.18 at=178ms heapDeltaKB=0
+phone    dot win            4         6           2.3     234            50.0  2
+note phone dot: 2 long frame(s) with no build step in them (swap off run: 0)
+WIN SLICE: FAIL 3
