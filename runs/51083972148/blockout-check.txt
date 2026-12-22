@@ -1,0 +1,8 @@
+shape cover: swirl light 0.39, swirl special 1.00, grid light 1.00, grid special 1.00, constellation light 0.59, constellation special 1.00, mosaic light 1.00, mosaic special 1.00, wave light 1.00, wave special 1.00, howl light 0.49, howl special 0.78, dot light 0.62, dot special 0.52
+BLOCKOUT CHECK: PASS (1330 poses, 7 painters x 4 moves, 56 key poses in joint range, walk frames 161, max planted-foot slip 0.00 px/frame)
+JOB SECONDS 1
+ee9de9496fa6e060235de3a8773fdd2b  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+5b7aee835ec0ded29f9cf2eb10963dd7  sim.js
+e6edc40c382c73b796bd9c62fb1fab80  arcade.js
+30a6413469ebffb26a4454c29abe5cd4  build/shape-up.html

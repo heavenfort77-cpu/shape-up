@@ -1,0 +1,33 @@
+PASS menu Enter -> arcade select
+PASS arcade -> ladder of the other 6
+PASS ladder: 6 different rivals, retry keeps the rival, champion screen (rivals 4,2,6,3,0,5)
+PASS champion: the winner ending runs
+PASS ending: Enter skips to the finished painting
+PASS ending Enter -> menu
+PASS versus CPU starts a fight
+PASS training starts a fight with no CPU
+PASS training: dummy refilled (hp 100), past the normal clock with no time-out (over false), dummy idle true
+PASS training: dummy tagged (dummy), not (CPU)
+PASS training: P pauses and P resumes (stays in the fight)
+PASS training: Esc pauses like every fight (stays in the fight)
+PASS training: menu through toMenu (pause panel Q)
+PASS after training, versus CPU has the normal round length (3600)
+PASS toMenu() from training, cpu and arcade fights -> menu, round length 3600; next fight starts fresh (true)
+PASS phone arcade: ladder Menu true, ladder Fight true, loss screen stray tap stays true, Retry true, Menu true
+PASS menu: no shared-keyboard 2P (local mode removed)
+PASS online -> lobby panel
+INFO copy-paste codes 641/573 chars
+PASS online (copy-paste codes): both pages linked to the select screen
+PASS online: both picked, fight on both pages (p0 0, p1 3)
+PASS online 10 s of keys: frames 608/608, 21 checksums compared, 0 differ, desyncs 0, rollbacks 1/4, hp 100,100 / 100,100
+INFO frame time p95 16.8/16.8 ms, worst 17/17 ms (headless software GPU, two pages on one machine: not a real-GPU number)
+PASS online: other page closed -> "connection lost" on the host
+PASS connection lost Enter -> menu
+PASS page errors 0
+FLOW CHECK: PASS (24 of 24)
+JOB SECONDS 56
+ee9de9496fa6e060235de3a8773fdd2b  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+5b7aee835ec0ded29f9cf2eb10963dd7  sim.js
+e6edc40c382c73b796bd9c62fb1fab80  arcade.js
+30a6413469ebffb26a4454c29abe5cd4  build/shape-up.html

@@ -1,0 +1,25 @@
+pass swirl colour           health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 4.9
+pass grid colour            health edge 7.3 (100% ok) fill 10.1 | power edge 6.9 (100% ok) fill 4.9
+pass constellation colour   health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 6.0
+pass mosaic colour          health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 7.3
+pass wave colour            health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 6.3
+pass howl colour            health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 6.3
+pass dot colour             health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 5.4
+pass #ffffff                health edge 19.3 (100% ok) fill 10.1 | power edge 19.3 (100% ok) fill 5.4
+pass #000000                health edge 19.4 (100% ok) fill 10.1 | power edge 19.4 (100% ok) fill 5.4
+pass #808080                health edge 4.9 (100% ok) fill 10.1 | power edge 4.9 (100% ok) fill 5.4
+pass #767676                health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 5.4
+pass #ffd800                health edge 13.8 (100% ok) fill 10.1 | power edge 13.8 (100% ok) fill 5.4
+pass #f0231a                health edge 4.6 (100% ok) fill 10.1 | power edge 4.6 (100% ok) fill 5.4
+pass #2f7bff                health edge 5.0 (100% ok) fill 10.1 | power edge 5.0 (100% ok) fill 5.4
+pass #2fa36b                health edge 6.0 (100% ok) fill 10.1 | power edge 6.0 (100% ok) fill 5.4
+pass #ff6a1a                health edge 6.7 (100% ok) fill 10.1 | power edge 6.7 (100% ok) fill 5.4
+pass still fight: 10 part redraws in 600 frames (clock only)
+pass ready prompt after rebinds: READY: PRESS ↓↘→↓↘→+J|READY: 236236 + P|READY
+HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+JOB SECONDS 3
+ee9de9496fa6e060235de3a8773fdd2b  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+5b7aee835ec0ded29f9cf2eb10963dd7  sim.js
+e6edc40c382c73b796bd9c62fb1fab80  arcade.js
+30a6413469ebffb26a4454c29abe5cd4  build/shape-up.html
