@@ -26,7 +26,7 @@ const M7 = process.env.M7 === '1';
       // N1: poses 8 on (crouch ... knockdown) may be unpainted for now; then their fallback frame must decode. A painted one must decode.
       MFR[p].forEach((o, i) => {
         if (o.img) loaded++;
-        else if (i >= 8 && !o.w && !(m7 && i >= 15)) { fallback++; if (!MFR[p][FRAME_FB[i]].img) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': fallback frame not decoded'); }
+        else if (i >= 8 && !o.w && !(m7 && i >= 15 && i <= 22)) { fallback++; if (!MFR[p][FRAME_FB[i]].img) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': fallback frame not decoded'); }
         else fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': frame not decoded');
       });
       if (Math.abs(MFR[p][0].h * MFR[p][0].k - C.BODY_H) > 0.01) fails.push(P[p].id + ': stance not drawn BODY_H tall');
@@ -65,6 +65,22 @@ const M7 = process.env.M7 === '1';
           else if (seen.some(r => Math.abs(r - full) < 1e-6 || (tilt !== 0 && Math.abs(r - tilt) < 1e-9))) fails.push(P[p].id + ' knockdown stun ' + stun + ': frame rotated ' + seen.map(r => r.toFixed(3)).join(','));
         }
         cx.rotate = rot; MFR[p][14] = keep; a.st = ST.IDLE; a.stun = 0;
+      }
+      if (MOVE_POSES.length > 23) {
+        // B1: heavy (23 wind, 24 strike), low poke (crouch 8, 25 strike), sweep (26 wind, 27 strike): the strike frame appears on the
+        // first active frame, the move ends on stance (heavy) or crouch (low, sweep), and a painted frame is drawn as itself
+        for (const [mv, wind, hit, end] of [[MV.HEAVY, 23, 24, 0], [MV.LOW, 8, 25, 8], [MV.SWEEP, 26, 27, 8]]) {
+          a.st = ST.MOVE; a.mv = mv; a.chain = 0; a.crouch = mv !== MV.HEAVY; a.y = 0;
+          const md = S.moveData(a), tot = md[0] + md[1] + md[2]; let firstHit = -1, sawWind = false;
+          for (let f = 0; f <= tot; f++) {
+            a.mf = f; const i = moveFrame(a); if (i === wind) sawWind = true; if (firstHit < 0 && i === hit) firstHit = f;
+            draw(); if (i === hit && MFR[p][hit].img && LASTFI[0] !== hit) fails.push(P[p].id + ' ' + MOVE_POSES[hit] + ': drew ' + MOVE_POSES[LASTFI[0]]);
+          }
+          if (firstHit !== md[0] + 1) fails.push(P[p].id + ' ' + MOVE_POSES[hit] + ': strike frame first at ' + firstHit + ', active starts ' + (md[0] + 1));
+          if (!sawWind) fails.push(P[p].id + ' ' + MOVE_POSES[hit] + ': no wind-up frame ' + MOVE_POSES[wind]);
+          if (moveFrame(a) !== end) fails.push(P[p].id + ' ' + MOVE_POSES[hit] + ': ends on ' + MOVE_POSES[moveFrame(a)]);
+        }
+        a.st = ST.IDLE; a.mv = MV.NONE; a.crouch = false; a.mf = 0;
       }
       if (used.size !== 8) fails.push(P[p].id + ': uses ' + used.size + ' of 8 poses');
     }
