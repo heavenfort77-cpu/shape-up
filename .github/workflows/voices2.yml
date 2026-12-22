@@ -1,0 +1,72 @@
+name: voices2
+on:
+  push:
+    branches: [claude/project-thread-ctynuj]
+    paths: ['voices/RUN2']
+permissions:
+  contents: write
+env:
+  HF_HUB_DISABLE_XET: '1'
+  UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+  UV_INDEX_STRATEGY: unsafe-best-match
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { f: [grid, wave, howl, dot], b: [0, 1, 2] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q uv
+          uv venv -q --python 3.11 q && uv pip install -q --python q/bin/python qwen-tts==0.1.1 soundfile torch==2.6.0+cpu torchaudio==2.6.0+cpu
+      - run: q/bin/python voices/tools/gen_qwen2.py o ${{ matrix.f }} ${{ matrix.b }} 5 2>&1 | tail -5
+      - uses: actions/upload-artifact@v4
+        with: { name: 'v2refs-${{ matrix.f }}-${{ matrix.b }}', path: o, retention-days: 7 }
+  pick:
+    needs: refs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'v2refs-*', path: o, merge-multiple: true }
+      - run: |
+          pip install -q uv
+          uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python librosa soundfile torch==2.6.0+cpu torchvision==0.21.0+cpu 'transformers<5'
+          k/bin/python voices/tools/pick2.py o 2>&1 | grep -v Warn
+      - uses: actions/upload-artifact@v4
+        with: { name: v2picks, path: o, retention-days: 30 }
+  shout:
+    needs: pick
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { f: [grid, wave, howl, dot], src: [pick0, pick1, pick2], first: [0, 6] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: v2picks, path: o }
+      - run: |
+          pip install -q uv
+          uv venv -q --python 3.11 c && uv pip install -q --python c/bin/python chatterbox-tts==0.1.7 soundfile 'setuptools<80' torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python faster-whisper librosa soundfile torch==2.6.0+cpu torchvision==0.21.0+cpu 'transformers<5'
+      - run: c/bin/python voices/tools/gen_cb.py o ${{ matrix.f }} 6 ${{ matrix.src }} 'sp1;sp2;sp3;sup' ${{ matrix.first }} 2>&1 | grep done
+      - run: |
+          k/bin/python voices/tools/judge.py o 2>&1 | tail -4
+          D=s/${{ matrix.f }}/${{ matrix.src }}-${{ matrix.first }}; mkdir -p $D; mv o/judge.json o/${{ matrix.f }}_*_s*.wav $D/; mkdir -p s/refs; cp o/refs.json o/*_pick?.wav s/refs/
+      - uses: actions/upload-artifact@v4
+        with: { name: 'v2shout-${{ matrix.f }}-${{ matrix.src }}-${{ matrix.first }}', path: s, retention-days: 7 }
+  collect:
+    needs: shout
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: ci-out, path: out }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'v2shout-*', path: s, merge-multiple: true }
+      - run: |
+          D=out/runs/voices-${{ github.run_id }}; mkdir -p $D
+          (cd s && zip -qr - .) > $D/takes.zip; ls -la $D
+          cd out; git config user.name heavenfort77-cpu; git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add runs/voices-${{ github.run_id }}; git commit -qm "voices run ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done

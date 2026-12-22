@@ -52,3 +52,24 @@ VOICE = dict(swirl=('qwen_ref0', 275), grid=('qwen_ref1', 251), constellation=('
 ALT = {}
 # a take longer than its limit is sped up without changing the pitch, at most this much
 MAX_TEMPO = 1.25
+
+# ---- pack 2 (Gemini, 2026-12-22: Quadra and Pointelle had no shout, Namiko and Wail sounded like children). Adult voices with the effort already in the base; three briefs each, the best base clips are picked by the gate
+SHOUT2 = 'She is in a deadly duel and shouts the names of her attacks at full force: huge effort from the chest and belly, hoarse martial battle cries, fast, no pause inside a name. A grown adult, serious and dangerous, never cute, never calm. Dry close microphone, no music, no reverb.'
+VOICE2 = {
+  'grid': ['A woman of forty-five with a low hard contralto, barking commands across a parade ground. Every shout is square and clipped: hard attack, one level pitch, a dead stop.',
+           'A mature woman with a dark steel voice, a sword master shouting each strike. Severe, exact, low, every word hits like a hammer and stops.',
+           'A tall woman with a very low, almost masculine alto, a commander roaring orders over a battlefield. Flat pitch, brutal consonants, abrupt endings.'],
+  'wave': ['A grown woman of forty with a strong low chest voice like a war drum, a veteran warrior of the sea. Every shout starts low, surges and crashes down.',
+           'A woman samurai general, deep fierce alto with grit, roaring a charge. The shout swells from the belly and breaks like a wave.',
+           'A woman sea captain in her forties, deep weathered voice, roaring over a storm. Heavy, rolling, powerful.'],
+  'howl': ['A grown woman of fifty with a ruined, hoarse, raspy low voice. She screams from a torn throat, tortured and desperate, the vowel wavers.',
+           'A middle-aged woman, ragged dark alto, howling in agony with a growl under every word, vocal cords tearing.',
+           'A gaunt older woman with a deep gravelly voice, raging and haunted, every shout is a harrowing raw scream from the chest.'],
+  'dot': ['A woman of forty with a clear ringing mezzo, a fencing master yelling at every thrust. Each shout is short, stabbing and tight, with razor-sharp consonants.',
+          'A mature stage actress with a bright powerful belting voice, furious. Rapid hard staccato, every syllable a needle.',
+          'A sharp smoky-voiced woman in her late thirties, aggressive and quick, snapping each attack out like a whip crack.'] }
+EXAG2 = dict(grid=[.9, .9, .9, 1.0], wave=[.9, .9, .9, 1.0], howl=[1.0, 1.0, 1.0, 1.1], dot=[.9, .9, .9, 1.0])
+# the gate, set from Gemini's verdicts on pack 1. shout and adult: CLAP text match (approved clips 5 to 24 and -11 to +19; Quadra -4 to 3; Namiko and Wail -18 to -29). gap: longest quiet stretch inside a name in ms (approved up to 170 to 210, rejected 270 to 580)
+GATE = dict(shout=8, adult=-11, gap=210)
+# a fighter's four clips together must shout as hard as the approved fighters (averages 14 to 16)
+GATE_MEAN = 12
