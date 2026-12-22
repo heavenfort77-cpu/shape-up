@@ -8,12 +8,14 @@ const PROFILES = {
 // punish: chance to rush in and hit a painter stuck in a special's recovery; read: chance to walk in while the opponent's special is on cooldown
 // wary: chance to guard after its own poke was blocked (pressing again would be 3 frames late and lose to a lunge)
 // counter: chance to hit back the moment its own blockstun ends, when the blocked attacker is still stuck long enough (no reaction needed: the block itself is the cue)
+// B1 12-22: tech = chance to try a throw break at all (our guess, as SF CPUs tech by level). Before B1, L was also the guard move,
+// so a held L ate about 1 in 7 break taps (12 of 14 grabs broken, expert v average); the free LP+LK made it 12 of 12 and throws never landed
 // N1 2026-12-21 new moves: duck = chance to crouch-guard a seen poke; jumpIn = chance per frame at mid range to jump in (air attack on the way down);
 // air = 1 to air-attack on the way down; motion = chance a special or super press is done as a motion input (D, DF, F); duckPoke = 1 to crouch-guard at poke range after being poked (in-game CPU answer to poke mashing); grab = chance per frame to throw a guarding opponent up close; dash = chance per frame to dash in from far; combo = chance to cancel a poke that hit into the special
-  expert:  { react: 14, spread: 3, skip: 0.05, noise: 0.02, aggro: 0.25, punish: 0.85, read: 0.8, counter: 0.9, wary: 0.8, duck: 0.6, jumpIn: 0.004, grab: 0.06, dash: 0.02, combo: 0.8, air: 1, duckPoke: 0, motion: 0.7 },
+  expert:  { tech: 0.8, react: 14, spread: 3, skip: 0.05, noise: 0.02, aggro: 0.25, punish: 0.85, read: 0.8, counter: 0.9, wary: 0.8, duck: 0.6, jumpIn: 0.004, grab: 0.06, dash: 0.02, combo: 0.8, air: 1, duckPoke: 0, motion: 0.7 },
 // K4 2026-12-20: the in-game CPU reacts in 0.30 s (was 0.37 s, too close to the 0.4 s tell floor) and misses 10% of threats (was 15%)
-  average: { react: 18, spread: 5, skip: 0.10, noise: 0.05, aggro: 0.18, punish: 0.5, read: 0.4, counter: 0.5, wary: 0.5, duck: 0.4, jumpIn: 0.003, grab: 0.04, dash: 0.01, combo: 0.5, air: 1, duckPoke: 1, motion: 0.4 },
-  newbie:  { react: 32, spread: 8, skip: 0.30, noise: 0.10, aggro: 0.12, punish: 0.15, read: 0.1, counter: 0.15, wary: 0.1, duck: 0.1, jumpIn: 0.002, grab: 0.015, dash: 0.003, combo: 0.1, air: 1, duckPoke: 0, motion: 0.05 },
+  average: { tech: 0.6, react: 18, spread: 5, skip: 0.10, noise: 0.05, aggro: 0.18, punish: 0.5, read: 0.4, counter: 0.5, wary: 0.5, duck: 0.4, jumpIn: 0.003, grab: 0.04, dash: 0.01, combo: 0.5, air: 1, duckPoke: 1, motion: 0.4 },
+  newbie:  { tech: 0.2, react: 32, spread: 8, skip: 0.30, noise: 0.10, aggro: 0.12, punish: 0.15, read: 0.1, counter: 0.15, wary: 0.1, duck: 0.1, jumpIn: 0.002, grab: 0.015, dash: 0.003, combo: 0.1, air: 1, duckPoke: 0, motion: 0.05 },
   masher:  { masher: true },
 };
 
@@ -119,7 +121,7 @@ function botCore(g, me, opp, bot, inp) {
   }
   // N1: held by a throw: press L after my reaction time (the hold is 0.4 s)
   if (me.st === ST.GRABBED) {
-    if (!bot.grabSeen) { bot.grabSeen = true; bot.breakAt = R() >= pr.skip ? f + sampleReactN(pr, R) : -1; }
+    if (!bot.grabSeen) { bot.grabSeen = true; bot.breakAt = R() < pr.tech ? f + sampleReactN(pr, R) : -1; }
     if (f === bot.breakAt) inp.defence = true;
     return;
   }
