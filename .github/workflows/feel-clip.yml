@@ -43,9 +43,9 @@ jobs:
             ffmpeg -loglevel error -i out/feel1-before-after.mp4 -vf "fps=30,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" out/feel1-before-after.gif
             ls -la out >> out/clip.txt
           elif [ "${{ matrix.part }}" = "fair-before" ]; then
-            (cd /tmp/before/game && node tools/botpanel.js 120) 2>&1 | tail -30 > out/fair-before.txt
+            (cd /tmp/before/game && node tools/botpanel.js 120) 2>&1 > out/fair-before.txt
           else
-            (cd game && node tools/botpanel.js 120) 2>&1 | tail -30 > out/fair-after.txt
+            (cd game && node tools/botpanel.js 120) 2>&1 > out/fair-after.txt
           fi
       - uses: actions/upload-artifact@v4
         if: always()
