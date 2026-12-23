@@ -10,21 +10,27 @@ const VIEW_HOT = ['drawFighter', 'posePuppet', 'poseMove', 'blend', 'poseCopy', 
 const rd = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
 const MODES_HOT = ['matchStep', 'matchNewRound'];
 const NET_HOT = ['packInput', 'unpackInput', 'saveSnap', 'loadSnap', 'mix', 'checksum', 'u32', 'u16', 'simFrame', 'saveFrame', 'tick', 'send', 'receive'];
-const CPU_HOT = ['cpuInput', 'cpuIntent', 'rest', 'watch', 'trackOpen'];
+const CPU_HOT = ['cpuInput', 'cpuIntent', 'rest', 'watch', 'mix', 'trackOpen'];
 // B1: bots and CPU turn their choices into button actions every frame
 const BOT_HOT = ['botInput', 'toAct'];
 // HUD1: hud.js, all of it (a part redraws many frames in a row while damage drains)
-const HUD_HOT = ['draw', 'syncSide', 'redrawSide', 'redrawClock', 'bar', 'frame', 'paintBar', 'slab'];
+// COMFORT: settings.js per frame and per tile (the button moves and pad presses are events)
+const COMFORT_HOT = ['frame', 'canOpen', 'dummyUp', 'padStep', 'mark', 'striped', 'same', 'me', 'clash', 'drawPause'];
+const HUD_HOT = ['stripes', 'draw', 'syncSide', 'redrawSide', 'redrawClock', 'bar', 'frame', 'paintBar', 'slab'];
 const PAINT_HOT = ['stamp', 'band', 'share', 'pickSpot', 'claim', 'hit', 'step', 'far', 'near'];
 // FEEL1 2026-12-21: view hit feedback (per frame: step, jolt, draw, drawFlash; per hit: onHit, burst, addShake, kindOf, rnd)
 const FEEL_HOT = ['step', 'jolt', 'draw', 'drawFlash', 'onHit', 'burst', 'addShake', 'kindOf', 'rnd'];
+// VS1: vscard.js per frame
+const VS_HOT = ['draw', 'scene', 'out'];
 const ARC_HOT = ['steps', 'one', 'padRead', 'pb', 'draw', 'drawMenu', 'portrait', 'drawLadder', 'drawDefeat', 'endStep', 'au', 'selectOverlay', 'endText', 'tag', 'netHud', 'loadStep', 'warmStates', 'rehearse', 'drawLoad'];
 // TEACH1: coach.js (step and draw per frame, redraw on every key change)
 const COACH_HOT = ['step', 'coachMiss', 'draw', 'redraw', 'redrawEasy', 'key1', 'mine', 'give', 'sync', 'tick', 'view', 'add', 'drawTags', 'drawChip', 'ckey', 'ctext', 'redrawChip', 'redrawFloor', 'redrawGuard', 'drawGuard'];
+// Training dummy: dummy.js (tick per sim step; frame and draw per frame; the menu's own code runs on a press only)
+const DUMMY_HOT = ['idle', 'rnd', 'pickMove', 'tick', 'hop', 'guard', 'strike', 'press', 'fillBar', 'training', 'frame', 'draw', 'drawPause'];
 // LOAD1: frames.js, asked every frame of the VS card
 const FRAMES_HOT = ['busy', 'progress'];
 let fails = 0;
-for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('cpu.js'), CPU_HOT], [rd('bot.js'), BOT_HOT], [rd('feel.js'), FEEL_HOT], [rd('hud.js'), HUD_HOT], [rd('coach.js'), COACH_HOT], [rd('paint.js'), PAINT_HOT], [rd('frames.js'), FRAMES_HOT]]) for (const name of list) {
+for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('vscard.js'), VS_HOT], [rd('cpu.js'), CPU_HOT], [rd('bot.js'), BOT_HOT], [rd('feel.js'), FEEL_HOT], [rd('hud.js'), HUD_HOT], [rd('settings.js'), COMFORT_HOT], [rd('coach.js'), COACH_HOT], [rd('dummy.js'), DUMMY_HOT], [rd('paint.js'), PAINT_HOT], [rd('frames.js'), FRAMES_HOT]]) for (const name of list) {
   const m = src.match(new RegExp('function ' + name + '\\s*\\([^)]*\\)\\s*\\{'));
   if (!m) { console.log(`FAIL ${name}: not found`); fails++; continue; }
   let i = m.index + m[0].length, depth = 1; const start = i;

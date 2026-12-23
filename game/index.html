@@ -9,6 +9,7 @@
   canvas { display: block; margin: 0 auto; background: #1b1d2e; image-rendering: auto; }
   /* LOAD1: seen while the page is still arriving on a slow connection; the first drawn frame removes it */
   #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #a9acc4; pointer-events: none; }
+  body.vs #touch { opacity: 0; }
   #touch { position: fixed; left: 0; right: 0; bottom: 8px; display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
   #touch div { display: flex; gap: 8px; pointer-events: auto; }
   #touch button { width: 56px; height: 56px; border-radius: 12px; border: 2px solid #888; background: #0008; color: #fff; font-size: 16px; }
@@ -27,6 +28,7 @@
 <script src="net.js"></script>
 <script src="cpu.js"></script>
 <script src="arcade.js"></script>
+<script src="vscard.js"></script>
 <script src="frames-meta.js"></script>
 <script src="frames.js"></script>
 <script src="title.js"></script>
@@ -36,8 +38,10 @@
 <script src="audio.js"></script>
 <script src="hud.js"></script>
 <script src="coach.js"></script>
+<script src="dummy.js"></script>
 <script src="paint.js"></script>
 <script src="feel.js"></script>
+<script src="settings.js"></script>
 <script>
 'use strict';
 // ===================== VIEW CONFIG =====================
@@ -119,7 +123,7 @@ const VIEW = {
     ['combo', 'Chain: up close, press {lp}, then {hp} as it hits, then {spec}'],
     ['crouch', 'Crouch: hold {down} (add away for a low guard)'],
     ['dash', 'Dash: tap {right} twice quickly'],
-    ['air', 'Air attack: jump with {up}, then {lp} in the air'],
+    ['air', 'Air attack: jump with {jump}, then {lp} in the air'],
     ['throw', 'Throw: walk up close, press {throw} together'],
     // leo 12-22 (KOF light and heavy versions): the same motion on the heavy button is slower, goes further and hits harder
     ['heavy', 'Heavy special: {spech} (slower, further, harder)'],
@@ -139,6 +143,12 @@ const VIEW = {
   // M3: keyboard pause line; Q leaves any paused fight for the menu (Training included, P and Esc only pause)
   PAUSE_KEYS: 'Paused   P: resume   Q: menu   C: moves and controls',
   PAUSE_TOUCH: 'Paused',
+  // seconds after a fight ends in which Space and J do not confirm on the next screen (Enter always does)
+  END_KEY_GRACE: 0.8,
+  // select screen: what the shape word on the cards does (sim CONFIG.BEATS); one line for the chosen painter, its place and font
+  SHAPE_TIP: { circle: 'Circle: when shots clash, circle breaks line. Point breaks circle.', line: 'Line: when shots clash, line breaks point. Circle breaks line.',
+    point: 'Point: when shots clash, point breaks circle. Line breaks point.', block: 'Block: no strong or weak side. When shots clash, both vanish.' },
+  SHAPE_TIP_Y: 503, SHAPE_TIP_FONT: '17px system-ui',
   PAUSE_RESUME: 'Resume', PAUSE_MENU: 'Menu',
   PAUSE_RESUME_BOX: [250, 290, 210, 110], PAUSE_MENU_BOX: [500, 290, 210, 110],
   LESSON_BG: 'rgba(11,10,13,0.8)', LESSON_EDGE: '#f3d98b', LESSON_TEXT: '#f4ecd8', LESSON_OK: '#8fe08a',
@@ -299,6 +309,8 @@ const SPR = FR.SPR, MFR = FR.MFR;
 // LOAD1: files now, asked for right after the title; one more try if one fails (the select screen shows a colour block until then)
 const CARD_IMG = P.map(p => { const im = new Image(), src = FRAME_META.cards[p.id]; let again = true; im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); };
   im.onerror = () => { if (again) { again = false; setTimeout(() => { im.src = src; }, VIEW.CARD_RETRY_MS); } }; im.src = src; return im; });
+// VS1: the painted VS card (vscard.js); its pictures download from the menu on, the small select cards stand in until then
+ShapeVs.init({ painters: P, fx: id => VIEW.COLOR_FX[id], card: i => CARD_IMG[i].complete && CARD_IMG[i].naturalWidth ? CARD_IMG[i] : null, busy: () => FR.busy() || scene === 'load' || scene === 'fight', warm: warmPush, still: () => !FEEL.FEEL_CONFIG.SHAKE_ON });
 // ---------- painted stage (batch S3): loaded per match, drawn as 3 images per frame ----------
 // stage layers of the picked painter; floor cache = one canvas of all owned tiles, redrawn only where an owner changed
 const STG = { id: '', far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
@@ -316,7 +328,7 @@ function winPic(k, arena, painter) {
 }
 // LOAD1: after the opening's sounds (heard first), the other fighters' files come quietly in the background, the highlighted one first.
 // A fight that starts sooner asks for its own files under the VS card
-Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background());
+Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background()).then(() => ShapeVs.warm());
 function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
   const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, suf = small ? '_p' : '';
@@ -328,7 +340,7 @@ function loadStage(pid, p0, p1) {
   STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
   STG.winReady = 0; STG.winFail = false;
   if (VIEW.STAGE_WIN_SWAP) for (let k = 0; k < 4; k++) winPic(k, pid, k < 2 ? p0 : p1);
-  STG.tiles[0] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p0 + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p1 + '.webp');
+  STG.tiles[0] = stageImg(VIEW.STAGE_DIR + COMFORT.tileArt(p0, p1) + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + COMFORT.tileArt(p1, p0) + '.webp');
   if (!STG.cache) {
     STG.cache = document.createElement('canvas'); STG.cache.width = Math.ceil(C.ARENA_W * VIEW.ZOOM); STG.cache.height = VIEW.TILE_PX_H;
     STG.cctx = STG.cache.getContext('2d');
@@ -348,8 +360,13 @@ function stageResetTiles() {
 function stageBake(i, o) {
   const k = STG.cctx, tw = C.ARENA_W / C.TILES * VIEW.ZOOM, x = Math.round(i * tw);
   k.clearRect(x, 0, Math.round((i + 1) * tw) - x, VIEW.TILE_PX_H);
-  if (o >= 0 && STG.tiles[o].complete) k.drawImage(STG.tiles[o], (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H, x, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H);
+  if (o < 0 || !STG.tiles[o].complete) return;
+  k.drawImage(STG.tiles[o], (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H, x, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H);
+  // COMFORT: whose tile it is, as a pattern (colour-blind help)
+  const m = COMFORT.mark(o); if (m) k.drawImage(m, x, 0);
 }
+// COMFORT: a setting that changes the tiles was switched: bake the settled ones again (a wiping one bakes itself when it lands)
+function stageRebake() { for (let i = 0; i < C.TILES; i++) if (STG.wipe[i] <= 0) stageBake(i, STG.prev[i]); }
 // winner palette (picture k = side*2 + layer): a palette swap that keeps the stage's light and shade.
 // Each pixel's luminance picks a colour on the winner's ramp (ink -> colour 1 -> colour 3 -> colour 2, darks to lights).
 // The small colour pictures (WIN_SCALE size, hue is low-detail) are made before release by tools/make-win.js, so the game does no
@@ -402,6 +419,7 @@ function drawStage() {
     const k = 1 - w / VIEW.TILE_WIPE, pw = Math.max(1, Math.round(VIEW.TILE_PX_W * k)), fromLeft = g.f[o].x < (i + 0.5) * C.ARENA_W / C.TILES;
     const sx = (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W + (fromLeft ? 0 : VIEW.TILE_PX_W - pw), dx = Math.round(i * tw) - no + (fromLeft ? 0 : VIEW.TILE_PX_W - pw);
     cx.drawImage(STG.tiles[o], sx, 0, pw, VIEW.TILE_PX_H, dx, gy, pw, VIEW.TILE_PX_H);
+    const m = COMFORT.mark(o); if (m) cx.drawImage(m, sx % VIEW.TILE_PX_W, 0, pw, VIEW.TILE_PX_H, dx, gy, pw, VIEW.TILE_PX_H);
   }
 }
 let camX = 480, camY = 0;
@@ -442,7 +460,7 @@ function sceneAudio() {
   // the winner ending plays the winner's own fight music (audio.js startEnding) instead of the theme, when audio.js has it
   else if (lastScene === 'fight' || lastScene === 'end') { if (scene !== 'end') SA.stopFight(); if (scene !== 'champion' || !SA.startEnding) { SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); } }
   else if (lastScene === 'champion' && SA.startEnding) { if (SA.stopEnding) SA.stopEnding(); SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); }
-  lastScene = scene;
+  lastScene = scene; document.body.classList.toggle('vs', scene === 'load');
 }
 
 function resize() {
@@ -455,7 +473,12 @@ if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').st
 function releaseAll() { for (const k in keys) keys[k] = false; TP.release(); }
 addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', () => { paused = document.hidden; releaseAll(); SA.pause(document.hidden); });
+// Space and the arrows scroll a page (itch.io shows the game inside one): the game keeps them. Text boxes of the online lobby never get here
+const SCROLL_KEYS = { Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+// time of the last running fight frame: Space and J fight and also confirm on menus, so one still being tapped as the fight ends must not skip the next screen
+let playedAt = -1e9;
 addEventListener('keydown', e => {
+  if (SCROLL_KEYS[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   audioUnlock();
   if (e.code === 'KeyM') { SA.cycleMode(); return; }
@@ -464,6 +487,7 @@ addEventListener('keydown', e => {
   if (paused && e.code === 'KeyC') { cardFromPause = true; cardOpen = true; CTL.show(scene === 'fight' ? myPainter() : null); return; }
   // M3: Q on the pause screen leaves the fight for the menu (same path as the touch Menu zone)
   if (paused && e.code === 'KeyQ' && scene === 'fight') { paused = false; SA.pause(false); ShapeArcade.toMenu(); return; }
+  if (scene !== 'fight' && (e.code === 'Space' || e.code === 'KeyJ') && performance.now() - playedAt < VIEW.END_KEY_GRACE * 1000) return;
   // V1: menu, ladder, online and end screens are handled in arcade.js first
   if (ShapeArcade.key(e)) return;
   if (scene === 'select') {
@@ -520,6 +544,8 @@ function keyLabel(a) {
   if (a === 'spec' && CTLMODE.easy) return ShapeControls.superText(KEYMAP, TOUCH, p, true);
   if (a === 'spec' || a === 'spech') { const k = p && p.special.btn === 'k'; return '\u2193\u2198\u2192+' + keyLabel(a === 'spec' ? (k ? 'lk' : 'lp') : (k ? 'hk' : 'hp')); }
   if (a === 'throw') return ShapeControls.throwText(KEYMAP, TOUCH);
+  // the jump key, and Space when it jumps too
+  if (a === 'jump') return keyLabel('up') + (!TOUCH && KEYMAP.Space === 'up' && ShapeControls.codesFor(KEYMAP, 'up')[0] !== 'Space' ? ' or Space' : '');
   if (TOUCH) { const b = document.querySelector('#touch button[data-k="' + a + '"]'); return b ? b.textContent : a; }
   const c = ShapeControls.codesFor(KEYMAP, a)[0]; return c ? ShapeControls.keyName(c) : '?';
 }
@@ -558,18 +584,19 @@ function lessonDone(i) {
   return false;
 }
 function lessonStep(dt) {
-  if (!VIEW.LESSONS || scene !== 'fight' || ShapeArcade.A.mode !== 'training' || LES.i >= LES.text.length) return;
+  if (!VIEW.LESSONS || scene !== 'fight' || ShapeArcade.A.mode !== 'training' || ShapeDummy.free || LES.i >= LES.text.length) return;
   if (LES.tick > 0) { LES.tick -= dt; if (LES.tick <= 0) { LES.tick = 0; LES.i++; } return; }
   if (lessonDone(LES.i)) { LES.tick = COACH.LESSONS.includes(LES.ids[LES.i]) ? VIEW.ROLL_TICK : VIEW.LESSON_TICK; SA.play(0, SA.EV.UI_OK, 0); }
 }
 function lessonDraw() {
   if (!VIEW.LESSONS || ShapeArcade.A.mode !== 'training' || (scene !== 'fight' && scene !== 'end')) return;
+  ShapeDummy.draw(cx); if (ShapeDummy.free) return;
   const done = LES.i >= LES.text.length;
   if (!done && COACH.LESSONS.includes(LES.ids[LES.i])) { if (bannerT <= 0) COACH.draw(cx, g, keys, LES.ids[LES.i]); return; }
-  cx.fillStyle = VIEW.LESSON_BG; cx.fillRect(170, 86, 620, done ? 40 : 62);
-  cx.strokeStyle = VIEW.LESSON_EDGE; cx.lineWidth = 2; cx.strokeRect(170, 86, 620, done ? 40 : 62);
+  cx.fillStyle = VIEW.LESSON_BG; cx.fillRect(170, 86, 620, 62);
+  cx.strokeStyle = VIEW.LESSON_EDGE; cx.lineWidth = 2; cx.strokeRect(170, 86, 620, 62);
   cx.textAlign = 'center';
-  if (done) { cx.fillStyle = VIEW.LESSON_OK; cx.font = 'bold 18px system-ui'; cx.fillText(LES.all, 480, 112); cx.textAlign = 'left'; return; }
+  if (done) { cx.fillStyle = VIEW.LESSON_OK; cx.font = 'bold 18px system-ui'; cx.fillText(LES.all, 480, 110); cx.fillStyle = VIEW.LESSON_TEXT; cx.fillText(TOUCH ? ShapeDummy.DUMMY_TEXT.AFTER_TOUCH : ShapeDummy.DUMMY_TEXT.AFTER_KEYS, 480, 136); cx.textAlign = 'left'; return; }
   cx.fillStyle = VIEW.LESSON_EDGE; cx.font = 'bold 15px system-ui'; cx.fillText(LES.head[LES.i], 480, 106);
   cx.fillStyle = LES.tick > 0 ? VIEW.LESSON_OK : VIEW.LESSON_TEXT; cx.font = 'bold 19px system-ui';
   cx.fillText(LES.tick > 0 ? VIEW.LESSON_DONE : LES.text[LES.i], 480, 132);
@@ -610,16 +637,21 @@ function readPlayer(i) {
   i.ez = CTLMODE.easy && !!keys.ez;
 }
 
+COMFORT.init();
 let acc = 0, last = performance.now(), BOOT_EL = document.getElementById('boot');
 function frame(now) {
   requestAnimationFrame(frame);
   try {
     if (BOOT_EL) { BOOT_EL.remove(); BOOT_EL = null; }
+    COMFORT.frame();
     let dt = Math.min(VIEW.DT_MAX, (now - last) / 1000); last = now;
+    // Training dummy: its menu, touch button and pad button
+    ShapeDummy.frame();
     // leo 12-22: the touch pads hide while a card is open, so the command list is not read through the D-pad and buttons (written on change only)
     if (cardOpen !== TOUCH_HID) { TOUCH_HID = cardOpen; TOUCH_EL.style.visibility = cardOpen ? 'hidden' : ''; if (CTL.helpBtn) CTL.helpBtn.style.visibility = TOUCH_EL.style.visibility; if (cardOpen) TP.release(); }
     if (cardOpen) { CTL.step(dt); draw(); return; }
     if (paused) { draw(); return; }
+    if (scene === 'fight') playedAt = now;
     sceneAudio();
     if (scene === 'opening') OPN.step(dt);
     // the winner ending (champion) and the arcade defeat scene (end) step in fixed steps inside arcade.js too
@@ -654,16 +686,16 @@ function draw() {
   if (scene === 'select') { drawSelect(); ShapeArcade.selectOverlay(); return; }
   if (scene === 'error') { cx.fillStyle = '#f66'; cx.font = '20px system-ui'; cx.fillText('Error: ' + banner, 40, 80); return; }
   drawFight();
-  CTL.hintDraw(cx, ShapeArcade.A.mode === 'training', ShapeArcade.A.mode === 'online' ? 1 : g.f[0].face);
+  CTL.hintDraw(cx, ShapeArcade.A.mode === 'training', g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0].face);
   lessonDraw();
   if (scene === 'end') ShapeArcade.endText();
-  if (paused) drawPause();
+  if (paused) { drawPause(); if (!TOUCH) COMFORT.drawPause(cx); }
 }
 
 // P1: pause overlay. Keyboard: the key line. Touch: Resume and Menu tap zones (the ? card closes onto this)
 function drawPause() {
   cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.textAlign = 'center';
-  if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; return; }
+  if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; ShapeDummy.drawPause(cx); return; }
   cx.font = 'bold 40px system-ui'; cx.fillText(VIEW.PAUSE_TOUCH, 480, 240);
   const R = VIEW.PAUSE_RESUME_BOX, M = VIEW.PAUSE_MENU_BOX;
   cx.fillStyle = '#f3d98b'; cx.fillRect(R[0], R[1], R[2], R[3]); cx.strokeStyle = '#f3d98b'; cx.lineWidth = 3; cx.strokeRect(M[0], M[1], M[2], M[3]);
@@ -688,6 +720,7 @@ function drawSelect() {
     cx.fillStyle = '#aaa'; cx.font = '12px system-ui'; cx.fillText(p.cls + ' · ' + p.special.name, x + 12, y + 162);
     if (i === pick) { cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.strokeRect(x - 3, y - 3, 201, 176); }
   }
+  cx.fillStyle = '#ddd'; cx.font = VIEW.SHAPE_TIP_FONT; cx.fillText(VIEW.SHAPE_TIP[P[pick].cls], 60, VIEW.SHAPE_TIP_Y);
 }
 
 // camera: follows the fighters' midpoint (the sim's MAX_SEP keeps both on screen), lifts for high jumps.
@@ -769,8 +802,13 @@ function drawFighter(a) {
   }
   if (!melee) {
     if (a.mf <= su) {
-      if (K.style) { cx.globalAlpha = VIEW.COLOR_TELL; fxProj(K, s.shape, x + a.face * (s.at || 40), sy(s.y), (s.shape === 'field' ? 30 : s.size) * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
-      else { cx.strokeStyle = a.p.accent; cx.lineWidth = 2; shapePath(s.shape, x + a.face * 40, sy(s.y), s.size * (a.mf / su)); cx.stroke(); }
+      // B4: a super set on the rival (onFoe) shows its tell where it will land (S.superSpot: the rival, at most 320 px away), one per shot
+      const n = s.onFoe ? (s.count || 1) : 1, c0 = s.onFoe ? S.superSpot(a, g.f[1 - a.side], s) : 0;
+      for (let k = 0; k < n; k++) {
+        const tx = s.onFoe ? c0 + (k - (n - 1) / 2) * (s.gap || 0) : x + a.face * (s.at || 40);
+        if (K.style) { cx.globalAlpha = VIEW.COLOR_TELL; fxProj(K, s.shape, tx, sy(s.y), (s.shape === 'field' ? 30 : s.size) * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
+        else { cx.strokeStyle = a.p.accent; cx.lineWidth = 2; shapePath(s.shape, tx, sy(s.y), s.size * (a.mf / su)); cx.stroke(); }
+      }
     }
     return;
   }

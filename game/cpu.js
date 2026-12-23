@@ -45,6 +45,16 @@ const CPU_CONFIG = {
   // habits, used from the first rival after the learning ones: most extra chance to throw a player who guards, to meet a jump-in, and to
   // guard or jump a shot; each is reached when the player guards every hit, or does HABIT_JUMPS / HABIT_SHOTS a minute
   HABIT_GRAB: 0.04, HABIT_AIR: 0.3, HABIT_SHOT: 0.25, HABIT_JUMPS: 20, HABIT_SHOTS: 20,
+  // ---- MIX (a player on the build before 2026-12-23: "Vektor keeps shooting"; measured there 20-22 shots a minute, one every 2.2 s, for all four
+  // painters whose 236 is a shot, because the bot fires at any range as soon as it can and never walks in from far) ----
+  // frames between two shots that are not part of a combo (240 = 4 s), and the random share of it either way; 0 = off
+  SHOT_GAP: 240, SHOT_VARY: 0.35,
+  // when it would have shot again too soon: chance to use its 214 skill instead, if that reaches; otherwise it walks in
+  SHOT_BACK: 0.25,
+  // a rival who starts the same attack this many times in a row (counted across rounds) is shot at freely: walking into a mashed heavy punch lost 57-81% on Hard
+  SHOT_SPAM: 3,
+  // it walks in down to this distance (world px) instead of waiting far away for the next shot
+  SHOT_WALK: 200,
   // switch: rubber band and visible defence on (false = the plain tested bot)
   ON: true,
 };
@@ -54,10 +64,10 @@ const CPU_CONFIG = {
 function makeCpu(base, peak, seed, track) {
   if (track) { base = MO.trackLevel(track, track.push); peak = MO.trackLevel(track, MO.trackTop(track)); }
   const prof = MO.ladderProfile(B.PROFILES, base, {});
-  return { base, peak, level: base, prof, bot: B.makeBot(prof, B.rng(seed)), R: B.rng(seed ^ 0x5bd1e995), hpKey: -1, lastBlock: 0, seenMs: new Int32Array(64).fill(-1), seenBorn: new Int32Array(64).fill(-1), act: 0, actAt: -1, aaSeen: -1, aaOn: false, track: track || null, push: 1, reactMin: track ? Math.ceil(MO.ladderProfile(B.PROFILES, MO.trackLevel(track, 0), {}).react / MO.MODES_CONFIG.ADAPT_REACT_CAP) : 0, restTo: 0, restMs: -1, hGrab: 0, hAir: 0, hShot: 0 };
+  return { base, peak, level: base, prof, bot: B.makeBot(prof, B.rng(seed)), R: B.rng(seed ^ 0x5bd1e995), hpKey: -1, lastBlock: 0, seenMs: new Int32Array(64).fill(-1), seenBorn: new Int32Array(64).fill(-1), act: 0, actAt: -1, aaSeen: -1, aaOn: false, shotMs: -1, shotTo: 0, foeMs: -1, foeMv: -1, foeRun: 0, track: track || null, push: 1, reactMin: track ? Math.ceil(MO.ladderProfile(B.PROFILES, MO.trackLevel(track, 0), {}).react / MO.MODES_CONFIG.ADAPT_REACT_CAP) : 0, restTo: 0, restMs: -1, hGrab: 0, hAir: 0, hShot: 0 };
 }
 // new round: fresh bot memory (it is keyed on the round's frame count), band kept
-function cpuRound(c, seed) { c.bot = B.makeBot(c.prof, B.rng(seed)); c.seenMs.fill(-1); c.seenBorn.fill(-1); c.actAt = -1; c.aaSeen = -1; c.aaOn = false; c.hpKey = -1; c.lastBlock = 0; if (c.track) trackOpen(c); }
+function cpuRound(c, seed) { c.bot = B.makeBot(c.prof, B.rng(seed)); c.seenMs.fill(-1); c.seenBorn.fill(-1); c.actAt = -1; c.aaSeen = -1; c.aaOn = false; c.hpKey = -1; c.lastBlock = 0; c.shotMs = -1; c.shotTo = 0; c.foeMs = -1; if (c.track) trackOpen(c); }
 // wins: [cpu rounds won, player rounds won]
 // B1: the CPU decides in intents like the bots (bot.js turns them into LP HP LK HK / DEF presses and motions)
 // a per-level chance list (trainee, newbie, average, expert), read at the CPU's level between them
@@ -70,6 +80,7 @@ function cpuInput(g, me, opp, c, inp, myWins, oppWins) {
   c.bot.mpress = 0;
   if (c.track) watch(g, me, opp, c.track);
   cpuIntent(g, me, opp, c, c.bot.it, myWins, oppWins);
+  if (me.p.special.kind === 'proj' && CPU_CONFIG.SHOT_GAP) mix(g, me, opp, c, c.bot.it);
   if (c.track) rest(g, me, opp, c, c.bot.it);
   B.toAct(g, me, c.bot.it, inp, c.bot.mpress);
 }
@@ -91,6 +102,22 @@ function watch(g, me, p, t) {
   if (p.y > 0 !== t.air) { t.air = p.y > 0; if (t.air && p.st !== ST.HITSTUN && p.st !== ST.DOWN) t.jumps++; }
   if (p.st !== t.st) { t.st = p.st; if (p.st === ST.BLOCKSTUN) t.guarded++; else if (p.st === ST.HITSTUN) t.eaten++; }
   if (p.st === ST.MOVE && p.moveStart !== t.ms) { t.ms = p.moveStart; if (p.mv !== S.MV.DEFENCE) { t.attacks++; t.moves[p.mv]++; } if (S.isSpec(p.mv) && S.specOf(p, p.mv).kind === 'proj') t.shots++; }
+}
+// a painter with a shot does not live off it: between shots it comes closer and uses its other moves
+function mix(g, me, opp, c, inp) {
+  const K = CPU_CONFIG, f = g.frame, b = c.bot;
+  if (me.st === ST.MOVE && me.mv === S.MV.SPECIAL && me.moveStart !== c.shotMs) { c.shotMs = me.moveStart; c.shotTo = f + Math.round(K.SHOT_GAP * (1 + (c.R() * 2 - 1) * K.SHOT_VARY)); }
+  if (opp.st === ST.MOVE && opp.mv !== S.MV.DEFENCE && opp.moveStart !== c.foeMs) { c.foeMs = opp.moveStart; c.foeRun = opp.mv === c.foeMv ? c.foeRun + 1 : 1; c.foeMv = opp.mv; }
+  if (c.foeRun >= K.SHOT_SPAM) return;
+  // (a shot rolled during a hit is a combo and stays)
+  if (f >= c.shotTo || me.st !== ST.IDLE || me.y !== 0 || me.hs > 0 || opp.hs > 0) return;
+  const d = Math.abs(opp.x - me.x);
+  if (inp.special || (b.mseq > 0 && b.mbtn === 'special')) {
+    b.mseq = 0; inp.special = inp.left = inp.right = inp.down = false;
+    const s = me.p.back, r = s.kind === 'melee' ? s.reach + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W - 10 : s.kind === 'mine' || s.kind === 'field' ? s.at + 60 : s.kind === 'grab' ? s.reach + C.BODY_W - 4 : 0;
+    if (me.cd === 0 && d < r && d > r - 160 && c.R() < K.SHOT_BACK) { b.mbtn = 'back'; b.mseq = 1; return; }
+  }
+  if (d > K.SHOT_WALK && f >= b.blockUntil && b.mseq === 0 && !b.dashStep && !inp.up && !inp.down && !inp.defence && !inp.light && !inp.heavy && !inp.left && !inp.right) { if (me.face === 1) inp.right = true; else inp.left = true; }
 }
 // after each attack an adapting CPU holds its attacks back for a while
 function rest(g, me, opp, c, inp) {

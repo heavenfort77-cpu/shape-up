@@ -26,6 +26,12 @@ const HUD_CFG = {
     swirl: ['#4d93ff', '#ffd84a'], grid: ['#ff4a3d', '#ffd800'], constellation: ['#ff6f42', '#ffc93c'], mosaic: ['#f2b21a', '#fff1b8'],
     wave: ['#63b4f0', '#d8f0ff'], howl: ['#ff7a2e', '#ffc24a'], dot: ['#ff7d70', '#ffd84a'],
   },
+  // COMFORT: with colour-blind help on, health is blue and turns orange (green and red look alike to many players)
+  HP_CB: '#8fd8ff', HP_LOW_CB: '#ff9a1f',
+  // COMFORT: stripes over the rival's power bar, the same mark as on the rival's tiles: colour, step (px)
+  STRIPE: '#0b0d1c', STRIPE_STEP: 14,
+  // COMFORT: Namiko's power bar against Nocturne (settings.js CLASH_ON): print paper instead of a second blue
+  POWER_CLASH: ['#efe3bd', '#d8f0ff'],
   // damage just taken: colour, frames it holds before it drains, health points drained per frame
   TRAIL: '#ffffff', TRAIL_HOLD: 28, TRAIL_RATE: 0.8,
   // frames per half of the ready pulse (24 = 1.25 pulses a second, under the 3 a second flash limit)
@@ -47,14 +53,18 @@ const HUD_PHONE = {
 const Hc = HUD_CFG;
 // brush-stroke end of a bar: how far each bristle row runs past or short of the edge (px)
 const BRISTLE = new Int8Array([0, 3, 1, 4, 2, 5, 1, 3]);
-let strip = null, q = null, prompt = '', dirty = 0;
+let strip = null, q = null, prompt = '', promptL = '', dirty = 0;
 // what each side shows now: health, trail (x10), tiles owned, pulse phase, wins, local player
 const N = 6, shown = [new Int32Array(N).fill(-1), new Int32Array(N).fill(-1)], want = new Int32Array(N);
-const label = ['', ''], ids = ['', ''], trail = new Float64Array(2), hold = new Int32Array(2), lastHp = new Float64Array(2);
+const label = ['', ''], ids = ['', ''], pows = [null, null], trail = new Float64Array(2), hold = new Int32Array(2), lastHp = new Float64Array(2);
 let lastFrame = 0, clock = -2, clockNet = false;
 
 // how to do the super right now, e.g. 'PRESS I' or 'TAP SP'; the controls code calls this at load and after every rebind. '' = just READY
-function setPrompt(t) { if (t === prompt) return; prompt = t; shown[0][0] = shown[1][0] = -1; }
+// the arrows in it are for a rival on the right; promptL is the same line for a rival on the left
+const FLIP = { '\u2192': '\u2190', '\u2190': '\u2192', '\u2198': '\u2199', '\u2199': '\u2198' };
+function setPrompt(t) { if (t === prompt) return; prompt = t; promptL = t.replace(/[\u2190\u2192\u2198\u2199]/g, c => FLIP[c]); refresh(); }
+// draw both sides again at the next frame (a setting or the prompt changed)
+function refresh() { shown[0][0] = shown[1][0] = -1; }
 function init(touch) {
   if (touch) Object.assign(Hc, HUD_PHONE);
   if (strip) return;
@@ -82,23 +92,35 @@ function paintBar(x0, y, w, h, d, k, col, sheen) {
 function slab(x, y, w, h) {
   q.fillStyle = Hc.RING; q.fillRect(x - Hc.RING_W, y - Hc.RING_W, w + 2 * Hc.RING_W, h + 2 * Hc.RING_W); q.fillStyle = Hc.SLAB; q.fillRect(x, y, w, h);
 }
+// diagonal stripes over the filled share k of a bar
+function stripes(x0, y, w, h, d, k) {
+  if (k <= 0) return;
+  const l = Math.max(2, w * k), x1 = d > 0 ? x0 : x0 - l, s = Hc.STRIPE_STEP;
+  q.save(); q.beginPath(); q.rect(x1, y, l, h); q.clip(); q.fillStyle = Hc.STRIPE;
+  for (let x = x1 - h; x < x1 + l; x += s) { q.beginPath(); q.moveTo(x, y + h); q.lineTo(x + h, y); q.lineTo(x + h + s * 0.4, y); q.lineTo(x + s * 0.4, y + h); q.closePath(); q.fill(); }
+  q.restore();
+}
+// half the width of the clock's area, ring and gap included (px); the sides end where it starts
+const CLOCK_HALF = Hc.CLOCK_W / 2 - 13 + 4;
 function redrawSide(i, a, s, need) {
   dirty++;
-  const d = i ? -1 : 1, x0 = i ? Hc.W - Hc.SIDE : Hc.SIDE, pc = Hc.POWER[a.p.id], c1 = pc[0], c2 = pc[1];
-  q.clearRect(i ? 480 + Hc.CLOCK_W / 2 - 34 : 0, 0, 480 - Hc.CLOCK_W / 2 + 34, Hc.H);
+  const d = i ? -1 : 1, x0 = i ? Hc.W - Hc.SIDE : Hc.SIDE, cb = COMFORT.V.cb, pc = pows[i], c1 = pc[0], c2 = pc[1];
+  // up to the clock's own area, never into it: this used to wipe the clock down to a sliver until the next second
+  const half = 480 - CLOCK_HALF; q.clearRect(i ? Hc.W - half : 0, 0, half, Hc.H);
   // health
   frame(x0, Hc.HP_Y, Hc.HP_W, Hc.HP_H, d);
   const hk = s[0] / C.HP;
   paintBar(x0, Hc.HP_Y, Hc.HP_W, Hc.HP_H, d, s[1] / 10 / C.HP, Hc.TRAIL, false);
-  paintBar(x0, Hc.HP_Y, Hc.HP_W, Hc.HP_H, d, hk, hk <= Hc.LOW_AT ? Hc.HP_LOW : Hc.HP, true);
+  paintBar(x0, Hc.HP_Y, Hc.HP_W, Hc.HP_H, d, hk, hk <= Hc.LOW_AT ? (cb ? Hc.HP_LOW_CB : Hc.HP_LOW) : cb ? Hc.HP_CB : Hc.HP, true);
   // power bar: the painter's own colour, one mark per quarter
   const ready = s[2] >= need;
   frame(x0, Hc.GA_Y, Hc.GA_W, Hc.GA_H, d);
   paintBar(x0, Hc.GA_Y, Hc.GA_W, Hc.GA_H, d, s[2] / need, ready ? (s[3] ? Hc.PULSE : c2) : c1, !ready);
+  if (COMFORT.striped(i) && !ready) stripes(x0, Hc.GA_Y, Hc.GA_W, Hc.GA_H, d, s[2] / need);
   q.textBaseline = 'middle';
   if (ready) {
     q.font = Hc.F_READY; q.fillStyle = Hc.TEXT_ON; q.textAlign = 'center';
-    q.fillText(s[5] && prompt ? Hc.READY + Hc.SEP + prompt : Hc.READY, x0 + d * Hc.GA_W / 2, Hc.GA_Y + Hc.GA_H / 2 + 1, Hc.GA_W - 12);
+    q.fillText(s[5] && prompt ? Hc.READY + Hc.SEP + (s[5] === 2 ? promptL : prompt) : Hc.READY, x0 + d * Hc.GA_W / 2, Hc.GA_Y + Hc.GA_H / 2 + 1, Hc.GA_W - 12);
   } else { q.fillStyle = Hc.SLAB; for (let k = 1; k < 4; k++) q.fillRect(x0 + d * Hc.GA_W * k / 4 - 1, Hc.GA_Y, 2, Hc.GA_H); }
   // bottom row: painter name on the outside, power bar name beside its bar, round pips under the health bar's inner end
   q.font = Hc.F_NAME; q.textAlign = i ? 'right' : 'left';
@@ -106,9 +128,10 @@ function redrawSide(i, a, s, need) {
   q.globalAlpha = 1; slab(i ? x0 - tw - 8 : x0 - 4, Hc.NAME_Y, tw + 12, Hc.NAME_H);
   q.fillStyle = Hc.TEXT; q.fillText(t, x0 + d * 2, Hc.NAME_Y + Hc.NAME_H / 2 + 1);
   q.font = Hc.F_GAUGE;
-  const gw = q.measureText(Hc.GAUGE_NAME).width, gx = x0 + d * (Hc.GA_W + 18);
+  // a wide system font is squeezed so the label ends before the clock's area (it used to run into it)
+  const gx = x0 + d * (Hc.GA_W + 18), gw = Math.min(q.measureText(Hc.GAUGE_NAME).width, half - 8 - Hc.SIDE - Hc.GA_W - 18);
   slab(i ? gx - gw - 6 : gx - 2, Hc.GA_Y - 3, gw + 8, Hc.GA_H + 6);
-  q.fillStyle = ready ? c2 : Hc.TEXT; q.fillText(Hc.GAUGE_NAME, gx + d * 2, Hc.GA_Y + Hc.GA_H / 2 + 1);
+  q.fillStyle = ready ? c2 : Hc.TEXT; q.fillText(Hc.GAUGE_NAME, gx + d * 2, Hc.GA_Y + Hc.GA_H / 2 + 1, gw);
   for (let k = 0; k < VIEW.ROUNDS_TO_WIN; k++) {
     const px = x0 + d * (Hc.HP_W - 8 - k * (Hc.PIP_R * 2 + 9)), py = Hc.NAME_Y + Hc.NAME_H / 2;
     q.fillStyle = Hc.RING; q.beginPath(); q.arc(px, py, Hc.PIP_R + 3, 0, 6.2832); q.fill();
@@ -118,7 +141,7 @@ function redrawSide(i, a, s, need) {
 }
 function redrawClock(sec, net) {
   dirty++;
-  const x = 480 - Hc.CLOCK_W / 2 + 13, w = Hc.CLOCK_W - 26;
+  const x = 480 - CLOCK_HALF + 4, w = 2 * CLOCK_HALF - 8;
   q.clearRect(x - 4, 0, w + 8, Hc.H);
   if (sec >= 0) {
     slab(x, 4, w, Hc.CLOCK_H - 6);
@@ -137,10 +160,12 @@ function syncSide(i, frames, pulse) {
   else trail[i] = Math.max(a.hp, trail[i] - Hc.TRAIL_RATE * frames);
   let n = 0; for (let t = 0; t < C.TILES; t++) if (g.tiles[t] === i) n++;
   want[0] = Math.ceil(a.hp); want[1] = Math.round(trail[i] * 10); want[2] = Math.min(n, need); want[3] = n >= need ? pulse : 0; want[4] = wins[i];
-  want[5] = ShapeArcade.A.mode === 'online' ? (i === ShapeArcade.A.net.side ? 1 : 0) : i ? 0 : 1;
-  let ch = label[i] !== tg || ids[i] !== a.p.id;
+  // 1 = the local player, 2 = the local player with the rival on the left (the prompt's arrows turn round)
+  want[5] = i !== (ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0) ? 0 : a.face < 0 ? 2 : 1;
+  const pw = COMFORT.clash(a.p.id, g.f[1 - i].p.id) ? Hc.POWER_CLASH : Hc.POWER[a.p.id];
+  let ch = label[i] !== tg || ids[i] !== a.p.id || pows[i] !== pw;
   for (let k = 0; k < N; k++) if (s[k] !== want[k]) { s[k] = want[k]; ch = true; }
-  if (ch) { label[i] = tg; ids[i] = a.p.id; redrawSide(i, a, s, need); }
+  if (ch) { label[i] = tg; ids[i] = a.p.id; pows[i] = pw; redrawSide(i, a, s, need); }
 }
 function draw() {
   let frames = g.frame - lastFrame; lastFrame = g.frame;
@@ -153,5 +178,5 @@ function draw() {
   cx.drawImage(strip, 0, 0);
 }
 // redraws: read-only counter for the check (parts redrawn so far)
-root.HUD = { HUD_CFG, init, setPrompt, get prompt() { return prompt; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
+root.HUD = { HUD_CFG, init, setPrompt, refresh, get prompt() { return prompt; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
 })(window);

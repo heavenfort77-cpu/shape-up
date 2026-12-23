@@ -1,0 +1,63 @@
+// Names what the browser did in each long frame from the title to the first seconds of a fight, on the real key path.
+// A Chrome trace runs over the whole path. For every frame gap over LIMIT ms: the scene, the time since the last scene change, and per thread
+// the tasks with the most own time inside the gap (the GPU process's threads too, where shader and pipeline builds happen).
+// Usage: node trace.js <game folder> [profile nolimit|fast20] ; env CHANNEL, HEADED=1, LIMIT=30, ACT=700 (ms between keys), FIGHTS=1, TRACE=0 (frames only, the control), TITLE_WAIT=0
+'use strict';
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(process.argv[2]), PROFILE = process.argv[3] || 'nolimit', LIMIT = +process.env.LIMIT || 30, ACT = +process.env.ACT || 700, FIGHTS = +process.env.FIGHTS || 1, TRACE = process.env.TRACE !== '0';
+const NET = { nolimit: null, fast20: [20, 20] };
+const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const PAGE = Buffer.from(rd('index.html').replace(/<script src="([\w.]+)"><\/script>/g, (m, f) => '<script>\n' + rd(f) + '\n</script>').replace(/^[ \t]*\/\/.*\n/gm, ''));
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg' };
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u);
+  if (u === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(PAGE); }
+  fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(d); }); });
+(async () => {
+  await new Promise(r => srv.listen(0, r));
+  const b = await chromium.launch({ channel: process.env.CHANNEL || undefined, headless: process.env.HEADED !== '1', args: ['--autoplay-policy=no-user-gesture-required', '--ignore-gpu-blocklist'] });
+  const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage(), c = await p.context().newCDPSession(p), errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 160)));
+  if (NET[PROFILE]) { await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: NET[PROFILE][1], downloadThroughput: NET[PROFILE][0] * 125000, uploadThroughput: NET[PROFILE][0] * 60000 }); }
+  await p.addInitScript(lim => {
+    const G = window.__G = [], S = window.__S = [], M = window.__M = []; let pt = 0, sc0 = '';
+    const f = n => { let sc = 'page'; try { sc = cardOpen ? 'card' : scene; if (sc === 'intro' || sc === 'opening' || sc === 'title') sc = 'title'; } catch (e) { /* loading */ }
+      if (pt && n - pt > lim) { G.push([Math.round((n - pt) * 10) / 10, sc0 === sc ? sc : sc0 + '>' + sc, pt]); performance.measure('GAP', { start: pt, end: n }); }
+      if (sc !== sc0) S.push([n, sc]); sc0 = sc; pt = n; requestAnimationFrame(f); }; requestAnimationFrame(f);
+    window.__own = (o, k, name) => { const g0 = o[k]; o[k] = function () { const a = performance.now(); const r = g0.apply(this, arguments), d = performance.now() - a; if (d > 2) { M.push([a, name + ' ' + d.toFixed(1) + ' ms']); performance.measure('OWN ' + name, { start: a, end: a + d }); } return r; }; };
+  }, LIMIT);
+  let tr = null; const ev = [];
+  if (TRACE) { tr = await b.newBrowserCDPSession(); tr.on('Tracing.dataCollected', e => { for (const x of e.value) ev.push(x); });
+    await tr.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: ['toplevel', 'gpu', 'cc', 'viz', 'blink', 'v8', 'devtools.timeline', 'blink.user_timing', 'gpu.angle', 'disabled-by-default-gpu.service', 'disabled-by-default-skia.gpu', 'disabled-by-default-skia.shaders', 'skia', 'gpu.dawn', 'webaudio', 'media', 'ipc,toplevel.flow'].join(',').split(',') } }); }
+  await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => typeof ShapeArcade === 'object' && typeof ShapeAudio === 'object', null, { timeout: 60000 });
+  await p.evaluate(() => { if (window.ShapeVs) { __own(ShapeVs, 'begin', 'vs.begin'); __own(ShapeVs, 'draw', 'vs.draw'); __own(ShapeVs, 'warm', 'vs.warm'); } if (typeof FR === 'object') __own(FR, 'want', 'FR.want'); __own(ShapeAudio, 'preparePainters', 'preparePainters'); for (const k of ['loadStage', 'warmStep', 'drawSelect', 'drawMenu']) if (typeof window[k] === 'function') __own(window, k, k); });
+  await p.waitForTimeout(+process.env.TITLE_WAIT || ACT);
+  const tap = async k => { await p.keyboard.press(k, { delay: 70 }); await p.waitForTimeout(ACT); }, sc = () => p.evaluate(() => cardOpen ? 'card' : scene);
+  for (let n = 0; n < FIGHTS; n++) { let s; const t0 = Date.now();
+    while ((s = await sc()) !== 'fight' && Date.now() - t0 < 60000) {
+      if (s === 'load') { await p.waitForTimeout(50); continue; }
+      if (s === 'menu') { await p.evaluate(() => { while (ShapeArcade.A.menuMode() !== 'cpu') ShapeArcade.A.menu++; }); await tap('Enter'); }
+      else if (s === 'card') { if (await p.evaluate(() => CTL.page === 4)) await p.keyboard.press('ArrowRight', { delay: 70 }); await tap('Enter'); }
+      else await tap('Enter'); }
+    if (s !== 'fight') { console.log('FAIL stuck at ' + s); break; }
+    await p.waitForTimeout(3000); if (n + 1 < FIGHTS) await p.evaluate(() => { scene = 'select'; pick = (pick + 1) % P.length; }); }
+  const r = await p.evaluate(() => ({ g: __G, s: __S, m: __M }));
+  if (tr) { const done = new Promise(k => tr.once('Tracing.tracingComplete', k)); await tr.send('Tracing.end'); await done; }
+  const at = t => { let a = r.s[0]; for (const x of r.s) if (x[0] <= t + 1) a = x; return a ? `${a[1]} +${Math.round(t - a[0])} ms` : ''; };
+  console.log(`${path.basename(ROOT)} ${PROFILE} trace ${TRACE ? 'on' : 'off'}: page errors ${errs.length}${errs[0] ? ' ' + errs[0] : ''}; scenes ${r.s.map(x => x[1] + ' ' + (x[0] / 1000).toFixed(2)).join(', ')}`);
+  const name = {}, pn = {}; for (const e of ev) if (e.ph === 'M') { if (e.name === 'thread_name') name[e.pid + ':' + e.tid] = e.args.name; if (e.name === 'process_name') pn[e.pid] = e.args.name; }
+  // user timing marks in page order give the trace's clock
+  const gaps = ev.filter(e => e.name === 'GAP' && e.ph === 'b').sort((a, b2) => a.ts - b2.ts), X = ev.filter(e => e.ph === 'X' && e.dur > 300), by = {};
+  for (const e of X) (by[e.pid + ':' + e.tid] = by[e.pid + ':' + e.tid] || []).push(e);
+  for (const k in by) by[k].sort((a, b2) => a.ts - b2.ts || b2.dur - a.dur);
+  r.g.forEach((g, i) => {
+    console.log(`GAP ${g[0]} ms in ${g[1]}, from ${at(g[2])} (page ${(g[2] / 1000).toFixed(2)} s); own calls: ${r.m.filter(m => m[0] > g[2] - 40 && m[0] < g[2] + g[0]).map(m => m[1]).join(', ') || '-'}`);
+    const q = gaps[i]; if (!q) return; const a = q.ts, z = a + g[0] * 1000;
+    for (const k in by) { const own = {}, st = []; let sum = 0;
+      for (const e of by[k]) { const s = Math.max(a, e.ts), d = Math.min(z, e.ts + e.dur) - s; if (d <= 0) continue;
+        while (st.length && st[st.length - 1].z <= e.ts) st.pop();
+        const nm = e.name + (e.args && e.args.data && (e.args.data.functionName || e.args.data.url) ? ':' + String(e.args.data.functionName || e.args.data.url).slice(-30) : e.args && e.args.src_func ? ':' + e.args.src_func : '');
+        own[nm] = (own[nm] || 0) + d; if (st.length) own[st[st.length - 1].nm] -= d; else sum += d; st.push({ z: e.ts + e.dur, nm }); }
+      if (sum / 1000 < Math.max(6, g[0] * 0.15)) continue;
+      console.log(`    ${pn[k.split(':')[0]] || '?'} / ${name[k] || k}: busy ${(sum / 1000).toFixed(0)} ms: ` + Object.entries(own).sort((x, y) => y[1] - x[1]).slice(0, 7).filter(x => x[1] > 800).map(x => `${x[0]} ${(x[1] / 1000).toFixed(1)}`).join(', ')); }
+  });
+  await b.close(); srv.close(); process.exit(0);
+})();
