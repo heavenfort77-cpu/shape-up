@@ -143,9 +143,10 @@
   };
   // keys that are not game actions but appear on the card (the game handles these in index.html)
   const EXTRA_KEYS = { pause: ['KeyP', 'Escape'], card: ['KeyC'], confirm: ['Enter', 'Space'] };
+  // leo 2026-12-23: "add in space as jump along with w": W stays the main jump key, Space is a second one
   // default keyboard map (leo 12-22 via coordinator: a 2x2 block under the right hand, punches over kicks, light left, heavy right;
   // throw = LP + LK = U + J; L = the painter's own defence (leo 12-22); no special key: skills are motions (leo 12-22)). Actions only: the sim, the net and the bots never see a key.
-  const DEFAULT_KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
+  const DEFAULT_KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', Space: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
     KeyU: 'lp', KeyI: 'hp', KeyJ: 'lk', KeyK: 'hk', KeyL: 'df', KeyO: 'ez' };
   // keys a player cannot take: the game uses them for pause, this card, sound and menus ({what} in the refusal)
   const RESERVED = { Escape: 'pause', KeyP: 'pause', KeyC: 'this card', KeyM: 'sound', Enter: 'menus', Tab: 'the browser', F5: 'the browser' };
@@ -168,11 +169,12 @@
     if (/^Numpad\d$/.test(code)) return 'Num ' + code.slice(6);
     return code;
   }
-  // codes bound to an action, letters first (WASD + JKLI is the main layout)
+  // codes bound to an action: letters first (the main layout), then Space, then the rest
+  const RANK = c => /^Key/.test(c) ? 0 : c === 'Space' ? 1 : 2;
   function codesFor(keymap, action) {
     const out = [];
     for (const c in keymap) if (keymap[c] === action) out.push(c);
-    out.sort((a, b) => (/^Key/.test(b) ? 1 : 0) - (/^Key/.test(a) ? 1 : 0));
+    out.sort((a, b) => RANK(a) - RANK(b));
     return out;
   }
 
@@ -271,6 +273,8 @@
     if (saved && typeof saved === 'object') for (const c in saved) if (ACTIONS.indexOf(saved[c]) < 0) delete saved[c];
     const src = validMap(saved) ? saved : DEFAULT_KEYS;
     for (const c in src) live[c] = src[c];
+    // a map saved before Space jumped gets it, unless the player has already put another action on Space
+    if (!live.Space) live.Space = 'up';
     if (!codesFor(live, 'ez').length) { const c = EASY_KEYS.find(k => !live[k]); if (c) live[c] = 'ez'; }
     return live;
   }
@@ -432,7 +436,7 @@
       const s2 = strip.getContext('2d'), b0 = st.sets[0].b, easy = !!opts.mode && opts.mode.easy, T = CTRL_TEXT, room = opts.touch ? CTRL.STRIP_W_TOUCH : W, pair = (x, y) => b0[x][0] + '/' + b0[y][0];
       s2.clearRect(0, 0, W, 60); s2.fillStyle = CTRL.STRIP_BG; s2.fillRect(0, 0, room, 60);
       for (let side = 0; side < 2; side++) {
-        const items = [[[b0.left[0], b0.right[0]], T.STRIP_MOVE], [[b0.up[0]], T.STRIP_JUMP], [[], T.STRIP_BLOCK]];
+        const items = [[[b0.left[0], b0.right[0]], T.STRIP_MOVE], [b0.up.indexOf('Space') > 0 ? [b0.up[0], 'Space'] : [b0.up[0]], T.STRIP_JUMP], [[], T.STRIP_BLOCK]];
         // a phone's buttons already carry these names, so punches and kicks are one entry each
         if (opts.touch) items.push([[pair('lp', 'hp')], T.STRIP_PUNCH], [[pair('lk', 'hk')], T.STRIP_KICK]);
         else items.push([[b0.lp[0]], T.STRIP_LP], [[b0.hp[0]], T.STRIP_HP], [[b0.lk[0]], T.STRIP_LK], [[b0.hk[0]], T.STRIP_HK]);
@@ -587,7 +591,8 @@
       const old = codesFor(m, a)[0];
       if (old) delete m[old];
       m[code] = a;
-      if (!prev) { changed(fill(CTRL_TEXT.KEY_SAVED, { act: ACT_NAME[a], key: keyName(code) })); return; }
+      // Space is a spare jump key: taking it for another action leaves W as it is and moves nothing onto the old key
+      if (!prev || (code === 'Space' && prev === 'up' && codesFor(m, 'up').length)) { changed(fill(CTRL_TEXT.KEY_SAVED, { act: ACT_NAME[a], key: keyName(code) })); return; }
       if (old) m[old] = prev;
       changed(fill(old ? CTRL_TEXT.KEY_SWAP : CTRL_TEXT.KEY_LOST, { key: keyName(code), old: ACT_NAME[prev], prev: old ? keyName(old) : '' }));
     }

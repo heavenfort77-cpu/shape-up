@@ -76,6 +76,18 @@ const PAD = () => { const b = Array.from({ length: 16 }, () => ({ pressed: false
   await p.keyboard.press('KeyP'); await p.waitForFunction(() => !paused && document.getElementById('cfOpen').style.display === 'none');
   await p.keyboard.press('KeyO'); chk(!await open(p), 'O in a running fight must stay a fight key');
 
+  // ---- Space jumps like W (leo 2026-12-23) and does one thing at a time
+  const jumped = async k => { await p.waitForFunction(() => g.f[0].y === 0 && g.f[0].st === S.ST.IDLE, null, { timeout: 20000 }); await p.evaluate(() => { ShapeArcade.A.cpu = null; ShapeCPU.cpuInput = (g0, a, o, c, i) => { for (const q in i) i[q] = false; }; }); await p.keyboard.down(k); const ok = await p.waitForFunction(() => g.f[0].y > 5, null, { timeout: 3000 }).then(() => 1, () => 0); await p.keyboard.up(k); return ok; };
+  await p.evaluate(() => { window.__c0 = ShapeCPU.cpuInput; window.__cpu = ShapeArcade.A.cpu; });
+  chk(await jumped('Space'), 'Space does not jump'); chk(await jumped('KeyW'), 'W does not jump');
+  await p.evaluate(() => { ShapeCPU.cpuInput = window.__c0; ShapeArcade.A.cpu = window.__cpu; });
+  chk(await p.evaluate(() => { const e = new KeyboardEvent('keydown', { code: 'Space', cancelable: true, repeat: true }); dispatchEvent(e); return e.defaultPrevented; }), 'Space can scroll the page around the game');
+  const late = await p.evaluate(async () => { const nx = () => new Promise(r => requestAnimationFrame(r)), hit = c => { dispatchEvent(new KeyboardEvent('keydown', { code: c })); dispatchEvent(new KeyboardEvent('keyup', { code: c })); }, out = []; await nx(); await nx();
+    ShapeArcade.A.endState = 'done'; scene = 'end'; hit('Space'); out.push(scene); await new Promise(r => setTimeout(r, 900)); hit('Space'); out.push(scene); scene = 'fight'; await nx(); await nx(); scene = 'end'; hit('Enter'); out.push(scene); scene = 'fight'; await nx(); await nx(); scene = 'menu'; const m0 = ShapeArcade.A.menu; hit('ArrowDown'); out.push(ShapeArcade.A.menu !== m0); scene = 'fight'; await nx(); return out; });
+  chk(late.join() === 'end,select,select,true', 'a jump tapped as the fight ends must not skip the end screen; later Space, any Enter and the arrows work', late);
+  const maps = await p.evaluate(() => { const SC = ShapeControls, first = c => SC.codesFor(c, 'up').join(), D = SC.DEFAULT_KEYS, make = f => { const m = Object.assign({}, D); f(m); return m; }, r = { def: first(D), label: keyLabel('jump'), les: LES.text.find(t => /^Air/.test(t)) };
+    const kc = m => { const c = SC.createControls({ keymap: m }); c.show(); c.t = 1; c.key('Enter'); c.t = 1; c.key('KeyR'); c.sel = 4; c.key('Enter'); c.key('Space'); return m; }; const k = kc(make(() => {})); r.taken = [k.Space, k.KeyW, k.KeyU || '-']; return r; });
+  chk(maps.def === 'KeyW,Space,ArrowUp' && maps.label === 'W or Space' && /W or Space/.test(maps.les || ''), 'jump keys shown', maps); chk(maps.taken.join() === 'lp,up,-', 'Space rebound to LP: W must still jump and U must not', maps.taken);
   // ---- clock: whole after every bar redraw, both sides
   const clockCut = () => p.evaluate(() => { paused = true; const cut = []; g.f[0].hp = g.f[1].hp = 100; drawHud(); const px = () => { cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#808080'; cx.fillRect(0, 0, 960, 90); drawHud(); return cx.getImageData(456, 0, 48, 90).data; };
     const a = px(); for (const i of [0, 1]) { g.f[i].hp -= 7; const z = px(); let d = 0; for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - z[k]) > 8) d++; cut.push(d); } return cut; });
@@ -117,6 +129,12 @@ const PAD = () => { const b = Array.from({ length: 16 }, () => ({ pressed: false
       for (let i = 0; i < 1500; i++) { ShapeBot.botInput(G, G.f[0], G.f[1], x, i0); ShapeBot.botInput(G, G.f[1], G.f[0], y, i1); ShapeModes.matchStep(m, i0, i1); h = (h * 31 + Math.round(G.f[0].x * 8 + G.f[1].x * 3 + G.f[0].hp * 5 + G.f[1].hp)) | 0; } return h; };
     COMFORT.setTo('cb', false); COMFORT.setTo('shake', true); const a = run(); COMFORT.setTo('cb', true); COMFORT.setTo('shake', false); COMFORT.setTo('mus', 0); COMFORT.setTo('fx', 0); return [a, run()]; });
   chk(hash[0] === hash[1], 'the settings changed the fight', hash);
+  // a key map saved by an earlier version: Space is added only where the player left it free
+  for (const [own, want] of [[null, 'up'], ['hk', 'hk']]) {
+    await p.evaluate(own => { const m = Object.assign({}, ShapeControls.DEFAULT_KEYS); delete m.Space; delete m.KeyW; m.KeyT = 'up'; if (own) { m.Space = own; } localStorage.setItem('shapeup.keys.v1', JSON.stringify(m)); }, own);
+    await p.reload(); await p.waitForFunction(() => typeof COMFORT !== 'undefined' && STG); const k = await p.evaluate(() => [KEYMAP.Space, KEYMAP.KeyT, KEYMAP.KeyW || '-', keyLabel('jump')]);
+    chk(k.join() === [want, 'up', '-', own ? 'T' : 'T or Space'].join(), 'saved key map, Space ' + (own || 'free'), k);
+  }
   await p.context().close();
   }
 

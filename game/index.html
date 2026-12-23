@@ -116,7 +116,7 @@ const VIEW = {
     ['combo', 'Chain: up close, press {lp}, then {hp} as it hits, then {spec}'],
     ['crouch', 'Crouch: hold {down} (add away for a low guard)'],
     ['dash', 'Dash: tap {right} twice quickly'],
-    ['air', 'Air attack: jump with {up}, then {lp} in the air'],
+    ['air', 'Air attack: jump with {jump}, then {lp} in the air'],
     ['throw', 'Throw: walk up close, press {throw} together'],
     // leo 12-22 (KOF light and heavy versions): the same motion on the heavy button is slower, goes further and hits harder
     ['heavy', 'Heavy special: {spech} (slower, further, harder)'],
@@ -136,6 +136,8 @@ const VIEW = {
   // M3: keyboard pause line; Q leaves any paused fight for the menu (Training included, P and Esc only pause)
   PAUSE_KEYS: 'Paused   P: resume   Q: menu   C: moves and controls',
   PAUSE_TOUCH: 'Paused',
+  // seconds after a fight ends in which Space and J do not confirm on the next screen (Enter always does)
+  END_KEY_GRACE: 0.8,
   // select screen: what the shape word on the cards does (sim CONFIG.BEATS); one line for the chosen painter, its place and font
   SHAPE_TIP: { circle: 'Circle: when shots clash, circle breaks line. Point breaks circle.', line: 'Line: when shots clash, line breaks point. Circle breaks line.',
     point: 'Point: when shots clash, point breaks circle. Line breaks point.', block: 'Block: no strong or weak side. When shots clash, both vanish.' },
@@ -486,7 +488,12 @@ if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').st
 function releaseAll() { for (const k in keys) keys[k] = false; TP.release(); }
 addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', () => { paused = document.hidden; releaseAll(); SA.pause(document.hidden); });
+// Space and the arrows scroll a page (itch.io shows the game inside one): the game keeps them. Text boxes of the online lobby never get here
+const SCROLL_KEYS = { Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+// time of the last running fight frame: Space and J fight and also confirm on menus, so one still being tapped as the fight ends must not skip the next screen
+let playedAt = -1e9;
 addEventListener('keydown', e => {
+  if (SCROLL_KEYS[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   audioUnlock();
   if (e.code === 'KeyM') { SA.cycleMode(); return; }
@@ -495,6 +502,7 @@ addEventListener('keydown', e => {
   if (paused && e.code === 'KeyC') { cardFromPause = true; cardOpen = true; CTL.show(scene === 'fight' ? myPainter() : null); return; }
   // M3: Q on the pause screen leaves the fight for the menu (same path as the touch Menu zone)
   if (paused && e.code === 'KeyQ' && scene === 'fight') { paused = false; SA.pause(false); ShapeArcade.toMenu(); return; }
+  if (scene !== 'fight' && (e.code === 'Space' || e.code === 'KeyJ') && performance.now() - playedAt < VIEW.END_KEY_GRACE * 1000) return;
   // V1: menu, ladder, online and end screens are handled in arcade.js first
   if (ShapeArcade.key(e)) return;
   if (scene === 'select') {
@@ -551,6 +559,8 @@ function keyLabel(a) {
   if (a === 'spec' && CTLMODE.easy) return ShapeControls.superText(KEYMAP, TOUCH, p, true);
   if (a === 'spec' || a === 'spech') { const k = p && p.special.btn === 'k'; return '\u2193\u2198\u2192+' + keyLabel(a === 'spec' ? (k ? 'lk' : 'lp') : (k ? 'hk' : 'hp')); }
   if (a === 'throw') return ShapeControls.throwText(KEYMAP, TOUCH);
+  // the jump key, and Space when it jumps too
+  if (a === 'jump') return keyLabel('up') + (!TOUCH && KEYMAP.Space === 'up' && ShapeControls.codesFor(KEYMAP, 'up')[0] !== 'Space' ? ' or Space' : '');
   if (TOUCH) { const b = document.querySelector('#touch button[data-k="' + a + '"]'); return b ? b.textContent : a; }
   const c = ShapeControls.codesFor(KEYMAP, a)[0]; return c ? ShapeControls.keyName(c) : '?';
 }
@@ -650,6 +660,7 @@ function frame(now) {
     if (cardOpen !== TOUCH_HID) { TOUCH_HID = cardOpen; TOUCH_EL.style.visibility = cardOpen ? 'hidden' : ''; if (CTL.helpBtn) CTL.helpBtn.style.visibility = TOUCH_EL.style.visibility; if (cardOpen) TP.release(); }
     if (cardOpen) { CTL.step(dt); draw(); return; }
     if (paused) { draw(); return; }
+    if (scene === 'fight') playedAt = now;
     sceneAudio();
     if (scene === 'opening') OPN.step(dt);
     // the winner ending (champion) and the arcade defeat scene (end) step in fixed steps inside arcade.js too
