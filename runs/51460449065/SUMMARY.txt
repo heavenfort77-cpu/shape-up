@@ -1,0 +1,11 @@
+allchecks run 51460449065 commit ad706810fc7c4a0eef0adb3fefbc9f6441fd5158 ref claude/project-thread-1t1azp
+PASS ending-sound-check (97 s)
+    PASS grid: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS constellation: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS mosaic: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS wave: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS howl: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS dot: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS page errors 0
+    ENDING SOUND: PASS (11 of 11)
+ALLCHECKS: 1 PASS, 0 FAIL, 0 MEASURE of 1 jobs (expected 77 jobs)
