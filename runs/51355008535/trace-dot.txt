@@ -1,0 +1,13 @@
+dot: 479 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 1.4 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 344x300 OffscreenCanvas 0.1ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | fight start, warm drawn 7, queued 1 | round 1 | first draw 1431x654 HTMLImageElement 0.0ms | first draw 179x82 HTMLImageElement 0.0ms | first draw 219x82 HTMLImageElement 0.0ms | first draw 179x82 HTMLImageElement 0.0ms | first draw 219x82 HTMLImageElement 0.0ms | warm 4 in load | first draw 1745x654 HTMLImageElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 960x86 HTMLCanvasElement 0.5ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.3ms | first draw 3200x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+dot rAF events 963 gaps>30ms 3
+  gap 34.3 ms: ThreadPoolForegroundWorker:ImageDecodeTask 31.7, ThreadPoolForegroundWorker:Decode LazyPixelRef 31.0, CrRendererMain:RunTask 30.3, CrRendererMain:Commit 29.9, CrRendererMain:Decode LazyPixelRef 25.2, CrRendererMain:Decode Image 25.1, ThreadPoolForegroundWorker:Decode Image 23.5, VizCompositorThread:RunTask 6.0
+  gap 38.2 ms: OfflineAudioRender thread:RunTask 563.9, CrRendererMain:RunTask 38.5, CrRendererMain:Commit 4.2
+  gap 34.4 ms: OfflineAudioRender thread:RunTask 563.9, CrRendererMain:RunTask 35.0, CrRendererMain:Commit 4.3
+JOB SECONDS 9
+c47861bd124ec461b574edb82c2a12a9  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+f576fc71c5908d54d85a35ee677885aa  arcade.js
+3a687945f25ea623e1fba3872f0bc9db  build/shape-up.html

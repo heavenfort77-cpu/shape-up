@@ -1,0 +1,16 @@
+howl: 476 frames, p50 16.7 p95 16.7 worst 33 ms, long 5, max draw() JS 1.6 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 344x300 OffscreenCanvas 0.0ms | first draw 390x340 HTMLImageElement 0.8ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | fight start, warm drawn 7, queued 0 | round 1 | first draw 1431x654 HTMLImageElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 344x300 OffscreenCanvas 0.0ms | first draw 390x340 HTMLImageElement 0.8ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | fight start, warm drawn 7, queued 0 | round 1 | first draw 1431x654 HTMLImageElement 0.1ms | first draw 1745x654 HTMLImageElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 960x86 HTMLCanvasElement 0.9ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 3.3ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.1 ms) before: side0 move 8
+  long 33 ms (draw JS 0.0 ms) before: nothing logged
+howl rAF events 958 gaps>30ms 3
+  gap 52.8 ms: CrRendererMain:RunTask 41.6, CrRendererMain:Commit 41.2, CrRendererMain:Decode LazyPixelRef 35.9, CrRendererMain:Decode Image 33.6, ThreadPoolForegroundWorker:ImageDecodeTask 32.3, ThreadPoolForegroundWorker:Decode LazyPixelRef 29.4, ThreadPoolForegroundWorker:Decode Image 29.4
+  gap 37.1 ms: OfflineAudioRender thread:RunTask 520.2, CrRendererMain:RunTask 37.6, CrRendererMain:Commit 4.0
+  gap 38.6 ms: OfflineAudioRender thread:RunTask 520.2, CrRendererMain:RunTask 38.7, CrRendererMain:Commit 3.8
+JOB SECONDS 9
+c47861bd124ec461b574edb82c2a12a9  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+f576fc71c5908d54d85a35ee677885aa  arcade.js
+3a687945f25ea623e1fba3872f0bc9db  build/shape-up.html

@@ -1,0 +1,17 @@
+lesson 1 easy    ticked  ("Specials: O")
+lesson 2 floor   ticked  ("Own the floor")
+lesson 3 guard   ticked  ("Paint guard: L")
+lesson 4 combo   ticked  ("Chain: up close, press U, then I as it hits, then O")
+lesson 5 crouch  ticked  ("Crouch: hold S (add away for a low guard)")
+lesson 6 dash    ticked  ("Dash: tap D twice quickly")
+lesson 7 air     ticked  ("Air attack: jump with W, then U in the air")
+lesson 8 throw   ticked  ("Throw: walk up close, press U+J together")
+lesson 9 roll    ticked  ("Special: ↓↘→+I")
+lesson 10 heavy   ticked  ("Heavy special: ↓↘→+I (slower, further, harder)")
+LESSON CHECK: PASS (10 lessons, real key presses, build/shape-up.html)
+JOB SECONDS 62
+c47861bd124ec461b574edb82c2a12a9  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+f576fc71c5908d54d85a35ee677885aa  arcade.js
+3a687945f25ea623e1fba3872f0bc9db  build/shape-up.html

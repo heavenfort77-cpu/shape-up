@@ -1,0 +1,24 @@
+PASS 960 px page: 245 pictures compared pixel by pixel with the source art, 0 differ 
+PASS 600 px page: 245 pictures compared pixel by pixel with the source art, 0 differ 
+PASS Namiko's file missing: the fight starts after 2.8 s with her small standing sprite (120 px), the other fighter painted 33/33, page errors 0
+PASS that fight keeps running
+PASS file back: the next fight paints her (33/33)
+PASS one file cut off once, one missing twice: tried again, both painted (33/33, 33/33)
+PASS a download that never answers is dropped and tried again: painted 33/33 after 7.6 s
+PASS no art file loads at all: the fight still starts with plain shapes (3460 colours on screen), page errors 0
+PASS select screen without card pictures: runs
+PASS slow download: the card shows 48% at 3 s
+PASS slow download (6 s): the card waits past its 4 s cap, both painted at 7.4 s
+PASS 14 quick changes of fighters: the last two are complete (33/33, 33/33), the others let go (0 left over), page errors 0 
+PASS both players on the same fighter: loaded once
+PASS 7 fighter files came in the background; 6 fights and rematches asked for 0 more
+PASS never more than 2 painted fighters in memory; the same pair costs the same 7 MB on its first and last fight
+PASS rehearsal restored every match, page errors 0
+ART LOAD CHECK: PASS
+SELF-TEST PASS: planted fault failed as it must
+JOB SECONDS 36
+c47861bd124ec461b574edb82c2a12a9  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+f576fc71c5908d54d85a35ee677885aa  arcade.js
+3a687945f25ea623e1fba3872f0bc9db  build/shape-up.html

@@ -1,0 +1,180 @@
+allchecks run 51355008535 commit 79587952ebf5796959664978dafc2154e6ec9918 ref claude/project-thread-1t1azp
+PASS art-load-check (36 s)
+    PASS slow download (6 s): the card waits past its 4 s cap, both painted at 7.4 s
+    PASS 14 quick changes of fighters: the last two are complete (33/33, 33/33), the others let go (0 left over), page errors 0 
+    PASS both players on the same fighter: loaded once
+    PASS 7 fighter files came in the background; 6 fights and rematches asked for 0 more
+    PASS never more than 2 painted fighters in memory; the same pair costs the same 7 MB on its first and last fight
+    PASS rehearsal restored every match, page errors 0
+    ART LOAD CHECK: PASS
+    SELF-TEST PASS: planted fault failed as it must
+PASS blockout-check (2 s)
+    BLOCKOUT CHECK: PASS (1364 poses, 7 painters x 4 moves, 56 key poses in joint range, walk frames 161, max planted-foot slip 0.00 px/frame)
+PASS coach-check-classic (43 s)
+    COACH CHECK: PASS (29 of 29)
+PASS coach-check-easy (38 s)
+    COACH CHECK: PASS (26 of 26)
+PASS controls-audit (1 s)
+    CONTROLS AUDIT: PASS, 165 of 165 checks
+PASS ending-check (18 s)
+    ENDING CHECK: PASS, 265 of 265 checks (+ page errors 0); build max 241.6 ms, draw max 79.4 ms (software GPU)
+PASS ending-flow-check (78 s)
+    PASS grid: ladder won -> grid's ending runs true, Enter skips true, Enter -> menu true
+    PASS constellation: ladder won -> constellation's ending runs true, Enter skips true, Enter -> menu true
+    PASS mosaic: ladder won -> mosaic's ending runs true, Enter skips true, Enter -> menu true
+    PASS wave: ladder won -> wave's ending runs true, Enter skips true, Enter -> menu true
+    PASS howl: ladder won -> howl's ending runs true, Enter skips true, Enter -> menu true
+    PASS dot: ladder won -> dot's ending runs true, Enter skips true, Enter -> menu true
+    PASS page errors 0
+    ENDING FLOW: PASS (8 of 8)
+PASS ending-sound-check (91 s)
+    PASS grid: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS constellation: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS mosaic: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS wave: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS howl: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS dot: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS page errors 0
+    ENDING SOUND: PASS (11 of 11)
+PASS flow-check (58 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 605/605, 21 checksums compared, 0 differ, desyncs 0, rollbacks 10/0, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (24 of 24)
+PASS frames-build (2 s)
+    FRAMES CHECK: PASS (231 frames decoded, 7 painters x 33 poses, no stand-ins)
+PASS frames-check (2 s)
+    FRAMES CHECK: PASS (231 frames decoded, 7 painters x 33 poses, no stand-ins)
+PASS hint-fit-check (33 s)
+    HINT FIT CHECK: PASS (12033 of 12033; 224 of 224 screens, 4432 text pieces)
+PASS hud-desktop (3 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS hud-phone (4 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS key-pause-check (15 s)
+    KEY PAUSE CHECK: PASS (26 of 26)
+PASS late-map-check (101 s)
+    PASS constellation: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    PASS howl: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    LATE MAP (1500 ms): PASS
+    PASS swirl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS grid: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS constellation: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS howl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    LATE MAP (8000 ms): PASS
+PASS lesson-check-easy (62 s)
+    LESSON CHECK: PASS (10 lessons, real key presses, build/shape-up.html)
+PASS lesson-check (56 s)
+    LESSON CHECK: PASS (9 lessons, real key presses, build/shape-up.html)
+PASS load-check (32 s)
+    PASS fast20: title 0.34 s after 1.13 MB (9 files); fight at 8.6 s, 8.98 MB; VS card 2.0 s; frames at fight start 33/33,33/33; long tasks after title 0, worst 0 ms; page e
+    LOAD CHECK: PASS
+    PASS phone: title 2.62 s after 1.09 MB (8 files); fight at 22.7 s, 4.67 MB; VS card 13.8 s; frames at fight start 33/33,33/33; long tasks after title 0, worst 0 ms; page 
+    LOAD CHECK: PASS
+MEASURE longframe-real (93 s)
+    swirl: 481 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.3 ms
+    grid: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 2.0 ms
+    constellation: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.1 ms
+    mosaic: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.1 ms
+    wave: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.2 ms
+    howl: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.1 ms
+    dot: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.1 ms
+PASS movelist-check (2 s)
+    MOVELIST CHECK: PASS (472 of 472)
+    SELF-TEST PASS: planted fault failed as it must
+PASS net-check (3 s)
+    PASS city 40ms          desyncs 0 replay-mismatch 0 compared 64 stalls 0.0% (max 3%) rollbacks/s 3.6 max depth 2 waits 17 rounds 6
+    PASS country 100ms      desyncs 0 replay-mismatch 0 compared 3 stalls 0.0% (max 6%) rollbacks/s 7.0 max depth 4 waits 25 rounds 6
+    PASS far 160ms          desyncs 0 replay-mismatch 0 compared 16 stalls 0.0% (max 15%) rollbacks/s 8.5 max depth 7 waits 109 rounds 6
+    PASS bad wifi 15% loss  desyncs 0 replay-mismatch 0 compared 13 stalls 0.0% (max 20%) rollbacks/s 6.8 max depth 7 waits 129 rounds 6
+    PASS determinism (4000 random-input frames twice)
+    PASS rollback across a round win (win at frame 3461; snapshot 10 frames before it, replayed)
+    PASS worst tick (save + 9 frames replayed) 0.034 ms in node (budget 2 ms)
+    NET CHECK: PASS (8 of 8)
+PASS net-late-check (0 s)
+    PASS player 1 loads 3 s longer: frames 1200 and 1202, lost false/false, desyncs 0/0
+    PASS player 2 loads 15 s longer: frames 1202 and 1200, lost false/false, desyncs 0/0
+    PASS player 1 loads 40 s longer: frames 1200 and 1202, lost false/false, desyncs 0/0
+    NET LATE CHECK: PASS
+PASS opening-check (8 s)
+    PASS 3 dip 0.315 (want 0.315), back after words 0.894
+    PASS 4 unknown cues start 0; OP_LAST dip 0.315 then CUT 0.900
+    PASS 6 modes [music, narrator bus]: {"MUSIC":[0.550000011920929,0.0004757044371217489],"FX":[0.00029070855816826224,0.899524450302124],"OFF":[0,0.0005497123347595334],"ON
+    PASS 5 skip: gains 0.000,0.000, cleared true, sources stopped true
+    PASS 7 restart offset 0, live cue sources 1, level 0.900
+    PASS 8 late cue: not started early true, offset 1.57 s vs elapsed 1.57 s
+    PASS 9 failed cue: loaded false, start true, no source, error ''
+    ALL PASS
+PASS paint-check (6 s)
+    PAINT-CHECK: PASS
+PASS paint-moves (80 s)
+    PAINT-MOVES: PASS
+PASS stage-perf (367 s)
+    STAGE PERF: PASS (7 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (145 per-frame functions)
+PASS title-check (2 s)
+    opening check: PASS (14 checks, frames 1236, first draw 7.5 ms, max later draw 6.40 ms, software GPU, allocs 0) slow undefined
+PASS touch-check-build (80 s)
+    touch-check: 974 of 974  PASS
+PASS touch-pause-gaps (43 s)
+    TOUCH PAUSE CHECK+GAPS: PASS (50 of 50)
+PASS touch-run (611 s)
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+    TOUCH CHECKS: 11 of 11 PASS
+MEASURE trace-constellation (10 s)
+    constellation: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 1.6 ms
+    constellation rAF events 963 gaps>30ms 3
+      gap 30.8 ms: CrRendererMain:RunTask 28.1, ThreadPoolForegroundWorker:ImageDecodeTask 21.5, ThreadPoolForegroundWorker:Decode LazyPixelRef 21.2, ThreadPoolForegroundWork
+      gap 38.5 ms: OfflineAudioRender thread:RunTask 456.7, CrRendererMain:RunTask 39.3, CrRendererMain:Commit 3.9
+      gap 38.5 ms: OfflineAudioRender thread:RunTask 456.7, CrRendererMain:RunTask 38.8, CrRendererMain:Commit 4.1
+MEASURE trace-dot (9 s)
+    dot: 479 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 1.4 ms
+    dot rAF events 963 gaps>30ms 3
+      gap 34.3 ms: ThreadPoolForegroundWorker:ImageDecodeTask 31.7, ThreadPoolForegroundWorker:Decode LazyPixelRef 31.0, CrRendererMain:RunTask 30.3, CrRendererMain:Commit 29
+      gap 38.2 ms: OfflineAudioRender thread:RunTask 563.9, CrRendererMain:RunTask 38.5, CrRendererMain:Commit 4.2
+      gap 34.4 ms: OfflineAudioRender thread:RunTask 563.9, CrRendererMain:RunTask 35.0, CrRendererMain:Commit 4.3
+MEASURE trace-grid (9 s)
+    grid: 482 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.4 ms
+    grid rAF events 969 gaps>30ms 3
+      gap 46.7 ms: CrRendererMain:RunTask 21.6, ThreadPoolForegroundWorker:ImageDecodeTask 21.3, ThreadPoolForegroundWorker:Decode LazyPixelRef 21.2, ThreadPoolForegroundWork
+      gap 31.8 ms: OfflineAudioRender thread:RunTask 322.8, CrRendererMain:RunTask 32.3, CrRendererMain:Commit 3.1
+      gap 31.2 ms: OfflineAudioRender thread:RunTask 322.8, CrRendererMain:RunTask 31.5, CrRendererMain:Commit 3.0
+MEASURE trace-howl (9 s)
+    howl: 476 frames, p50 16.7 p95 16.7 worst 33 ms, long 5, max draw() JS 1.6 ms
+    howl rAF events 958 gaps>30ms 3
+      gap 52.8 ms: CrRendererMain:RunTask 41.6, CrRendererMain:Commit 41.2, CrRendererMain:Decode LazyPixelRef 35.9, CrRendererMain:Decode Image 33.6, ThreadPoolForegroundWor
+      gap 37.1 ms: OfflineAudioRender thread:RunTask 520.2, CrRendererMain:RunTask 37.6, CrRendererMain:Commit 4.0
+      gap 38.6 ms: OfflineAudioRender thread:RunTask 520.2, CrRendererMain:RunTask 38.7, CrRendererMain:Commit 3.8
+MEASURE trace-mosaic (9 s)
+    mosaic: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 1.2 ms
+    mosaic rAF events 960 gaps>30ms 3
+      gap 34.9 ms: ThreadPoolForegroundWorker:ImageDecodeTask 30.9, ThreadPoolForegroundWorker:Decode LazyPixelRef 30.3, ThreadPoolForegroundWorker:Decode Image 30.2, CrRende
+      gap 42.4 ms: OfflineAudioRender thread:RunTask 450.6, CrRendererMain:RunTask 42.8, CrRendererMain:Commit 4.0
+      gap 37.6 ms: OfflineAudioRender thread:RunTask 450.6, CrRendererMain:RunTask 38.1, CrRendererMain:Commit 3.9
+MEASURE trace-swirl (10 s)
+    swirl: 477 frames, p50 16.7 p95 16.8 worst 50 ms, long 4, max draw() JS 1.7 ms
+    swirl rAF events 960 gaps>30ms 4
+      gap 41.8 ms: CrRendererMain:RunTask 31.4, CrRendererMain:Commit 28.9, ThreadPoolForegroundWorker:ImageDecodeTask 24.6, ThreadPoolForegroundWorker:Decode LazyPixelRef 24
+      gap 46.9 ms: CrRendererMain:RunTask 31.4, CrRendererMain:Commit 30.2, CrRendererMain:Decode LazyPixelRef 25.4, CrRendererMain:Decode Image 25.4, ThreadPoolForegroundWor
+      gap 47.7 ms: OfflineAudioRender thread:RunTask 726.3, CrRendererMain:RunTask 48.1, CrRendererMain:Commit 4.9
+      gap 51.3 ms: OfflineAudioRender thread:RunTask 726.3, CrRendererMain:RunTask 51.7, CrRendererMain:Commit 4.7
+MEASURE trace-wave (9 s)
+    wave: 479 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 1.7 ms
+    wave rAF events 962 gaps>30ms 3
+      gap 60.9 ms: CrRendererMain:RunTask 37.9, CrRendererMain:Commit 37.2, ThreadPoolForegroundWorker:ImageDecodeTask 24.7, ThreadPoolForegroundWorker:Decode LazyPixelRef 24
+      gap 32.5 ms: OfflineAudioRender thread:RunTask 356.9, CrRendererMain:RunTask 33.3, CrRendererMain:Commit 3.2
+      gap 37.5 ms: OfflineAudioRender thread:RunTask 356.9, CrRendererMain:RunTask 37.9, CrRendererMain:Commit 3.4
+PASS win-slice-check (118 s)
+    WIN SLICE: PASS (7 stages x 2 sizes)
+ALLCHECKS: 32 PASS, 0 FAIL, 8 MEASURE of 40 jobs (expected 66 jobs)

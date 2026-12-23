@@ -1,0 +1,13 @@
+swirl: 481 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.3 ms
+grid: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 2.0 ms
+constellation: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.1 ms
+mosaic: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.1 ms
+wave: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.2 ms
+howl: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.1 ms
+dot: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.1 ms
+JOB SECONDS 93
+c47861bd124ec461b574edb82c2a12a9  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+f576fc71c5908d54d85a35ee677885aa  arcade.js
+3a687945f25ea623e1fba3872f0bc9db  build/shape-up.html
