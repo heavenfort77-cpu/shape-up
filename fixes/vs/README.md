@@ -19,3 +19,8 @@ Base: next/update3 e1c0d92 + fixes/load/wire_load.py. Drawing only: sim.js, the 
 - "Screen shake" off in the settings = no slide, the finished card at once.
 - Touch pad: body.vs fades it out while the card is up (it covered the names in landscape); it still takes touches.
 - AR_CONFIG.LOAD_BAR (place and size) is only used by the old card; the new bar is VS_CONFIG.BAR_*. VS_CONFIG.ON false = old card.
+
+## Checks run (local container, software GPU, on next/update3 e1c0d92 + LOAD1 8e4fdec + this)
+PASS: static-check, vs-check (13), win-slice-check, art-load-check, late-map-check 1500, paint-check, load-check fast20 and phone.
+Old card against new card, same page, switch only: card up 1369-1498 ms old, 1361-1380 ms new (4 runs each); frames over 40 ms from fight pick to 3.5 s: old 2 in 6 runs, new 0 in 6.
+Not run: late-map-check 8000, laptop speed on a real GPU, the full round.
