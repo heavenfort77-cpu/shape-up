@@ -1,0 +1,24 @@
+allchecks run 51348231725 commit 27e3ad1cde0ebdc7b3f0921dcb099e9825d61dc6 ref claude/project-thread-04gyr9
+PASS comfort-check-desk (6 s)
+    COMFORT CHECK desk: PASS (26 of 26)
+PASS comfort-check-pad (7 s)
+    COMFORT CHECK pad: PASS (8 of 8)
+PASS comfort-check-phone (13 s)
+    COMFORT CHECK phone: PASS (43 of 43)
+PASS controls-audit (1 s)
+    CONTROLS AUDIT: PASS, 165 of 165 checks
+PASS hint-fit-check (38 s)
+    HINT FIT CHECK: PASS (12033 of 12033; 224 of 224 screens, 4432 text pieces)
+PASS hud-desktop (2 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS hud-phone (3 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS movelist-check (1 s)
+    MOVELIST CHECK: PASS (472 of 472)
+    SELF-TEST PASS: planted fault failed as it must
+PASS static-check (0 s)
+    STATIC CHECK: PASS (146 per-frame functions)
+FAIL win-slice-check (? s)
+    FAIL desktop howl: build step 8.0 ms
+    WIN SLICE: FAIL 1
+ALLCHECKS: 9 PASS, 1 FAIL, 0 MEASURE of 10 jobs (expected 58 jobs)
