@@ -19,6 +19,9 @@ TRIM = {200: 2, 120: 1}
 EDGE_MODE = 'tint'
 # tint: lightness lift of the band over the colour just inside it (0-255), so the fighter still separates from dark arenas
 TINT_LIFT = 28
+# painters made of dots: their see-through gaps are not an edge. Without this 99% of Pointelle counted as edge band and every picture
+# got random colour patches (found 2026-12-23)
+DOTTED = {'dot'}
 # opacity of the one-px soft step just inside the trim (anti-alias)
 TRIM_SOFT = 0.55
 # WebP quality (alpha kept)
@@ -26,10 +29,10 @@ QUALITY = 90
 # frames folder (MOVES_DIR env only for tests with stand-in frames)
 D = os.environ.get('MOVES_DIR') or os.path.join(os.path.dirname(__file__), '..', '..', 'art-study', 'fighters', 'roster', 'moves')
 A = json.load(open(f'{D}/anchors.json'))
-def trim(im, e):
+def trim(im, e, dotted=False):
     # remove the outer e px of the silhouette (distance inside the alpha edge), soft step on the next px
     if not e or EDGE_MODE == 'none': return im
-    a = np.asarray(im).copy(); al = a[..., 3] > 128; d = nd.distance_transform_edt(al)
+    a = np.asarray(im).copy(); al = a[..., 3] > 128; d = nd.distance_transform_edt(nd.binary_fill_holes(al) if dotted else al)
     if EDGE_MODE == 'tint':
         # band = outer e+1 px; each band pixel takes the colour of the nearest pixel just inside the band, lifted by TINT_LIFT
         band = al & (d <= e + 1); inner = al & (d > e + 1) & (d <= e + 3)
@@ -47,7 +50,7 @@ for sid, f in SRC.items():
     for p in POSES:
         parts = []
         for h in (200, 120):
-            im = trim(Image.open(f'{D}/{f}_{p}_{h}.png').convert('RGBA'), TRIM[h])
+            im = trim(Image.open(f'{D}/{f}_{p}_{h}.png').convert('RGBA'), TRIM[h], sid in DOTTED)
             b = io.BytesIO(); im.save(b, 'WEBP', quality=QUALITY)
             a = dict(A[sid][p][str(h)]); a['ay'] -= TRIM[h] if EDGE_MODE == 'trim' else 0
             parts.append(f"h{h}: {{ w: {a['w']}, h: {a['h']}, ax: {a['ax']}, ay: {a['ay']}, src: 'data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}' }}")

@@ -17,6 +17,9 @@ const fs = require('fs');
     for (let p = 0; p < P.length; p++) {
       // all 28 poses are painted (2026-12-22): every frame must decode, there are no stand-ins
       MFR[p].forEach((o, i) => { if (o.img) loaded++; else if (P[p].id !== 'howl' || MOVE_POSES[i] !== 'backSwing') fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': frame not decoded'); });
+      // one costume: at most a quarter of a picture's paint may sit in another colour than the standing picture's (64 colour bins)
+      { const hist = o => { const q = o.img.getContext('2d').getImageData(0, 0, o.w, o.h).data, t = new Float64Array(64); let n = 0; for (let j = 0; j < q.length; j += 4) if (q[j + 3] > 200) { t[(q[j] >> 6) * 16 + (q[j + 1] >> 6) * 4 + (q[j + 2] >> 6)]++; n++; } return t.map(v => v / n); };
+        const h0 = hist(MFR[p][0]); MFR[p].forEach((o, i) => { if (!o.img) return; const d = hist(o).reduce((t, v, j) => t + Math.abs(v - h0[j]), 0) / 2; if (d > 0.25) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': colours differ from stance ' + d.toFixed(2)); }); }
       if (Math.abs(MFR[p][0].h * MFR[p][0].k - C.BODY_H) > 0.01) fails.push(P[p].id + ': stance not drawn BODY_H tall');
       pick = p; cpu = (p + 1) % P.length; S.resetRound(g, pick, cpu); newRound(); scene = 'fight'; bannerT = 0;
       const a = g.f[0], used = new Set();

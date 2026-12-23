@@ -1,6 +1,6 @@
 """A1 smoother attacks (2026-12-23): swing, recovery and walk in-between frames. Drawing only: sim.js is not touched.
 Usage: python3 wire_a1.py <game dir>   edits index.html and tools/frames-check.js; every anchor text must match exactly once.
-Base: next/update3 with LOAD1 and the new supers. Order: tools/add_moves7.py --super2, this file, then python3 tools/split_moves.py in the game."""
+Base: next/update3 with LOAD1 and the new supers. Order: tools/add_moves7.py --super2 --redo dot (with the make_moves_js.py of this change), this file, then python3 tools/split_moves.py in the game."""
 import sys
 G = sys.argv[1]
 def edit(path, reps):
@@ -98,6 +98,10 @@ function breath(s) { return (g.frame + s * 31) % VIEW.IDLE_BREATH_F < VIEW.IDLE_
 F = G + '/tools/frames-check.js'
 edit(F, [
 ("""if (o.img) loaded++; else fails""", """if (o.img) loaded++; else if (P[p].id !== 'howl' || MOVE_POSES[i] !== 'backSwing') fails"""),
+("""      if (Math.abs(MFR[p][0].h * MFR[p][0].k - C.BODY_H) > 0.01)""", """      // one costume: at most a quarter of a picture's paint may sit in another colour than the standing picture's (64 colour bins)
+      { const hist = o => { const q = o.img.getContext('2d').getImageData(0, 0, o.w, o.h).data, t = new Float64Array(64); let n = 0; for (let j = 0; j < q.length; j += 4) if (q[j + 3] > 200) { t[(q[j] >> 6) * 16 + (q[j + 1] >> 6) * 4 + (q[j + 2] >> 6)]++; n++; } return t.map(v => v / n); };
+        const h0 = hist(MFR[p][0]); MFR[p].forEach((o, i) => { if (!o.img) return; const d = hist(o).reduce((t, v, j) => t + Math.abs(v - h0[j]), 0) / 2; if (d > 0.25) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': colours differ from stance ' + d.toFixed(2)); }); }
+      if (Math.abs(MFR[p][0].h * MFR[p][0].k - C.BODY_H) > 0.01)"""),
 ("""      if (used.size !== 8) fails.push(P[p].id + ': uses ' + used.size + ' of 8 poses');
 """, """      if (used.size !== 12) fails.push(P[p].id + ': uses ' + used.size + ' of 12 poses');
       {

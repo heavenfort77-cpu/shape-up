@@ -11,6 +11,8 @@ from PIL import Image
 NEW = ['lightRec', 'heavySwing', 'heavyRec', 'sweepSwing', 'sweepRec', 'specSwing', 'specRec', 'riseSwing', 'riseRec', 'backSwing', 'backRec', 'superRec', 'walk4', 'walk5', 'walk6', 'walk7', 'idle1', 'jumpTop', 'land', 'hitRec', 'guardIn']
 # WebP quality and alpha quality: in-betweens show for 3-10 frames, so they are packed harder (half the size, colour error 18.3 against 17.0 rms)
 Q_NEW, Q_KEY = (75, 70), (88, 100)
+# --redo dot: also repacks that painter's older pictures (Pointelle: colour patches, see DOTTED in make_moves_js.py)
+REDO = sys.argv[sys.argv.index('--redo') + 1].split(',') if '--redo' in sys.argv else []
 ABSENT = {('howl', 'backSwing')}
 FILE = {'swirl': 'nocturne'}
 def tools():
@@ -19,10 +21,10 @@ def tools():
     exec(src[:src.index("out = ['// generated")], ns)
     sc = open(os.path.join(G, 'tools', 'sprite_color.py')).read(); a = "'WEBP', quality=88)"; assert sc.count(a) == 1
     n2 = {'__name__': 'sprite_color'}; exec(sc.replace(a, "'WEBP', quality=Q[0], alpha_quality=Q[1], method=6)"), n2)
-    return ns['trim'], ns['TRIM'], n2
+    return ns['trim'], ns['TRIM'], n2, ns['DOTTED']
 def one(job):
-    sid, f, p, h, q = job; trim, TRIM, sc = tools(); sc['Q'] = q
-    im = trim(Image.open(f'{D}/{f}_{p}_{h}.png').convert('RGBA'), TRIM[h]); b = io.BytesIO(); im.save(b, 'PNG')
+    sid, f, p, h, q = job; trim, TRIM, sc, DOTTED = tools(); sc['Q'] = q
+    im = trim(Image.open(f'{D}/{f}_{p}_{h}.png').convert('RGBA'), TRIM[h], sid in DOTTED); b = io.BytesIO(); im.save(b, 'PNG')
     return sc['grade']((sid, base64.b64encode(b.getvalue()).decode()))
 if __name__ == '__main__':
     A = json.load(open(f'{D}/anchors.json')); AX = json.load(open(f'{D}/anchors_a1.json')); path = os.path.join(G, 'moves7.js'); s = open(path).read()
@@ -39,9 +41,18 @@ if __name__ == '__main__':
             assert not re.search(rf'(?m)^    {p}: ', body), (sid, p, 'already packed')
             todo.append((i + 1, sid, p, p)); jobs += [(sid, f, p, h, Q_NEW) for h in (200, 120)]
         if SUPER2 and 'superHit2' in A[sid]: todo.append((i + 1, sid, 'superHit', 'superHit2')); jobs += [(sid, f, 'superHit2', h, Q_KEY) for h in (200, 120)]
+        if sid in REDO:
+            # pictures already packed: same size and anchors, new picture bytes from the approved paintings
+            for p in re.findall(r'(?m)^    (\w+): \{', body):
+                if p in NEW or (p == 'superHit' and SUPER2 and 'superHit2' in A[sid]): continue
+                todo.append((i + 1, sid, p, None)); jobs += [(sid, f, p, h, Q_KEY) for h in (200, 120)]
         parts[i + 1] = body
     with ProcessPoolExecutor(os.cpu_count()) as ex: R = list(ex.map(one, jobs, chunksize=2))
     for n, (i, sid, name, src) in enumerate(todo):
+        if src is None:
+            for k, h in enumerate((200, 120)):
+                parts[i], m = re.subn(rf"(?m)^(    {name}: .*?h{h}: \{{[^}}]*?base64,)[^']+", lambda x: x[1] + R[2 * n + k], parts[i]); assert m == 1, (sid, name, h)
+            continue
         c = []
         for k, h in enumerate((200, 120)):
             a = A[sid][src][str(h)]; c.append(f"h{h}: {{ w: {a['w']}, h: {a['h']}, ax: {a['ax']}, ay: {a['ay']}, src: 'data:image/webp;base64,{R[2 * n + k]}' }}")
