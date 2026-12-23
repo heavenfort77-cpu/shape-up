@@ -1,0 +1,18 @@
+PASS lost arcade fight: defeat sting plays
+PASS game over: sting true, narrator line D1 true
+PASS game over Enter -> menu
+PASS swirl: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+PASS grid: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+PASS constellation: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+PASS mosaic: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+PASS wave: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+PASS howl: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+PASS dot: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+PASS page errors 0
+ENDING SOUND: PASS (11 of 11)
+JOB SECONDS 99
+f440cf01ab3079270d5396c30f07c2bb  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+f64e4f15adc3912bb3f8d186201228fd  sim.js
+24f389c3a50b97d51cd330a341059deb  arcade.js
+a242e72b06ddf750b73aa70a49611405  build/shape-up.html

@@ -1,0 +1,18 @@
+mosaic: 478 frames, p50 16.7 p95 16.7 worst 50 ms, long 3, max draw() JS 1.7 ms
+  long 50 ms (draw JS 0.0 ms) before: first draw 344x300 OffscreenCanvas 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 1431x654 HTMLImageElement 0.0ms | fight start, warm drawn 7, queued 0 | round 1 | first draw 1745x654 HTMLImageElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 170x162 HTMLCanvasElement 0.0ms | first draw 162x209 HTMLCanvasElement 0.0ms | first draw 121x196 HTMLCanvasElement 0.0ms | first draw 108x198 HTMLCanvasElement 0.0ms | first draw 137x213 HTMLCanvasElement 0.0ms | first draw 164x186 HTMLCanvasElement 0.0ms | warm 6 in load | first draw 92x120 HTMLImageElement 0.1ms | first draw 67x120 HTMLImageElement 0.1ms | first draw 92x120 HTMLImageElement 0.1ms | first draw 70x120 HTMLImageElement 0.1ms | first draw 77x120 HTMLImageElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.7ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.5ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 960x86 HTMLCanvasElement 0.7ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.5ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+mosaic rAF events 961 gaps>30ms 7
+  gap 33.5 ms: ThreadPoolForegroundWorker:ImageDecodeTask 22.6, ThreadPoolForegroundWorker:Decode LazyPixelRef 22.6, ThreadPoolForegroundWorker:Decode Image 22.6, CrRendererMain:RunTask 21.1, VizCompositorThread:RunTask 3.1
+  gap 54.5 ms: CrRendererMain:RunTask 28.1, ThreadPoolForegroundWorker:ImageDecodeTask 22.6, ThreadPoolForegroundWorker:Decode LazyPixelRef 22.6, ThreadPoolForegroundWorker:Decode Image 22.6, CrRendererMain:Commit 20.7, CrRendererMain:Decode LazyPixelRef 16.8, CrRendererMain:Decode Image 16.8, VizCompositorThread:RunTask 3.1
+  gap 37.4 ms: CrRendererMain:RunTask 17.0, CrRendererMain:Commit 16.4, CrRendererMain:Decode LazyPixelRef 13.7, CrRendererMain:Decode Image 13.7, ThreadPoolForegroundWorker:ImageDecodeTask 2.8, ThreadPoolForegroundWorker:Decode LazyPixelRef 2.8, ThreadPoolForegroundWorker:Decode Image 2.8
+  gap 30.9 ms: CrRendererMain:RunTask 5.1, ThreadPoolForegroundWorker:ImageDecodeTask 4.3, ThreadPoolForegroundWorker:Decode LazyPixelRef 4.2, ThreadPoolForegroundWorker:Decode Image 4.2, CrRendererMain:Decode LazyPixelRef 2.3, CrRendererMain:Decode Image 2.3
+  gap 32.9 ms: CrRendererMain:RunTask 9.8, CrRendererMain:TimerFire 8.4, CrRendererMain:v8.callFunction 8.3, OfflineAudioRender thread:RunTask 4.2
+  gap 50.0 ms: OfflineAudioRender thread:RunTask 457.3, CrRendererMain:RunTask 50.8, CrRendererMain:Commit 6.4
+  gap 38.7 ms: OfflineAudioRender thread:RunTask 457.3, CrRendererMain:RunTask 39.0, CrRendererMain:Commit 4.4
+JOB SECONDS 9
+f440cf01ab3079270d5396c30f07c2bb  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+f64e4f15adc3912bb3f8d186201228fd  sim.js
+24f389c3a50b97d51cd330a341059deb  arcade.js
+a242e72b06ddf750b73aa70a49611405  build/shape-up.html

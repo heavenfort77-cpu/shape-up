@@ -1,0 +1,21 @@
+swirl: 474 frames, p50 16.7 p95 16.8 worst 33 ms, long 7, max draw() JS 1.8 ms
+  long 33 ms (draw JS 0.1 ms) before: first draw 344x300 OffscreenCanvas 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | fight start, warm drawn 7, queued 0 | round 1 | first draw 1431x654 HTMLImageElement 0.0ms
+  long 33 ms (draw JS 0.1 ms) before: first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | fight start, warm drawn 7, queued 0 | round 1 | first draw 1431x654 HTMLImageElement 0.0ms | first draw 1745x654 HTMLImageElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 960x86 HTMLCanvasElement 0.8ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 3.2ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.5ms
+  long 33 ms (draw JS 0.1 ms) before: side1 move 2 | first draw 320x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.0 ms) before: side1 move 4 | side1 move 1
+  long 33 ms (draw JS 0.1 ms) before: side1 move 1
+  long 33 ms (draw JS 0.1 ms) before: side1 move 1
+swirl rAF events 951 gaps>30ms 6
+  gap 34.9 ms: CrRendererMain:RunTask 28.7, CrRendererMain:Commit 27.2, CrRendererMain:Decode LazyPixelRef 23.4, CrRendererMain:Decode Image 23.4, ThreadPoolForegroundWorker:ImageDecodeTask 23.1, ThreadPoolForegroundWorker:Decode LazyPixelRef 22.9, ThreadPoolForegroundWorker:Decode Image 22.9, Compositor:RunTask 2.8
+  gap 32.0 ms: CrRendererMain:RunTask 22.0, CrRendererMain:Commit 21.4, CrRendererMain:Decode LazyPixelRef 19.7, CrRendererMain:Decode Image 19.7
+  gap 34.7 ms: CrRendererMain:RunTask 8.8, CrRendererMain:TimerFire 7.4, CrRendererMain:v8.callFunction 7.4, OfflineAudioRender thread:RunTask 5.4
+  gap 33.2 ms: CrRendererMain:RunTask 2.5
+  gap 38.3 ms: OfflineAudioRender thread:RunTask 474.2, CrRendererMain:RunTask 38.9, CrRendererMain:Commit 4.0
+  gap 38.9 ms: OfflineAudioRender thread:RunTask 474.2, CrRendererMain:RunTask 39.6, CrRendererMain:Commit 4.0, ThreadPoolForegroundWorker:V8.GC_MC_BACKGROUND_MARKING 2.6
+JOB SECONDS 9
+f440cf01ab3079270d5396c30f07c2bb  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+f64e4f15adc3912bb3f8d186201228fd  sim.js
+24f389c3a50b97d51cd330a341059deb  arcade.js
+a242e72b06ddf750b73aa70a49611405  build/shape-up.html

@@ -1,0 +1,13 @@
+howl: 477 frames, p50 16.7 p95 16.7 worst 50 ms, long 2, max draw() JS 1.5 ms
+  long 33 ms (draw JS 0.1 ms) before: first draw 344x300 OffscreenCanvas 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | fight start, warm drawn 7, queued 0 | round 1 | first draw 1431x654 HTMLImageElement 0.0ms
+  long 50 ms (draw JS 0.1 ms) before: first draw 70x120 HTMLImageElement 0.0ms | first draw 77x120 HTMLImageElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.9ms | first draw 1431x654 HTMLCanvasElement 0.1ms | first draw 1745x654 HTMLCanvasElement 2.2ms | first draw 3200x224 HTMLCanvasElement 0.1ms | side1 move 11 | first draw 3200x224 HTMLCanvasElement 0.1ms
+howl rAF events 958 gaps>30ms 3
+  gap 30.5 ms: ThreadPoolForegroundWorker:ImageDecodeTask 24.6, ThreadPoolForegroundWorker:Decode LazyPixelRef 23.8, ThreadPoolForegroundWorker:Decode Image 23.8, CrRendererMain:RunTask 19.9, Compositor:RunTask 2.1
+  gap 39.8 ms: OfflineAudioRender thread:RunTask 677.9, CrRendererMain:RunTask 40.5, CrRendererMain:Commit 5.6
+  gap 39.4 ms: OfflineAudioRender thread:RunTask 677.9, CrRendererMain:RunTask 39.8, CrRendererMain:Commit 5.5
+JOB SECONDS 10
+f440cf01ab3079270d5396c30f07c2bb  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+f64e4f15adc3912bb3f8d186201228fd  sim.js
+24f389c3a50b97d51cd330a341059deb  arcade.js
+a242e72b06ddf750b73aa70a49611405  build/shape-up.html
