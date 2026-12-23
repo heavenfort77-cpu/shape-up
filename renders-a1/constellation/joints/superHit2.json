@@ -1,0 +1,506 @@
+{
+"J_Bip_C_Hips.h": [
+727.8,
+801.7
+],
+"J_Bip_C_Hips.t": [
+734.9,
+762.8
+],
+"J_Sec_L_TopsUpperLegBack_end.h": [
+760.3,
+965.8
+],
+"J_Sec_L_TopsUpperLegBack_end.t": [
+712.2,
+889.1
+],
+"J_Sec_L_TopsUpperLegFront_end.h": [
+876.9,
+833.1
+],
+"J_Sec_L_TopsUpperLegFront_end.t": [
+822.9,
+771.8
+],
+"J_Sec_L_TopsUpperLegSide_end.h": [
+871.9,
+889.5
+],
+"J_Sec_L_TopsUpperLegSide_end.t": [
+814.2,
+829.8
+],
+"J_Sec_R_TopsUpperLegBack_end.h": [
+578.3,
+870.6
+],
+"J_Sec_R_TopsUpperLegBack_end.t": [
+627.6,
+795.2
+],
+"J_Sec_R_TopsUpperLegFront_end.h": [
+719.5,
+955.3
+],
+"J_Sec_R_TopsUpperLegFront_end.t": [
+754.2,
+877.8
+],
+"J_Sec_R_TopsUpperLegSide_end.h": [
+594.9,
+902.7
+],
+"J_Sec_R_TopsUpperLegSide_end.t": [
+637.0,
+830.2
+],
+"J_Bip_C_Spine.h": [
+734.9,
+762.8
+],
+"J_Bip_C_Spine.t": [
+747.4,
+679.8
+],
+"J_Bip_C_Chest.h": [
+747.5,
+679.8
+],
+"J_Bip_C_Chest.t": [
+756.4,
+599.5
+],
+"J_Bip_C_UpperChest.h": [
+756.4,
+599.5
+],
+"J_Bip_C_UpperChest.t": [
+756.2,
+533.8
+],
+"J_Bip_C_Neck.h": [
+756.1,
+496.5
+],
+"J_Bip_C_Neck.t": [
+757.7,
+441.4
+],
+"J_Bip_C_Head.h": [
+757.7,
+441.4
+],
+"J_Bip_C_Head.t": [
+796.8,
+436.9
+],
+"J_Bip_L_Shoulder.h": [
+767.3,
+517.3
+],
+"J_Bip_L_Shoulder.t": [
+786.8,
+455.4
+],
+"J_Sec_L_TopsUpperArmInside_end.h": [
+946.4,
+531.7
+],
+"J_Sec_L_TopsUpperArmInside_end.t": [
+970.9,
+530.0
+],
+"J_Sec_L_TopsUpperArmOutside_end.h": [
+968.7,
+531.2
+],
+"J_Sec_L_TopsUpperArmOutside_end.t": [
+1005.9,
+528.9
+],
+"J_Bip_L_UpperArm.h": [
+806.8,
+526.1
+],
+"J_Bip_L_UpperArm.t": [
+878.9,
+524.2
+],
+"J_Bip_L_LowerArm.h": [
+954.6,
+527.8
+],
+"J_Bip_L_LowerArm.t": [
+987.9,
+525.3
+],
+"J_Bip_L_Hand.h": [
+1092.1,
+476.1
+],
+"J_Bip_L_Hand.t": [
+1086.3,
+463.1
+],
+"J_Bip_L_Index1.h": [
+1127.1,
+459.3
+],
+"J_Bip_L_Index1.t": [
+1117.1,
+436.7
+],
+"J_Bip_L_Index2.h": [
+1148.5,
+451.1
+],
+"J_Bip_L_Index2.t": [
+1142.8,
+437.1
+],
+"J_Bip_L_Index3.h": [
+1162.0,
+446.4
+],
+"J_Bip_L_Index3.t": [
+1156.3,
+432.4
+],
+"J_Bip_L_Little1.h": [
+1136.1,
+450.6
+],
+"J_Bip_L_Little1.t": [
+1126.7,
+429.2
+],
+"J_Bip_L_Little2.h": [
+1156.3,
+443.0
+],
+"J_Bip_L_Little2.t": [
+1150.9,
+430.7
+],
+"J_Bip_L_Little3.h": [
+1167.9,
+438.6
+],
+"J_Bip_L_Little3.t": [
+1162.5,
+426.3
+],
+"J_Bip_L_Middle1.h": [
+1131.9,
+455.5
+],
+"J_Bip_L_Middle1.t": [
+1120.8,
+430.4
+],
+"J_Bip_L_Middle2.h": [
+1155.7,
+446.6
+],
+"J_Bip_L_Middle2.t": [
+1148.8,
+431.1
+],
+"J_Bip_L_Middle3.h": [
+1170.3,
+441.1
+],
+"J_Bip_L_Middle3.t": [
+1163.5,
+425.6
+],
+"J_Bip_L_Ring1.h": [
+1135.2,
+452.6
+],
+"J_Bip_L_Ring1.t": [
+1125.0,
+429.3
+],
+"J_Bip_L_Ring2.h": [
+1157.3,
+444.3
+],
+"J_Bip_L_Ring2.t": [
+1151.3,
+430.8
+],
+"J_Bip_L_Ring3.h": [
+1170.0,
+439.5
+],
+"J_Bip_L_Ring3.t": [
+1164.0,
+426.1
+],
+"J_Bip_L_Thumb1.h": [
+1093.4,
+485.3
+],
+"J_Bip_L_Thumb1.t": [
+1065.4,
+499.6
+],
+"J_Bip_L_Thumb2.h": [
+1109.4,
+484.2
+],
+"J_Bip_L_Thumb2.t": [
+1092.6,
+492.9
+],
+"J_Bip_L_Thumb3.h": [
+1119.8,
+482.9
+],
+"J_Bip_L_Thumb3.t": [
+1103.0,
+491.7
+],
+"J_Bip_R_Shoulder.h": [
+745.8,
+517.3
+],
+"J_Bip_R_Shoulder.t": [
+753.5,
+455.4
+],
+"J_Sec_R_TopsUpperArmInside_end.h": [
+845.2,
+531.7
+],
+"J_Sec_R_TopsUpperArmInside_end.t": [
+767.4,
+529.9
+],
+"J_Sec_R_TopsUpperArmOutside_end.h": [
+743.5,
+531.2
+],
+"J_Sec_R_TopsUpperArmOutside_end.t": [
+618.4,
+528.3
+],
+"J_Bip_R_UpperArm.h": [
+702.5,
+526.1
+],
+"J_Bip_R_UpperArm.t": [
+569.5,
+523.0
+],
+"J_Bip_R_LowerArm.h": [
+799.1,
+527.8
+],
+"J_Bip_R_LowerArm.t": [
+732.9,
+524.7
+],
+"J_Bip_R_Hand.h": [
+886.7,
+476.1
+],
+"J_Bip_R_Hand.t": [
+887.5,
+463.1
+],
+"J_Bip_R_Index1.h": [
+925.9,
+459.4
+],
+"J_Bip_R_Index1.t": [
+917.2,
+453.5
+],
+"J_Bip_R_Index2.h": [
+935.3,
+436.4
+],
+"J_Bip_R_Index2.t": [
+929.5,
+449.8
+],
+"J_Bip_R_Index3.h": [
+931.7,
+430.2
+],
+"J_Bip_R_Index3.t": [
+932.6,
+442.5
+],
+"J_Bip_R_Little1.h": [
+893.6,
+450.5
+],
+"J_Bip_R_Little1.t": [
+885.4,
+444.9
+],
+"J_Bip_R_Little2.h": [
+902.8,
+428.9
+],
+"J_Bip_R_Little2.t": [
+897.8,
+440.9
+],
+"J_Bip_R_Little3.h": [
+900.0,
+423.9
+],
+"J_Bip_R_Little3.t": [
+900.9,
+434.5
+],
+"J_Bip_R_Middle1.h": [
+915.3,
+455.6
+],
+"J_Bip_R_Middle1.t": [
+905.6,
+449.0
+],
+"J_Bip_R_Middle2.h": [
+926.2,
+430.2
+],
+"J_Bip_R_Middle2.t": [
+919.8,
+445.3
+],
+"J_Bip_R_Middle3.h": [
+922.6,
+423.8
+],
+"J_Bip_R_Middle3.t": [
+923.7,
+437.2
+],
+"J_Bip_R_Ring1.h": [
+905.2,
+452.5
+],
+"J_Bip_R_Ring1.t": [
+896.2,
+446.5
+],
+"J_Bip_R_Ring2.h": [
+915.3,
+429.0
+],
+"J_Bip_R_Ring2.t": [
+909.8,
+442.2
+],
+"J_Bip_R_Ring3.h": [
+912.2,
+423.5
+],
+"J_Bip_R_Ring3.t": [
+913.2,
+435.1
+],
+"J_Bip_R_Thumb1.h": [
+897.7,
+485.3
+],
+"J_Bip_R_Thumb1.t": [
+907.5,
+499.9
+],
+"J_Bip_R_Thumb2.h": [
+930.9,
+484.4
+],
+"J_Bip_R_Thumb2.t": [
+938.1,
+498.4
+],
+"J_Bip_R_Thumb3.h": [
+950.9,
+477.5
+],
+"J_Bip_R_Thumb3.t": [
+961.1,
+495.5
+],
+"J_Bip_L_UpperLeg.h": [
+762.8,
+831.5
+],
+"J_Bip_L_UpperLeg.t": [
+614.8,
+634.2
+],
+"J_Bip_L_LowerLeg.h": [
+910.7,
+1028.7
+],
+"J_Bip_L_LowerLeg.t": [
+806.8,
+740.5
+],
+"J_Bip_L_Foot.h": [
+1014.6,
+1316.9
+],
+"J_Bip_L_Foot.t": [
+978.7,
+1230.8
+],
+"J_Bip_L_ToeBase.h": [
+1089.4,
+1324.8
+],
+"J_Bip_L_ToeBase.t": [
+1073.6,
+1286.8
+],
+"J_Bip_L_ToeBase_end.h": [
+1118.4,
+1307.2
+],
+"J_Bip_L_ToeBase_end.t": [
+1102.6,
+1269.1
+],
+"J_Bip_R_UpperLeg.h": [
+688.6,
+831.5
+],
+"J_Bip_R_UpperLeg.t": [
+784.1,
+590.5
+],
+"J_Bip_R_LowerLeg.h": [
+593.1,
+1072.4
+],
+"J_Bip_R_LowerLeg.t": [
+705.5,
+788.8
+],
+"J_Bip_R_Foot.h": [
+480.7,
+1355.9
+],
+"J_Bip_R_Foot.t": [
+511.2,
+1266.9
+],
+"J_Bip_R_ToeBase.h": [
+524.6,
+1428.5
+],
+"J_Bip_R_ToeBase.t": [
+555.0,
+1339.4
+]
+}
