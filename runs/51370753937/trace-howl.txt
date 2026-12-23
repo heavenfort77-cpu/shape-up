@@ -1,0 +1,10 @@
+howl: 482 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.4 ms
+howl rAF events 970 gaps>30ms 2
+  gap 33.4 ms: OfflineAudioRender thread:RunTask 592.6, CrRendererMain:RunTask 33.8
+  gap 30.7 ms: OfflineAudioRender thread:RunTask 592.6, CrRendererMain:RunTask 31.3, ThreadPoolForegroundWorker:V8.GC_MC_BACKGROUND_MARKING 2.4
+JOB SECONDS 9
+7e2b8fc825a68a922066241b26e21021  index.html
+e8fc77fa6842b81d380a03453a9668cf  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+e7427c60ac39ad1394b480ef48fcd9a3  build/shape-up.html

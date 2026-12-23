@@ -1,0 +1,20 @@
+PASS 49 pairings x 6 moments: nothing shows through (0 px)
+PASS both halves are a painting in 49 of 49 pairings (fewest colours on a side 514) 
+PASS painting a pairing blocks at most 9.3 ms (limit 60)
+PASS a card frame is 1 drawImage call when still, 4 while moving (1, 4)
+PASS real fight 0 against 4: card 0|4|LL, up 1.42 s, not capped
+PASS real fight 0 against 4: card 0|4|LL, up 1.32 s, not capped
+PASS real fight 6 against 1: card 6|1|LL, up 1.40 s, not capped
+PASS the touch pad is back in the fight
+PASS no page errors 
+PASS novs: card 3|5|SS, colours 1003/986, fight starts true 
+PASS hang: card 3|5|SS, colours 1003/986, fight starts true 
+PASS nocards: card 3|5|CC, colours 80/119, fight starts true 
+PASS slow download: the progress bar shows
+VS CHECK: PASS (13 checks)
+JOB SECONDS 17
+7e2b8fc825a68a922066241b26e21021  index.html
+e8fc77fa6842b81d380a03453a9668cf  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+e7427c60ac39ad1394b480ef48fcd9a3  build/shape-up.html

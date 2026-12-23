@@ -1,0 +1,11 @@
+wave: 482 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.4 ms
+wave rAF events 970 gaps>30ms 3
+  gap 33.1 ms: CrRendererMain:RunTask 28.4, CrRendererMain:Commit 28.2, CrRendererMain:Decode LazyPixelRef 23.3, CrRendererMain:Decode Image 21.0
+  gap 35.7 ms: OfflineAudioRender thread:RunTask 602.4, CrRendererMain:RunTask 36.2
+  gap 35.5 ms: OfflineAudioRender thread:RunTask 602.4, CrRendererMain:RunTask 36.2, ThreadPoolForegroundWorker:V8.GC_MC_BACKGROUND_MARKING 3.1
+JOB SECONDS 9
+7e2b8fc825a68a922066241b26e21021  index.html
+e8fc77fa6842b81d380a03453a9668cf  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+e7427c60ac39ad1394b480ef48fcd9a3  build/shape-up.html

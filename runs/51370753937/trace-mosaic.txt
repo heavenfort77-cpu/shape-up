@@ -1,0 +1,10 @@
+mosaic: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.4 ms
+mosaic rAF events 967 gaps>30ms 2
+  gap 36.2 ms: OfflineAudioRender thread:RunTask 571.8, CrRendererMain:RunTask 36.8
+  gap 33.6 ms: OfflineAudioRender thread:RunTask 571.8, CrRendererMain:RunTask 34.1, ThreadPoolForegroundWorker:V8.GC_MC_BACKGROUND_MARKING 2.5
+JOB SECONDS 10
+7e2b8fc825a68a922066241b26e21021  index.html
+e8fc77fa6842b81d380a03453a9668cf  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+e7427c60ac39ad1394b480ef48fcd9a3  build/shape-up.html
