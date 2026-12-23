@@ -17,7 +17,8 @@ function Run-LoadPerf([string]$New, [string]$Old) {
     Expand-Archive $zip $src -Force; $dirs[$sha] = Join-Path (Get-ChildItem $src -Directory)[0].FullName 'game'
   }
   $game = $dirs[$New]; $mods = Join-Path $HOME 'Downloads\claude-build\perf-v2\shape-up-7b3f3fb\game\node_modules'
-  if (Test-Path (Join-Path $mods 'playwright')) { Copy-Item $mods (Join-Path $game 'node_modules') -Recurse -Force }
+  # robocopy: Copy-Item stops at paths over 260 characters (laptop, 2026-12-23); exit codes below 8 are success
+  if (Test-Path (Join-Path $mods 'playwright')) { robocopy $mods (Join-Path $game 'node_modules') /E /NFL /NDL /NJH /NJS /NP | Out-Null; if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" } }
   else { Push-Location $game; cmd /c 'npm init -y >nul 2>&1 && npm i playwright@1 2>&1' | Select-Object -Last 2; Pop-Location }
   $env:CHANNEL = 'msedge'; $env:HEADED = '1'; $env:PLAY = '15'
   $ErrorActionPreference = 'Continue'; Push-Location $game; $log = Join-Path $root 'load.txt'; Set-Content $log "NEW $New  OLD $Old  $(Get-Date -Format s)"
