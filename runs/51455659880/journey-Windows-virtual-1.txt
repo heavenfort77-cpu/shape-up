@@ -1,0 +1,177 @@
+sound device: virtual
+=== cold blank-ctx round 1, sound service Running
+FIRSTKEY blank-ctx: worst frame after the key 196.4 ms, 205 ms after it; KEY, new AudioContext 206.0 ms, resume 0.1 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 33.8 ms; 
+game nolimit trace off: page errors 0; scenes title 1.43
+GAP 196.4 ms in title, from title +3283 ms (page 4.71 s); own calls: KEY, new AudioContext 206.0 ms
+=== cold blank-enum round 1, sound service Running
+FIRSTKEY blank-enum: worst frame after the key 31.5 ms, 13 ms after it; KEY, new AudioContext 7.0 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.6 ms; enumerateDevices 2 after 1261 ms
+game nolimit trace off: page errors 0; scenes title 0.18
+GAP 31.5 ms in title, from title +3126 ms (page 3.31 s); own calls: KEY, new AudioContext 7.0 ms, resume 0.0 ms, context running after 0 ms
+GAP 31.2 ms in title, from title +3158 ms (page 3.34 s); own calls: KEY, new AudioContext 7.0 ms, resume 0.0 ms, context running after 0 ms
+=== cold blank-sink round 1, sound service Running
+FIRSTKEY blank-sink: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 0.6 ms, resume 0.0 ms, setSinkId call 0.1 ms, rate 48000, context running after 0 ms, device attached after 56 ms || before the key, from 0.4 s: worst frame 31.6 ms; 
+game nolimit trace off: page errors 0; scenes title 0.31
+=== cold blank-muted round 1, sound service Running
+FIRSTKEY blank-muted: worst frame after the key 31.2 ms, 14 ms after it; KEY, new AudioContext 2.5 ms, resume 0.1 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.6 ms; audio.play 0.1 ms, muted audio plays after 1086 ms
+game nolimit trace off: page errors 0; scenes title 0.18
+GAP 31.2 ms in title, from title +3293 ms (page 3.47 s); own calls: KEY, new AudioContext 2.5 ms, resume 0.1 ms, context running after 0 ms
+=== cold blank-nosink round 1, sound service Running
+FIRSTKEY blank-nosink: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 0.6 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.6 ms; 
+game nolimit trace off: page errors 0; scenes title 0.13
+=== cold blank-early round 1, sound service Running
+FIRSTKEY blank-early: worst frame after the key 0 ms, 0 ms after it; KEY, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 33.2 ms; new AudioContext 47.2 ms, resume 0.1 ms, context running after 0 ms
+game nolimit trace off: page errors 0; scenes title 0.17
+=== cold blank-none round 1, sound service Running
+FIRSTKEY blank-none: worst frame after the key 31.8 ms, 1520 ms after it; KEY || before the key, from 0.4 s: worst frame 31.5 ms; 
+game nolimit trace off: page errors 0; scenes title 0.19
+GAP 30.9 ms in title, from title +3518 ms (page 3.71 s); own calls: -
+GAP 31 ms in title, from title +4044 ms (page 4.24 s); own calls: -
+GAP 30.5 ms in title, from title +4426 ms (page 4.62 s); own calls: -
+GAP 31.8 ms in title, from title +4856 ms (page 5.05 s); own calls: -
+GAP 31.3 ms in title, from title +5574 ms (page 5.77 s); own calls: -
+=== cold full:f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 round 1, sound service Running
+FIRSTKEY full: worst frame after the key 63.5 ms, 131 ms after it; KEY, new AudioContext 47.8 ms, audio.play 0.1 ms, resume 0.1 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 808.8 ms; 
+game nolimit trace off: page errors 0; scenes page 0.07, title 0.16
+GAP 33.7 ms in title, from title +5819 ms (page 5.98 s); own calls: KEY, new AudioContext 47.8 ms
+GAP 63.5 ms in title, from title +5878 ms (page 6.04 s); own calls: audio.play 0.1 ms, resume 0.1 ms, context running after 2 ms
+=== cold full:95287bf9d287ea5b63229a5e92fd89d9a7f63d1d round 1, sound service Running
+FIRSTKEY full: worst frame after the key 47.6 ms, 107 ms after it; KEY, new AudioContext 38.9 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 110.8 ms; 
+game nolimit trace off: page errors 0; scenes title 0.16
+GAP 31.3 ms in title, from title +3788 ms (page 3.95 s); own calls: KEY, new AudioContext 38.9 ms
+GAP 47.6 ms in title, from title +3855 ms (page 4.01 s); own calls: audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms
+=== cold blank-ctx round 2, sound service Running
+FIRSTKEY blank-ctx: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 38.9 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.3 ms; 
+game nolimit trace off: page errors 0; scenes title 0.37
+=== cold blank-enum round 2, sound service Running
+FIRSTKEY blank-enum: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 11.7 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.7 ms; enumerateDevices 2 after 693 ms
+game nolimit trace off: page errors 0; scenes title 0.10
+=== cold blank-sink round 2, sound service Running
+FIRSTKEY blank-sink: worst frame after the key 31.2 ms, 98 ms after it; KEY, new AudioContext 0.7 ms, resume 0.1 ms, setSinkId call 0.2 ms, rate 48000, context running after 0 ms, device attached after 56 ms || before the key, from 0.4 s: worst frame 31.8 ms; 
+game nolimit trace off: page errors 0; scenes title 0.20
+GAP 31.2 ms in title, from title +3299 ms (page 3.50 s); own calls: device attached after 56 ms
+=== cold blank-muted round 2, sound service Running
+FIRSTKEY blank-muted: worst frame after the key 31.1 ms, 26 ms after it; KEY, new AudioContext 3.2 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.4 ms; audio.play 0.0 ms, muted audio plays after 612 ms
+game nolimit trace off: page errors 0; scenes title 0.07
+GAP 31.1 ms in title, from title +3323 ms (page 3.40 s); own calls: KEY, new AudioContext 3.2 ms, resume 0.0 ms, context running after 0 ms
+=== cold blank-nosink round 2, sound service Running
+FIRSTKEY blank-nosink: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 0.7 ms, resume 0.1 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 32.7 ms; 
+game nolimit trace off: page errors 0; scenes title 0.18
+=== cold blank-early round 2, sound service Running
+FIRSTKEY blank-early: worst frame after the key 0 ms, 0 ms after it; KEY, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 48.1 ms; new AudioContext 46.7 ms, resume 0.0 ms, context running after 0 ms
+game nolimit trace off: page errors 0; scenes title 0.06
+=== cold blank-none round 2, sound service Running
+FIRSTKEY blank-none: worst frame after the key 31.6 ms, 1865 ms after it; KEY || before the key, from 0.4 s: worst frame 31.9 ms; 
+game nolimit trace off: page errors 0; scenes title 0.17
+GAP 31.3 ms in title, from title +3334 ms (page 3.51 s); own calls: KEY
+GAP 31.1 ms in title, from title +3381 ms (page 3.55 s); own calls: -
+GAP 31.5 ms in title, from title +3445 ms (page 3.62 s); own calls: -
+GAP 30.9 ms in title, from title +3542 ms (page 3.72 s); own calls: -
+GAP 31.1 ms in title, from title +3573 ms (page 3.75 s); own calls: -
+GAP 30.9 ms in title, from title +3683 ms (page 3.86 s); own calls: -
+GAP 31 ms in title, from title +3762 ms (page 3.93 s); own calls: -
+GAP 31.2 ms in title, from title +3842 ms (page 4.01 s); own calls: -
+GAP 31.1 ms in title, from title +3873 ms (page 4.05 s); own calls: -
+GAP 31.1 ms in title, from title +3904 ms (page 4.08 s); own calls: -
+GAP 31.1 ms in title, from title +3935 ms (page 4.11 s); own calls: -
+GAP 31 ms in title, from title +3982 ms (page 4.16 s); own calls: -
+GAP 30.9 ms in title, from title +4076 ms (page 4.25 s); own calls: -
+GAP 31.5 ms in title, from title +4107 ms (page 4.28 s); own calls: -
+GAP 30.9 ms in title, from title +4376 ms (page 4.55 s); own calls: -
+GAP 31.4 ms in title, from title +4486 ms (page 4.66 s); own calls: -
+GAP 30.8 ms in title, from title +4517 ms (page 4.69 s); own calls: -
+GAP 31.5 ms in title, from title +4599 ms (page 4.77 s); own calls: -
+GAP 31 ms in title, from title +4679 ms (page 4.85 s); own calls: -
+GAP 31 ms in title, from title +4759 ms (page 4.93 s); own calls: -
+GAP 31 ms in title, from title +4903 ms (page 5.08 s); own calls: -
+GAP 31.1 ms in title, from title +4934 ms (page 5.11 s); own calls: -
+GAP 30.9 ms in title, from title +5012 ms (page 5.18 s); own calls: -
+GAP 31.6 ms in title, from title +5144 ms (page 5.32 s); own calls: -
+GAP 31.4 ms in title, from title +5176 ms (page 5.35 s); own calls: -
+GAP 30.7 ms in title, from title +5207 ms (page 5.38 s); own calls: -
+GAP 31.2 ms in title, from title +5238 ms (page 5.41 s); own calls: -
+GAP 31.2 ms in title, from title +5413 ms (page 5.59 s); own calls: -
+GAP 31.1 ms in title, from title +5493 ms (page 5.67 s); own calls: -
+GAP 31 ms in title, from title +5540 ms (page 5.71 s); own calls: -
+GAP 31.1 ms in title, from title +5669 ms (page 5.84 s); own calls: -
+GAP 31.2 ms in title, from title +5700 ms (page 5.87 s); own calls: -
+GAP 31.1 ms in title, from title +5731 ms (page 5.90 s); own calls: -
+GAP 31.6 ms in title, from title +5810 ms (page 5.98 s); own calls: -
+=== cold full:f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 round 2, sound service Running
+FIRSTKEY full: worst frame after the key 64.6 ms, 128 ms after it; KEY, new AudioContext 44.7 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 859.3 ms; 
+game nolimit trace off: page errors 0; scenes title 0.15
+GAP 31.6 ms in title, from title +3578 ms (page 3.72 s); own calls: KEY, new AudioContext 44.7 ms
+GAP 64.6 ms in title, from title +3634 ms (page 3.78 s); own calls: audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms
+GAP 32.8 ms in title, from title +4214 ms (page 4.36 s); own calls: -
+=== cold full:95287bf9d287ea5b63229a5e92fd89d9a7f63d1d round 2, sound service Running
+FIRSTKEY full: worst frame after the key 47.7 ms, 112 ms after it; KEY, new AudioContext 45.5 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 163.4 ms; 
+game nolimit trace off: page errors 0; scenes title 0.70
+GAP 31.5 ms in title, from title +3558 ms (page 4.26 s); own calls: KEY, new AudioContext 45.5 ms
+GAP 47.7 ms in title, from title +3613 ms (page 4.31 s); own calls: audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms
+=== cold blank-ctx round 3, sound service Running
+FIRSTKEY blank-ctx: worst frame after the key 32.9 ms, 36 ms after it; KEY, new AudioContext 37.1 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.4 ms; 
+game nolimit trace off: page errors 0; scenes title 0.34
+GAP 32.9 ms in title, from title +3271 ms (page 3.61 s); own calls: KEY, new AudioContext 37.1 ms
+=== cold blank-enum round 3, sound service Running
+FIRSTKEY blank-enum: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 12.2 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.3 ms; enumerateDevices 2 after 692 ms
+game nolimit trace off: page errors 0; scenes title 0.17
+=== cold blank-sink round 3, sound service Running
+FIRSTKEY blank-sink: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 0.7 ms, resume 0.0 ms, setSinkId call 0.2 ms, rate 48000, context running after 0 ms, device attached after 55 ms || before the key, from 0.4 s: worst frame 31.5 ms; 
+game nolimit trace off: page errors 0; scenes title 0.06
+=== cold blank-muted round 3, sound service Running
+FIRSTKEY blank-muted: worst frame after the key 31.6 ms, 6 ms after it; KEY, new AudioContext 2.9 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.8 ms; audio.play 0.0 ms, muted audio plays after 659 ms
+game nolimit trace off: page errors 0; scenes title 0.17
+GAP 31.6 ms in title, from title +3340 ms (page 3.51 s); own calls: KEY, new AudioContext 2.9 ms, resume 0.0 ms, context running after 0 ms
+GAP 31 ms in title, from title +3371 ms (page 3.54 s); own calls: KEY, new AudioContext 2.9 ms, resume 0.0 ms, context running after 0 ms
+GAP 30.3 ms in title, from title +3418 ms (page 3.59 s); own calls: -
+=== cold blank-nosink round 3, sound service Running
+FIRSTKEY blank-nosink: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 0.7 ms, resume 0.1 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.6 ms; 
+game nolimit trace off: page errors 0; scenes title 0.24
+=== cold blank-early round 3, sound service Running
+FIRSTKEY blank-early: worst frame after the key 0 ms, 0 ms after it; KEY, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.2 ms; new AudioContext 38.4 ms, resume 0.1 ms, context running after 0 ms
+game nolimit trace off: page errors 0; scenes title 0.20
+=== cold blank-none round 3, sound service Running
+FIRSTKEY blank-none: worst frame after the key 31.5 ms, 1154 ms after it; KEY || before the key, from 0.4 s: worst frame 48.4 ms; 
+game nolimit trace off: page errors 0; scenes title 0.46
+GAP 31.1 ms in title, from title +3610 ms (page 4.07 s); own calls: -
+GAP 31.3 ms in title, from title +3692 ms (page 4.15 s); own calls: -
+GAP 30.9 ms in title, from title +3771 ms (page 4.23 s); own calls: -
+GAP 30.9 ms in title, from title +3802 ms (page 4.26 s); own calls: -
+GAP 31.3 ms in title, from title +4010 ms (page 4.47 s); own calls: -
+GAP 31.5 ms in title, from title +4396 ms (page 4.86 s); own calls: -
+GAP 31.1 ms in title, from title +4671 ms (page 5.13 s); own calls: -
+GAP 31 ms in title, from title +4734 ms (page 5.19 s); own calls: -
+GAP 31.1 ms in title, from title +4828 ms (page 5.29 s); own calls: -
+GAP 31.2 ms in title, from title +4939 ms (page 5.40 s); own calls: -
+GAP 31.2 ms in title, from title +5002 ms (page 5.46 s); own calls: -
+GAP 31.1 ms in title, from title +5033 ms (page 5.49 s); own calls: -
+GAP 31.4 ms in title, from title +5097 ms (page 5.56 s); own calls: -
+GAP 30.9 ms in title, from title +5207 ms (page 5.67 s); own calls: -
+GAP 31.3 ms in title, from title +5437 ms (page 5.90 s); own calls: -
+GAP 31.2 ms in title, from title +5500 ms (page 5.96 s); own calls: -
+GAP 31 ms in title, from title +5610 ms (page 6.07 s); own calls: -
+GAP 31.1 ms in title, from title +5723 ms (page 6.18 s); own calls: -
+GAP 31 ms in title, from title +5771 ms (page 6.23 s); own calls: -
+=== cold full:f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 round 3, sound service Running
+FIRSTKEY full: worst frame after the key 48.2 ms, 111 ms after it; KEY, new AudioContext 43.8 ms, audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 270.2 ms; 
+game nolimit trace off: page errors 0; scenes title 0.10
+GAP 31.7 ms in title, from title +3481 ms (page 3.58 s); own calls: KEY, new AudioContext 43.8 ms
+GAP 48.2 ms in title, from title +3536 ms (page 3.64 s); own calls: audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms
+=== cold full:95287bf9d287ea5b63229a5e92fd89d9a7f63d1d round 3, sound service Running
+FIRSTKEY full: worst frame after the key 65.3 ms, 125 ms after it; KEY, new AudioContext 41.7 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 203.4 ms; 
+game nolimit trace off: page errors 0; scenes page 0.43, title 0.45
+GAP 30.4 ms in title, from title +3709 ms (page 4.16 s); own calls: KEY, new AudioContext 41.7 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms
+GAP 65.3 ms in title, from title +3740 ms (page 4.19 s); own calls: audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms
+=== cold traced blank-ctx, sound service Running
+FIRSTKEY blank-ctx: worst frame after the key 32.1 ms, 40 ms after it; KEY, new AudioContext 44.9 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.6 ms; 
+game nolimit trace on: page errors 0; scenes title 0.21
+GAP 32.1 ms in title, from title +3295 ms (page 3.51 s); own calls: KEY, new AudioContext 44.9 ms
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / CrRendererMain: busy 32 ms: RendererWebAudioDeviceImpl::RendererWebAudioDeviceImpl 32.1
+=== cold traced blank-enum, sound service Running
+FIRSTKEY blank-enum: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 6.9 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 0 ms; enumerateDevices 2 after 682 ms
+game nolimit trace on: page errors 0; scenes title 0.16
+=== cold traced blank-sink, sound service Running
+FIRSTKEY blank-sink: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 0.7 ms, resume 0.1 ms, setSinkId call 0.3 ms, rate 48000, context running after 1 ms, device attached after 66 ms || before the key, from 0.4 s: worst frame 31.5 ms; 
+game nolimit trace on: page errors 0; scenes title 0.13
