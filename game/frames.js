@@ -11,10 +11,15 @@ const FR_CONFIG = {
   TRIES: 3, RETRY_MS: [400, 1200],
   // a download that brings no byte for this long is dropped and tried again (ms); a slow one that still moves is never dropped
   STALL_MS: 6000,
-  // pictures decoded at the same time
-  DECODE_AT_ONCE: 4,
+  // pictures decoded at the same time (4 slowed the arena's own decode on the same card: 50 ms frames, trace 2026-12-23)
+  DECODE_AT_ONCE: 2,
+  // main-thread time per screen frame for turning decoded pictures into canvases (ms), so the card never stutters
+  PAINT_MS: 4,
 };
 // ===================== end FRAMES CONFIG =====================
+// canvas work done in this screen frame; the next frame starts a new budget
+const SLOT = { ms: 0, next: null, n: 0, worst: 0 };
+async function slot() { while (SLOT.ms >= FR_CONFIG.PAINT_MS) { if (!SLOT.next) SLOT.next = new Promise(r => requestAnimationFrame(() => { SLOT.ms = 0; SLOT.next = null; r(); })); await SLOT.next; } }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // animated WebP bytes -> [first byte of the picture's chunks, end, w, h] per picture; throws on a cut-off file
 function pictures(u) {
@@ -34,12 +39,14 @@ function still(u, p) {
   b.set(u.subarray(p[0], p[1]), 30); return new Blob([b], { type: 'image/webp' });
 }
 function canvasOf(im, white) {
-  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const k = c.getContext('2d'); k.drawImage(im, 0, 0);
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d'); k.drawImage(im, 0, 0);
   if (white) { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height); }
   return c;
 }
+// decoded off the main thread (an Image may decode again when first drawn); old browsers take the Image way
 async function decoded(u, p) {
-  const im = new Image(), url = URL.createObjectURL(still(u, p)); im.src = url;
+  const f = still(u, p); if (typeof createImageBitmap === 'function') { try { return await createImageBitmap(f); } catch (e) { /* the Image below decides */ } }
+  const im = new Image(), url = URL.createObjectURL(f); im.src = url;
   try { await im.decode(); } finally { URL.revokeObjectURL(url); }
   return im;
 }
@@ -97,9 +104,12 @@ function create(o) {
     const lane = async () => {
       while (n < P.length && s.gen === gen) {
         const j = n++, im = await decoded(u, P[j]); if (s.gen !== gen) return;
-        const e = j ? s.at[j - 1] : SPR[i]; if (!e) continue;
+        await slot(); if (s.gen !== gen) return;
+        const t0 = performance.now(), e = j ? s.at[j - 1] : SPR[i]; if (!e) continue;
         const f = !j || FLASH[MFR[i].indexOf(e)] ? canvasOf(im, true) : null, c = canvasOf(im, false);
         e.flash = f; e.img = c; o.warm(c); if (f) o.warm(f);
+        if (im.close) im.close();
+        const ms = performance.now() - t0; SLOT.ms += ms; SLOT.n++; if (ms > SLOT.worst) SLOT.worst = ms;
       }
     };
     try { await Promise.all(Array.from({ length: FR_CONFIG.DECODE_AT_ONCE }, lane)); if (s.gen === gen) s.painted = true; }
@@ -155,5 +165,5 @@ function create(o) {
   R.all = async function () { WANT.length = 0; for (const s of st) { s.want = true; WANT.push(s); if (!s.painted) await (s.job = paint(s)); s.job = null; } return st.every(s => s.painted); };
   return R;
 }
-root.ShapeFrames = { FR_CONFIG, create, pictures, still };
+root.ShapeFrames = { FR_CONFIG, SLOT, create, pictures, still };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
