@@ -1,0 +1,17 @@
+sound device: virtual
+=== COLD new-long
+FIRSTKEY full: worst frame after the key 49.9 ms, 666 ms after it; KEY, new AudioContext 2.8 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms, open sound plays after 9 ms || before the key, from 0.4 s: worst frame 448.6 ms; audio.play 0.2 ms, muted sound plays after 2131 ms
+game nolimit trace off: page errors 0; scenes title 1.18
+GAP 32.4 ms in title, from title +21839 ms (page 23.01 s); own calls: KEY, new AudioContext 2.8 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms, open sound plays after 9 ms
+GAP 31 ms in title, from title +21871 ms (page 23.05 s); own calls: -
+GAP 49.9 ms in title, from title +22416 ms (page 23.59 s); own calls: -
+=== warm new-long
+FIRSTKEY full: worst frame after the key 32.7 ms, 671 ms after it; KEY, new AudioContext 2.8 ms, audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms, open sound plays after 6 ms || before the key, from 0.4 s: worst frame 127.7 ms; audio.play 0.1 ms, muted sound plays after 548 ms
+game nolimit trace off: page errors 0; scenes title 0.16
+GAP 31.7 ms in title, from title +21342 ms (page 21.50 s); own calls: audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms, open sound plays after 6 ms
+GAP 32.7 ms in title, from title +21938 ms (page 22.10 s); own calls: -
+=== warm new-long
+FIRSTKEY full: worst frame after the key 51.2 ms, 92 ms after it; KEY, new AudioContext 2.9 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms, open sound plays after 6 ms || before the key, from 0.4 s: worst frame 162.2 ms; audio.play 0.1 ms, muted sound plays after 524 ms
+game nolimit trace off: page errors 0; scenes title 0.14
+GAP 51.2 ms in title, from title +21361 ms (page 21.50 s); own calls: audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms, open sound plays after 6 ms
+GAP 35.5 ms in title, from title +21956 ms (page 22.09 s); own calls: -
