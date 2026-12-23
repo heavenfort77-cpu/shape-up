@@ -33,17 +33,31 @@ const CPU_CONFIG = {
   HOP_MIN: 200, HOP_MAX: 380,
   // N1 anti-air: chance per jump-in (seen after the CPU's reaction time) to meet it with a poke instead of only guarding, by level (-1..2)
   ANTI_AIR: [0, 0.1, 0.35, 0.6],
+  // ---- ADAPT (leo 2026-12-23: first 2 rivals learn, the rest adjust; modes.js holds the learning, this is what it changes) ----
+  // measured cause of "near unbeatable": every CPU level started 58-68 attacks a minute, because the bot rolls its random presses and pokes on
+  // every free frame. An adapting CPU rests after each attack instead; it still walks, jumps, guards and breaks throws.
+  // frames between two attack starts at push 0 (230 = 3.8 s); it shrinks evenly to none at push 1
+  REST_MAX: 230,
+  // random share of the rest, either way, so its rhythm cannot be counted
+  REST_VARY: 0.3,
+  // frames at the start of a round before its first attack, while it rests at all
+  REST_OPEN: 45,
+  // habits, used from the first rival after the learning ones: most extra chance to throw a player who guards, to meet a jump-in, and to
+  // guard or jump a shot; each is reached when the player guards every hit, or does HABIT_JUMPS / HABIT_SHOTS a minute
+  HABIT_GRAB: 0.04, HABIT_AIR: 0.3, HABIT_SHOT: 0.25, HABIT_JUMPS: 20, HABIT_SHOTS: 20,
   // switch: rubber band and visible defence on (false = the plain tested bot)
   ON: true,
 };
 
 // one CPU: the tested bot plus its band state; base = the level the difficulty sets for this fight
-function makeCpu(base, peak, seed) {
+// track (optional) = what earlier rounds taught (modes.js makeTrack); it then sets the base level
+function makeCpu(base, peak, seed, track) {
+  if (track) { base = MO.trackLevel(track, track.push); peak = MO.trackLevel(track, MO.MODES_CONFIG.ADAPT_TOP[track.diff]); }
   const prof = MO.ladderProfile(B.PROFILES, base, {});
-  return { base, peak, level: base, prof, bot: B.makeBot(prof, B.rng(seed)), R: B.rng(seed ^ 0x5bd1e995), hpKey: -1, lastBlock: 0, seenMs: new Int32Array(64).fill(-1), seenBorn: new Int32Array(64).fill(-1), act: 0, actAt: -1, aaSeen: -1, aaOn: false };
+  return { base, peak, level: base, prof, bot: B.makeBot(prof, B.rng(seed)), R: B.rng(seed ^ 0x5bd1e995), hpKey: -1, lastBlock: 0, seenMs: new Int32Array(64).fill(-1), seenBorn: new Int32Array(64).fill(-1), act: 0, actAt: -1, aaSeen: -1, aaOn: false, track: track || null, push: 1, reactMin: track ? Math.ceil(MO.ladderProfile(B.PROFILES, MO.trackLevel(track, 0), {}).react / MO.MODES_CONFIG.ADAPT_REACT_CAP) : 0, restTo: 0, restMs: -1, hGrab: 0, hAir: 0, hShot: 0 };
 }
 // new round: fresh bot memory (it is keyed on the round's frame count), band kept
-function cpuRound(c, seed) { c.bot = B.makeBot(c.prof, B.rng(seed)); c.seenMs.fill(-1); c.seenBorn.fill(-1); c.actAt = -1; c.aaSeen = -1; c.aaOn = false; c.hpKey = -1; c.lastBlock = 0; }
+function cpuRound(c, seed) { c.bot = B.makeBot(c.prof, B.rng(seed)); c.seenMs.fill(-1); c.seenBorn.fill(-1); c.actAt = -1; c.aaSeen = -1; c.aaOn = false; c.hpKey = -1; c.lastBlock = 0; if (c.track) trackOpen(c); }
 // wins: [cpu rounds won, player rounds won]
 // B1: the CPU decides in intents like the bots (bot.js turns them into LP HP LK HK / DEF presses and motions)
 // a per-level chance list (trainee, newbie, average, expert), read at the CPU's level between them
@@ -54,8 +68,43 @@ function byLevel(c, A) {
 
 function cpuInput(g, me, opp, c, inp, myWins, oppWins) {
   c.bot.mpress = 0;
+  if (c.track) watch(g, me, opp, c.track);
   cpuIntent(g, me, opp, c, c.bot.it, myWins, oppWins);
+  if (c.track) rest(g, me, opp, c, c.bot.it);
   B.toAct(g, me, c.bot.it, inp, c.bot.mpress);
+}
+// a new round with what was learned so far
+function trackOpen(c) {
+  const K = CPU_CONFIG, t = c.track, min = t.frames / 3600;
+  // level -9 = none yet, so the first frame of the round builds the profile (with the reaction cap and the habits)
+  c.level = -9; t.open = true; c.push = MO.trackPush(t, 0, 0); t.air = false; t.st = 0; t.ms = -1; c.restMs = -1; c.restTo = c.push < 1 ? K.REST_OPEN : 0;
+  if (t.fight < MO.MODES_CONFIG.ADAPT_FIGHTS || min <= 0) return;
+  const hits = t.guarded + t.eaten;
+  c.hGrab = hits ? K.HABIT_GRAB * t.guarded / hits : 0;
+  c.hAir = K.HABIT_AIR * Math.min(1, t.jumps / min / K.HABIT_JUMPS); c.hShot = K.HABIT_SHOT * Math.min(1, t.shots / min / K.HABIT_SHOTS);
+}
+// how the player plays, counted from the fight itself; p = the player
+function watch(g, me, p, t) {
+  if (!t.open) return;
+  if (g.over || me.hp <= 0 || p.hp <= 0) { t.open = false; MO.trackRound(t, C.HP - me.hp, C.HP - p.hp); return; }
+  t.frames++;
+  if (p.y > 0 !== t.air) { t.air = p.y > 0; if (t.air && p.st !== ST.HITSTUN && p.st !== ST.DOWN) t.jumps++; }
+  if (p.st !== t.st) { t.st = p.st; if (p.st === ST.BLOCKSTUN) t.guarded++; else if (p.st === ST.HITSTUN) t.eaten++; }
+  if (p.st === ST.MOVE && p.moveStart !== t.ms) { t.ms = p.moveStart; if (p.mv !== S.MV.DEFENCE) { t.attacks++; t.moves[p.mv]++; } if (S.isSpec(p.mv) && S.specOf(p, p.mv).kind === 'proj') t.shots++; }
+}
+// after each attack an adapting CPU holds its attacks back for a while
+function rest(g, me, opp, c, inp) {
+  const K = CPU_CONFIG, f = g.frame;
+  if (me.st === ST.MOVE && me.mv !== S.MV.DEFENCE && me.moveStart !== c.restMs) {
+    c.restMs = me.moveStart;
+    c.restTo = c.push < 1 ? f + Math.round(K.REST_MAX * (1 - c.push) * (1 + (c.R() * 2 - 1) * K.REST_VARY)) : 0;
+  }
+  if (f >= c.restTo || me.st === ST.GRABBED) return;
+  if (c.bot.mseq === 0 && !inp.light && !inp.heavy && !inp.special && !inp.rise && !inp.back && !inp.sup) return;
+  // a motion the bot began is dropped, so it never rolls a special it may not finish
+  if (c.bot.mseq > 0) { c.bot.mseq = 0; inp.left = inp.right = inp.down = false; }
+  if (inp.light) inp.defence = false;
+  inp.light = inp.heavy = inp.special = inp.rise = inp.back = inp.sup = false;
 }
 function cpuIntent(g, me, opp, c, inp, myWins, oppWins) {
   const K = CPU_CONFIG;
@@ -69,9 +118,11 @@ function cpuIntent(g, me, opp, c, inp, myWins, oppWins) {
       let band = -K.BAND_HP * (me.hp - opp.hp) / C.HP - K.BAND_ROUND * (myWins - oppWins);
       band = band < -K.BAND_MAX ? -K.BAND_MAX : band > K.BAND_MAX ? K.BAND_MAX : band;
       let lv = c.base + band;
+      // an adapting CPU has one dial for all of it
+      if (c.track) { c.push = MO.trackPush(c.track, (me.hp - opp.hp) / C.HP, myWins - oppWins); lv = MO.trackLevel(c.track, c.push); }
       if (lv > c.peak) lv = c.peak;
       if (lv < -1) lv = -1;
-      if (lv !== c.level) { c.level = lv; MO.ladderProfile(B.PROFILES, lv, c.prof); }
+      if (lv !== c.level) { c.level = lv; MO.ladderProfile(B.PROFILES, lv, c.prof); c.prof.grab += c.hGrab; if (c.prof.react < c.reactMin) c.prof.react = c.reactMin; }
     }
   }
   B.botIntent(g, me, opp, c.bot, inp);
@@ -95,12 +146,12 @@ function cpuIntent(g, me, opp, c, inp, myWins, oppWins) {
     if (dist < 0 || t > 30) continue;
     c.seenMs[i] = p.moveStart; c.seenBorn[i] = p.born;
     const ws = C.WASH.startup;
-    if (p.ground) { if (R() < K.JUMP_SHOT) { c.act = 1; c.actAt = f + Math.max(1, Math.round(t) - 10); } }
-    else if (R() < (me.p.defence.kind === 'reflect' ? K.DEF_SHOT : K.DEF_SHOT_SOAK) && t > ws + 1 && S.shareOf(g, me.side) * C.TILES >= C.WASH.costHeavy) { c.act = 2; c.actAt = f + Math.max(1, Math.round(t) - ws - 4); }
+    if (p.ground) { if (R() < K.JUMP_SHOT + c.hShot) { c.act = 1; c.actAt = f + Math.max(1, Math.round(t) - 10); } }
+    else if (R() < (me.p.defence.kind === 'reflect' ? K.DEF_SHOT : K.DEF_SHOT_SOAK) + c.hShot && t > ws + 1 && S.shareOf(g, me.side) * C.TILES >= C.WASH.costHeavy) { c.act = 2; c.actAt = f + Math.max(1, Math.round(t) - ws - 4); }
   }
   // N1 anti-air: an opponent jumping in is met with a poke as it comes down (decided once per jump, after the reaction time)
   if (opp.y > 0 && opp.vy < 0) {
-    if (c.aaSeen !== g.frame - opp.airT) { c.aaSeen = g.frame - opp.airT; c.aaOn = R() < byLevel(c, K.ANTI_AIR); }
+    if (c.aaSeen !== g.frame - opp.airT) { c.aaSeen = g.frame - opp.airT; c.aaOn = R() < byLevel(c, K.ANTI_AIR) + c.hAir; }
     const dx = Math.abs(opp.x - me.x);
     if (c.aaOn && opp.airT >= c.prof.react && dx < C.LIGHT.reach + C.BODY_W + 10 && opp.y < 90) { inp.left = inp.right = inp.up = inp.down = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.light = true; c.aaOn = false; return; }
   }

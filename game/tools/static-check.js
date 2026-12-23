@@ -10,7 +10,7 @@ const VIEW_HOT = ['drawFighter', 'posePuppet', 'poseMove', 'blend', 'poseCopy', 
 const rd = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
 const MODES_HOT = ['matchStep', 'matchNewRound'];
 const NET_HOT = ['packInput', 'unpackInput', 'saveSnap', 'loadSnap', 'mix', 'checksum', 'u32', 'u16', 'simFrame', 'saveFrame', 'tick', 'send', 'receive'];
-const CPU_HOT = ['cpuInput', 'cpuIntent'];
+const CPU_HOT = ['cpuInput', 'cpuIntent', 'rest', 'watch', 'trackOpen'];
 // B1: bots and CPU turn their choices into button actions every frame
 const BOT_HOT = ['botInput', 'toAct'];
 // HUD1: hud.js, all of it (a part redraws many frames in a row while damage drains)

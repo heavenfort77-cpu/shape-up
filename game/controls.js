@@ -85,6 +85,8 @@
     CH_EASY: 'EASY', CH_CLASSIC: 'CLASSIC',
     CH_EASY_SUB: 'One button for every special', CH_CLASSIC_SUB: 'Roll two keys, then attack', CH_CLASSIC_SUB_TOUCH: 'Roll your thumb, then attack',
     CH_E1: 'special', CH_E2: 'rising special', CH_E3: 'third special (away from rival)', CH_E4: 'super, when the bar is READY',
+    // EASY2: the CPU level each choice starts with (arcade.js linkDiff)
+    CH_CPU_EASY: 'The computer rival starts on Easy.', CH_CPU_CLASSIC: 'The computer rival starts on Normal.',
     CH_LESS_1: 'Specials and super do {pct}% less damage.', CH_LESS_2: 'Rolling them works too, at full damage.',
     CH_R1: 'hold', CH_R2: 'add, both held', CH_R3: 'let go of the first', CH_R4: 'press an attack',
     CH_FULL_1: 'Specials and super do full damage.', CH_FULL_2: 'Training shows the roll step by step.',
@@ -472,6 +474,7 @@
           for (const c of r[0]) { if (c === '+') { k.fillStyle = CTRL.DIM; k.font = CTRL.HEAD_FONT; k.textBaseline = 'middle'; k.fillText('+', cx0 + 2, y); cx0 += 18; } else cx0 += cap(k, cx0, y, CTRL.CAP, c, CTRL.CAP_FONT) + 4; }
           k.fillStyle = CTRL.TEXT; k.font = CTRL.ROW_FONT; k.textBaseline = 'middle'; k.fillText(r[1], x + 104, y); k.textBaseline = 'alphabetic';
         });
+        k.fillStyle = CTRL.TEXT; k.font = CTRL.ROW_FONT; k.fillText(i ? T.CH_CPU_CLASSIC : T.CH_CPU_EASY, x, B[1] + 264);
         k.fillStyle = i ? CTRL.CH_FULL : CTRL.CH_LESS; k.font = CTRL.HEAD_FONT; k.fillText(i ? T.CH_FULL_1 : pct(T.CH_LESS_1), x, B[1] + 290);
         k.fillStyle = CTRL.TEXT; k.font = CTRL.ROW_FONT; k.fillText(i ? T.CH_FULL_2 : T.CH_LESS_2, x, B[1] + 316);
       }
