@@ -32,10 +32,10 @@ const MODES_CONFIG = {
   ADAPT: true,
   // push the first rival starts with, per difficulty (a difficulty not listed here does not adapt)
   ADAPT_START: { easy: 0.15, normal: 0.35 },
-  // CPU level at push 0 and at push 1, and the highest push for a strong player: 1.35 on Easy ends just under Hard's first level, 1.65 on Normal at Hard's last.
+  // CPU level at push 0 and at push 1, and the highest push for a strong player: 1.5 on Easy is level 0.65 (Hard starts at 0.5), 1.65 on Normal is level 1 (Hard's last).
   // Past the 1.4x cap in reaction speed (ladder rule) the reaction stops; only choices such as punishing and combos keep growing
   ADAPT_LEVELS: { easy: [-1, 0.1], normal: [-0.4, 0.45] },
-  ADAPT_TOP: { easy: 1.35, normal: 1.65 },
+  ADAPT_TOP: { easy: 1.5, normal: 1.65 },
   ADAPT_REACT_CAP: 1.4,
   // share of the damage in a round the player should deal, per ladder fight: above it the next round pushes harder, below it softer
   ADAPT_AIM: { easy: [0.6, 0.58, 0.55, 0.53, 0.52, 0.5], normal: [0.57, 0.54, 0.52, 0.51, 0.5, 0.5] },
@@ -46,7 +46,7 @@ const MODES_CONFIG = {
   // inside a fight: how much a full-health lead and a round lead soften the CPU (and a deficit hardens it), in push
   ADAPT_HP: 0.4, ADAPT_ROUND: 0.1,
   // the same in the last ladder fight (leo 2026-12-23 "the last one to be close shave"): stronger, so it goes to the last round and to low health
-  FINAL_HP: 1.5, FINAL_ROUND: 0.3,
+  FINAL_HP: 1.8, FINAL_ROUND: 0.3,
   // spam must not win (leo 2026-12-20): a player whose attacks are this share one single move (after SPAM_MIN attacks) is never eased below SPAM_PUSH
   SPAM_SHARE: 0.8, SPAM_MIN: 12, SPAM_PUSH: 1,
   // continues per ladder run (-1 = unlimited; a lost fight is retried from its start)
