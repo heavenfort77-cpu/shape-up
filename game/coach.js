@@ -447,5 +447,5 @@ function draw(cx, g, k, lesson) {
   cx.drawImage(strip, Q.X, Q.Y, Q.W, Q.H);
 }
 // msg, redraws, lines: read-only, for the check
-root.COACH = { COACH_CFG, COACH_TEXT, TAUGHT, LESSONS: ['roll', 'easy', 'floor', 'guard'], reset, label, step, draw, tick, view, get onFloor() { return (id === 'floor' || id === 'guard') && setup; }, drawTags, drawChip, get id() { return id; }, get gT() { return gT; }, get gMsg() { return gMsg; }, get tags() { return count; }, get msg() { return msg; }, get won() { return won; }, get redraws() { return drawn; }, lines() { return { head, tip, cap, miss, done, headE, tipE, waitE, doneE, floorT, floorDone, guardT, guardDone, chipG, chipS, chipW }; } };
+root.COACH = { COACH_CFG, COACH_TEXT, TAUGHT, LESSONS: ['roll', 'easy', 'floor', 'guard'], reset, label, step, draw, tick, view, sync, get onFloor() { return (id === 'floor' || id === 'guard') && setup; }, drawTags, drawChip, get id() { return id; }, get gT() { return gT; }, get gMsg() { return gMsg; }, get tags() { return count; }, get msg() { return msg; }, get won() { return won; }, get redraws() { return drawn; }, lines() { return { head, tip, cap, miss, done, headE, tipE, waitE, doneE, floorT, floorDone, guardT, guardDone, chipG, chipS, chipW }; } };
 })(window);

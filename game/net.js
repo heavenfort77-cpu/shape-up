@@ -23,7 +23,8 @@ const NET_CONFIG = {
   SYNC_GAP: 10,
   // protocol version: both sides must match
   // EASY1 2026-12-22: bit 512 = the Easy button, so VERSION is 3
-  VERSION: 3,
+  // 2026-12-23: skills paint at most 3 tiles and Quadra's super is shorter (sim.js), so an old build would drift apart: VERSION is 4
+  VERSION: 4,
 };
 
 // ---------- input bits ----------

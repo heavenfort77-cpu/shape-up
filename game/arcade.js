@@ -16,6 +16,10 @@ const AR_CONFIG = {
   BTN_END_RETRY: [240, 340, 220, 64], BTN_END_MENU: [500, 340, 220, 64], BTN_END_MENU_ONLY: [370, 340, 220, 64],
   // menu: the line that shows the chosen controls (tap or click it to change)
   BTN_CONTROLS: [690, 196, 230, 50],
+  // EASY2: the CPU level button under it: a tap steps easy, normal, hard (phones had no way to change it); 62 high = 44 px on a 390 px phone
+  BTN_DIFF: [690, 256, 230, 62],
+  // EASY2 (leo 2026-12-23 picked Easy controls and met the Normal CPU): choosing Easy controls also sets the CPU to Easy (false = not linked)
+  LINK_EASY: true,
   BTN_LADDER_FIGHT: [560, 448, 160, 56], BTN_LADDER_MENU: [740, 448, 160, 56],
   // leo 2026-12-22: the arcade winner gets the painted ending (ending.js), a lost arcade fight the generic defeat scene
   ENDING: true,
@@ -40,6 +44,9 @@ const AR_CONFIG = {
   LOAD_MIN_S: 0.5,
   // longest time it may show (s): a stage file that never loads starts the fight anyway (flat floor fallback)
   LOAD_CAP_S: 4,
+  // LOAD1: a slow connection: from this many seconds on, the VS card shows a bar while the fighters' art arrives. The cap above counts from
+  // the moment the art is in (or has failed for good), so a slow download never starts a fight without its painted fighters
+  LOAD_BAR_S: 1, LOAD_BAR: [340, 420, 280, 8],
   // W2 (laptop trace 14:10: the post-banner freezes are the GPU process building a draw pipeline the first time a draw state is
   // used): under the VS card every draw state the fight uses is drawn once (2 px or off in the corner, covered by the card)
   WARM_ALPHAS: [1, 0.5],
@@ -64,10 +71,10 @@ const AR_CONFIG = {
 const TEXT = {
   MODES: { arcade: 'Arcade', training: 'Training', cpu: 'Versus CPU', online: 'Online versus (2 players)' },
   MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'New here? Learn specials, the floor and the guard on a dummy.', cpu: 'One match against a CPU painter.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
-  DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: '   (left/right to change)',
+  DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: 'Left/right: change', DIFF_TAP: 'Tap: change',
   CTL_EASY: 'Controls: Easy', CTL_CLASSIC: 'Controls: Classic', CTL_KEY: 'E: change', CTL_TAP: 'Tap: change',
   MENU_TITLE: 'SHAPE UP', MENU_SUB: 'Seven styles. One frame.', MENU_KEYS: 'Up/down choose, Enter starts',
-  BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS',
+  BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS', LOAD_ART: 'Loading the painters',
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
   LADDER_STORY: ['Six rivals stand between you and the frame.', 'Beat each one and take their colour.', 'Only the last style standing hangs on the wall.'],
   LOST: ' wins this fight', RETRY: 'Enter: continue (retry this fight)    Esc: menu', OVER: 'Game over    Enter: menu',
@@ -108,6 +115,7 @@ function startFight(p0, p1, stageOf) {
   root.ShapeSim.CONFIG.ROUND_FRAMES = A.mode === 'training' ? AR_CONFIG.TRAIN_ROUND_FRAMES : ROUND_F0;
   pick = p0; cpu = p1;
   loadStage(P[stageOf].id, P[p0].id, P[p1].id);
+  FR.want(p0, p1); LW.artT = 0;
   // F2: both fighters' kits and scores are prepared under the VS card (the card's time cap still ends the wait)
   A.stageId = P[stageOf].id; A.prep = false;
   // arcade only: the end-scene narrator (defeat D1, winner lines) loads with the first ladder fight, not on the first ending (a game over can come first)
@@ -115,7 +123,7 @@ function startFight(p0, p1, stageOf) {
   root.ShapeAudio.preparePainters([P[p0].id, P[p1].id]).then(() => { A.prep = true; }, () => { A.prep = true; });
   MO.matchStart(m, p0, p1); A.seenRound = -1; A.prevKo = 0; A.endState = '';
   acc = 0;
-  if (AR_CONFIG.LOAD_CARD) { scene = 'load'; LW.t = 0; LW.img.fill(null); LW.win = 0; LW.ws = 0; RH.r = 0; RH.done = !AR_CONFIG.REH; } else scene = 'fight';
+  if (AR_CONFIG.LOAD_CARD) { root.ShapeVs.begin(p0, p1); scene = 'load'; LW.t = 0; LW.img.fill(null); LW.win = 0; LW.ws = 0; RH.r = 0; RH.done = !AR_CONFIG.REH; } else scene = 'fight';
 }
 // W1 warm state: the stage images already given a first draw under the card (by object, so a reloaded tile counts again),
 // the winner fields drawn with the 'color' blend this match, and counters the checks read (proof the warm-up ran)
@@ -138,7 +146,7 @@ for (const f of AR_CONFIG.WARM_FONTS) WS.push(() => { warmTf(0); cx.globalAlpha 
 WS.push(() => { warmTf(0); cx.globalAlpha = 0.5; cx.fillStyle = '#fff'; cx.font = AR_CONFIG.WARM_FONTS[0]; cx.fillText(WARM_CH, 0, 40); });
 // W4: rehearsal state (snapshot made once per page, reused; bots made once)
 const RH = { L: null, snap: null, b0: null, b1: null, r: 0, done: false, ok: 0, bad: 0, drawn: 0, cam: [0, 0], vs: [0, 0, 0, 0], hit: null, sum: 0 };
-const LW = { ws: 0, stateDrawn: 0, t: 0, ims: [null, null, null, null], img: [null, null, null, null], win: 0, drawn: 0, winDrawn: 0, capped: 0 };
+const LW = { artT: 0, ws: 0, stateDrawn: 0, t: 0, ims: [null, null, null, null], img: [null, null, null, null], win: 0, drawn: 0, winDrawn: 0, capped: 0 };
 // one frame of the VS card: one first draw (2x2 at the corner, covered by the card's next frame); true when all is warm
 function loadStep(dt) {
   LW.t += dt;
@@ -151,39 +159,48 @@ function loadStep(dt) {
     if (!im || !im.complete || !im.naturalWidth) return false;
     cx.drawImage(im, 0, 0, 2, 2); LW.img[i] = im; LW.drawn++; return false;
   }
-  if (VIEW.STAGE_WIN_SWAP && STG.lum) {
+  if (VIEW.STAGE_WIN_SWAP && STG.winReady >= 4) {
     if (STG.winBuilt < 4) { stageBuildStep(); return false; }
     if (LW.win < 4) {
       cx.globalCompositeOperation = 'color'; cx.drawImage(STG.winC[LW.win], 0, 0, 2, 2); cx.globalCompositeOperation = 'source-over';
       LW.win++; LW.winDrawn++; return false;
     }
-  } else if (VIEW.STAGE_WIN_SWAP && LW.t < AR_CONFIG.LOAD_MIN_S) return false;
-  // (no luminance map by LOAD_MIN_S, e.g. a page that cannot fetch: the fight starts; the swap builds later as before)
+  } else if (VIEW.STAGE_WIN_SWAP && !STG.winFail) return false;
+  // (a winner picture that failed to load does not hold the card: the fight starts and the swap stays off; LOAD_CAP_S covers late ones)
   if (STG.cache) cx.drawImage(STG.cache, 0, 0, 2, 2);
   return warmStates();
 }
 // W2: the draw states, WARM_PER_FRAME a frame; state restored after (the card's draw sets its own); true when all are done
 function warmStates() {
+  if (FR.busy() || WARM.i !== WARM.n) return false;
   if (LW.ws >= WS.length) return rehearse();
   for (let n = 0; n < AR_CONFIG.WARM_PER_FRAME && LW.ws < WS.length; n++) { WS[LW.ws++](); LW.stateDrawn++; }
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.lineCap = 'butt'; cx.setLineDash(NO_DASH);
   return false;
 }
+// ADAPT: what versus matches have learned about the player (t = null until the first match)
+const VT = { t: null };
 // page asks to start a match from the select screen
 function startMatch() {
-  if (A.mode === 'arcade') { A.L = MO.makeLadder(P.length, pick, (Math.random() * 1e9) | 0, B.rng); scene = 'ladder'; return; }
+  if (A.mode === 'arcade') { A.L = MO.makeLadder(P.length, pick, (Math.random() * 1e9) | 0, B.rng); toLadder(); return; }
   if (A.mode === 'online') { netPick(); return; }
-  // training: the next painter stands still as a dummy, no CPU
-  if (A.mode === 'training') { A.cpu = null; startFight(pick, (pick + 1) % P.length, pick); return; }
+  // training: a dummy, no CPU; dummy.js picks its painter (the next one until the player chooses) and what it does
+  if (A.mode === 'training') { A.cpu = null; startFight(pick, root.ShapeDummy.rival(pick, P.length), pick); return; }
   const c = (pick + 1 + Math.floor(Math.random() * (P.length - 1))) % P.length;
   const lv = MO.cpuLevel();
-  A.cpu = CPU.makeCpu(lv, Math.max(lv, MO.ladderLevels()[MO.ladderLevels().length - 1]), (Math.random() * 1e9) | 0);
+  // ADAPT: versus matches keep learning while the page is open; a new CPU level starts over
+  if (!VT.t || VT.t.diff !== MO.MODES_CONFIG.DIFFICULTY) VT.t = MO.makeTrack(); else VT.t.fight++;
+  A.cpu = CPU.makeCpu(lv, Math.max(lv, MO.ladderLevels()[MO.ladderLevels().length - 1]), (Math.random() * 1e9) | 0, VT.t);
   startFight(pick, c, pick);
 }
+// the ladder screen: the next rival is known, so both fighters' art starts coming while the player reads
+function toLadder() { scene = 'ladder'; FR.want(A.L.pick, MO.ladderOpponent(A.L)); }
 function ladderFight() {
   const o = MO.ladderOpponent(A.L), lv = MO.ladderLevels();
   // the CPU of this fight, rubber-banded up to the difficulty's last-fight level at most
-  A.cpu = CPU.makeCpu(MO.ladderLevel(A.L), lv[lv.length - 1], (Math.random() * 1e9) | 0);
+  // ADAPT: the run's first two rivals learn how the player plays, the rest use it (a retry keeps what was learned)
+  if (A.L.track) A.L.track.fight = A.L.idx;
+  A.cpu = CPU.makeCpu(MO.ladderLevel(A.L), lv[lv.length - 1], (Math.random() * 1e9) | 0, A.L.track);
   startFight(A.L.pick, o, o);
 }
 
@@ -191,7 +208,9 @@ function ladderFight() {
 function steps(dt) {
   if (scene === 'load') {
     const ok = loadStep(dt) && A.prep && endingPrep();
-    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t >= AR_CONFIG.LOAD_CAP_S) { if (!ok) LW.capped++; scene = 'fight'; acc = 0; }
+    // LOAD1: the cap counts from the moment the art is in (frames.js gives up on its own)
+    if (FR.busy()) LW.artT = LW.t;
+    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t - LW.artT >= AR_CONFIG.LOAD_CAP_S) { if (!ok) LW.capped++; scene = 'fight'; acc = 0; }
     return;
   }
   if (scene === 'champion' || scene === 'end') { endStep(dt); return; }
@@ -240,7 +259,7 @@ function one() {
     readPlayer(inp[0]); padRead(0, inp[0]);
     s.tick(NET.packInput(inp[0]), performance.now());
   } else {
-    if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); idle(inp[1]); COACH.tick(g, S, inp[1]); }
+    if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); root.ShapeDummy.tick(g, S, inp[1], inp[0]); }
     else { readPlayer(inp[0]); padRead(0, inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); }
     // training dummy never goes down: refilled below TRAIN_REFILL of full HP, before the step so no single hit can KO it
     if (A.mode === 'training' && g.f[1].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[1].hp = S.CONFIG.HP;
@@ -257,7 +276,7 @@ function finish() {
   const m = A.m, won = m.winner === 0;
   if (A.mode === 'arcade') {
     const r = MO.ladderResult(A.L, won);
-    A.endState = r; scene = r === 'next' ? 'ladder' : r === 'champion' ? 'champion' : 'end';
+    A.endState = r; scene = r === 'champion' ? 'champion' : 'end'; if (r === 'next') toLadder();
     if (!AR_CONFIG.ENDING) return;
     // built under the VS card; a run that reached the champion without that card (LOAD_CARD off) builds it here, counted
     if (r === 'champion' && !(A.ending && A.ending.winner === P[A.L.pick].id)) { A.ending = makeEnding(P[A.L.pick].id); A.endLate = (A.endLate || 0) + 1; }
@@ -363,10 +382,19 @@ function key(e) {
 const DIFFS = ['easy', 'normal', 'hard'];
 // menu rows (built once)
 const MENU = AR_CONFIG.MODES;
-function setDiff(d) {
-  const i = Math.max(0, Math.min(DIFFS.length - 1, DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + d));
-  MO.MODES_CONFIG.DIFFICULTY = DIFFS[i];
-  try { localStorage.setItem('shapeup.difficulty', DIFFS[i]); } catch (e) { /* storage off */ }
+function setDiff(d) { saveDiff(DIFFS[Math.max(0, Math.min(DIFFS.length - 1, DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + d))]); }
+function saveDiff(v) {
+  MO.MODES_CONFIG.DIFFICULTY = v;
+  try { localStorage.setItem('shapeup.difficulty', v); } catch (e) { /* storage off */ }
+}
+// EASY2: a change of controls moves the CPU level once: to Easy with Easy controls, from Easy back to Normal with Classic. Hard is never
+// touched, and a level the player sets afterwards stays. linked = the controls this was last done for ('easy', 'classic' or '')
+let linked = '';
+try { linked = localStorage.getItem('shapeup.difficulty.for') || ''; } catch (e) { /* storage off */ }
+function linkDiff(now) {
+  if (now === 'easy' ? MO.MODES_CONFIG.DIFFICULTY === 'normal' : linked === 'easy' && MO.MODES_CONFIG.DIFFICULTY === 'easy') saveDiff(now === 'easy' ? 'easy' : 'normal');
+  linked = now;
+  try { localStorage.setItem('shapeup.difficulty.for', now); } catch (e) { /* storage off */ }
 }
 try { const d = localStorage.getItem('shapeup.difficulty'); if (DIFFS.indexOf(d) >= 0) MO.MODES_CONFIG.DIFFICULTY = d; } catch (e) { /* storage off */ }
 function chooseMode(md) {
@@ -387,6 +415,7 @@ function tap(x, y) {
   if (scene === 'menu') {
     for (let i = 0; i < MENU.length; i++) { const y0 = 196 + i * 62; if (x > 300 && x < 660 && y > y0 && y < y0 + 50) { if (A.menu === i) chooseMode(MENU[i]); else A.menu = i; } }
     if (inBtn(AR_CONFIG.BTN_CONTROLS, x, y)) chooseControls();
+    if (inBtn(AR_CONFIG.BTN_DIFF, x, y)) saveDiff(DIFFS[(DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + 1) % DIFFS.length]);
     return true;
   }
   if (scene === 'ladder') { if (inBtn(AR_CONFIG.BTN_LADDER_MENU, x, y)) back(); else ladderFight(); return true; }
@@ -448,14 +477,21 @@ function rehearse() {
 // W1 VS card: opaque, both painters' names in their colours (nothing of the fight is drawn behind it)
 function drawLoad() {
   const K = AR_CONFIG;
+  // VS1 (leo 2026-12-23): two paintings clash instead of words on blue; the bar shows on a slow download only
+  if (root.ShapeVs.VS_CONFIG.ON) { root.ShapeVs.draw(cx, LW.t, LW.t >= K.LOAD_BAR_S && FR.busy() ? FR.progress() : -1, TEXT.LOAD_ART); return; }
   cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540); cx.textAlign = 'center';
   cx.font = 'bold 48px system-ui'; cx.fillStyle = P[pick].color; cx.fillText(P[pick].name, 480, 210);
   cx.fillStyle = K.COL_HI; cx.font = 'bold 36px system-ui'; cx.fillText(TEXT.LOAD_VS, 480, 275);
   cx.font = 'bold 48px system-ui'; cx.fillStyle = P[cpu].color; cx.fillText(P[cpu].name, 480, 345);
+  if (LW.t >= K.LOAD_BAR_S && FR.busy()) {
+    const b = K.LOAD_BAR; cx.fillStyle = K.COL_PANEL; cx.fillRect(b[0], b[1], b[2], b[3]); cx.fillStyle = K.COL_HI; cx.fillRect(b[0], b[1], b[2] * FR.progress(), b[3]);
+    cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.LOAD_ART, 480, b[1] + 34);
+  }
   cx.textAlign = 'left';
 }
 function drawMenu() {
-  const K = AR_CONFIG;
+  const K = AR_CONFIG, ctl = CTLMODE.easy ? 'easy' : 'classic';
+  if (K.LINK_EASY && CTLMODE.known && linked !== ctl) linkDiff(ctl);
   cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
   cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 64px system-ui'; cx.fillText(TEXT.MENU_TITLE, 480, 120);
   cx.fillStyle = K.COL_DIM; cx.font = 'italic 20px system-ui'; cx.fillText(TEXT.MENU_SUB, 480, 160);
@@ -464,12 +500,14 @@ function drawMenu() {
     cx.fillStyle = on ? K.COL_HI : K.COL_PANEL; cx.fillRect(300, y0, 360, 50);
     cx.fillStyle = on ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 22px system-ui'; cx.fillText(TEXT.MODES[MENU[i]], 480, y0 + 33);
   }
-  cx.fillStyle = K.COL_HI; cx.font = 'bold 17px system-ui'; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY] + TEXT.DIFF_KEYS, 480, 462);
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.MODE_HINT[MENU[A.menu]], 480, 488);
   cx.fillText(TEXT.MENU_KEYS, 480, 515);
   const B = K.BTN_CONTROLS; cx.fillStyle = K.COL_PANEL; cx.fillRect(B[0], B[1], B[2], B[3]); cx.strokeStyle = K.COL_HI; cx.lineWidth = 1; cx.strokeRect(B[0], B[1], B[2], B[3]);
   cx.fillStyle = K.COL_TEXT; cx.font = 'bold 15px system-ui'; cx.fillText(CTLMODE.easy ? TEXT.CTL_EASY : TEXT.CTL_CLASSIC, B[0] + B[2] / 2, B[1] + 21);
-  cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.CTL_TAP : TEXT.CTL_KEY, B[0] + B[2] / 2, B[1] + 40); cx.textAlign = 'left';
+  cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.CTL_TAP : TEXT.CTL_KEY, B[0] + B[2] / 2, B[1] + 40);
+  const D = K.BTN_DIFF; cx.fillStyle = K.COL_PANEL; cx.fillRect(D[0], D[1], D[2], D[3]); cx.strokeRect(D[0], D[1], D[2], D[3]);
+  cx.fillStyle = K.COL_HI; cx.font = 'bold 17px system-ui'; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY], D[0] + D[2] / 2, D[1] + 27);
+  cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.DIFF_TAP : TEXT.DIFF_KEYS, D[0] + D[2] / 2, D[1] + 47); cx.textAlign = 'left';
 }
 function portrait(i, x, y, w, h, dim) {
   const im = CARD_IMG[i];

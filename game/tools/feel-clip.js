@@ -9,9 +9,10 @@ const FRAMES = 240;
   const page = path.resolve(process.argv[2]), out = process.argv[3]; fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 960, height: 540 } });
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
-  await pg.goto('file://' + page);
+  const web = await require('./serve.js')(page); await pg.goto(web.url);
   // leo 12-22 (no special button): the clip's special and super are rolled motions, from the shared test helper
   await pg.addScriptTag({ content: fs.readFileSync(path.join(__dirname, 'motion-input.js'), 'utf8').replace('module.exports = { SEQ, motionAt };', 'window.motionAt = motionAt;') });
+  await pg.waitForFunction(() => typeof FR === 'object'); await pg.evaluate(() => FR.all());
   await pg.waitForFunction(() => typeof MFR !== 'undefined' && MFR.every(fr => fr.every(o => o.img || !o.w)), null, { timeout: 120000 });
   // run the page's own loop in a fight first so the stage decodes and warms (its STG.ready counts the stage layers drawn)
   await pg.evaluate(() => { pick = 0; cpu = 1; S.resetRound(g, pick, cpu); scene = 'fight'; ShapeArcade.steps = () => {}; newRound(); });
@@ -47,6 +48,6 @@ const FRAMES = 240;
   const r = await pg.evaluate(() => ({ frozen: __cap.frozen, hp: [g.f[0].hp, g.f[1].hp] }));
   console.log(`frames ${FRAMES}, hitstop frames ${r.frozen}, hp ${r.hp[0].toFixed(1)} / ${r.hp[1].toFixed(1)}`);
   console.log(errs.length ? 'FEEL-CLIP: FAIL page errors: ' + errs.join(' | ') : 'FEEL-CLIP: PASS');
-  await b.close();
+  await b.close(); web.close();
   process.exitCode = errs.length ? 1 : 0;
 })().catch(e => { console.log('FEEL-CLIP: FAIL ' + e.message); process.exit(1); });

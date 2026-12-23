@@ -7,6 +7,9 @@
 <style>
   html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 14px system-ui, sans-serif; overflow: hidden; touch-action: none; }
   canvas { display: block; margin: 0 auto; background: #1b1d2e; image-rendering: auto; }
+  /* LOAD1: seen while the page is still arriving on a slow connection; the first drawn frame removes it */
+  #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #a9acc4; pointer-events: none; }
+  body.vs #touch { opacity: 0; }
   #touch { position: fixed; left: 0; right: 0; bottom: 8px; display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
   #touch div { display: flex; gap: 8px; pointer-events: auto; }
   #touch button { width: 56px; height: 56px; border-radius: 12px; border: 2px solid #888; background: #0008; color: #fff; font-size: 16px; }
@@ -14,6 +17,7 @@
 </head>
 <body>
 <canvas id="c" width="960" height="540"></canvas>
+<div id="boot">Loading</div>
 <div id="touch">
   <div><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
   <div><button data-k="lp">LP</button><button data-k="hp">HP</button><button data-k="lk">LK</button><button data-k="hk">HK</button><button data-k="df">DEF</button><button data-k="throw">THROW</button><button data-k="ez">SP</button></div>
@@ -24,9 +28,9 @@
 <script src="net.js"></script>
 <script src="cpu.js"></script>
 <script src="arcade.js"></script>
-<script src="cards.js"></script>
-<script src="sprites.js"></script>
-<script src="moves7.js"></script>
+<script src="vscard.js"></script>
+<script src="frames-meta.js"></script>
+<script src="frames.js"></script>
 <script src="title.js"></script>
 <script src="ending.js"></script>
 <script src="controls.js"></script>
@@ -34,8 +38,10 @@
 <script src="audio.js"></script>
 <script src="hud.js"></script>
 <script src="coach.js"></script>
+<script src="dummy.js"></script>
 <script src="paint.js"></script>
 <script src="feel.js"></script>
+<script src="settings.js"></script>
 <script>
 'use strict';
 // ===================== VIEW CONFIG =====================
@@ -79,6 +85,8 @@ const VIEW = {
   HEAD_TOP: 86,
   // select cards (leo approved 2026-12-20): painted card art on/off (off = the old shape icons)
   CARD_ART: true,
+  // LOAD1: wait before a card picture that failed to load is asked for again (ms)
+  CARD_RETRY_MS: 1500,
   // name band at the bottom of each card: height px and colour
   CARD_BAND_H: 40,
   CARD_BAND: 'rgba(12,12,18,0.72)',
@@ -115,7 +123,7 @@ const VIEW = {
     ['combo', 'Chain: up close, press {lp}, then {hp} as it hits, then {spec}'],
     ['crouch', 'Crouch: hold {down} (add away for a low guard)'],
     ['dash', 'Dash: tap {right} twice quickly'],
-    ['air', 'Air attack: jump with {up}, then {lp} in the air'],
+    ['air', 'Air attack: jump with {jump}, then {lp} in the air'],
     ['throw', 'Throw: walk up close, press {throw} together'],
     // leo 12-22 (KOF light and heavy versions): the same motion on the heavy button is slower, goes further and hits harder
     ['heavy', 'Heavy special: {spech} (slower, further, harder)'],
@@ -135,6 +143,12 @@ const VIEW = {
   // M3: keyboard pause line; Q leaves any paused fight for the menu (Training included, P and Esc only pause)
   PAUSE_KEYS: 'Paused   P: resume   Q: menu   C: moves and controls',
   PAUSE_TOUCH: 'Paused',
+  // seconds after a fight ends in which Space and J do not confirm on the next screen (Enter always does)
+  END_KEY_GRACE: 0.8,
+  // select screen: what the shape word on the cards does (sim CONFIG.BEATS); one line for the chosen painter, its place and font
+  SHAPE_TIP: { circle: 'Circle: when shots clash, circle breaks line. Point breaks circle.', line: 'Line: when shots clash, line breaks point. Circle breaks line.',
+    point: 'Point: when shots clash, point breaks circle. Line breaks point.', block: 'Block: no strong or weak side. When shots clash, both vanish.' },
+  SHAPE_TIP_Y: 503, SHAPE_TIP_FONT: '17px system-ui',
   PAUSE_RESUME: 'Resume', PAUSE_MENU: 'Menu',
   PAUSE_RESUME_BOX: [250, 290, 210, 110], PAUSE_MENU_BOX: [500, 290, 210, 110],
   LESSON_BG: 'rgba(11,10,13,0.8)', LESSON_EDGE: '#f3d98b', LESSON_TEXT: '#f4ecd8', LESSON_OK: '#8fe08a',
@@ -165,6 +179,7 @@ const VIEW = {
   STAGE_WIN_SWAP: true,
   // fade in/out time of the winner palette in seconds
   STAGE_WIN_FADE: 0.4,
+  // WIN_LUM, WIN_RAMP, WIN_ORDER, WIN_SAT, WIN_ORDER_BY and the painters' fx colours are baked into the winner pictures: after a change run tools/make-win.js
   // winner ramp: stage luminance (0-255) mapped from WIN_LUM[0] (ink) to WIN_LUM[1] (lightest colour); ramp stops of colour 1 and colour 3
   WIN_LUM: [18, 110], WIN_RAMP: [0.35, 0.7],
   // ramp order as STYLE fx indexes, darks to lights: ink, colour 1, colour 3, colour 2
@@ -173,7 +188,7 @@ const VIEW = {
   WIN_SAT: { grid: 0.35 },
   // ramp order override per painter (Quadra: ink -> blue -> red -> yellow, so the big dark areas go muted blue, not red)
   WIN_ORDER_BY: { grid: [0, 3, 1, 2] },
-  // batch S5: colour field size as a share of the desktop layer (game/stages/<id>_lum.json, base64; hue only, light and shade stay full size)
+  // batch S5: winner colour picture size as a share of the desktop layer (stages/<arena>_c_win_<painter>_<layer>.webp; hue only, light and shade stay full size)
   WIN_SCALE: 0.125,
 };
 // ---------- style movesets (batch M1; design: art-study/movesets/Style-Movesets.md) ----------
@@ -275,21 +290,7 @@ SA.preloadKit(); SA.preloadOpening();
 FEEL.attach(g, S);
 const SIM_STEP = S.step;
 S.step = function (g0, i0, i1) { SIM_STEP(g0, i0, i1); SA.step(g0); };
-// painted fighters: both LOD sizes decoded once at load, plus a white silhouette per size for the hit flash
-const SPR = P.map(p => {
-  const src = typeof SPRITE_SRC !== 'undefined' ? SPRITE_SRC[p.id] : null, o = { ax: src ? src.ax : 0.5, img: null, flash: null };
-  if (!src) return o;
-  const im = new Image();
-  im.onload = () => {
-    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d');
-    k.drawImage(im, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height);
-    o.flash = c; o.img = im;
-  };
-  im.src = window.innerWidth < VIEW.SPRITE_SMALL_BELOW ? src.h120 : src.h200;
-  return o;
-});
-// painted move frames (M2): one LOD size decoded once at load per painter and pose, plus a white silhouette for the hit flash.
-// MOVE_POSES order = frame index used per frame (no name lookups while drawing). Until a frame decodes, the stance sprite is drawn.
+// MOVE_POSES order = frame index used per frame (no name lookups while drawing). Until a frame is painted, the standing sprite is drawn.
 const MOVE_POSES = ['stance', 'lightWind', 'lightHit', 'specWind', 'specHit', 'def', 'superWind', 'superHit',
   'crouch', 'dash', 'airWind', 'airHit', 'throwGrab', 'throwToss', 'knockdown',
   'walk0', 'walk1', 'walk2', 'walk3', 'block', 'jumpUp', 'jumpDown', 'hit',
@@ -299,48 +300,35 @@ const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
 // I3 warm-up queue: every image gets its first draw here (2 px, covered), a few per frame in any scene, before a fight draws it
 const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
 function warmPush(im) { if (WARM.n < WARM.q.length) WARM.q[WARM.n++] = im; }
-// painted frames: moves7.js (leo approved the style motion and the M7 sheet 2026-12-21)
-const MSRC = MOVE_SRC7;
-const MFR = P.map(p => MOVE_POSES.map(n => {
-  const set = MSRC && MSRC[p.id] && MSRC[p.id][n], src = set ? (MOVE_SMALL ? set.h120 : set.h200) : null;
-  const o = { img: null, flash: null, w: src ? src.w : 0, h: src ? src.h : 0, ax: src ? src.ax : 0, ay: src ? src.ay : 0, k: 0 };
-  if (!src) return o;
-  const im = new Image();
-  im.onload = () => {
-    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const q = c.getContext('2d');
-    q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height);
-    // I2 perf: the frame itself is also kept as a decoded canvas, so its first draw in a fight never decodes the WebP
-    const d = document.createElement('canvas'); d.width = im.width; d.height = im.height; d.getContext('2d').drawImage(im, 0, 0);
-    o.flash = c; o.img = d; warmPush(d); warmPush(c);
-  };
-  im.src = src.src;
-  return o;
-}));
-// world units per frame px: the stance frame's height maps to the body height (one scale per painter, as delivered)
-for (const fr of MFR) { const k = fr[0].h ? C.BODY_H / fr[0].h : 0; for (const o of fr) o.k = k; }
+// LOAD1: painted fighters load as one file per fighter (frames.js): the title waits for none, a fight's VS card for its two.
+// The white hit flash is only ever drawn over stance, jumpUp, jumpTop, jumpDown and hit (held or in hitstun), so only those get a silhouette
+const FR = ShapeFrames.create({ meta: FRAME_META, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpTop', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, warm: warmPush, next: () => pick });
+const SPR = FR.SPR, MFR = FR.MFR;
 // painted select cards: decoded once at load, in PAINTERS order (drawSelect only reads this array)
 // W1: each card gets its first draw from the warm-up queue (the select screen's first frame was 30 ms on the laptop)
-const CARD_IMG = P.map(p => { const im = new Image(); im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); }; im.src = (typeof CARD_SRC !== 'undefined' && CARD_SRC[p.id]) || ''; return im; });
+// LOAD1: files now, asked for right after the title; one more try if one fails (the select screen shows a colour block until then)
+const CARD_IMG = P.map(p => { const im = new Image(), src = FRAME_META.cards[p.id]; let again = true; im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); };
+  im.onerror = () => { if (again) { again = false; setTimeout(() => { im.src = src; }, VIEW.CARD_RETRY_MS); } }; im.src = src; return im; });
+// VS1: the painted VS card (vscard.js); its pictures download from the menu on, the small select cards stand in until then
+ShapeVs.init({ painters: P, fx: id => VIEW.COLOR_FX[id], card: i => CARD_IMG[i].complete && CARD_IMG[i].naturalWidth ? CARD_IMG[i] : null, busy: () => FR.busy() || scene === 'load' || scene === 'fight', warm: warmPush, still: () => !FEEL.FEEL_CONFIG.SHAKE_ON });
 // ---------- painted stage (batch S3): loaded per match, drawn as 3 images per frame ----------
 // stage layers of the picked painter; floor cache = one canvas of all owned tiles, redrawn only where an owner changed
 const STG = { id: '', far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
   prev: new Int8Array(C.TILES), wipe: new Float32Array(C.TILES),
   // winner palette copies [side*2 + layer(0 far, 1 near)], built once per match one per frame; win = last round's winner
-  winC: [null, null, null, null], winBuilt: 0, win: -1, winA: 0, pid: ['', ''], drawn: false, lum: null };
+  winC: [null, null, null, null], winBuilt: 0, win: -1, winA: 0, pid: ['', ''], drawn: false,
+  // winner colour pictures of this match (side * 2 + layer), how many are decoded and warm, and whether one failed to load (then the swap stays off)
+  winIm: [null, null, null, null], winReady: 0, winFail: false };
 // I3: a stage image counts as ready only after it is decoded and has had its warm-up draw (warmStep adds to STG.ready)
 function stageImg(src) { const im = new Image(); im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); }; im.src = src; return im; }
-// R4 (next update; laptop 2026-12-22: with the map 1.5 s late the winner build ran during play in 2 of 4 fights): every arena's
-// luminance map is fetched once at page load and kept (7 x 87 KB); a fight whose map is still missing gets it when it arrives
-const LUM = { map: Object.create(null), wait: Object.create(null) };
-function lumFetch(pid) {
-  if (!LUM.wait[pid]) LUM.wait[pid] = fetch(VIEW.STAGE_DIR + pid + '_c_lum.json').then(r => r.ok ? r.json() : null).then(j => {
-    if (!j) { LUM.wait[pid] = null; return null; }
-    const t = atob(j.b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); LUM.map[pid] = u; return u;
-  }, () => { LUM.wait[pid] = null; return null; });
-  return LUM.wait[pid];
+// winner colour picture k of this match: decoded off the main thread and warmed like the stage layers (warmStep adds to STG.winReady)
+function winPic(k, arena, painter) {
+  const im = STG.winIm[k] = stageImg(VIEW.STAGE_DIR + arena + '_c_win_' + painter + (k & 1 ? '_near.webp' : '_far.webp'));
+  im.onerror = () => { if (STG.winIm[k] === im) STG.winFail = true; };
 }
-// R4: the arenas' luminance maps load with the page, so the winner build always finds its map under the VS card
-if (VIEW.STAGE_WIN_SWAP) for (let i = 0; i < P.length; i++) lumFetch(P[i].id);
+// LOAD1: after the opening's sounds (heard first), the other fighters' files come quietly in the background, the highlighted one first.
+// A fight that starts sooner asks for its own files under the VS card
+Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background()).then(() => ShapeVs.warm());
 function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
   const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, suf = small ? '_p' : '';
@@ -348,11 +336,11 @@ function loadStage(pid, p0, p1) {
     const art = pid + '_c';
     STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : 1;
     STG.far = stageImg(VIEW.STAGE_DIR + art + '_far' + suf + '.webp'); STG.near = stageImg(VIEW.STAGE_DIR + art + '_near' + suf + '.webp');
-    // luminance map for the winner colour field (if it fails to load, the swap just stays off)
-    STG.lum = LUM.map[pid] || null; if (!STG.lum) { const want = STG.id; lumFetch(pid).then(u => { if (u && STG.id === want) STG.lum = u; }); }
   }
-  STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; WIN.step = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
-  STG.tiles[0] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p0 + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p1 + '.webp');
+  STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
+  STG.winReady = 0; STG.winFail = false;
+  if (VIEW.STAGE_WIN_SWAP) for (let k = 0; k < 4; k++) winPic(k, pid, k < 2 ? p0 : p1);
+  STG.tiles[0] = stageImg(VIEW.STAGE_DIR + COMFORT.tileArt(p0, p1) + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + COMFORT.tileArt(p1, p0) + '.webp');
   if (!STG.cache) {
     STG.cache = document.createElement('canvas'); STG.cache.width = Math.ceil(C.ARENA_W * VIEW.ZOOM); STG.cache.height = VIEW.TILE_PX_H;
     STG.cctx = STG.cache.getContext('2d');
@@ -372,45 +360,21 @@ function stageResetTiles() {
 function stageBake(i, o) {
   const k = STG.cctx, tw = C.ARENA_W / C.TILES * VIEW.ZOOM, x = Math.round(i * tw);
   k.clearRect(x, 0, Math.round((i + 1) * tw) - x, VIEW.TILE_PX_H);
-  if (o >= 0 && STG.tiles[o].complete) k.drawImage(STG.tiles[o], (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H, x, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H);
+  if (o < 0 || !STG.tiles[o].complete) return;
+  k.drawImage(STG.tiles[o], (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H, x, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H);
+  // COMFORT: whose tile it is, as a pattern (colour-blind help)
+  const m = COMFORT.mark(o); if (m) k.drawImage(m, x, 0);
 }
-// winner palette (job k = side*2 + layer): a palette swap that keeps the stage's light and shade.
+// COMFORT: a setting that changes the tiles was switched: bake the settled ones again (a wiping one bakes itself when it lands)
+function stageRebake() { for (let i = 0; i < C.TILES; i++) if (STG.wipe[i] <= 0) stageBake(i, STG.prev[i]); }
+// winner palette (picture k = side*2 + layer): a palette swap that keeps the stage's light and shade.
 // Each pixel's luminance picks a colour on the winner's ramp (ink -> colour 1 -> colour 3 -> colour 2, darks to lights).
-// Batch S5: only a small colour field per layer is built (WIN_SCALE size, hue is low-detail) from a shipped luminance map,
-// one small step per frame after the stage was first drawn; drawStage lays it on with the 'color' blend right after its layer (luminance kept, fighters still read;
-// the field keeps the layer's alpha so the near field tints only near pixels). No full-size copies. Canvases reused across matches.
-const WIN = { lut: new Uint8Array(768), rgb: Object.create(null), img: [null, null], step: 0 };
-// every painter's ramp colours as numbers, parsed once at load (WIN_ORDER of STYLE fx)
-for (const pid in STYLE) { const f = new Float32Array(12); for (let c = 0; c < 4; c++) { const h = STYLE[pid].fx[(VIEW.WIN_ORDER_BY[pid] || VIEW.WIN_ORDER)[c]]; for (let o = 0; o < 3; o++) f[c * 3 + o] = parseInt(h.slice(1 + o * 2, 3 + o * 2), 16); } WIN.rgb[pid] = f; }
-// field image per layer (0 far, 1 near), made once for each size and reused
-function winImg(L, w, h) { let d = WIN.img[L]; if (!d || d.width !== w || d.height !== h) d = WIN.img[L] = new ImageData(w, h); return d; }
-// the winner's ramp as a 256-entry LUT (ink -> colour 1 -> colour 3 -> colour 2, saturation per painter)
-function winLut(pid) {
-  const lut = WIN.lut, rgb = WIN.rgb[pid], r0 = VIEW.WIN_RAMP[0], r1 = VIEW.WIN_RAMP[1];
-  const sat = VIEW.WIN_SAT[pid] !== undefined ? VIEW.WIN_SAT[pid] : 1;
-  for (let v = 0; v < 256; v++) {
-    const t = Math.min(1, Math.max(0, (v - VIEW.WIN_LUM[0]) / (VIEW.WIN_LUM[1] - VIEW.WIN_LUM[0])));
-    const s = t > r1 ? 2 : t > r0 ? 1 : 0, a = s === 0 ? 0 : s === 1 ? r0 : r1, b = s === 0 ? r0 : s === 1 ? r1 : 1, u = (t - a) / (b - a);
-    const R = rgb[s * 3] * (1 - u) + rgb[s * 3 + 3] * u, G = rgb[s * 3 + 1] * (1 - u) + rgb[s * 3 + 4] * u, B = rgb[s * 3 + 2] * (1 - u) + rgb[s * 3 + 5] * u;
-    const grey = 0.3 * R + 0.59 * G + 0.11 * B;
-    lut[v * 3] = grey + (R - grey) * sat; lut[v * 3 + 1] = grey + (G - grey) * sat; lut[v * 3 + 2] = grey + (B - grey) * sat;
-  }
-}
-// one field: the stage's luminance map (stages/<id>_lum.json, no pixel readback) through the LUT into the field canvas
-function winField(k) {
-  const L = k & 1, b = STG.lum, w0 = b[0] | (b[1] << 8), h0 = b[2] | (b[3] << 8), off = L ? 4 + w0 * h0 * 2 : 0;
-  const w = b[off] | (b[off + 1] << 8), h = b[off + 2] | (b[off + 3] << 8), d = winImg(L, w, h), a = d.data, lut = WIN.lut;
-  for (let i = 0, j = off + 4, n = w * h * 4; i < n; i += 4, j += 2) { const l = b[j] * 3; a[i] = lut[l]; a[i + 1] = lut[l + 1]; a[i + 2] = lut[l + 2]; a[i + 3] = b[j + 1]; }
-  let c = STG.winC[k]; if (!c) c = STG.winC[k] = document.createElement('canvas');
-  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  c.getContext('2d').putImageData(d, 0, 0);
-}
-// one frame's share of the build: one step (LUT, then its 2 fields), 2 painters
-function stageBuildStep() {
-  const side = STG.winBuilt >> 1;
-  if (WIN.step === 0) { winLut(STG.pid[side]); WIN.step = 1; return; }
-  winField(STG.winBuilt); STG.winBuilt++; WIN.step = STG.winBuilt & 1 ? 1 : 0;
-}
+// The small colour pictures (WIN_SCALE size, hue is low-detail) are made before release by tools/make-win.js, so the game does no
+// pixel work: run 51339684314 failed on it (9.1 ms step; cold pixel loop + main thread descheduled while the loop was compiled).
+// drawStage lays a picture on with the 'color' blend right after its layer (luminance kept, fighters still read;
+// the picture keeps the layer's alpha so the near one tints only near pixels).
+// one frame's share: take one decoded picture into use
+function stageBuildStep() { STG.winC[STG.winBuilt] = STG.winIm[STG.winBuilt]; STG.winBuilt++; }
 // winner colour over layer k (crop like the layer), only while it shows
 function drawWin(k, ox, h, top) {
   const f = STG.winC[k], s = VIEW.WIN_SCALE;
@@ -422,8 +386,8 @@ function drawWin(k, ox, h, top) {
 function stageTiles(dt) {
   PAINT.step(dt, g.f[0].hp, g.f[1].hp, C.HP, g.frame, g.f[0].x, g.f[1].x);
   if (VIEW.STAGE_WIN_SWAP) {
-    // R4: a map that arrives after the card is built only while a banner is up (round intro or end), never during active play
-    if (STG.winBuilt < 4 && STG.drawn && STG.lum && (scene !== 'fight' || bannerT > 0)) stageBuildStep();
+    // R4: pictures that arrive after the card are taken into use only while a banner is up (round intro or end), never during active play
+    if (STG.winBuilt < 4 && STG.drawn && STG.winReady >= 4 && (scene !== 'fight' || bannerT > 0)) stageBuildStep();
     const want = STG.win >= 0 && (scene === 'end' || bannerT > 0) ? 1 : 0, step = dt / VIEW.STAGE_WIN_FADE;
     STG.winA = want > STG.winA ? Math.min(1, STG.winA + step) : Math.max(0, STG.winA - step);
   }
@@ -455,6 +419,7 @@ function drawStage() {
     const k = 1 - w / VIEW.TILE_WIPE, pw = Math.max(1, Math.round(VIEW.TILE_PX_W * k)), fromLeft = g.f[o].x < (i + 0.5) * C.ARENA_W / C.TILES;
     const sx = (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W + (fromLeft ? 0 : VIEW.TILE_PX_W - pw), dx = Math.round(i * tw) - no + (fromLeft ? 0 : VIEW.TILE_PX_W - pw);
     cx.drawImage(STG.tiles[o], sx, 0, pw, VIEW.TILE_PX_H, dx, gy, pw, VIEW.TILE_PX_H);
+    const m = COMFORT.mark(o); if (m) cx.drawImage(m, sx % VIEW.TILE_PX_W, 0, pw, VIEW.TILE_PX_H, dx, gy, pw, VIEW.TILE_PX_H);
   }
 }
 let camX = 480, camY = 0;
@@ -495,7 +460,7 @@ function sceneAudio() {
   // the winner ending plays the winner's own fight music (audio.js startEnding) instead of the theme, when audio.js has it
   else if (lastScene === 'fight' || lastScene === 'end') { if (scene !== 'end') SA.stopFight(); if (scene !== 'champion' || !SA.startEnding) { SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); } }
   else if (lastScene === 'champion' && SA.startEnding) { if (SA.stopEnding) SA.stopEnding(); SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); }
-  lastScene = scene;
+  lastScene = scene; document.body.classList.toggle('vs', scene === 'load');
 }
 
 function resize() {
@@ -508,7 +473,12 @@ if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').st
 function releaseAll() { for (const k in keys) keys[k] = false; TP.release(); }
 addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', () => { paused = document.hidden; releaseAll(); SA.pause(document.hidden); });
+// Space and the arrows scroll a page (itch.io shows the game inside one): the game keeps them. Text boxes of the online lobby never get here
+const SCROLL_KEYS = { Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+// time of the last running fight frame: Space and J fight and also confirm on menus, so one still being tapped as the fight ends must not skip the next screen
+let playedAt = -1e9;
 addEventListener('keydown', e => {
+  if (SCROLL_KEYS[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   audioUnlock();
   if (e.code === 'KeyM') { SA.cycleMode(); return; }
@@ -517,6 +487,7 @@ addEventListener('keydown', e => {
   if (paused && e.code === 'KeyC') { cardFromPause = true; cardOpen = true; CTL.show(scene === 'fight' ? myPainter() : null); return; }
   // M3: Q on the pause screen leaves the fight for the menu (same path as the touch Menu zone)
   if (paused && e.code === 'KeyQ' && scene === 'fight') { paused = false; SA.pause(false); ShapeArcade.toMenu(); return; }
+  if (scene !== 'fight' && (e.code === 'Space' || e.code === 'KeyJ') && performance.now() - playedAt < VIEW.END_KEY_GRACE * 1000) return;
   // V1: menu, ladder, online and end screens are handled in arcade.js first
   if (ShapeArcade.key(e)) return;
   if (scene === 'select') {
@@ -573,6 +544,8 @@ function keyLabel(a) {
   if (a === 'spec' && CTLMODE.easy) return ShapeControls.superText(KEYMAP, TOUCH, p, true);
   if (a === 'spec' || a === 'spech') { const k = p && p.special.btn === 'k'; return '\u2193\u2198\u2192+' + keyLabel(a === 'spec' ? (k ? 'lk' : 'lp') : (k ? 'hk' : 'hp')); }
   if (a === 'throw') return ShapeControls.throwText(KEYMAP, TOUCH);
+  // the jump key, and Space when it jumps too
+  if (a === 'jump') return keyLabel('up') + (!TOUCH && KEYMAP.Space === 'up' && ShapeControls.codesFor(KEYMAP, 'up')[0] !== 'Space' ? ' or Space' : '');
   if (TOUCH) { const b = document.querySelector('#touch button[data-k="' + a + '"]'); return b ? b.textContent : a; }
   const c = ShapeControls.codesFor(KEYMAP, a)[0]; return c ? ShapeControls.keyName(c) : '?';
 }
@@ -611,18 +584,19 @@ function lessonDone(i) {
   return false;
 }
 function lessonStep(dt) {
-  if (!VIEW.LESSONS || scene !== 'fight' || ShapeArcade.A.mode !== 'training' || LES.i >= LES.text.length) return;
+  if (!VIEW.LESSONS || scene !== 'fight' || ShapeArcade.A.mode !== 'training' || ShapeDummy.free || LES.i >= LES.text.length) return;
   if (LES.tick > 0) { LES.tick -= dt; if (LES.tick <= 0) { LES.tick = 0; LES.i++; } return; }
   if (lessonDone(LES.i)) { LES.tick = COACH.LESSONS.includes(LES.ids[LES.i]) ? VIEW.ROLL_TICK : VIEW.LESSON_TICK; SA.play(0, SA.EV.UI_OK, 0); }
 }
 function lessonDraw() {
   if (!VIEW.LESSONS || ShapeArcade.A.mode !== 'training' || (scene !== 'fight' && scene !== 'end')) return;
+  ShapeDummy.draw(cx); if (ShapeDummy.free) return;
   const done = LES.i >= LES.text.length;
   if (!done && COACH.LESSONS.includes(LES.ids[LES.i])) { if (bannerT <= 0) COACH.draw(cx, g, keys, LES.ids[LES.i]); return; }
-  cx.fillStyle = VIEW.LESSON_BG; cx.fillRect(170, 86, 620, done ? 40 : 62);
-  cx.strokeStyle = VIEW.LESSON_EDGE; cx.lineWidth = 2; cx.strokeRect(170, 86, 620, done ? 40 : 62);
+  cx.fillStyle = VIEW.LESSON_BG; cx.fillRect(170, 86, 620, 62);
+  cx.strokeStyle = VIEW.LESSON_EDGE; cx.lineWidth = 2; cx.strokeRect(170, 86, 620, 62);
   cx.textAlign = 'center';
-  if (done) { cx.fillStyle = VIEW.LESSON_OK; cx.font = 'bold 18px system-ui'; cx.fillText(LES.all, 480, 112); cx.textAlign = 'left'; return; }
+  if (done) { cx.fillStyle = VIEW.LESSON_OK; cx.font = 'bold 18px system-ui'; cx.fillText(LES.all, 480, 110); cx.fillStyle = VIEW.LESSON_TEXT; cx.fillText(TOUCH ? ShapeDummy.DUMMY_TEXT.AFTER_TOUCH : ShapeDummy.DUMMY_TEXT.AFTER_KEYS, 480, 136); cx.textAlign = 'left'; return; }
   cx.fillStyle = VIEW.LESSON_EDGE; cx.font = 'bold 15px system-ui'; cx.fillText(LES.head[LES.i], 480, 106);
   cx.fillStyle = LES.tick > 0 ? VIEW.LESSON_OK : VIEW.LESSON_TEXT; cx.font = 'bold 19px system-ui';
   cx.fillText(LES.tick > 0 ? VIEW.LESSON_DONE : LES.text[LES.i], 480, 132);
@@ -646,8 +620,11 @@ function warmStep() {
   cx.setTransform(1, 0, 0, 1, 0, 0);
   while (WARM.i < WARM.n && (px === 0 || px < VIEW.WARM_PX_PER_FRAME)) {
     const im = WARM.q[WARM.i]; WARM.q[WARM.i++] = null;
+    // LOAD1: a fighter let go before its warm-up draw has an empty canvas
+    if (!im.width) continue;
     cx.drawImage(im, 0, 0, 2, 2); px += im.width * im.height; WARM.drawn++;
     if (im === STG.far || im === STG.near || im === STG.tiles[0] || im === STG.tiles[1]) STG.ready++;
+    else if (im === STG.winIm[0] || im === STG.winIm[1] || im === STG.winIm[2] || im === STG.winIm[3]) STG.winReady++;
   }
   cx.fillStyle = '#000'; cx.fillRect(0, 0, 2, 2);
   if (WARM.i === WARM.n) { WARM.i = 0; WARM.n = 0; }
@@ -660,15 +637,21 @@ function readPlayer(i) {
   i.ez = CTLMODE.easy && !!keys.ez;
 }
 
-let acc = 0, last = performance.now();
+COMFORT.init();
+let acc = 0, last = performance.now(), BOOT_EL = document.getElementById('boot');
 function frame(now) {
   requestAnimationFrame(frame);
   try {
+    if (BOOT_EL) { BOOT_EL.remove(); BOOT_EL = null; }
+    COMFORT.frame();
     let dt = Math.min(VIEW.DT_MAX, (now - last) / 1000); last = now;
+    // Training dummy: its menu, touch button and pad button
+    ShapeDummy.frame();
     // leo 12-22: the touch pads hide while a card is open, so the command list is not read through the D-pad and buttons (written on change only)
     if (cardOpen !== TOUCH_HID) { TOUCH_HID = cardOpen; TOUCH_EL.style.visibility = cardOpen ? 'hidden' : ''; if (CTL.helpBtn) CTL.helpBtn.style.visibility = TOUCH_EL.style.visibility; if (cardOpen) TP.release(); }
     if (cardOpen) { CTL.step(dt); draw(); return; }
     if (paused) { draw(); return; }
+    if (scene === 'fight') playedAt = now;
     sceneAudio();
     if (scene === 'opening') OPN.step(dt);
     // the winner ending (champion) and the arcade defeat scene (end) step in fixed steps inside arcade.js too
@@ -703,16 +686,16 @@ function draw() {
   if (scene === 'select') { drawSelect(); ShapeArcade.selectOverlay(); return; }
   if (scene === 'error') { cx.fillStyle = '#f66'; cx.font = '20px system-ui'; cx.fillText('Error: ' + banner, 40, 80); return; }
   drawFight();
-  CTL.hintDraw(cx, ShapeArcade.A.mode === 'training', ShapeArcade.A.mode === 'online' ? 1 : g.f[0].face);
+  CTL.hintDraw(cx, ShapeArcade.A.mode === 'training', g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0].face);
   lessonDraw();
   if (scene === 'end') ShapeArcade.endText();
-  if (paused) drawPause();
+  if (paused) { drawPause(); if (!TOUCH) COMFORT.drawPause(cx); }
 }
 
 // P1: pause overlay. Keyboard: the key line. Touch: Resume and Menu tap zones (the ? card closes onto this)
 function drawPause() {
   cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.textAlign = 'center';
-  if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; return; }
+  if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; ShapeDummy.drawPause(cx); return; }
   cx.font = 'bold 40px system-ui'; cx.fillText(VIEW.PAUSE_TOUCH, 480, 240);
   const R = VIEW.PAUSE_RESUME_BOX, M = VIEW.PAUSE_MENU_BOX;
   cx.fillStyle = '#f3d98b'; cx.fillRect(R[0], R[1], R[2], R[3]); cx.strokeStyle = '#f3d98b'; cx.lineWidth = 3; cx.strokeRect(M[0], M[1], M[2], M[3]);
@@ -737,6 +720,7 @@ function drawSelect() {
     cx.fillStyle = '#aaa'; cx.font = '12px system-ui'; cx.fillText(p.cls + ' · ' + p.special.name, x + 12, y + 162);
     if (i === pick) { cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.strokeRect(x - 3, y - 3, 201, 176); }
   }
+  cx.fillStyle = '#ddd'; cx.font = VIEW.SHAPE_TIP_FONT; cx.fillText(VIEW.SHAPE_TIP[P[pick].cls], 60, VIEW.SHAPE_TIP_Y);
 }
 
 // camera: follows the fighters' midpoint (the sim's MAX_SEP keeps both on screen), lifts for high jumps.
@@ -818,8 +802,13 @@ function drawFighter(a) {
   }
   if (!melee) {
     if (a.mf <= su) {
-      if (K.style) { cx.globalAlpha = VIEW.COLOR_TELL; fxProj(K, s.shape, x + a.face * (s.at || 40), sy(s.y), (s.shape === 'field' ? 30 : s.size) * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
-      else { cx.strokeStyle = a.p.accent; cx.lineWidth = 2; shapePath(s.shape, x + a.face * 40, sy(s.y), s.size * (a.mf / su)); cx.stroke(); }
+      // B4: a super set on the rival (onFoe) shows its tell where it will land (S.superSpot: the rival, at most 320 px away), one per shot
+      const n = s.onFoe ? (s.count || 1) : 1, c0 = s.onFoe ? S.superSpot(a, g.f[1 - a.side], s) : 0;
+      for (let k = 0; k < n; k++) {
+        const tx = s.onFoe ? c0 + (k - (n - 1) / 2) * (s.gap || 0) : x + a.face * (s.at || 40);
+        if (K.style) { cx.globalAlpha = VIEW.COLOR_TELL; fxProj(K, s.shape, tx, sy(s.y), (s.shape === 'field' ? 30 : s.size) * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
+        else { cx.strokeStyle = a.p.accent; cx.lineWidth = 2; shapePath(s.shape, tx, sy(s.y), s.size * (a.mf / su)); cx.stroke(); }
+      }
     }
     return;
   }
