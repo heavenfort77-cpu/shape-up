@@ -1,0 +1,10 @@
+allchecks run 51385701751 commit 04f75db3d32cf88fd48402341cb3ee60552bed21 ref next/update4
+PASS choice-stuck-a (180 s)
+    CHOICE STUCK CHECK (cpu x1): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+PASS choice-stuck-b (181 s)
+    CHOICE STUCK CHECK (cpu x1): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+PASS choice-stuck-c (213 s)
+    CHOICE STUCK CHECK (cpu x4): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+PASS choice-stuck-d (218 s)
+    CHOICE STUCK CHECK (cpu x4): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+ALLCHECKS: 4 PASS, 0 FAIL, 0 MEASURE of 4 jobs (expected 77 jobs)
