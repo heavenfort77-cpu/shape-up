@@ -59,4 +59,4 @@ jobs:
           git clone --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
           mkdir -p co/renders-a1 && cp -r arts/. co/renders-a1/
           cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
-          git add renders-a1 && git commit -qm "A1 renders and paint recordings (run ${{ github.run_id }})" && git push origin ci-out
+          git add renders-a1 && git commit -qm "A1 renders and paint recordings (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6; do git pull -q --rebase origin ci-out && git push origin ci-out && exit 0; sleep $((i * 5)); done; exit 1
