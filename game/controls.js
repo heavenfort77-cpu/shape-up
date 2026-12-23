@@ -107,8 +107,9 @@
     CMD_TITLE: 'COMMAND LIST',
     CMD_SPECIAL: 'Special', CMD_RISE: 'Rising special', CMD_BACK: 'Third special', CMD_DEF: 'Defence', CMD_SUPER: 'Super (bar READY)',
     CMD_WASH: 'Wash Guard',
-    CMD_FACING: 'Arrows: directions with your rival on the right. Light: quicker. Heavy: slower, further, harder.',
-    CMD_FACING_TOUCH: 'Arrows: roll your thumb on the D-pad, rival on the right. LP / LK quicker, HP / HK further and harder.',
+    SIDE_R: 'right', SIDE_L: 'left',
+    CMD_FACING: 'Arrows: directions with your rival on the {side}, as now. Light: quicker. Heavy: slower, further, harder.',
+    CMD_FACING_TOUCH: 'Arrows: roll your thumb on the D-pad, rival on the {side}. LP / LK quicker, HP / HK further and harder.',
     NOTE_proj: 'a shot', NOTE_mine: 'a mine set down ahead: it waits, then bursts', NOTE_field: 'a floor field that bites again and again',
     NOTE_grab: 'a grab: a guard cannot stop it', NOTE_counter: 'a stance: after its wind-up it catches a strike (not shots)',
     NOTE_melee: 'a strike', NOTE_LOW: 'hits low: block it crouching', NOTE_OVER: 'overhead: block it standing', NOTE_MULTI: '{n} hits',
@@ -234,10 +235,14 @@
     return parts.join(', ');
   }
   // easy: the Easy button's keys come first, then the roll (the full-damage way)
-  function easyKeys(slot, b) { const z = b.ez[0] || '?', d = slot === 'rise' ? b.down[0] : slot === 'back' ? b.left[0] : ''; return d ? [d, '+', z] : [z]; }
-  function commandRows(p, b, touch, easy) {
-    const T = CTRL_TEXT, pk = [(b.lp[0] || 'LP') + '/' + (b.hp[0] || 'HP')], kk = [(b.lk[0] || 'LK') + '/' + (b.hk[0] || 'HK')];
-    const row = (slot, label, s, note) => ({ slot, label, name: s.name, keys: (easy ? easyKeys(slot, b).concat('~') : []).concat(MOTIONS[slot], '+', s.btn === 'k' ? kk : pk), note });
+  // the same motions with the rival on the left
+  const MIRROR = { '\u2192': '\u2190', '\u2190': '\u2192', '\u2198': '\u2199', '\u2199': '\u2198', '\u2193': '\u2193' }, MOTIONS_L = {};
+  for (const m in MOTIONS) MOTIONS_L[m] = MOTIONS[m].map(c => MIRROR[c]);
+  function easyKeys(slot, b, face) { const z = b.ez[0] || '?', d = slot === 'rise' ? b.down[0] : slot === 'back' ? (face < 0 ? b.right : b.left)[0] : ''; return d ? [d, '+', z] : [z]; }
+  // face: 1 (or left out) = the rival is on the right, -1 = on the left
+  function commandRows(p, b, touch, easy, face) {
+    const T = CTRL_TEXT, MO = face < 0 ? MOTIONS_L : MOTIONS, pk = [(b.lp[0] || 'LP') + '/' + (b.hp[0] || 'HP')], kk = [(b.lk[0] || 'LK') + '/' + (b.hk[0] || 'HK')];
+    const row = (slot, label, s, note) => ({ slot, label, name: s.name, keys: (easy ? easyKeys(slot, b, face).concat('~') : []).concat(MO[slot], '+', s.btn === 'k' ? kk : pk), note });
     const sup = p.sup && p.sup.kind ? p.sup : p.special;
     return [
       row('special', T.CMD_SPECIAL, p.special, moveNote(p.special)),
@@ -318,7 +323,7 @@
     // every string the card shows, kept for the instruction audit
     const shown = [];
     const st = { open: false, t: 0, hintA: 0, page: 0, card, card2, card3, strip, shown, sets: null, helpBtn: null,
-      prompt: '', promptMore: '', sel: 0, wait: false, msg: '', keysPage: !opts.touch, cmdFor: null, shownCmd: [] };
+      prompt: '', promptMore: '', sel: 0, wait: false, msg: '', face: 1, keysPage: !opts.touch, cmdFor: null, shownCmd: [] };
     // draws pages 1-2 and the hint strip from the current bindings (at start and after a rebind; never per frame)
     function build() {
       shown.length = 0;
@@ -497,7 +502,7 @@
     // ---- page 3: command list of painter p, drawn into card4 when it opens (an event, never per frame) ----
     function buildCmd(p) {
       st.cmdFor = p; st.shownCmd.length = 0;
-      const k = card4.getContext('2d'), easy = !!(opts.mode && opts.mode.easy), rows = commandRows(p, st.sets[0].b, !!opts.touch, easy), sh = st.shownCmd;
+      const k = card4.getContext('2d'), easy = !!(opts.mode && opts.mode.easy), rows = commandRows(p, st.sets[0].b, !!opts.touch, easy, st.face), sh = st.shownCmd;
       k.clearRect(0, 0, W, H); k.fillStyle = CTRL.BG; k.fillRect(0, 0, W, H);
       k.strokeStyle = CTRL.EDGE; k.lineWidth = 3; k.strokeRect(14, 14, W - 28, H - 28);
       k.fillStyle = CTRL.TEXT; k.font = CTRL.TITLE_FONT; k.textAlign = 'center'; k.fillText(CTRL_TEXT.CMD_TITLE, W / 2, 62);
@@ -513,7 +518,7 @@
         sh.push(r.label, r.name, r.slot + ':' + r.keys.join('|'), r.note);
       });
       if (opts.mode) modeLine(k);
-      const foot = easy ? pct(CTRL_TEXT.CMD_EASY) : opts.touch ? CTRL_TEXT.CMD_FACING_TOUCH : CTRL_TEXT.CMD_FACING;
+      const foot = easy ? pct(CTRL_TEXT.CMD_EASY) : fill(opts.touch ? CTRL_TEXT.CMD_FACING_TOUCH : CTRL_TEXT.CMD_FACING, { side: st.face < 0 ? CTRL_TEXT.SIDE_L : CTRL_TEXT.SIDE_R });
       k.fillStyle = CTRL.DIM; k.font = CTRL.SMALL_FONT; k.fillText(foot, 40, H - (opts.mode ? 64 : 54)); sh.push(foot);
       st.promptCmd = opts.touch ? CTRL_TEXT.PROMPT_CMD_TOUCH : CTRL_TEXT.PROMPT_CMD_KEYS; sh.push(st.promptCmd);
     }
@@ -637,7 +642,9 @@
       st.hintA = on ? Math.min(1, st.hintA + k) : Math.max(0, st.hintA - k);
     };
     // face: 1 = the rival is on the right, -1 = on the left
+    // also remembered for the command list, which opens from the pause screen
     st.hintDraw = function (cx, training, face) {
+      st.face = face;
       if (st.hintA <= 0) return;
       cx.save(); cx.globalAlpha = st.hintA; cx.drawImage(strip, 0, face < 0 ? 30 : 0, W, 30, 0, (training ? CTRL.STRIP_Y_TRAIN : CTRL.STRIP_Y) - 15, W, 30); cx.restore();
     };

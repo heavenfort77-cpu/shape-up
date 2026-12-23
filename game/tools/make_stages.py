@@ -30,8 +30,8 @@ for sid, f in SRC.items():
         a = np.asarray(im).astype(np.int32); lum = (a[..., 0] * 54 + a[..., 1] * 183 + a[..., 2] * 19) >> 8
         buf += int(im.width).to_bytes(2, 'little') + int(im.height).to_bytes(2, 'little')
         buf += np.stack([lum, a[..., 3]], -1).astype(np.uint8).tobytes()
-    # batch S6: shipped as JSON {"b64": ...} (the artifact server refuses .bin); same bytes after base64 decode
-    p = os.path.join(out, f'{sid}_lum.json'); open(p, 'w').write(json.dumps({'b64': base64.b64encode(bytes(buf)).decode()})); total += os.path.getsize(p)
+    # source for tools/make-win.js (run it after this); not served with the game. JSON {"b64": ...} (the artifact server refuses .bin); same bytes after base64 decode
+    p = os.path.join(G, 'tools', 'win-src', f'{sid}_c_lum.json'); open(p, 'w').write(json.dumps({'b64': base64.b64encode(bytes(buf)).decode()})); total += os.path.getsize(p)
     rng = np.random.default_rng(3)
     strip = Image.new('RGBA', (tw * VARIANTS, th), (0, 0, 0, 0))
     for k in range(VARIANTS): strip.paste(SC.tile_tex(f, tw, th, rng), (k * tw, 0))
