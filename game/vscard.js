@@ -137,7 +137,7 @@ function drawName(side, i) {
 }
 // the slash: raw-canvas rim, ink, bristle streaks; then each painter's marks on the rival's side
 function drawClash(i, j) {
-  const k = clash.getContext('2d'), x0 = W / 2 - CLASH_W / 2; k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, CLASH_W, H); k.save(); k.translate(-x0, 0); seed = 7 + i * 31 + j * 7;
+  const k = clash.getContext('2d', CPU_2D), x0 = W / 2 - CLASH_W / 2; k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, CLASH_W, H); k.save(); k.translate(-x0, 0); seed = 7 + i * 31 + j * 7;
   for (let s = 0; s < 2; s++) {
     const id = O.painters[s ? j : i].id, fx = O.fx(id), f = s ? -1 : 1;
     for (let n = 0; n < K.MARKS; n++) {
