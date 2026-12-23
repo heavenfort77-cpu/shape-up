@@ -91,6 +91,9 @@ jobs:
           - { name: fight-band-dot, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 dot && python3 tools/fight-band.py /tmp/fc dot", browser: true }
           - { name: late-map-check, cmd: "node tools/late-map-check.js . 1500 && node tools/late-map-check.js . 8000", browser: true }
           - { name: stage-perf, cmd: "node tools/stage-perf.js", browser: true }
+          - { name: art-load-check, cmd: "node tools/art-load-check.js && if MUT=1 node tools/art-load-check.js > ../out/art-load-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: true }
+          - { name: net-late-check, cmd: "node tools/net-late-check.js", browser: false }
+          - { name: load-check, cmd: "MAX_TITLE=1.5 node tools/load-check.js build/shape-up.html fast20 && MAX_TITLE=5 node tools/load-check.js build/shape-up.html phone", browser: true }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event.inputs.sha || github.sha }}" }
@@ -148,7 +151,7 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 63 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 71 jobs)")
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S

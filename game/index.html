@@ -7,6 +7,8 @@
 <style>
   html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 14px system-ui, sans-serif; overflow: hidden; touch-action: none; }
   canvas { display: block; margin: 0 auto; background: #1b1d2e; image-rendering: auto; }
+  /* LOAD1: seen while the page is still arriving on a slow connection; the first drawn frame removes it */
+  #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #a9acc4; pointer-events: none; }
   #touch { position: fixed; left: 0; right: 0; bottom: 8px; display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
   #touch div { display: flex; gap: 8px; pointer-events: auto; }
   #touch button { width: 56px; height: 56px; border-radius: 12px; border: 2px solid #888; background: #0008; color: #fff; font-size: 16px; }
@@ -14,6 +16,7 @@
 </head>
 <body>
 <canvas id="c" width="960" height="540"></canvas>
+<div id="boot">Loading</div>
 <div id="touch">
   <div><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
   <div><button data-k="lp">LP</button><button data-k="hp">HP</button><button data-k="lk">LK</button><button data-k="hk">HK</button><button data-k="df">DEF</button><button data-k="throw">THROW</button><button data-k="ez">SP</button></div>
@@ -24,9 +27,8 @@
 <script src="net.js"></script>
 <script src="cpu.js"></script>
 <script src="arcade.js"></script>
-<script src="cards.js"></script>
-<script src="sprites.js"></script>
-<script src="moves7.js"></script>
+<script src="frames-meta.js"></script>
+<script src="frames.js"></script>
 <script src="title.js"></script>
 <script src="ending.js"></script>
 <script src="controls.js"></script>
@@ -81,6 +83,8 @@ const VIEW = {
   HEAD_TOP: 86,
   // select cards (leo approved 2026-12-20): painted card art on/off (off = the old shape icons)
   CARD_ART: true,
+  // LOAD1: wait before a card picture that failed to load is asked for again (ms)
+  CARD_RETRY_MS: 1500,
   // name band at the bottom of each card: height px and colour
   CARD_BAND_H: 40,
   CARD_BAND: 'rgba(12,12,18,0.72)',
@@ -284,21 +288,7 @@ SA.preloadKit(); SA.preloadOpening();
 FEEL.attach(g, S);
 const SIM_STEP = S.step;
 S.step = function (g0, i0, i1) { SIM_STEP(g0, i0, i1); SA.step(g0); };
-// painted fighters: both LOD sizes decoded once at load, plus a white silhouette per size for the hit flash
-const SPR = P.map(p => {
-  const src = typeof SPRITE_SRC !== 'undefined' ? SPRITE_SRC[p.id] : null, o = { ax: src ? src.ax : 0.5, img: null, flash: null };
-  if (!src) return o;
-  const im = new Image();
-  im.onload = () => {
-    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d');
-    k.drawImage(im, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height);
-    o.flash = c; o.img = im;
-  };
-  im.src = window.innerWidth < VIEW.SPRITE_SMALL_BELOW ? src.h120 : src.h200;
-  return o;
-});
-// painted move frames (M2): one LOD size decoded once at load per painter and pose, plus a white silhouette for the hit flash.
-// MOVE_POSES order = frame index used per frame (no name lookups while drawing). Until a frame decodes, the stance sprite is drawn.
+// MOVE_POSES order = frame index used per frame (no name lookups while drawing). Until a frame is painted, the standing sprite is drawn.
 const MOVE_POSES = ['stance', 'lightWind', 'lightHit', 'specWind', 'specHit', 'def', 'superWind', 'superHit',
   'crouch', 'dash', 'airWind', 'airHit', 'throwGrab', 'throwToss', 'knockdown',
   'walk0', 'walk1', 'walk2', 'walk3', 'block', 'jumpUp', 'jumpDown', 'hit',
@@ -308,28 +298,15 @@ const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
 // I3 warm-up queue: every image gets its first draw here (2 px, covered), a few per frame in any scene, before a fight draws it
 const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
 function warmPush(im) { if (WARM.n < WARM.q.length) WARM.q[WARM.n++] = im; }
-// painted frames: moves7.js (leo approved the style motion and the M7 sheet 2026-12-21)
-const MSRC = MOVE_SRC7;
-const MFR = P.map(p => MOVE_POSES.map(n => {
-  const set = MSRC && MSRC[p.id] && MSRC[p.id][n], src = set ? (MOVE_SMALL ? set.h120 : set.h200) : null;
-  const o = { img: null, flash: null, w: src ? src.w : 0, h: src ? src.h : 0, ax: src ? src.ax : 0, ay: src ? src.ay : 0, k: 0 };
-  if (!src) return o;
-  const im = new Image();
-  im.onload = () => {
-    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const q = c.getContext('2d');
-    q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height);
-    // I2 perf: the frame itself is also kept as a decoded canvas, so its first draw in a fight never decodes the WebP
-    const d = document.createElement('canvas'); d.width = im.width; d.height = im.height; d.getContext('2d').drawImage(im, 0, 0);
-    o.flash = c; o.img = d; warmPush(d); warmPush(c);
-  };
-  im.src = src.src;
-  return o;
-}));
-// world units per frame px: the stance frame's height maps to the body height (one scale per painter, as delivered)
-for (const fr of MFR) { const k = fr[0].h ? C.BODY_H / fr[0].h : 0; for (const o of fr) o.k = k; }
+// LOAD1: painted fighters load as one file per fighter (frames.js): the title waits for none, a fight's VS card for its two.
+// The white hit flash is only ever drawn over stance, jumpUp, jumpTop, jumpDown and hit (held or in hitstun), so only those get a silhouette
+const FR = ShapeFrames.create({ meta: FRAME_META, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpTop', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, warm: warmPush, next: () => pick });
+const SPR = FR.SPR, MFR = FR.MFR;
 // painted select cards: decoded once at load, in PAINTERS order (drawSelect only reads this array)
 // W1: each card gets its first draw from the warm-up queue (the select screen's first frame was 30 ms on the laptop)
-const CARD_IMG = P.map(p => { const im = new Image(); im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); }; im.src = (typeof CARD_SRC !== 'undefined' && CARD_SRC[p.id]) || ''; return im; });
+// LOAD1: files now, asked for right after the title; one more try if one fails (the select screen shows a colour block until then)
+const CARD_IMG = P.map(p => { const im = new Image(), src = FRAME_META.cards[p.id]; let again = true; im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); };
+  im.onerror = () => { if (again) { again = false; setTimeout(() => { im.src = src; }, VIEW.CARD_RETRY_MS); } }; im.src = src; return im; });
 // ---------- painted stage (batch S3): loaded per match, drawn as 3 images per frame ----------
 // stage layers of the picked painter; floor cache = one canvas of all owned tiles, redrawn only where an owner changed
 const STG = { id: '', far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
@@ -345,6 +322,9 @@ function winPic(k, arena, painter) {
   const im = STG.winIm[k] = stageImg(VIEW.STAGE_DIR + arena + '_c_win_' + painter + (k & 1 ? '_near.webp' : '_far.webp'));
   im.onerror = () => { if (STG.winIm[k] === im) STG.winFail = true; };
 }
+// LOAD1: after the opening's sounds (heard first), the other fighters' files come quietly in the background, the highlighted one first.
+// A fight that starts sooner asks for its own files under the VS card
+Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background());
 function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
   const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, suf = small ? '_p' : '';
@@ -636,6 +616,8 @@ function warmStep() {
   cx.setTransform(1, 0, 0, 1, 0, 0);
   while (WARM.i < WARM.n && (px === 0 || px < VIEW.WARM_PX_PER_FRAME)) {
     const im = WARM.q[WARM.i]; WARM.q[WARM.i++] = null;
+    // LOAD1: a fighter let go before its warm-up draw has an empty canvas
+    if (!im.width) continue;
     cx.drawImage(im, 0, 0, 2, 2); px += im.width * im.height; WARM.drawn++;
     if (im === STG.far || im === STG.near || im === STG.tiles[0] || im === STG.tiles[1]) STG.ready++;
     else if (im === STG.winIm[0] || im === STG.winIm[1] || im === STG.winIm[2] || im === STG.winIm[3]) STG.winReady++;
@@ -652,10 +634,11 @@ function readPlayer(i) {
 }
 
 COMFORT.init();
-let acc = 0, last = performance.now();
+let acc = 0, last = performance.now(), BOOT_EL = document.getElementById('boot');
 function frame(now) {
   requestAnimationFrame(frame);
   try {
+    if (BOOT_EL) { BOOT_EL.remove(); BOOT_EL = null; }
     COMFORT.frame();
     let dt = Math.min(VIEW.DT_MAX, (now - last) / 1000); last = now;
     // Training dummy: its menu, touch button and pad button

@@ -44,6 +44,9 @@ const AR_CONFIG = {
   LOAD_MIN_S: 0.5,
   // longest time it may show (s): a stage file that never loads starts the fight anyway (flat floor fallback)
   LOAD_CAP_S: 4,
+  // LOAD1: a slow connection: from this many seconds on, the VS card shows a bar while the fighters' art arrives. The cap above counts from
+  // the moment the art is in (or has failed for good), so a slow download never starts a fight without its painted fighters
+  LOAD_BAR_S: 1, LOAD_BAR: [340, 420, 280, 8],
   // W2 (laptop trace 14:10: the post-banner freezes are the GPU process building a draw pipeline the first time a draw state is
   // used): under the VS card every draw state the fight uses is drawn once (2 px or off in the corner, covered by the card)
   WARM_ALPHAS: [1, 0.5],
@@ -71,7 +74,7 @@ const TEXT = {
   DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: 'Left/right: change', DIFF_TAP: 'Tap: change',
   CTL_EASY: 'Controls: Easy', CTL_CLASSIC: 'Controls: Classic', CTL_KEY: 'E: change', CTL_TAP: 'Tap: change',
   MENU_TITLE: 'SHAPE UP', MENU_SUB: 'Seven styles. One frame.', MENU_KEYS: 'Up/down choose, Enter starts',
-  BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS',
+  BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS', LOAD_ART: 'Loading the painters',
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
   LADDER_STORY: ['Six rivals stand between you and the frame.', 'Beat each one and take their colour.', 'Only the last style standing hangs on the wall.'],
   LOST: ' wins this fight', RETRY: 'Enter: continue (retry this fight)    Esc: menu', OVER: 'Game over    Enter: menu',
@@ -112,6 +115,7 @@ function startFight(p0, p1, stageOf) {
   root.ShapeSim.CONFIG.ROUND_FRAMES = A.mode === 'training' ? AR_CONFIG.TRAIN_ROUND_FRAMES : ROUND_F0;
   pick = p0; cpu = p1;
   loadStage(P[stageOf].id, P[p0].id, P[p1].id);
+  FR.want(p0, p1); LW.artT = 0;
   // F2: both fighters' kits and scores are prepared under the VS card (the card's time cap still ends the wait)
   A.stageId = P[stageOf].id; A.prep = false;
   // arcade only: the end-scene narrator (defeat D1, winner lines) loads with the first ladder fight, not on the first ending (a game over can come first)
@@ -142,7 +146,7 @@ for (const f of AR_CONFIG.WARM_FONTS) WS.push(() => { warmTf(0); cx.globalAlpha 
 WS.push(() => { warmTf(0); cx.globalAlpha = 0.5; cx.fillStyle = '#fff'; cx.font = AR_CONFIG.WARM_FONTS[0]; cx.fillText(WARM_CH, 0, 40); });
 // W4: rehearsal state (snapshot made once per page, reused; bots made once)
 const RH = { L: null, snap: null, b0: null, b1: null, r: 0, done: false, ok: 0, bad: 0, drawn: 0, cam: [0, 0], vs: [0, 0, 0, 0], hit: null, sum: 0 };
-const LW = { ws: 0, stateDrawn: 0, t: 0, ims: [null, null, null, null], img: [null, null, null, null], win: 0, drawn: 0, winDrawn: 0, capped: 0 };
+const LW = { artT: 0, ws: 0, stateDrawn: 0, t: 0, ims: [null, null, null, null], img: [null, null, null, null], win: 0, drawn: 0, winDrawn: 0, capped: 0 };
 // one frame of the VS card: one first draw (2x2 at the corner, covered by the card's next frame); true when all is warm
 function loadStep(dt) {
   LW.t += dt;
@@ -168,6 +172,7 @@ function loadStep(dt) {
 }
 // W2: the draw states, WARM_PER_FRAME a frame; state restored after (the card's draw sets its own); true when all are done
 function warmStates() {
+  if (FR.busy() || WARM.i !== WARM.n) return false;
   if (LW.ws >= WS.length) return rehearse();
   for (let n = 0; n < AR_CONFIG.WARM_PER_FRAME && LW.ws < WS.length; n++) { WS[LW.ws++](); LW.stateDrawn++; }
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.lineCap = 'butt'; cx.setLineDash(NO_DASH);
@@ -177,7 +182,7 @@ function warmStates() {
 const VT = { t: null };
 // page asks to start a match from the select screen
 function startMatch() {
-  if (A.mode === 'arcade') { A.L = MO.makeLadder(P.length, pick, (Math.random() * 1e9) | 0, B.rng); scene = 'ladder'; return; }
+  if (A.mode === 'arcade') { A.L = MO.makeLadder(P.length, pick, (Math.random() * 1e9) | 0, B.rng); toLadder(); return; }
   if (A.mode === 'online') { netPick(); return; }
   // training: a dummy, no CPU; dummy.js picks its painter (the next one until the player chooses) and what it does
   if (A.mode === 'training') { A.cpu = null; startFight(pick, root.ShapeDummy.rival(pick, P.length), pick); return; }
@@ -188,6 +193,8 @@ function startMatch() {
   A.cpu = CPU.makeCpu(lv, Math.max(lv, MO.ladderLevels()[MO.ladderLevels().length - 1]), (Math.random() * 1e9) | 0, VT.t);
   startFight(pick, c, pick);
 }
+// the ladder screen: the next rival is known, so both fighters' art starts coming while the player reads
+function toLadder() { scene = 'ladder'; FR.want(A.L.pick, MO.ladderOpponent(A.L)); }
 function ladderFight() {
   const o = MO.ladderOpponent(A.L), lv = MO.ladderLevels();
   // the CPU of this fight, rubber-banded up to the difficulty's last-fight level at most
@@ -201,7 +208,9 @@ function ladderFight() {
 function steps(dt) {
   if (scene === 'load') {
     const ok = loadStep(dt) && A.prep && endingPrep();
-    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t >= AR_CONFIG.LOAD_CAP_S) { if (!ok) LW.capped++; scene = 'fight'; acc = 0; }
+    // LOAD1: the cap counts from the moment the art is in (frames.js gives up on its own)
+    if (FR.busy()) LW.artT = LW.t;
+    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t - LW.artT >= AR_CONFIG.LOAD_CAP_S) { if (!ok) LW.capped++; scene = 'fight'; acc = 0; }
     return;
   }
   if (scene === 'champion' || scene === 'end') { endStep(dt); return; }
@@ -267,7 +276,7 @@ function finish() {
   const m = A.m, won = m.winner === 0;
   if (A.mode === 'arcade') {
     const r = MO.ladderResult(A.L, won);
-    A.endState = r; scene = r === 'next' ? 'ladder' : r === 'champion' ? 'champion' : 'end';
+    A.endState = r; scene = r === 'champion' ? 'champion' : 'end'; if (r === 'next') toLadder();
     if (!AR_CONFIG.ENDING) return;
     // built under the VS card; a run that reached the champion without that card (LOAD_CARD off) builds it here, counted
     if (r === 'champion' && !(A.ending && A.ending.winner === P[A.L.pick].id)) { A.ending = makeEnding(P[A.L.pick].id); A.endLate = (A.endLate || 0) + 1; }
@@ -472,6 +481,10 @@ function drawLoad() {
   cx.font = 'bold 48px system-ui'; cx.fillStyle = P[pick].color; cx.fillText(P[pick].name, 480, 210);
   cx.fillStyle = K.COL_HI; cx.font = 'bold 36px system-ui'; cx.fillText(TEXT.LOAD_VS, 480, 275);
   cx.font = 'bold 48px system-ui'; cx.fillStyle = P[cpu].color; cx.fillText(P[cpu].name, 480, 345);
+  if (LW.t >= K.LOAD_BAR_S && FR.busy()) {
+    const b = K.LOAD_BAR; cx.fillStyle = K.COL_PANEL; cx.fillRect(b[0], b[1], b[2], b[3]); cx.fillStyle = K.COL_HI; cx.fillRect(b[0], b[1], b[2] * FR.progress(), b[3]);
+    cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.LOAD_ART, 480, b[1] + 34);
+  }
   cx.textAlign = 'left';
 }
 function drawMenu() {
