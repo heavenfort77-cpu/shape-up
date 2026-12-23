@@ -134,8 +134,7 @@ const EV = { LIGHT_HIT: 0, SPECIAL_TELL: 1, SPECIAL_HIT: 2, BLOCK: 3, DEFENCE: 4
   DASH: 11, BACKDASH: 12, CROUCH: 13, AIR_START: 14, AIR_HIT: 15, LAND: 16, THROW_START: 17, GRAB: 18, BREAK: 19, TOSS: 20, GETUP: 21, COMBO: 22, MOTION: 23,
   HEAVY_START: 24, HEAVY_HIT: 25, LOW_HIT: 26, SWEEP_START: 27, SWEEP_HIT: 28, SUPER_MARK: 29 };
 // F2 (fight-feel B1 moves, sim MV.HEAVY 7, LOW 8, SWEEP 9): heavy wind-up and hit, low poke, sweep swipe and hit-plus-fall
-// B4 supers (fight-feel a46fe34): SUPER_MARK = the placement tell when a set-down super puts its marker on the rival (only Quadra's is approved;
-// Nocturne's and Vektor's wait for Gemini and play nothing until then)
+// B4 supers (fight-feel a46fe34): SUPER_MARK = the placement tell when a set-down super puts its marker on the rival (Nocturne, Quadra, Vektor)
 const EV_N = 30;
 const EV_NAMES = ['lightHit', 'specialTell', 'specialHit', 'block', 'defence', 'superTell', 'superHit', 'ko', 'uiMove', 'uiOk', 'round',
   'dash', 'backDash', 'crouch', 'airStart', 'airHit', 'land', 'throwStart', 'grab', 'break', 'toss', 'getUp', 'combo', 'motion',
@@ -1421,8 +1420,12 @@ HIT2.dot = hit2Set({ root: 45,
 // to Nocturne's grab level, and Namiko's defence is raised 3 dB (its log drum carries little 1-4 kHz)
 // grabs matched to Nocturne's approved grab level (A-weighted energy, pack-1 renders)
 HIT2.grid.GRAB.peak = 0.17; HIT2.constellation.GRAB.peak = 0.23; HIT2.mosaic.GRAB.peak = 0.2; HIT2.wave.GRAB.peak = 0.36; HIT2.howl.GRAB.peak = 0.23;
-// B4 placement tell (0.4 s before the burst, on the rival's spot), Gemini pack 8 APPROVE: two dry claves and a log knock with a muted trumpet dot (1-4 kHz)
+// B4 placement tells (0.4 s before the burst, on the rival's spot), 1-4 kHz layer each. Quadra (Gemini pack 8 APPROVE): two dry claves, a log knock, a muted trumpet dot.
+// Nocturne (pack 9 APPROVE): a dry viola/cello spiccato double-stop snap, a damped piano minor-second knock and a swirling air tick, no bell.
+// Vektor (pack 9 APPROVE): a damped brake-drum and anvil clank with a low staccato horn, no xylophone.
+HIT2.swirl.SUPER_MARK = { max: 0.4, fade: 0.06, peak: 0.22, lp: 3800, s: [['vlaspic', 57, 0.6, 0, 0, 0, 0, 0, 1, 0.09], ['celspic', 50, 0.55, 0, 0, 0, 0, 0, 1, 0.09], ['piano', 57, 0.25, 0.01, 0, 0, 0, 0, 1, 0.1], ['piano', 58, 0.22, 0.01, 0, 0, 0, 0, 1, 0.1]], n: [[0.02, 0.16, 1200, 3500, 1.4, 0.45, 0.03]] };
 HIT2.grid.SUPER_MARK = { max: 0.4, fade: 0.06, peak: 0.22, s: [['claves', -1, 0.7, 0, 0, 0, 0], ['claves', -1, 0.6, 0.075, 0, 0, 1], ['loghi', -1, 0.5, 0.15, 0, 0, 0], ['trp', 81, 0.35, 0.15, 4000, 600, 0, 0, 1, 0.1]] };
+HIT2.constellation.SUPER_MARK = { max: 0.4, fade: 0.06, peak: 0.22, lp: 3800, s: [['brake', -1, 0.8, 0, 3600, 0, 0, 0, 1, 0.14], ['anvil', -1, 0.65, 0.01, 3600, 0, 0, 0, 1, 0.1], ['hrnstac', 62, 0.2, 0.02, 2500, 0, 0]] };
 // pack-1 review: Quadra's special tell about 4 dB quieter than pack 1 (measured 49.3 -> 45.3)
 HIT2.grid.SPECIAL_TELL.peak = 0.125;
 // pack-1 review (optional items): Quadra's hottest wood hits 2 dB down; Vektor's and Gilda's special tells 3 and 2.5 dB down with highs softened; Gilda's defence ring 35 ms shorter
