@@ -1,0 +1,73 @@
+allchecks run 51377001164 commit cdda8d052db642504f903e9520ed9c868f243d19 ref claude/project-thread-tcdm8s
+PASS art-load-check (35 s)
+    PASS slow download (6 s): the card waits past its 4 s cap, both painted at 7.5 s
+    PASS 14 quick changes of fighters: the last two are complete (54/54, 54/54), the others let go (0 left over), page errors 0 
+    PASS both players on the same fighter: loaded once
+    PASS 7 fighter files came in the background; 6 fights and rematches asked for 0 more
+    PASS never more than 2 painted fighters in memory; the same pair costs the same 12 MB on its first and last fight
+    PASS rehearsal restored every match, page errors 0
+    ART LOAD CHECK: PASS
+    SELF-TEST PASS: planted fault failed as it must
+PASS blockout-check (2 s)
+    BLOCKOUT CHECK: PASS (1364 poses, 7 painters x 4 moves, 56 key poses in joint range, walk frames 161, max planted-foot slip 0.00 px/frame)
+PASS dummy-ui-check (52 s)
+    DUMMY UI CHECK: PASS 98 of 98
+PASS flow-check (56 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 603/603, 21 checksums compared, 0 differ, desyncs 0, rollbacks 1/0, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (24 of 24)
+PASS frames-build (4 s)
+    FRAMES CHECK: PASS (377 frames decoded, 7 painters x 54 poses, no stand-ins)
+PASS frames-check (5 s)
+    FRAMES CHECK: PASS (377 frames decoded, 7 painters x 54 poses, no stand-ins)
+PASS hud-desktop (2 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS hud-phone (3 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS lesson-check (56 s)
+    LESSON CHECK: PASS (9 lessons, real key presses, build/shape-up.html)
+PASS load-check (34 s)
+    PASS fast20: title 0.35 s after 1.18 MB (9 files); fight at 8.1 s, 10.44 MB; VS card 1.5 s; frames at fight start 54/54,54/54; long tasks after title 0, worst 0 ms; page 
+    LOAD CHECK: PASS
+    PASS phone: title 2.87 s after 1.15 MB (8 files); fight at 25.1 s, 5.31 MB; VS card 15.9 s; frames at fight start 54/54,54/54; long tasks after title 0, worst 0 ms; page 
+    LOAD CHECK: PASS
+MEASURE longframe-real (94 s)
+    swirl: 481 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.9 ms
+    grid: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.6 ms
+    constellation: 481 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.7 ms
+    mosaic: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 2.7 ms
+    wave: 480 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.7 ms
+    howl: 481 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.8 ms
+    dot: 478 frames, p50 16.7 p95 16.8 worst 50 ms, long 2, max draw() JS 1.9 ms
+PASS paint-check (7 s)
+    PAINT-CHECK: PASS
+PASS prep-check (6 s)
+    PASS startFight before prepare starts the music when prepare finishes (early false, then on true)
+    PASS before any prepare: no painter holds fight sounds (0,0,0,0,0,0,0)
+    PASS 14 fights: only the two fighters prepared, their kits only, all 26 fight sounds while prepared and none after release
+    PASS memory flat: painter-kit frames after fight 7 = 3092138, after fight 14 = 3092138 (same pair)
+    PASS failed painter kit: 26 of 26 sounds from the core kit (26 audible), music not started true, the other fighter still prepared true
+    PREP CHECK: PASS
+PASS stage-perf (368 s)
+    STAGE PERF: PASS (7 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (150 per-frame functions)
+PASS title-check (2 s)
+    opening check: PASS (14 checks, frames 1236, first draw 9.7 ms, max later draw 18.70 ms, software GPU, allocs 0) slow undefined
+PASS vs-check (18 s)
+    PASS real fight 6 against 1: card 6|1|LL, up 1.50 s, not capped
+    PASS the touch pad is back in the fight
+    PASS no page errors 
+    PASS novs: card 3|5|SS, colours 1003/986, fight starts true 
+    PASS hang: card 3|5|SS, colours 1003/986, fight starts true 
+    PASS nocards: card 3|5|CC, colours 80/119, fight starts true 
+    PASS slow download: the progress bar shows
+    VS CHECK: PASS (13 checks)
+PASS win-slice-check (118 s)
+    WIN SLICE: PASS (7 stages x 2 sizes)
+ALLCHECKS: 17 PASS, 0 FAIL, 1 MEASURE of 18 jobs (expected 73 jobs)
