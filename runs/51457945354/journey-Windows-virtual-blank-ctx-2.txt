@@ -1,0 +1,12 @@
+sound device: virtual
+=== COLD blank-ctx
+FIRSTKEY blank-ctx: worst frame after the key 194.1 ms, 199 ms after it; KEY, new AudioContext 204.9 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 37.9 ms; 
+game nolimit trace off: page errors 0; scenes title 2.00
+GAP 194.1 ms in title, from title +3288 ms (page 5.29 s); own calls: KEY, new AudioContext 204.9 ms
+GAP 31.4 ms in title, from title +3536 ms (page 5.54 s); own calls: -
+=== warm blank-ctx
+FIRSTKEY blank-ctx: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 32.7 ms, resume 0.1 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.6 ms; 
+game nolimit trace off: page errors 0; scenes title 0.14
+=== warm blank-ctx
+FIRSTKEY blank-ctx: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 30.5 ms, resume 0.1 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.7 ms; 
+game nolimit trace off: page errors 0; scenes title 0.17

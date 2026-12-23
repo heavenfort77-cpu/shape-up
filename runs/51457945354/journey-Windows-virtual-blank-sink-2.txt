@@ -1,0 +1,11 @@
+sound device: virtual
+=== COLD blank-sink
+FIRSTKEY blank-sink: worst frame after the key 149.1 ms, 176 ms after it; KEY, new AudioContext 0.5 ms, resume 0.0 ms, setSinkId call 0.1 ms, rate 48000, context running after 0 ms, device attached after 177 ms || before the key, from 0.4 s: worst frame 190.6 ms; 
+game nolimit trace off: page errors 0; scenes title 1.06
+GAP 149.1 ms in title, from title +3472 ms (page 4.53 s); own calls: KEY, new AudioContext 0.5 ms, resume 0.0 ms, setSinkId call 0.1 ms, rate 48000, context running after 0 ms
+=== warm blank-sink
+FIRSTKEY blank-sink: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 0.6 ms, resume 0.0 ms, setSinkId call 0.1 ms, rate 48000, context running after 0 ms, device attached after 33 ms || before the key, from 0.4 s: worst frame 31.9 ms; 
+game nolimit trace off: page errors 0; scenes title 0.16
+=== warm blank-sink
+FIRSTKEY blank-sink: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 0.5 ms, resume 0.0 ms, setSinkId call 0.2 ms, rate 48000, context running after 0 ms, device attached after 29 ms || before the key, from 0.4 s: worst frame 31.8 ms; 
+game nolimit trace off: page errors 0; scenes title 0.54

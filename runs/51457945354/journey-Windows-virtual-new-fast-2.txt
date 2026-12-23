@@ -1,0 +1,18 @@
+sound device: virtual
+=== COLD new-fast
+FIRSTKEY full: worst frame after the key 177.7 ms, 179 ms after it; KEY, new AudioContext 177.7 ms, audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 665.7 ms; enumerateDevices call 0.2 ms, enumerateDevices 2 after 2742 ms
+game nolimit trace off: page errors 0; scenes title 2.01
+GAP 177.7 ms in title, from title +2071 ms (page 4.08 s); own calls: KEY, new AudioContext 177.7 ms, audio.play 0.1 ms, resume 0.0 ms
+GAP 51.6 ms in title, from title +2265 ms (page 4.27 s); own calls: audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms
+GAP 31.9 ms in title, from title +2821 ms (page 4.83 s); own calls: -
+=== warm new-fast
+FIRSTKEY full: worst frame after the key 63.7 ms, 93 ms after it; KEY, new AudioContext 6.9 ms, audio.play 0.0 ms, resume 0.1 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 176.4 ms; enumerateDevices call 0.4 ms, enumerateDevices 2 after 292 ms
+game nolimit trace off: page errors 0; scenes title 0.20
+GAP 31 ms in title, from title +1773 ms (page 1.97 s); own calls: KEY, new AudioContext 6.9 ms, audio.play 0.0 ms, resume 0.1 ms, context running after 2 ms
+GAP 63.7 ms in title, from title +1820 ms (page 2.02 s); own calls: KEY, new AudioContext 6.9 ms, audio.play 0.0 ms, resume 0.1 ms, context running after 2 ms
+GAP 49.8 ms in title, from title +2437 ms (page 2.63 s); own calls: -
+=== warm new-fast
+FIRSTKEY full: worst frame after the key 64.5 ms, 108 ms after it; KEY, new AudioContext 6.2 ms, audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 130.7 ms; enumerateDevices call 0.3 ms, enumerateDevices 2 after 355 ms
+game nolimit trace off: page errors 0; scenes title 0.21
+GAP 31 ms in title, from title +1682 ms (page 1.89 s); own calls: KEY, new AudioContext 6.2 ms, audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms
+GAP 64.5 ms in title, from title +1744 ms (page 1.95 s); own calls: audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms

@@ -1,0 +1,13 @@
+sound device: virtual
+=== COLD blank-enum
+FIRSTKEY blank-enum: worst frame after the key 144.7 ms, 152 ms after it; KEY, new AudioContext 157.6 ms, resume 0.1 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 32.3 ms; enumerateDevices 2 after 1893 ms
+game nolimit trace off: page errors 0; scenes title 1.47
+GAP 144.7 ms in title, from title +3282 ms (page 4.75 s); own calls: KEY, new AudioContext 157.6 ms
+GAP 31.5 ms in title, from title +3460 ms (page 4.93 s); own calls: resume 0.1 ms, context running after 0 ms
+=== warm blank-enum
+FIRSTKEY blank-enum: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 6.5 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.8 ms; enumerateDevices 2 after 685 ms
+game nolimit trace off: page errors 0; scenes title 0.09
+=== warm blank-enum
+FIRSTKEY blank-enum: worst frame after the key 31 ms, 13 ms after it; KEY, new AudioContext 6.6 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.7 ms; enumerateDevices 2 after 736 ms
+game nolimit trace off: page errors 0; scenes title 0.20
+GAP 31 ms in title, from title +3223 ms (page 3.42 s); own calls: KEY, new AudioContext 6.6 ms, resume 0.0 ms, context running after 0 ms

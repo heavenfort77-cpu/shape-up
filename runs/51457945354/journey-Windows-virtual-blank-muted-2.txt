@@ -1,0 +1,11 @@
+sound device: virtual
+=== COLD blank-muted
+FIRSTKEY blank-muted: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 5.5 ms, resume 0.1 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.4 ms; audio.play 0.0 ms, muted audio plays after 1972 ms
+game nolimit trace off: page errors 0; scenes title 1.27
+=== warm blank-muted
+FIRSTKEY blank-muted: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 2.4 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.6 ms; audio.play 0.1 ms, muted audio plays after 539 ms
+game nolimit trace off: page errors 0; scenes title 0.03
+=== warm blank-muted
+FIRSTKEY blank-muted: worst frame after the key 30.9 ms, 4 ms after it; KEY, new AudioContext 2.3 ms, resume 0.0 ms, context running after 0 ms || before the key, from 0.4 s: worst frame 31.8 ms; audio.play 0.1 ms, muted audio plays after 536 ms
+game nolimit trace off: page errors 0; scenes title 0.23
+GAP 30.9 ms in title, from title +3265 ms (page 3.50 s); own calls: KEY, new AudioContext 2.3 ms, resume 0.0 ms, context running after 0 ms

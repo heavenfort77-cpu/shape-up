@@ -1,0 +1,13 @@
+sound device: virtual
+=== COLD old-frame
+FIRSTKEY full: worst frame after the key 161.4 ms, 168 ms after it; KEY, new AudioContext 165.3 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 1 ms || before the key, from 0.4 s: worst frame 412.8 ms; 
+game nolimit trace off: page errors 0; scenes title 1.16
+GAP 161.4 ms in title, from title +3707 ms (page 4.87 s); own calls: KEY, new AudioContext 165.3 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 1 ms
+GAP 33.3 ms in title, from title +4427 ms (page 5.59 s); own calls: -
+=== warm old-frame
+FIRSTKEY full: worst frame after the key 32.2 ms, 33 ms after it; KEY, new AudioContext 30.8 ms, audio.play 0.1 ms, resume 0.0 ms, context running after 1 ms || before the key, from 0.4 s: worst frame 0 ms; 
+game nolimit trace off: page errors 0; scenes page 0.11, title 0.20
+GAP 32.2 ms in title, from title +3464 ms (page 3.67 s); own calls: KEY, new AudioContext 30.8 ms, audio.play 0.1 ms, resume 0.0 ms, context running after 1 ms
+=== warm old-frame
+FIRSTKEY full: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 29.3 ms, audio.play 0.0 ms, resume 0.1 ms, context running after 1 ms || before the key, from 0.4 s: worst frame 0 ms; 
+game nolimit trace off: page errors 0; scenes page 0.09, title 0.17

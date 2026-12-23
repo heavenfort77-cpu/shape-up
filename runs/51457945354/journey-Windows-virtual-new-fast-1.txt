@@ -1,0 +1,18 @@
+sound device: virtual
+=== COLD new-fast
+FIRSTKEY full: worst frame after the key 145.2 ms, 161 ms after it; KEY, new AudioContext 170.3 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 493.5 ms; enumerateDevices call 0.1 ms, enumerateDevices 2 after 1629 ms
+game nolimit trace off: page errors 0; scenes title 1.19
+GAP 31.1 ms in title, from title +1858 ms (page 3.05 s); own calls: KEY, new AudioContext 170.3 ms
+GAP 145.2 ms in title, from title +1889 ms (page 3.08 s); own calls: KEY, new AudioContext 170.3 ms
+GAP 48.5 ms in title, from title +2051 ms (page 3.24 s); own calls: audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms
+GAP 49.2 ms in title, from title +2588 ms (page 3.78 s); own calls: -
+=== warm new-fast
+FIRSTKEY full: worst frame after the key 49.4 ms, 104 ms after it; KEY, new AudioContext 6.4 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms || before the key, from 0.4 s: worst frame 178.9 ms; enumerateDevices call 0.2 ms, enumerateDevices 2 after 193 ms
+game nolimit trace off: page errors 0; scenes page 0.35, title 0.43
+GAP 31.2 ms in title, from title +1607 ms (page 2.03 s); own calls: KEY, new AudioContext 6.4 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms
+GAP 49.4 ms in title, from title +1670 ms (page 2.10 s); own calls: -
+=== warm new-fast
+FIRSTKEY full: worst frame after the key 55.1 ms, 95 ms after it; KEY, new AudioContext 6.8 ms, audio.play 0.0 ms, resume 1.9 ms, context running after 4 ms || before the key, from 0.4 s: worst frame 241.1 ms; enumerateDevices call 0.1 ms, enumerateDevices 2 after 256 ms
+game nolimit trace off: page errors 0; scenes page 0.48, title 0.51
+GAP 55.1 ms in title, from title +1690 ms (page 2.20 s); own calls: KEY, new AudioContext 6.8 ms, audio.play 0.0 ms, resume 1.9 ms, context running after 4 ms
+GAP 33.6 ms in title, from title +2279 ms (page 2.79 s); own calls: -
