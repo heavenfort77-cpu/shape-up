@@ -77,8 +77,12 @@ const PAD = () => { const b = Array.from({ length: 16 }, () => ({ pressed: false
   await p.keyboard.press('KeyO'); chk(!await open(p), 'O in a running fight must stay a fight key');
 
   // ---- clock: whole after every bar redraw, both sides
-  const clock = await p.evaluate(() => { paused = true; const cut = []; g.f[0].hp = g.f[1].hp = 100; drawHud(); const px = () => { cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#808080'; cx.fillRect(0, 0, 960, 90); drawHud(); return cx.getImageData(456, 0, 48, 90).data; };
+  const clockCut = () => p.evaluate(() => { paused = true; const cut = []; g.f[0].hp = g.f[1].hp = 100; drawHud(); const px = () => { cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#808080'; cx.fillRect(0, 0, 960, 90); drawHud(); return cx.getImageData(456, 0, 48, 90).data; };
     const a = px(); for (const i of [0, 1]) { g.f[i].hp -= 7; const z = px(); let d = 0; for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - z[k]) > 8) d++; cut.push(d); } return cut; });
+  const clock = await clockCut();
+  // the same with the wide font of a Linux machine
+  await p.evaluate(() => { const H = HUD.HUD_CFG; for (const k of ['F_NAME', 'F_GAUGE', 'F_READY', 'F_CLOCK']) H[k] = H[k].replace('system-ui', '"DejaVu Sans"'); HUD.refresh(); });
+  clock.push(...await clockCut());
   chk(clock.every(d => d === 0), 'a bar redraw changed the clock (pixels, left and right side)', clock);
 
   // ---- command list and super prompt: arrows follow the side

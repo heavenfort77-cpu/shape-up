@@ -128,9 +128,10 @@ function redrawSide(i, a, s, need) {
   q.globalAlpha = 1; slab(i ? x0 - tw - 8 : x0 - 4, Hc.NAME_Y, tw + 12, Hc.NAME_H);
   q.fillStyle = Hc.TEXT; q.fillText(t, x0 + d * 2, Hc.NAME_Y + Hc.NAME_H / 2 + 1);
   q.font = Hc.F_GAUGE;
-  const gw = q.measureText(Hc.GAUGE_NAME).width, gx = x0 + d * (Hc.GA_W + 18);
+  // a wide system font is squeezed so the label ends before the clock's area (it used to run into it)
+  const gx = x0 + d * (Hc.GA_W + 18), gw = Math.min(q.measureText(Hc.GAUGE_NAME).width, half - 8 - Hc.SIDE - Hc.GA_W - 18);
   slab(i ? gx - gw - 6 : gx - 2, Hc.GA_Y - 3, gw + 8, Hc.GA_H + 6);
-  q.fillStyle = ready ? c2 : Hc.TEXT; q.fillText(Hc.GAUGE_NAME, gx + d * 2, Hc.GA_Y + Hc.GA_H / 2 + 1);
+  q.fillStyle = ready ? c2 : Hc.TEXT; q.fillText(Hc.GAUGE_NAME, gx + d * 2, Hc.GA_Y + Hc.GA_H / 2 + 1, gw);
   for (let k = 0; k < VIEW.ROUNDS_TO_WIN; k++) {
     const px = x0 + d * (Hc.HP_W - 8 - k * (Hc.PIP_R * 2 + 9)), py = Hc.NAME_Y + Hc.NAME_H / 2;
     q.fillStyle = Hc.RING; q.beginPath(); q.arc(px, py, Hc.PIP_R + 3, 0, 6.2832); q.fill();
