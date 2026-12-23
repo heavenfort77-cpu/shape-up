@@ -1,0 +1,96 @@
+allchecks run 51343171316 commit b23f112d730ae4de118986b5deda1c854c5ea7d0 ref claude/project-thread-04gyr9
+PASS audio-check+band (38 s)
+    PASS wave toss vs super (A): -2.3 dB
+    PASS howl toss vs super (hp500): -2.3 dB
+    PASS howl toss vs super (A): -2.7 dB
+    PASS dot toss vs super (hp500): -2.3 dB
+    PASS dot toss vs super (A): -2.9 dB
+    PASS loop seam ch0: 0.0002 vs 0.0426
+    PASS loop seam ch1: 0.0004 vs 0.0273
+    AUDIO BAND: PASS
+PASS coach-check-classic (44 s)
+    COACH CHECK: PASS (29 of 29)
+PASS coach-check-easy (40 s)
+    COACH CHECK: PASS (26 of 26)
+FAIL comfort-check-desk (? s)
+    FAIL a bar redraw changed the clock (pixels, left and right side): [20,40]
+    COMFORT CHECK desk: FAIL 1 (24 of 25)
+PASS comfort-check-pad (6 s)
+    COMFORT CHECK pad: PASS (8 of 8)
+PASS comfort-check-phone (12 s)
+    COMFORT CHECK phone: PASS (43 of 43)
+PASS controls-audit (1 s)
+    CONTROLS AUDIT: PASS, 165 of 165 checks
+PASS cpu-level-check (18 s)
+    PASS the rival in the fight is the one that learns
+    PASS new player picks Classic controls: CPU normal
+    PASS returning player with Easy controls who never set a level: CPU easy
+    PASS returning player with Easy controls who set Hard: CPU hard
+    PASS phone: CPU button is 45 px high (>= 44)
+    PASS phone: taps step the CPU level: hard, easy, normal
+    PASS no page errors 
+    CPU LEVEL CHECK: PASS (11 of 11)
+PASS flow-check (58 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 609/610, 21 checksums compared, 0 differ, desyncs 0, rollbacks 0/2, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (24 of 24)
+PASS frames-build (2 s)
+    FRAMES CHECK: PASS (231 frames decoded, 7 painters x 33 poses, no stand-ins)
+PASS frames-check (2 s)
+    FRAMES CHECK: PASS (231 frames decoded, 7 painters x 33 poses, no stand-ins)
+PASS hint-fit-check (38 s)
+    HINT FIT CHECK: PASS (12033 of 12033; 224 of 224 screens, 4432 text pieces)
+PASS hud-desktop (4 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS hud-phone (4 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS key-pause-check (15 s)
+    KEY PAUSE CHECK: PASS (26 of 26)
+PASS late-map-check (101 s)
+    PASS constellation: 6 build steps (6 under the card, 0 in active play), built 4/4, page errors 0 
+    PASS howl: 6 build steps (6 under the card, 0 in active play), built 4/4, page errors 0 
+    LATE MAP (1500 ms): PASS
+    PASS swirl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS grid: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS constellation: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS howl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    LATE MAP (8000 ms): PASS
+PASS lesson-check-easy (62 s)
+    LESSON CHECK: PASS (10 lessons, real key presses, build/shape-up.html)
+PASS lesson-check (56 s)
+    LESSON CHECK: PASS (9 lessons, real key presses, build/shape-up.html)
+FAIL movelist-check (? s)
+    FAIL swirl touch: a line is 910 px, wider than the card
+    FAIL grid touch: a line is 910 px, wider than the card
+    FAIL constellation touch: a line is 910 px, wider than the card
+    FAIL mosaic touch: a line is 910 px, wider than the card
+    FAIL wave touch: a line is 910 px, wider than the card
+    FAIL howl touch: a line is 910 px, wider than the card
+    FAIL dot touch: a line is 910 px, wider than the card
+    MOVELIST CHECK: FAIL 7 (465 of 472)
+PASS paint-check (5 s)
+    PAINT-CHECK: PASS
+PASS static-check (0 s)
+    STATIC CHECK: PASS (146 per-frame functions)
+PASS touch-check-build (80 s)
+    touch-check: 974 of 974  PASS
+PASS touch-pause-gaps (44 s)
+    TOUCH PAUSE CHECK+GAPS: PASS (50 of 50)
+PASS touch-run (620 s)
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+    TOUCH CHECKS: 11 of 11 PASS
+FAIL win-slice-check (? s)
+    FAIL desktop dot: build step 7.6 ms
+    WIN SLICE: FAIL 1
+ALLCHECKS: 22 PASS, 3 FAIL, 0 MEASURE of 25 jobs (expected 58 jobs)

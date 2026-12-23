@@ -1,0 +1,8 @@
+FAIL swirl touch: a line is 910 px, wider than the card
+FAIL grid touch: a line is 910 px, wider than the card
+FAIL constellation touch: a line is 910 px, wider than the card
+FAIL mosaic touch: a line is 910 px, wider than the card
+FAIL wave touch: a line is 910 px, wider than the card
+FAIL howl touch: a line is 910 px, wider than the card
+FAIL dot touch: a line is 910 px, wider than the card
+MOVELIST CHECK: FAIL 7 (465 of 472)
