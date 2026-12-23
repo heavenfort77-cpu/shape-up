@@ -1,4 +1,4 @@
-# Long-frame trace from the title to the fight (tools-ci/journey/trace.js) on Windows (Edge, the laptop's browser) and Mac (real graphics chip).
+# Long-frame trace from the title to the fight (tools-ci/journey/trace.js) on Windows (Edge, the laptop's browser) (software Direct3D: same shader compiler as a real chip).
 # Each line of tools-ci/journey/builds.txt is a build to trace. Starts on a push that touches tools-ci/journey/. Results: ci-out runs/<run id>/.
 name: journey-trace
 on:
@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix: { os: [windows-latest, macos-latest], rep: [1, 2, 3] }
+      matrix: { os: [windows-latest], rep: [1, 2] }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -26,7 +26,7 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then export CHANNEL=msedge; else npx playwright install chromium >/dev/null 2>&1; export CHANNEL=chromium; fi
           mkdir -p out; F="out/journey-$RUNNER_OS-${{ matrix.rep }}.txt"
           for sha in $(tr -d '\r' < tools-ci/journey/builds.txt); do mkdir -p b/$sha; git archive $sha game | tar x -C b/$sha; D=b/$sha/game
-            for prof in fast20 nolimit; do for tr in 1 0; do echo "=== $sha $prof TRACE=$tr" >> "$F"; TRACE=$tr node tools-ci/journey/trace.js $D $prof >> "$F" 2>&1 || true; done; done; done
+            for prof in fast20 nolimit; do for tr in 1 0; do for act in 150 700; do echo "=== $sha $prof TRACE=$tr ACT=$act" >> "$F"; TRACE=$tr ACT=$act node tools-ci/journey/trace.js $D $prof >> "$F" 2>&1 || true; done; done; done; done
           cut -c1-300 "$F" | head -150
       - uses: actions/upload-artifact@v4
         if: always()

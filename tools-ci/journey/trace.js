@@ -17,13 +17,19 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   const b = await chromium.launch({ channel: process.env.CHANNEL || undefined, headless: process.env.HEADED !== '1', args: ['--autoplay-policy=no-user-gesture-required', '--ignore-gpu-blocklist'] });
   const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage(), c = await p.context().newCDPSession(p), errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 160)));
   if (NET[PROFILE]) { await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: NET[PROFILE][1], downloadThroughput: NET[PROFILE][0] * 125000, uploadThroughput: NET[PROFILE][0] * 60000 }); }
-  await p.addInitScript(lim => {
+  await p.addInitScript(([lim, on]) => {
     const G = window.__G = [], S = window.__S = [], M = window.__M = []; let pt = 0, sc0 = '';
     const f = n => { let sc = 'page'; try { sc = cardOpen ? 'card' : scene; if (sc === 'intro' || sc === 'opening' || sc === 'title') sc = 'title'; } catch (e) { /* loading */ }
       if (pt && n - pt > lim) { G.push([Math.round((n - pt) * 10) / 10, sc0 === sc ? sc : sc0 + '>' + sc, pt]); performance.measure('GAP', { start: pt, end: n }); }
       if (sc !== sc0) S.push([n, sc]); sc0 = sc; pt = n; requestAnimationFrame(f); }; requestAnimationFrame(f);
+    const ST = window.__ST = [], SEEN = new Set(), GK = new WeakMap(), P2 = CanvasRenderingContext2D.prototype;
+    for (const k of ['createLinearGradient', 'createRadialGradient', 'createPattern']) { const f0 = P2[k]; P2[k] = function (...a) { const q = f0.apply(this, a); if (q) GK.set(q, k.slice(6)); return q; }; }
+    const sk = v => typeof v === 'string' ? 'col' : GK.get(v) || 'obj';
+    if (on) for (const k of ['fillRect', 'strokeRect', 'fill', 'stroke', 'fillText', 'strokeText', 'clip', 'putImageData', 'drawImage']) { const f0 = P2[k]; P2[k] = function (...a) { const m = this.getTransform();
+      const q = k + (k === 'drawImage' ? (a[0] instanceof HTMLCanvasElement ? '(canvas)' : '(img)') : '') + (k.endsWith('Text') ? ' ' + this.font : '') + ' ' + this.globalCompositeOperation + (this.globalAlpha < 1 ? ' a<1' : '') + ' ' + sk(k.startsWith('stroke') ? this.strokeStyle : this.fillStyle) + (Math.abs(m.b) + Math.abs(m.c) > 1e-6 ? ' rot' : '') + (this.shadowBlur ? ' shadow' : '') + (this.filter !== 'none' ? ' filter' : '') + (this.canvas && this.canvas.id ? '' : ' offscreen');
+      if (!SEEN.has(q)) { SEEN.add(q); ST.push([performance.now(), q]); } return f0.apply(this, a); }; }
     window.__own = (o, k, name) => { const g0 = o[k]; o[k] = function () { const a = performance.now(); const r = g0.apply(this, arguments), d = performance.now() - a; if (d > 2) { M.push([a, name + ' ' + d.toFixed(1) + ' ms']); performance.measure('OWN ' + name, { start: a, end: a + d }); } return r; }; };
-  }, LIMIT);
+  }, [LIMIT, TRACE]);
   let tr = null; const ev = [];
   if (TRACE) { tr = await b.newBrowserCDPSession(); tr.on('Tracing.dataCollected', e => { for (const x of e.value) ev.push(x); });
     await tr.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: ['toplevel', 'gpu', 'cc', 'viz', 'blink', 'v8', 'devtools.timeline', 'blink.user_timing', 'gpu.angle', 'disabled-by-default-gpu.service', 'disabled-by-default-skia.gpu', 'disabled-by-default-skia.shaders', 'skia', 'gpu.dawn', 'webaudio', 'media', 'ipc,toplevel.flow'].join(',').split(',') } }); }
@@ -39,7 +45,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
       else await tap('Enter'); }
     if (s !== 'fight') { console.log('FAIL stuck at ' + s); break; }
     await p.waitForTimeout(3000); if (n + 1 < FIGHTS) await p.evaluate(() => { scene = 'select'; pick = (pick + 1) % P.length; }); }
-  const r = await p.evaluate(() => ({ g: __G, s: __S, m: __M }));
+  const r = await p.evaluate(() => ({ g: __G, s: __S, m: __M, st: __ST }));
   if (tr) { const done = new Promise(k => tr.once('Tracing.tracingComplete', k)); await tr.send('Tracing.end'); await done; }
   const at = t => { let a = r.s[0]; for (const x of r.s) if (x[0] <= t + 1) a = x; return a ? `${a[1]} +${Math.round(t - a[0])} ms` : ''; };
   console.log(`${path.basename(ROOT)} ${PROFILE} trace ${TRACE ? 'on' : 'off'}: page errors ${errs.length}${errs[0] ? ' ' + errs[0] : ''}; scenes ${r.s.map(x => x[1] + ' ' + (x[0] / 1000).toFixed(2)).join(', ')}`);
@@ -51,7 +57,11 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   r.g.forEach((g, i) => {
     console.log(`GAP ${g[0]} ms in ${g[1]}, from ${at(g[2])} (page ${(g[2] / 1000).toFixed(2)} s); own calls: ${r.m.filter(m => m[0] > g[2] - 40 && m[0] < g[2] + g[0]).map(m => m[1]).join(', ') || '-'}`);
     const q = gaps[i]; if (!q) return; const a = q.ts, z = a + g[0] * 1000;
-    for (const k in by) { const own = {}, st = []; let sum = 0;
+    const pl = ev.filter(e => /pipeline|CompileShader|ShaderModule|skgpu|Graphite/i.test(e.name) && !/^Graphics.Pipeline|PipelineReporter/.test(e.name) && e.ts + (e.dur || 0) > a && e.ts < z && e.args && Object.keys(e.args).length).map(e => `${e.name} ${((e.dur || 0) / 1000).toFixed(0)} ms ${JSON.stringify(e.args).slice(0, 260)}`);
+    for (const l of [...new Set(pl)].slice(0, 24)) console.log('      P ' + l);
+    const fx = ev.filter(e => e.name === 'CompileShaderFXC' && e.ts + e.dur > a && e.ts < z).map(e => Math.round(e.dur / 1000)); if (fx.length) console.log(`      FXC compiles ${fx.length}: ${fx.join(' ')} ms`);
+    const st0 = r.st.filter(x => x[0] >= g[2] - 60 && x[0] <= g[2] + g[0]); for (const x of st0.slice(0, 40)) console.log('      S ' + (x[0] - g[2]).toFixed(0) + ' ' + x[1]);
+    for (const k in by) { if (!/GPU|Renderer/.test(pn[k.split(':')[0]] || '') || /VSync|OfflineAudio/.test(name[k] || '')) continue; const own = {}, st = []; let sum = 0;
       for (const e of by[k]) { const s = Math.max(a, e.ts), d = Math.min(z, e.ts + e.dur) - s; if (d <= 0) continue;
         while (st.length && st[st.length - 1].z <= e.ts) st.pop();
         const nm = e.name + (e.args && e.args.data && (e.args.data.functionName || e.args.data.url) ? ':' + String(e.args.data.functionName || e.args.data.url).slice(-30) : e.args && e.args.src_func ? ':' + e.args.src_func : '');
