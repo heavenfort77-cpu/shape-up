@@ -6,37 +6,47 @@ on:
   push:
     branches: ['claude/project-thread-1t1azp']
     paths: ['tools-ci/journey/**']
-permissions: { contents: write }
+permissions: { contents: read }
 jobs:
   trace:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix: { os: [windows-latest], rep: [1, 2, 3] }
+      matrix: { os: [windows-latest], rep: [1, 2], sound: [none, virtual] }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      # GitHub's Windows machines have no sound device, so opening one costs nothing there; a virtual one makes the browser really open it
+      - name: virtual sound device
+        if: matrix.sound == 'virtual'
+        continue-on-error: true
+        uses: LABSN/sound-ci-helpers@v1
       - name: trace
         shell: bash
         run: |
           npm i --no-save playwright@1 >/dev/null 2>&1; export NODE_PATH="$PWD/node_modules" HEADED=1
           if [ "$RUNNER_OS" = Windows ]; then export CHANNEL=msedge; else npx playwright install chromium >/dev/null 2>&1; export CHANNEL=chromium; fi
-          mkdir -p out; F="out/journey-$RUNNER_OS-${{ matrix.rep }}.txt"
+          mkdir -p out; F="out/journey-$RUNNER_OS-${{ matrix.sound }}-${{ matrix.rep }}.txt"
+          MODE=$(cat tools-ci/journey/mode.txt 2>/dev/null | tr -d '\r\n'); echo "sound device: ${{ matrix.sound }}" >> "$F"
           for sha in $(tr -d '\r' < tools-ci/journey/builds.txt); do mkdir -p b/$sha; git archive $sha game | tar x -C b/$sha; D=b/$sha/game
-            for prof in fast20 nolimit; do for tr in 1 0; do for act in 150 700; do echo "=== $sha $prof TRACE=$tr ACT=$act" >> "$F"; TRACE=$tr ACT=$act node tools-ci/journey/trace.js $D $prof >> "$F" 2>&1 || true; done; done; done; done
+            if [ "$MODE" = first ]; then
+              for v in full noctx noelem noaudio full; do for tr in 0 1; do echo "=== $sha $v TRACE=$tr" >> "$F"; FIRST=1 VARIANT=$v TRACE=$tr node tools-ci/journey/trace.js $D nolimit >> "$F" 2>&1 || true; done; done
+            else for prof in fast20 nolimit; do for tr in 1 0; do for act in 150 700; do echo "=== $sha $prof TRACE=$tr ACT=$act" >> "$F"; TRACE=$tr ACT=$act node tools-ci/journey/trace.js $D $prof >> "$F" 2>&1 || true; done; done; done; fi; done
+          if [ "$MODE" = first ]; then for v in blank-ctx blank-elem blank-none; do for k in 0 1; do echo "=== blank $v TRACE=$k" >> "$F"; FIRST=1 VARIANT=$v TRACE=$k node tools-ci/journey/trace.js $D nolimit >> "$F" 2>&1 || true; done; done; fi
           # with two builds listed: first line = the build before, second = after
           A=$(sed -n 1p tools-ci/journey/builds.txt | tr -d '\r'); B=$(sed -n 2p tools-ci/journey/builds.txt | tr -d '\r')
-          if [ -n "$B" ]; then PNG=out node tools-ci/journey/look.js b/$A/game b/$B/game > "out/look-$RUNNER_OS-${{ matrix.rep }}.txt" 2>&1 || true; cat "out/look-$RUNNER_OS-${{ matrix.rep }}.txt"; fi
-          grep -E "^(===|GAP)" "$F" | cut -c1-140 || true
+          if [ -n "$B" ] && [ "$MODE" != first ]; then PNG=out node tools-ci/journey/look.js b/$A/game b/$B/game > "out/look-$RUNNER_OS-${{ matrix.sound }}-${{ matrix.rep }}.txt" 2>&1 || true; cat "out/look-$RUNNER_OS-${{ matrix.sound }}-${{ matrix.rep }}.txt"; fi
+          grep -E "^(===|GAP|FIRSTKEY)" "$F" | cut -c1-260 || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "j-${{ matrix.os }}-${{ matrix.rep }}", path: out/ }
+        with: { name: "j-${{ matrix.os }}-${{ matrix.sound }}-${{ matrix.rep }}", path: out/ }
   collect:
     needs: trace
     if: always()
+    permissions: { contents: write }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

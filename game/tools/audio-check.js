@@ -50,17 +50,17 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
     const AU = ShapeAudio, S = ShapeSim, B = ShapeBot, ST = S.ST, MV = S.MV, ids = AU.PAINTER_IDS, out = { sfx: {} };
     await AU.unlock();
     const sr = AU.ctx.sampleRate; out.sr = sr; out.kit = !!AU.kit.buf;
-    const enc = d => Array.from(d), FE = Object.keys(AU.HIT2.swirl).map(e => AU.EV[e]);
+    const enc = d => Array.from(d), FE = id => Object.keys(AU.HIT2[id]).map(e => AU.EV[e]);
     for (const e of [AU.EV.UI_MOVE, AU.EV.UI_OK, AU.EV.ROUND]) { const bf = AU.buffers[0][e]; out.sfx['ui_' + AU.EV_NAMES[e]] = bf ? enc(bf.getChannelData(0)) : null; }
     out.missing = [];
     for (let p = 0; p < 7; p += 2) {
       const pair = [ids[p], ids[(p + 1) % 7]]; await AU.preparePainters(pair);
-      for (const id of pair) { const q = ids.indexOf(id); for (const e of FE) { const bf = AU.buffers[q][e]; if (!bf) out.missing.push(id + ':' + AU.EV_NAMES[e]); else out.sfx[id + '_' + AU.EV_NAMES[e]] = enc(bf.getChannelData(0)); } }
+      for (const id of pair) { const q = ids.indexOf(id); for (const e of FE(id)) { const bf = AU.buffers[q][e]; if (!bf) out.missing.push(id + ':' + AU.EV_NAMES[e]); else out.sfx[id + '_' + AU.EV_NAMES[e]] = enc(bf.getChannelData(0)); } }
     }
     // the theme is baked only when a menu asks for it (startTheme), never by unlock alone
     out.themeAtUnlock = !!AU.theme; AU.startTheme(); await AU.themeDone(); AU.stopTheme();
     out.theme = [enc(AU.theme.getChannelData(0)), enc(AU.theme.getChannelData(1))];
-    const ctx = AU.ctx; let made = 0; const orig = ctx.createBufferSource.bind(ctx); ctx.createBufferSource = () => { made++; return orig(); };
+    const ctx = AU.ctx; let made = 0, lastSrc = null; const orig = ctx.createBufferSource.bind(ctx); ctx.createBufferSource = () => { made++; lastSrc = orig(); return lastSrc; };
     let other = 0; for (const k of ['createGain', 'createOscillator', 'createBiquadFilter', 'createStereoPanner', 'createDynamicsCompressor', 'createWaveShaper']) { const o = ctx[k].bind(ctx); ctx[k] = (...a) => { other++; return o(...a); }; }
     // 3: every move id sounds on a hit, blocked or not (one source each)
     const g = S.makeGame(); AU.attach(g, S, () => 480); await AU.preparePainters(['swirl', 'dot']); S.resetRound(g, 0, 6);
@@ -70,9 +70,18 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
     // and every move that has a start sound plays it on its first frame (scripted: bots rarely pick some moves, e.g. the rising special)
     out.tellSilent = [];
     for (const k of ['SPECIAL', 'RISE', 'BACK', 'SUPER', 'DEFENCE', 'AIR', 'THROW', 'HEAVY', 'SWEEP']) { if (MV[k] === undefined) continue; S.resetRound(g, 0, 6); const f = g.f[0]; f.st = ST.MOVE; f.mv = MV[k]; f.mf = 1; f.chain = false; const m0 = made; AU.step(g); if (made === m0) out.tellSilent.push(k); }
+    // B4 supers: a placed marker plays SUPER_MARK once (from the attacker's kit; Nocturne's too, from her own),
+    // a super projectile burst plays SUPER_HIT, a grab super plays no GRAB
+    await AU.preparePainters(['grid', 'swirl']);
+    { const pg = AU.PAINTER_IDS.indexOf('grid'); S.resetRound(g, pg, 6); AU.step(g); const f = g.f[0]; f.superMark = 5; const m0 = made; AU.step(g); out.markOnce = made - m0; out.markBuf = !!AU.buffers[pg][AU.EV.SUPER_MARK] && lastSrc && lastSrc.buffer === AU.buffers[pg][AU.EV.SUPER_MARK];
+      S.resetRound(g, 0, 6); AU.step(g); g.f[0].superMark = 5; const mn = made; AU.step(g); out.markNoc = made - mn; out.markNocBuf = !!AU.buffers[0][AU.EV.SUPER_MARK] && lastSrc && lastSrc.buffer === AU.buffers[0][AU.EV.SUPER_MARK]; S.resetRound(g, pg, 6); AU.step(g); g.f[0].superMark = 5; AU.step(g);
+      const m1 = made; AU.step(g); AU.step(g); out.markAgain = made - m1;
+      g.onHit(g, g.f[0], g.f[1], MV.SUPER, 1, false, true, 0); out.burst = lastSrc && lastSrc.buffer === AU.buffers[pg][AU.EV.SUPER_HIT];
+      S.resetRound(g, 0, 6); AU.step(g); const h = g.f[0]; h.st = ST.MOVE; h.mv = MV.SUPER; h.mf = 9; h.grab = 1; const m2 = made; AU.step(g); out.grabSuper = made - m2;
+      S.resetRound(g, 0, 6); AU.step(g); const t = g.f[0]; t.st = ST.MOVE; t.mv = MV.THROW; t.mf = 9; t.grab = 1; const m3 = made; AU.step(g); out.grabThrow = made - m3; }
     // 4: live bot fights, every painter on each side, prepared per fight (the loading card's work), music off (fight-band covers it)
     made = 0; other = 0;
-    const c = { hit: 0, acc: 0, tell: 0, dash: 0, crouch: 0, land: 0, grab: 0, brk: 0, getup: 0, ko: 0, toss: 0, air: 0, heavy: 0, low: 0, sweep: 0, rise: 0, back: 0, counter: 0, hv: 0 };
+    const c = { mark: 0, hit: 0, acc: 0, tell: 0, dash: 0, crouch: 0, land: 0, grab: 0, brk: 0, getup: 0, ko: 0, toss: 0, air: 0, heavy: 0, low: 0, sweep: 0, rise: 0, back: 0, counter: 0, hv: 0 };
     const isSp = mv => mv === MV.SPECIAL || mv === MV.RISE || mv === MV.BACK;
     g.onHit = (gg, att, def, mv, d, blocked) => {
       c.hit++; if (mv === MV.THROW) c.toss++; if (mv === MV.AIR) c.air++; if (mv === MV.HEAVY) c.heavy++; if (mv === MV.LOW) c.low++; if (mv === MV.SWEEP) c.sweep++;
@@ -84,7 +93,7 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
     for (let round = 0; round < 28 && (round < 7 || !(c.grab && c.toss && c.getup && c.air && c.dash && c.land && c.crouch && c.ko && c.heavy && c.low && c.sweep && c.rise && c.back)); round++) {
       const a = round % 7, bb = (round + 3) % 7; const m0 = made, o0 = other; await AU.preparePainters([ids[a], ids[bb]]); prepMade += made - m0; other = o0; made = m0;
       S.resetRound(g, a, bb);
-      for (let k = 0; k < 2; k++) { const f = g.f[k]; pv[k] = { st: f.st, cr: !!f.crouch, ld: !!f.landed, gr: !!f.grab, mv: f.st === ST.MOVE ? f.mv : 0 }; }
+      for (let k = 0; k < 2; k++) { const f = g.f[k]; pv[k] = { st: f.st, cr: !!f.crouch, ld: !!f.landed, gr: !!f.grab, mk: f.superMark > 0, mv: f.st === ST.MOVE ? f.mv : 0 }; }
       const b0 = B.makeBot(B.PROFILES.expert, B.rng(11 + round)), b1 = B.makeBot(B.PROFILES.average, B.rng(77 + round));
       for (let f = 0; f < 60 * 60 && !g.over; f++) {
         B.botInput(g, g.f[0], g.f[1], b0, i0); B.botInput(g, g.f[1], g.f[0], b1, i1);
@@ -99,13 +108,14 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
           if (x.st === ST.DASH && q.st !== ST.DASH) c.dash++;
           if (x.crouch && !q.cr) c.crouch++;
           if (x.landed && !q.ld) c.land++;
-          if (x.grab && !q.gr) c.grab++;
+          if (x.grab && !q.gr && x.mv !== MV.SUPER) c.grab++;
+          if (x.superMark > 0 && !q.mk && AU.buffers[x.p.aud][AU.EV.SUPER_MARK]) c.mark++;
           if (q.st === ST.GRABBED && x.st === ST.HITSTUN) c.brk++;
           else if (k === 0 && x.st === ST.HITSTUN && o.st === ST.HITSTUN && q.st === ST.MOVE && q.mv === MV.THROW && pv[1].st === ST.MOVE && pv[1].mv === MV.THROW) c.brk++;
           if (q.st === ST.DOWN && x.st === ST.IDLE) c.getup++;
           if (x.st === ST.KO && q.st !== ST.KO) c.ko++;
         }
-        for (let k = 0; k < 2; k++) { const x = g.f[k]; pv[k] = { st: x.st, cr: !!x.crouch, ld: !!x.landed, gr: !!x.grab, mv: x.st === ST.MOVE ? x.mv : 0 }; }
+        for (let k = 0; k < 2; k++) { const x = g.f[k]; pv[k] = { st: x.st, cr: !!x.crouch, ld: !!x.landed, gr: !!x.grab, mk: x.superMark > 0, mv: x.st === ST.MOVE ? x.mv : 0 }; }
         AU.step(g);
       }
     }
@@ -113,7 +123,7 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
     return out;
   });
   say(r.kit, 'core kit loaded');
-  say(!r.missing.length, `render: all 7 painters have all ${Object.keys(r.sfx).filter(k => k.startsWith('swirl_')).length} fight sounds${r.missing.length ? ' missing ' + r.missing.slice(0, 6).join(',') : ''}`);
+  say(!r.missing.length, `render: all 7 painters have all their fight sounds (swirl ${Object.keys(r.sfx).filter(k => k.startsWith('swirl_')).length}, dot ${Object.keys(r.sfx).filter(k => k.startsWith('dot_')).length})${r.missing.length ? ' missing ' + r.missing.slice(0, 6).join(',') : ''}`);
   const okRender = Object.entries(r.sfx).every(([k, d]) => d && d.every(Number.isFinite));
   say(okRender, `render: ${Object.keys(r.sfx).length} buffers finite (7 painters + UI)`);
   const peaks = Object.entries(r.sfx).map(([k, d]) => [k, d.reduce((m, v) => Math.max(m, Math.abs(v)), 0)]);
@@ -125,9 +135,10 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
   const wav = (chs, sr) => { const n = chs[0].length, c = chs.length, buf = Buffer.alloc(44 + n * c * 2); buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * c * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(c, 22); buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * c * 2, 28); buf.writeUInt16LE(c * 2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * c * 2, 40); for (let i = 0; i < n; i++) for (let k = 0; k < c; k++) buf.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(chs[k][i] * 32767))), 44 + (i * c + k) * 2); return buf; };
   for (const [k, d] of Object.entries(r.sfx)) fs.writeFileSync(path.join(dir, `${k}.wav`), wav([d], r.sr));
   fs.writeFileSync(path.join(dir, 'menu_theme_loop.wav'), wav(r.theme, r.sr));
+  say(r.markOnce === 1 && r.markBuf && r.markNoc === 1 && r.markNocBuf && r.markAgain === 0 && r.burst && r.grabSuper === 0 && r.grabThrow === 1, `B4 supers: marker tell plays once ${r.markOnce}/${r.markAgain} (Quadra's SUPER_MARK ${!!r.markBuf}, Nocturne's ${r.markNoc} ${!!r.markNocBuf}), super burst plays SUPER_HIT ${!!r.burst}, grab super adds no grab sound ${r.grabSuper} (throw grab ${r.grabThrow})`);
   say(!r.tellSilent.length, `every move with a start sound plays it on frame 1${r.tellSilent.length ? ': silent ' + r.tellSilent.join(', ') : ''}`);
   say(!r.mvSilent.length, `every move id (${r.mvN}) makes a hit sound, blocked or not${r.mvSilent.length ? ': silent ' + r.mvSilent.join(', ') : ''}`);
-  const L = r.live, c = L.c, want = c.hit + c.acc + c.tell + c.dash + c.crouch + c.land + c.grab + c.brk + c.getup + c.ko;
+  const L = r.live, c = L.c, want = c.mark + c.hit + c.acc + c.tell + c.dash + c.crouch + c.land + c.grab + c.brk + c.getup + c.ko;
   say(c.dash && c.crouch && c.land && c.grab && c.toss && c.getup && c.air && c.ko && c.heavy && c.low && c.sweep && c.back, `live: every move event the bots make happened (the rising special is checked scripted above) ${JSON.stringify(c)}`);
   say(L.made === want, `live: ${L.made} sources for ${want} events (exact)`);
   say(L.other === 0, `live: ${L.other} other nodes built during the fights`);

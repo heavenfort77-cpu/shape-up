@@ -5,7 +5,7 @@ const HOT = ['easyK', 'easyMove', 'normalDmg', 'scaleOf', 'stopOf', 'knockOf', '
 const BAD = [[/\bnew\s+\w/, 'new object'], [/[=:,]\s*\[(?!\s*$)|\(\s*\[|\[\s*\.\.\./, 'array literal'], [/[=(,]\s*\{\s*[\w'"]+\s*:/, 'object literal'], [/\.(map|filter|reduce|forEach|sort|slice|concat|splice)\(/, 'array chain'], [/querySelector|getElementById|getElementsBy/, 'name lookup'], [/\.push\(/, 'push']];
 // per-frame drawing functions in the view (batch 2 adds the blockout puppet)
 const VIEW_SRC = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-const VIEW_HOT = ['drawFighter', 'posePuppet', 'poseMove', 'blend', 'poseCopy', 'ease', 'walkLeg', 'camUpdate', 'drawSelect', 'drawSprite', 'easeM', 'blendM', 'spiral', 'band', 'fxBox', 'fxProj', 'fxDefence', 'drawFight', 'drawStage', 'stageTiles', 'stageBake', 'stageBuildStep', 'drawWin', 'moveFrame', 'sceneAudio', 'warmStep', 'frameIndex', 'lessonStep', 'lessonDraw', 'lessonDone', 'drawPause', 'inBox'];
+const VIEW_HOT = ['strikeFrame', 'easeStates', 'breath', 'drawFighter', 'posePuppet', 'poseMove', 'blend', 'poseCopy', 'ease', 'walkLeg', 'camUpdate', 'drawSelect', 'drawSprite', 'easeM', 'blendM', 'spiral', 'band', 'fxBox', 'fxProj', 'fxDefence', 'drawFight', 'drawStage', 'stageTiles', 'stageBake', 'stageBuildStep', 'drawWin', 'moveFrame', 'sceneAudio', 'warmStep', 'frameIndex', 'lessonStep', 'lessonDraw', 'lessonDone', 'drawPause', 'inBox'];
 // V1 2026-12-21: modes, rollback netcode and the arcade/online screens (per frame or per packet)
 const rd = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
 const MODES_HOT = ['matchStep', 'matchNewRound'];
@@ -40,7 +40,7 @@ for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js')
 }
 // HITCH1: a gradient painted on the graphics chip makes Edge build a drawing program first (131 to 440 ms, one frozen frame),
 // so a function that makes a gradient paints on a canvas opened with CPU_2D
-{ const CPU_ONLY = { 'title.js': 5, 'vscard.js': 3 };
+{ const CPU_ONLY = { 'title.js': 6, 'vscard.js': 3 };
   for (const f in CPU_ONLY) { const n = rd(f).split("getContext('2d', CPU_2D)").length - 1; if (n !== CPU_ONLY[f] || (f === 'title.js' && /getContext\('2d'\)/.test(rd(f)))) { console.log(`FAIL ${f}: ${n} canvases painted by the processor, expected ${CPU_ONLY[f]}`); fails++; } }
   for (const f of ['index.html', 'arcade.js', 'controls.js', 'hud.js', 'coach.js', 'paint.js', 'frames.js', 'settings.js', 'ending.js', 'dummy.js']) { let t = ''; try { t = rd(f); } catch (e) { continue; } if (/create(Linear|Radial|Conic)Gradient/.test(t)) { console.log(`FAIL ${f}: gradient on a canvas the graphics chip paints`); fails++; } } }
 console.log(fails ? `STATIC CHECK: FAIL ${fails}` : `STATIC CHECK: PASS (${HOT.length + VIEW_HOT.length + MODES_HOT.length + NET_HOT.length + ARC_HOT.length + CPU_HOT.length + BOT_HOT.length + FEEL_HOT.length + HUD_HOT.length + PAINT_HOT.length + FRAMES_HOT.length} per-frame functions)`);

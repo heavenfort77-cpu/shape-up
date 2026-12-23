@@ -2,15 +2,18 @@
 // A Chrome trace runs over the whole path. For every frame gap over LIMIT ms: the scene, the time since the last scene change, and per thread
 // the tasks with the most own time inside the gap (the GPU process's threads too, where shader and pipeline builds happen).
 // Usage: node trace.js <game folder> [profile nolimit|fast20] ; env CHANNEL, HEADED=1, LIMIT=30, ACT=700 (ms between keys), FIGHTS=1, TRACE=0 (frames only, the control), TITLE_WAIT=0
+// FIRST=1: only the first Enter after a load in a fresh browser (WAIT ms after the title). VARIANT takes one thing away:
+//   full | noctx (no AudioContext) | noelem (no keep-alive <audio>) | noaudio (neither) | blank-ctx, blank-elem, blank-none (an empty page that does only that on the key)
 'use strict';
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.resolve(process.argv[2]), PROFILE = process.argv[3] || 'nolimit', LIMIT = +process.env.LIMIT || 30, ACT = +process.env.ACT || 700, FIGHTS = +process.env.FIGHTS || 1, TRACE = process.env.TRACE !== '0';
+const ROOT = path.resolve(process.argv[2]), PROFILE = process.argv[3] || 'nolimit', LIMIT = +process.env.LIMIT || 30, ACT = +process.env.ACT || 700, FIGHTS = +process.env.FIGHTS || 1, TRACE = process.env.TRACE !== '0', FIRST = process.env.FIRST === '1', VARIANT = process.env.VARIANT || 'full';
+const BLANK = `<!DOCTYPE html><canvas id=c width=960 height=540></canvas><script>var scene='opening',cardOpen=false,ShapeArcade={},ShapeAudio={},n=0;const x=c.getContext('2d');(function f(){requestAnimationFrame(f);x.fillStyle='#123';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.fillRect(n++%900,200,40,40)})();addEventListener('keydown',()=>{if('${VARIANT}'==='blank-ctx'){const a=new AudioContext();a.resume();const g=a.createGain();g.connect(a.destination)}if('${VARIANT}'==='blank-elem'){const s=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');s.play().catch(()=>{})}})</script>`;
 const NET = { nolimit: null, fast20: [20, 20] };
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const PAGE = Buffer.from(rd('index.html').replace(/<script src="([\w.]+)"><\/script>/g, (m, f) => '<script>\n' + rd(f) + '\n</script>').replace(/^[ \t]*\/\/.*\n/gm, ''));
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u);
-  if (u === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(PAGE); }
+  if (u === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(VARIANT.startsWith('blank') ? BLANK : PAGE); }
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(d); }); });
 (async () => {
   await new Promise(r => srv.listen(0, r));
@@ -30,14 +33,24 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
       if (!SEEN.has(q)) { SEEN.add(q); ST.push([performance.now(), q]); } return f0.apply(this, a); }; }
     window.__own = (o, k, name) => { const g0 = o[k]; o[k] = function () { const a = performance.now(); const r = g0.apply(this, arguments), d = performance.now() - a; if (d > 2) { M.push([a, name + ' ' + d.toFixed(1) + ' ms']); performance.measure('OWN ' + name, { start: a, end: a + d }); } return r; }; };
   }, [LIMIT, TRACE]);
+  if (FIRST) await p.addInitScript(v => {
+    if (v === 'noctx' || v === 'noaudio') { window.AudioContext = undefined; window.webkitAudioContext = undefined; }
+    if (v === 'noelem' || v === 'noaudio') window.Audio = function () { return { play: () => Promise.resolve(), pause() {}, setAttribute() {}, style: {} }; };
+    const M = window.__M, tm = (n, f) => { const a = performance.now(), r = f(), d = performance.now() - a; M.push([a, n + ' ' + d.toFixed(1) + ' ms']); performance.measure('OWN ' + n, { start: a, end: a + d }); return r; };
+    const AC = window.AudioContext; if (AC) window.AudioContext = class extends AC { constructor(o) { const a = performance.now(); super(o); M.push([a, 'new AudioContext ' + (performance.now() - a).toFixed(1) + ' ms']); } };
+    if (AC) { const rs = AC.prototype.resume; AC.prototype.resume = function () { const a = performance.now(); return tm('resume', () => rs.call(this)).then(x => { M.push([performance.now(), 'context running after ' + (performance.now() - a).toFixed(0) + ' ms']); return x; }); }; }
+    const pl = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { return tm('audio.play', () => pl.call(this)); };
+    addEventListener('keydown', () => { M.push([performance.now(), 'KEY']); window.__KEY = window.__KEY || performance.now(); }, true);
+  }, VARIANT);
   let tr = null; const ev = [];
   if (TRACE) { tr = await b.newBrowserCDPSession(); tr.on('Tracing.dataCollected', e => { for (const x of e.value) ev.push(x); });
     await tr.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: ['toplevel', 'gpu', 'cc', 'viz', 'blink', 'v8', 'devtools.timeline', 'blink.user_timing', 'gpu.angle', 'disabled-by-default-gpu.service', 'disabled-by-default-skia.gpu', 'disabled-by-default-skia.shaders', 'skia', 'gpu.dawn', 'webaudio', 'media', 'ipc,toplevel.flow'].join(',').split(',') } }); }
   await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => typeof ShapeArcade === 'object' && typeof ShapeAudio === 'object', null, { timeout: 60000 });
-  await p.evaluate(() => { if (window.ShapeVs) { __own(ShapeVs, 'begin', 'vs.begin'); __own(ShapeVs, 'draw', 'vs.draw'); __own(ShapeVs, 'warm', 'vs.warm'); } if (typeof FR === 'object') __own(FR, 'want', 'FR.want'); __own(ShapeAudio, 'preparePainters', 'preparePainters'); for (const k of ['loadStage', 'warmStep', 'drawSelect', 'drawMenu']) if (typeof window[k] === 'function') __own(window, k, k); });
+  if (!FIRST) await p.evaluate(() => { if (window.ShapeVs) { __own(ShapeVs, 'begin', 'vs.begin'); __own(ShapeVs, 'draw', 'vs.draw'); __own(ShapeVs, 'warm', 'vs.warm'); } if (typeof FR === 'object') __own(FR, 'want', 'FR.want'); if (ShapeAudio.preparePainters) __own(ShapeAudio, 'preparePainters', 'preparePainters'); for (const k of ['loadStage', 'warmStep', 'drawSelect', 'drawMenu']) if (typeof window[k] === 'function') __own(window, k, k); });
   await p.waitForTimeout(+process.env.TITLE_WAIT || ACT);
   const tap = async k => { await p.keyboard.press(k, { delay: 70 }); await p.waitForTimeout(ACT); }, sc = () => p.evaluate(() => cardOpen ? 'card' : scene);
-  for (let n = 0; n < FIGHTS; n++) { let s; const t0 = Date.now();
+  if (FIRST) { await p.waitForTimeout(+process.env.WAIT || 2500); await p.keyboard.press('Enter', { delay: 70 }); await p.waitForTimeout(2500); }
+  for (let n = 0; n < (FIRST ? 0 : FIGHTS); n++) { let s; const t0 = Date.now();
     while ((s = await sc()) !== 'fight' && Date.now() - t0 < 60000) {
       if (s === 'load') { await p.waitForTimeout(50); continue; }
       if (s === 'menu') { await p.evaluate(() => { while (ShapeArcade.A.menuMode() !== 'cpu') ShapeArcade.A.menu++; }); await tap('Enter'); }
@@ -47,11 +60,13 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     await p.waitForTimeout(3000); if (n + 1 < FIGHTS) await p.evaluate(() => { scene = 'select'; pick = (pick + 1) % P.length; }); }
   const r = await p.evaluate(() => ({ g: __G, s: __S, m: __M, st: __ST }));
   if (tr) { const done = new Promise(k => tr.once('Tracing.tracingComplete', k)); await tr.send('Tracing.end'); await done; }
+  if (FIRST) { const key = await p.evaluate(() => window.__KEY || 0), a = r.g.filter(x => x[2] + x[0] > key), w = a.reduce((m, x) => x[0] > m[0] ? x : m, [0, '', key]);
+    console.log(`FIRSTKEY ${VARIANT}: worst frame after the key ${w[0]} ms, ${Math.round(w[2] + w[0] - key)} ms after it; ${r.m.filter(x => x[0] >= key - 1).slice(0, 14).map(x => x[1]).join(', ')}`); r.g = a; }
   const at = t => { let a = r.s[0]; for (const x of r.s) if (x[0] <= t + 1) a = x; return a ? `${a[1]} +${Math.round(t - a[0])} ms` : ''; };
   console.log(`${path.basename(ROOT)} ${PROFILE} trace ${TRACE ? 'on' : 'off'}: page errors ${errs.length}${errs[0] ? ' ' + errs[0] : ''}; scenes ${r.s.map(x => x[1] + ' ' + (x[0] / 1000).toFixed(2)).join(', ')}`);
   const name = {}, pn = {}; for (const e of ev) if (e.ph === 'M') { if (e.name === 'thread_name') name[e.pid + ':' + e.tid] = e.args.name; if (e.name === 'process_name') pn[e.pid] = e.args.name; }
   // user timing marks in page order give the trace's clock
-  const gaps = ev.filter(e => e.name === 'GAP' && e.ph === 'b').sort((a, b2) => a.ts - b2.ts), X = ev.filter(e => e.ph === 'X' && e.dur > 300), by = {};
+  const gapAll = ev.filter(e => e.name === 'GAP' && e.ph === 'b').sort((a, b2) => a.ts - b2.ts), gaps = gapAll.slice(gapAll.length - r.g.length), X = ev.filter(e => e.ph === 'X' && e.dur > 300), by = {};
   for (const e of X) (by[e.pid + ':' + e.tid] = by[e.pid + ':' + e.tid] || []).push(e);
   for (const k in by) by[k].sort((a, b2) => a.ts - b2.ts || b2.dur - a.dur);
   r.g.forEach((g, i) => {
