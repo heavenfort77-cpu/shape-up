@@ -1,6 +1,6 @@
 """LOAD1 first load (2026-12-23): painted fighters and select cards leave the page and load as files. Drawing and loading only: sim.js is not touched.
 Usage: python3 wire_load.py <game dir>   edits index.html, arcade.js, tools/build_single.py and six checks; every anchor text must match exactly once.
-Run after wire_a1.py (works before it too: the MFR loader block is replaced whole, with A1's flash rule kept). Needs frames.js, frames-meta.js, frames/, cards/ (tools/split_moves.py makes the last three) and the new tools."""
+Base: release 1 (ready-made winner pictures, 1080bf7) or later. Run after wire_a1.py (works before it too: the MFR loader block is replaced whole, with A1's flash rule kept). Needs frames.js, frames-meta.js, frames/, cards/ (tools/split_moves.py makes the last three) and the new tools."""
 import re, sys
 G = sys.argv[1]
 def edit(path, reps):
@@ -37,9 +37,11 @@ const CARD_IMG = P.map(p => { const im = new Image(), src = FRAME_META.cards[p.i
     if (!im.width) continue;
     cx.drawImage(im, 0, 0, 2, 2); px += im.width * im.height; WARM.drawn++;
 """),
-(re.compile(r"// R4: the arenas' luminance maps load with the page[^\n]*\nif \(VIEW\.STAGE_WIN_SWAP\)[^\n]*\n"), """// LOAD1: after the opening's sounds (heard first), the rest of the visit's files come quietly in the background: the highlighted fighter,
-// the other fighters, then the arenas' luminance maps (R4). A fight that starts sooner asks for its own files under the VS card
-Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background(async () => { if (VIEW.STAGE_WIN_SWAP) for (let i = 0; i < P.length; i++) await lumFetch(P[i].id); }));
+# release 1 made the winner colours pictures, loaded per fight with the arena: nothing of theirs is left to fetch here
+("function loadStage(pid, p0, p1) {\n", """// LOAD1: after the opening's sounds (heard first), the other fighters' files come quietly in the background, the highlighted one first.
+// A fight that starts sooner asks for its own files under the VS card
+Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background());
+function loadStage(pid, p0, p1) {
 """),
 ("""let acc = 0, last = performance.now();
 function frame(now) {
@@ -88,8 +90,6 @@ function ladderFight() {
 """),
 # the rehearsal draws the painted fighters, so it waits for them (the stage work above runs meanwhile)
 ("function warmStates() {\n", "function warmStates() {\n  if (FR.busy() || WARM.i !== WARM.n) return false;\n"),
-# no luminance map yet but still on its way: wait for it (the cap still ends the card)
-("  } else if (VIEW.STAGE_WIN_SWAP && LW.t < AR_CONFIG.LOAD_MIN_S) return false;\n  // (no luminance map by LOAD_MIN_S, e.g. a page that cannot fetch:", "  } else if (VIEW.STAGE_WIN_SWAP && (LUM.wait[A.stageId] || LW.t < AR_CONFIG.LOAD_MIN_S)) return false;\n  // (a map still on its way is waited for, up to the cap; no map at all, e.g. a page that cannot fetch:"),
 ])
 edit(G + '/tools/build_single.py', [
 ("open(f'{G}/build/shape-up.html', 'w').write(s);", "s = code(s); open(f'{G}/build/shape-up.html', 'w').write(s);"),

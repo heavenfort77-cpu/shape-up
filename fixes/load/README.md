@@ -1,6 +1,6 @@
 # LOAD1: faster first load (thread "Speed up the first load")
 The painted fighters and select cards leave the page and load as files. The title waits for neither; the VS card waits for its two fighters.
-Base: 90635a1. Branch: claude/project-thread-1t1azp. sim.js and all sounds are untouched, no picture is re-encoded.
+Base: release 1 (2a3b4b2, winner colours as ready-made pictures). Branch: claude/project-thread-1t1azp. sim.js and all sounds are untouched, no picture is re-encoded.
 
 ## Wire (in this order, after wire_a1.py if A1 is in the same update)
 1. Copy from the branch into game/: frames.js, tools/split_moves.py, tools/serve.js, tools/art-load-check.js, tools/net-late-check.js, tools/load-check.js, tools/load-perf.ps1.
@@ -14,7 +14,7 @@ Base: 90635a1. Branch: claude/project-thread-1t1azp. sim.js and all sounds are u
 - moves7.js, sprites.js and cards.js stay in the repo as sources. They are no longer in the built page, so do not upload them.
 
 ## Behaviour
-- After the opening's sounds: small stand-in sprites, the highlighted fighter, the other fighters, then the arena maps, one at a time.
+- After the opening's sounds: small stand-in sprites, the highlighted fighter, then the other fighters, one at a time.
 - VS card and ladder screen: FR.want(p0, p1) paints two fighters and lets the others go. The 4 s cap now counts from the moment the art is in.
 - A file that fails: 3 tries; no byte for 6 s counts as a failure. Then the fight starts with the small standing sprite, and the next fight tries again.
 - Checks that look at fighters without going through a VS card must call `await FR.all()` first.
