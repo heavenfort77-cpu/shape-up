@@ -47,6 +47,12 @@ const MODES_CONFIG = {
   ADAPT_HP: 0.4, ADAPT_ROUND: 0.1,
   // the same in the last ladder fight (leo 2026-12-23 "the last one to be close shave"): stronger, so it goes to the last round and to low health
   FINAL_HP: 1.8, FINAL_ROUND: 0.3,
+  // strong players (leo 2026-12-23 "do all": the last fight a close shave for them too). A player who has pushed the CPU past 1 meets a last rival
+  // lifted by this much per push over 1, up to FINAL_TOP, who also makes sharper choices: values its profile moves to (skip = attacks it
+  // overlooks, punish, counter after a block, combo), fully at FINAL_SHARP_AT. Reaction cap, attack warnings, damage and health stay as they are
+  FINAL_LIFT: { easy: 3, normal: 2 },
+  FINAL_TOP: { easy: 2.8, normal: 2.8 },
+  FINAL_SHARP: { skip: 0, punish: 1, counter: 1, combo: 1 }, FINAL_SHARP_AT: 1.8,
   // spam must not win (leo 2026-12-20): a player whose attacks are this share one single move (after SPAM_MIN attacks) is never eased below SPAM_PUSH
   SPAM_SHARE: 0.8, SPAM_MIN: 12, SPAM_PUSH: 1,
   // continues per ladder run (-1 = unlimited; a lost fight is retried from its start)
@@ -100,10 +106,19 @@ function trackSpam(t) {
   let m = 0; for (let i = 0; i < 16; i++) if (t.moves[i] > m) m = t.moves[i];
   return t.attacks >= MODES_CONFIG.SPAM_MIN && m >= t.attacks * MODES_CONFIG.SPAM_SHARE;
 }
+// the last rival's sharper choices, written into the CPU's profile (o); k = how far, 0-1
+const SHARP = Object.keys(MODES_CONFIG.FINAL_SHARP);
+function trackSharp(t, push, o) {
+  const M = MODES_CONFIG; if (!t.ladder || t.fight !== M.LADDER_FIGHTS - 1 || push <= 1) return;
+  const k = Math.min(1, (push - 1) / (M.FINAL_SHARP_AT - 1));
+  for (let i = 0; i < SHARP.length; i++) o[SHARP[i]] += (M.FINAL_SHARP[SHARP[i]] - o[SHARP[i]]) * k;
+}
+// highest push of this fight
+function trackTop(t) { const M = MODES_CONFIG; return (t.ladder && t.fight === M.LADDER_FIGHTS - 1 ? M.FINAL_TOP : M.ADAPT_TOP)[t.diff]; }
 // push right now: what was learned, softer while the CPU leads (health -1..1, rounds) and harder while it trails
 function trackPush(t, lead, rounds) {
-  const M = MODES_CONFIG, fin = t.ladder && t.fight === M.LADDER_FIGHTS - 1, top = M.ADAPT_TOP[t.diff], low = trackSpam(t) ? M.SPAM_PUSH : 0;
-  const p = Math.max(t.push, low) - (fin ? M.FINAL_HP : M.ADAPT_HP) * lead - (fin ? M.FINAL_ROUND : M.ADAPT_ROUND) * rounds;
+  const M = MODES_CONFIG, fin = t.ladder && t.fight === M.LADDER_FIGHTS - 1, top = trackTop(t), low = trackSpam(t) ? M.SPAM_PUSH : 0;
+  const p = Math.max(t.push, low) + (fin && t.push > 1 ? M.FINAL_LIFT[t.diff] * (t.push - 1) : 0) - (fin ? M.FINAL_HP : M.ADAPT_HP) * lead - (fin ? M.FINAL_ROUND : M.ADAPT_ROUND) * rounds;
   return p < low ? low : p > top ? top : p;
 }
 // a round ended: dealt and taken = health the CPU and the player lost
@@ -152,6 +167,6 @@ function ladderProfile(profiles, level, out) {
   return out;
 }
 
-const API = { MODES_CONFIG, makeMatch, matchStart, matchNewRound, matchStep, makeLadder, ladderOpponent, ladderLevel, ladderLevels, cpuLevel, ladderResult, ladderProfile, PROFILE_KEYS, makeTrack, trackLevel, trackRound, trackPush, trackSpam };
+const API = { MODES_CONFIG, makeMatch, matchStart, matchNewRound, matchStep, makeLadder, ladderOpponent, ladderLevel, ladderLevels, cpuLevel, ladderResult, ladderProfile, PROFILE_KEYS, makeTrack, trackLevel, trackRound, trackPush, trackSpam, trackTop, trackSharp };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ShapeModes = API;
 })(typeof window !== 'undefined' ? window : globalThis);
