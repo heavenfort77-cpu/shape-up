@@ -1,4 +1,4 @@
-// B2 specials check (2026-12-22): the 623 (rising, anti-air) and 214 specials of every painter.
+// B2 specials check (2026-12-22): the 623 (rising, anti-air) and 214 specials of every painter, and (B4) each painter's own super.
 // Motions 623 / 214 + punch and the easy presses forward+SP / back+SP start them; every one keeps the 0.4 s tell
 // (Scream Counter catches only after it); 623 hits a jumper; low 214s need a crouch guard,
 // Red Panel a standing one; Orbit Mine waits its fuse; Golden Embrace goes through a guard and a wash; Scream Counter
@@ -110,6 +110,41 @@ for (let pi = 0; pi < P.length; pi++) for (const [slot, mv] of [['special', MV.S
   const a = r.g.f[0], hd = S.specOf(a, mv);
   ok(a.st === ST.MOVE && a.mv === mv && a.hv === 1, `${id} ${slot}: motion + ${hb} did not start the heavy version (mv ${a.mv} hv ${a.hv})`);
   ok(hd.startup === t.startup + C.HEAVY_V.startup && hd.dmg > t.dmg && hd.name === t.name, `${id} ${slot}: heavy version data ${hd.startup} ${hd.dmg}`);
+}
+// B4 supers: each painter's own move, started by 236236 + its button (or the Easy button alone) with half the stage painted
+const fill = g => { for (let i = 0; i < C.TILES; i++) g.tiles[i] = 0; };
+function runSup(pi, qi, gap, def, frames, how) {
+  return run(pi, qi, gap, (f, i, g) => {
+    if (f === 0) fill(g);
+    if (how === 'motion') motionAt(i, f, 1, P[pi], 'sup', 1); else if (f === 1) i.ez = true;
+  }, def, frames);
+}
+for (let pi = 0; pi < P.length; pi++) {
+  const id = P[pi].id, q = (pi + 1) % P.length, u = P[pi].sup;
+  ok(u && u.name && u.kind, `${id} super: no move data`);
+  for (const how of ['motion', 'easy']) {
+    const r = runSup(pi, q, 300, none, 20, how);
+    ok(r.moves.length && r.moves[0].mv === MV.SUPER, `${id} super ${how}: did not start (got ${r.moves.map(m => m.mv)})`);
+  }
+  { const g = S.makeGame(); S.resetRound(g, pi, q); g.f[0].mv = MV.SUPER; g.f[0].st = ST.MOVE; const md = S.moveData(g.f[0]); ok(md[0] >= C.TELL_MIN, `${id} super startup ${md[0]} under the tell`); }
+  // no meter, no super
+  { const r = run(pi, q, 300, (f, i) => { motionAt(i, f, 1, P[pi], 'sup', 1); }, none, 20); ok(!r.moves.some(m => m.mv === MV.SUPER), `${id} super started without the meter`); }
+  // lands on a rival who stands still in its range; a guard blocks it (a grab super goes through); Easy deals less
+  const gap = u.kind === 'melee' ? u.reach : u.kind === 'grab' ? C.BODY_W + u.reach - 20 : 260;
+  let r = runSup(pi, q, gap, none, 160, 'motion');
+  const h = r.hits.find(x => x.side === 0 && x.mv === MV.SUPER);
+  ok(h && !h.blocked && h.dmg >= 20 && h.dmg <= 32, `${id} super did not land on a still rival at ${gap} px (dmg ${h && h.dmg})`);
+  const he = runSup(pi, q, gap, none, 160, 'easy').hits.find(x => x.side === 0 && x.mv === MV.SUPER);
+  ok(h && he && Math.abs(he.dmg - h.dmg * C.EASY_DMG) < 0.01, `${id} Easy super dmg ${he && he.dmg} (rolled ${h && h.dmg} x ${C.EASY_DMG})`);
+  r = runSup(pi, q, gap, (f, i) => { i.right = true; }, 160, 'motion');
+  const hb = r.hits.find(x => x.side === 0 && x.mv === MV.SUPER);
+  if (u.kind === 'grab') ok(hb && !hb.blocked, `${id} grab super stopped by a guard`);
+  else ok(hb && hb.blocked, `${id} super not blocked by a guard (${hb ? 'hit' : 'missed'})`);
+  // a set-down super can be dashed out of in its fuse (holding back near a live attack guards in place, so a walk does not leave)
+  if (u.onFoe && !u.fall) {
+    r = runSup(pi, q, gap, (f, i) => { if (f === 50 || f === 52) i.right = true; }, 180, 'motion');
+    ok(!r.hits.find(x => x.side === 0 && x.mv === MV.SUPER), `${id} set-down super caught a rival who dashed away in its fuse`);
+  }
 }
 // rollback safety: every painter's fights with both neighbours replay the same, and a 623 or 214 shows in them (motions only: bots roll them)
 function replay(p, q) {

@@ -52,8 +52,8 @@ for (const d of ['easy', 'normal']) {
   for (const k in PLAYERS) {
     const r = runs(PLAYERS[k], RUNS), w = r.w.map((x, i) => pc(x, r.n[i])), fin = pc(r.fw, r.fn), close = pc(r.close, r.fn), G = GATE[d];
     const t = `${d.padEnd(6)} ${k.padEnd(16)} first-try wins ${w.join(' ')} | last fight: won ${fin}%, third round ${pc(r.third, r.fn)}%, close ${close}%, winner left ${r.fn ? Math.round(r.hp / r.fn) : 0} health | cleared ${r.clear}/${r.runs}, ${(r.tries / r.runs).toFixed(1)} fights a run | CPU attacks ${(st.atk / st.frames * 3600).toFixed(0)}/min, reaction ramp ${r.ramp.toFixed(2)}x`;
-    // an expert may outgrow the CPU: only the run and the ramp are gated
-    const ok = r.clear === r.runs && r.ramp <= 1.4 && (k === 'expert' || w[0] >= G[0] && Math.min(w[1], w[2], w[3], w[4]) >= G[1] && fin >= G[2] && fin <= 92 && close >= 70);
+    // an expert walks through the early fights, but the last one must hold (leo 2026-12-23 "do all": a close shave for strong players too)
+    const ok = r.clear === r.runs && r.ramp <= 1.4 && (k === 'expert' ? fin >= 35 && fin <= 80 && close >= 65 : w[0] >= G[0] && Math.min(w[1], w[2], w[3], w[4]) >= G[1] && fin >= G[2] && fin <= 92 && close >= 70);
     check(ok, t);
   }
   let idle = 0; for (let p = 0; p < NP; p++) { const x = { n: [0, 0, 0, 0, 0, 0], w: [0, 0, 0, 0, 0, 0], fn: 0, fw: 0, third: 0, close: 0, hp: 0, runs: 0, tries: 0, clear: 0, ramp: 0 }; ladder(null, p, 0, x); idle += x.w[0] + x.clear; }
