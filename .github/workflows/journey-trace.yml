@@ -29,7 +29,7 @@ jobs:
             for prof in fast20 nolimit; do for tr in 1 0; do for act in 150 700; do echo "=== $sha $prof TRACE=$tr ACT=$act" >> "$F"; TRACE=$tr ACT=$act node tools-ci/journey/trace.js $D $prof >> "$F" 2>&1 || true; done; done; done; done
           # with two builds listed: first line = the build before, second = after
           A=$(sed -n 1p tools-ci/journey/builds.txt | tr -d '\r'); B=$(sed -n 2p tools-ci/journey/builds.txt | tr -d '\r')
-          if [ -n "$B" ]; then node tools-ci/journey/look.js b/$A/game b/$B/game > "out/look-$RUNNER_OS-${{ matrix.rep }}.txt" 2>&1 || true; cat "out/look-$RUNNER_OS-${{ matrix.rep }}.txt"; fi
+          if [ -n "$B" ]; then PNG=out node tools-ci/journey/look.js b/$A/game b/$B/game > "out/look-$RUNNER_OS-${{ matrix.rep }}.txt" 2>&1 || true; cat "out/look-$RUNNER_OS-${{ matrix.rep }}.txt"; fi
           grep -E "^(===|GAP)" "$F" | cut -c1-140 || true
       - uses: actions/upload-artifact@v4
         if: always()
@@ -45,5 +45,5 @@ jobs:
       - run: |
           git config user.name "heavenfort77-cpu"; git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
           cp -r dl /tmp/dl; git fetch origin ci-out --depth 1; git checkout -B ci-out origin/ci-out
-          R=runs/${{ github.run_id }}; mkdir -p $R && cp /tmp/dl/*.txt $R/
+          R=runs/${{ github.run_id }}; mkdir -p $R && cp /tmp/dl/* $R/
           git add runs && git commit -m "journey-trace run ${{ github.run_id }}" -q && for i in 1 2 3 4; do git push origin ci-out && break; git pull --rebase origin ci-out; done
