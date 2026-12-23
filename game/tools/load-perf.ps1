@@ -13,7 +13,7 @@ function Run-LoadPerf([string]$New, [string]$Old) {
       try { Invoke-WebRequest "https://codeload.github.com/heavenfort77-cpu/shape-up/zip/$sha" -OutFile $zip -TimeoutSec 180; $ok = (Get-Item $zip).Length -gt 1000000 } catch { Write-Host "  try $i failed: $($_.Exception.Message)"; Start-Sleep -Seconds (5 * $i) }
     }
     if (-not $ok) { Write-Host "FAIL: could not download $sha"; return }
-    if (Test-Path $src) { Remove-Item $src -Recurse -Force }
+    if (Test-Path $src) { cmd /c rd /s /q "\\?\$src" }
     Expand-Archive $zip $src -Force; $dirs[$sha] = Join-Path (Get-ChildItem $src -Directory)[0].FullName 'game'
   }
   $game = $dirs[$New]; $mods = Join-Path $HOME 'Downloads\claude-build\perf-v2\shape-up-7b3f3fb\game\node_modules'
