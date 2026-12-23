@@ -1,0 +1,28 @@
+allchecks run 51343299586 commit 1d0cbe1a6c1fe258e2fd35bca5d2c0b678dbd190 ref claude/project-thread-qc7g6y
+FAIL coach-check-classic (? s)
+PASS controls-audit (2 s)
+    CONTROLS AUDIT: PASS, 165 of 165 checks
+PASS dummy-check (2 s)
+    DUMMY CHECK: PASS 1040 of 1040
+    SELF-TEST PASS: planted fault failed as it must
+PASS flow-check (57 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 602/602, 21 checksums compared, 0 differ, desyncs 0, rollbacks 1/4, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (24 of 24)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (145 per-frame functions)
+FAIL touch-run (? s)
+    touch-check: 974 of 974  PASS
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+ALLCHECKS: 4 PASS, 2 FAIL, 0 MEASURE of 6 jobs (expected 58 jobs)
