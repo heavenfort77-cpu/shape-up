@@ -32,6 +32,8 @@ jobs:
           - { name: lesson-check, cmd: "node tools/lesson-check.js", browser: true }
           # TEACH1 + EASY1: roll, floor and guard lessons, tile tags, first-fight hints, Easy or Classic choice
           - { name: lesson-check-easy, cmd: "LESSON_MODE=easy node tools/lesson-check.js", browser: true }
+          - { name: dummy-check, cmd: "node tools/dummy-check.js && if MUT=1 node tools/dummy-check.js > ../out/dummy-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: false }
+          - { name: dummy-ui-check, cmd: "node tools/dummy-ui-check.js ../out/dummy", browser: true }
           - { name: coach-check-easy, cmd: "mkdir -p ../out/coach && node tools/coach-check.js ../out/coach easy", browser: true }
           - { name: coach-check-classic, cmd: "mkdir -p ../out/coach && node tools/coach-check.js ../out/coach classic", browser: true }
           # phone fix 12-22: no strip, hint or tag text cut off, overlapping or under the ? button

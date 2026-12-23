@@ -34,6 +34,7 @@
 <script src="audio.js"></script>
 <script src="hud.js"></script>
 <script src="coach.js"></script>
+<script src="dummy.js"></script>
 <script src="paint.js"></script>
 <script src="feel.js"></script>
 <script>
@@ -611,18 +612,19 @@ function lessonDone(i) {
   return false;
 }
 function lessonStep(dt) {
-  if (!VIEW.LESSONS || scene !== 'fight' || ShapeArcade.A.mode !== 'training' || LES.i >= LES.text.length) return;
+  if (!VIEW.LESSONS || scene !== 'fight' || ShapeArcade.A.mode !== 'training' || ShapeDummy.free || LES.i >= LES.text.length) return;
   if (LES.tick > 0) { LES.tick -= dt; if (LES.tick <= 0) { LES.tick = 0; LES.i++; } return; }
   if (lessonDone(LES.i)) { LES.tick = COACH.LESSONS.includes(LES.ids[LES.i]) ? VIEW.ROLL_TICK : VIEW.LESSON_TICK; SA.play(0, SA.EV.UI_OK, 0); }
 }
 function lessonDraw() {
   if (!VIEW.LESSONS || ShapeArcade.A.mode !== 'training' || (scene !== 'fight' && scene !== 'end')) return;
+  ShapeDummy.draw(cx); if (ShapeDummy.free) return;
   const done = LES.i >= LES.text.length;
   if (!done && COACH.LESSONS.includes(LES.ids[LES.i])) { if (bannerT <= 0) COACH.draw(cx, g, keys, LES.ids[LES.i]); return; }
-  cx.fillStyle = VIEW.LESSON_BG; cx.fillRect(170, 86, 620, done ? 40 : 62);
-  cx.strokeStyle = VIEW.LESSON_EDGE; cx.lineWidth = 2; cx.strokeRect(170, 86, 620, done ? 40 : 62);
+  cx.fillStyle = VIEW.LESSON_BG; cx.fillRect(170, 86, 620, 62);
+  cx.strokeStyle = VIEW.LESSON_EDGE; cx.lineWidth = 2; cx.strokeRect(170, 86, 620, 62);
   cx.textAlign = 'center';
-  if (done) { cx.fillStyle = VIEW.LESSON_OK; cx.font = 'bold 18px system-ui'; cx.fillText(LES.all, 480, 112); cx.textAlign = 'left'; return; }
+  if (done) { cx.fillStyle = VIEW.LESSON_OK; cx.font = 'bold 18px system-ui'; cx.fillText(LES.all, 480, 110); cx.fillStyle = VIEW.LESSON_TEXT; cx.fillText(TOUCH ? ShapeDummy.DUMMY_TEXT.AFTER_TOUCH : ShapeDummy.DUMMY_TEXT.AFTER_KEYS, 480, 136); cx.textAlign = 'left'; return; }
   cx.fillStyle = VIEW.LESSON_EDGE; cx.font = 'bold 15px system-ui'; cx.fillText(LES.head[LES.i], 480, 106);
   cx.fillStyle = LES.tick > 0 ? VIEW.LESSON_OK : VIEW.LESSON_TEXT; cx.font = 'bold 19px system-ui';
   cx.fillText(LES.tick > 0 ? VIEW.LESSON_DONE : LES.text[LES.i], 480, 132);
@@ -665,6 +667,8 @@ function frame(now) {
   requestAnimationFrame(frame);
   try {
     let dt = Math.min(VIEW.DT_MAX, (now - last) / 1000); last = now;
+    // Training dummy: its menu, touch button and pad button
+    ShapeDummy.frame();
     // leo 12-22: the touch pads hide while a card is open, so the command list is not read through the D-pad and buttons (written on change only)
     if (cardOpen !== TOUCH_HID) { TOUCH_HID = cardOpen; TOUCH_EL.style.visibility = cardOpen ? 'hidden' : ''; if (CTL.helpBtn) CTL.helpBtn.style.visibility = TOUCH_EL.style.visibility; if (cardOpen) TP.release(); }
     if (cardOpen) { CTL.step(dt); draw(); return; }
@@ -712,7 +716,7 @@ function draw() {
 // P1: pause overlay. Keyboard: the key line. Touch: Resume and Menu tap zones (the ? card closes onto this)
 function drawPause() {
   cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.textAlign = 'center';
-  if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; return; }
+  if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; ShapeDummy.drawPause(cx); return; }
   cx.font = 'bold 40px system-ui'; cx.fillText(VIEW.PAUSE_TOUCH, 480, 240);
   const R = VIEW.PAUSE_RESUME_BOX, M = VIEW.PAUSE_MENU_BOX;
   cx.fillStyle = '#f3d98b'; cx.fillRect(R[0], R[1], R[2], R[3]); cx.strokeStyle = '#f3d98b'; cx.lineWidth = 3; cx.strokeRect(M[0], M[1], M[2], M[3]);
