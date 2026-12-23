@@ -21,8 +21,10 @@ const FEEL_HOT = ['step', 'jolt', 'draw', 'drawFlash', 'onHit', 'burst', 'addSha
 const ARC_HOT = ['steps', 'one', 'padRead', 'pb', 'draw', 'drawMenu', 'portrait', 'drawLadder', 'drawDefeat', 'endStep', 'au', 'selectOverlay', 'endText', 'tag', 'netHud', 'loadStep', 'warmStates', 'rehearse', 'drawLoad'];
 // TEACH1: coach.js (step and draw per frame, redraw on every key change)
 const COACH_HOT = ['step', 'coachMiss', 'draw', 'redraw', 'redrawEasy', 'key1', 'mine', 'give', 'sync', 'tick', 'view', 'add', 'drawTags', 'drawChip', 'ckey', 'ctext', 'redrawChip', 'redrawFloor', 'redrawGuard', 'drawGuard'];
+// Training dummy: dummy.js (tick per sim step; frame and draw per frame; the menu's own code runs on a press only)
+const DUMMY_HOT = ['idle', 'rnd', 'pickMove', 'tick', 'hop', 'guard', 'strike', 'press', 'fillBar', 'training', 'frame', 'draw', 'drawPause'];
 let fails = 0;
-for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('cpu.js'), CPU_HOT], [rd('bot.js'), BOT_HOT], [rd('feel.js'), FEEL_HOT], [rd('hud.js'), HUD_HOT], [rd('coach.js'), COACH_HOT], [rd('paint.js'), PAINT_HOT]]) for (const name of list) {
+for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('cpu.js'), CPU_HOT], [rd('bot.js'), BOT_HOT], [rd('feel.js'), FEEL_HOT], [rd('hud.js'), HUD_HOT], [rd('coach.js'), COACH_HOT], [rd('dummy.js'), DUMMY_HOT], [rd('paint.js'), PAINT_HOT]]) for (const name of list) {
   const m = src.match(new RegExp('function ' + name + '\\s*\\([^)]*\\)\\s*\\{'));
   if (!m) { console.log(`FAIL ${name}: not found`); fails++; continue; }
   let i = m.index + m[0].length, depth = 1; const start = i;

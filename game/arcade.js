@@ -179,8 +179,8 @@ const VT = { t: null };
 function startMatch() {
   if (A.mode === 'arcade') { A.L = MO.makeLadder(P.length, pick, (Math.random() * 1e9) | 0, B.rng); scene = 'ladder'; return; }
   if (A.mode === 'online') { netPick(); return; }
-  // training: the next painter stands still as a dummy, no CPU
-  if (A.mode === 'training') { A.cpu = null; startFight(pick, (pick + 1) % P.length, pick); return; }
+  // training: a dummy, no CPU; dummy.js picks its painter (the next one until the player chooses) and what it does
+  if (A.mode === 'training') { A.cpu = null; startFight(pick, root.ShapeDummy.rival(pick, P.length), pick); return; }
   const c = (pick + 1 + Math.floor(Math.random() * (P.length - 1))) % P.length;
   const lv = MO.cpuLevel();
   // ADAPT: versus matches keep learning while the page is open; a new CPU level starts over
@@ -250,7 +250,7 @@ function one() {
     readPlayer(inp[0]); padRead(0, inp[0]);
     s.tick(NET.packInput(inp[0]), performance.now());
   } else {
-    if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); idle(inp[1]); COACH.tick(g, S, inp[1]); }
+    if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); root.ShapeDummy.tick(g, S, inp[1], inp[0]); }
     else { readPlayer(inp[0]); padRead(0, inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); }
     // training dummy never goes down: refilled below TRAIN_REFILL of full HP, before the step so no single hit can KO it
     if (A.mode === 'training' && g.f[1].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[1].hp = S.CONFIG.HP;
