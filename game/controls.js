@@ -109,7 +109,7 @@
     CMD_WASH: 'Wash Guard',
     SIDE_R: 'right', SIDE_L: 'left',
     CMD_FACING: 'Arrows: directions with your rival on the {side}, as now. Light: quicker. Heavy: slower, further, harder.',
-    CMD_FACING_TOUCH: 'Arrows: roll your thumb on the D-pad, rival on the {side} as now. LP / LK quicker, HP / HK further and harder.',
+    CMD_FACING_TOUCH: 'Arrows: roll your thumb on the D-pad, rival on the {side}. LP / LK quicker, HP / HK further and harder.',
     NOTE_proj: 'a shot', NOTE_mine: 'a mine set down ahead: it waits, then bursts', NOTE_field: 'a floor field that bites again and again',
     NOTE_grab: 'a grab: a guard cannot stop it', NOTE_counter: 'a stance: after its wind-up it catches a strike (not shots)',
     NOTE_melee: 'a strike', NOTE_LOW: 'hits low: block it crouching', NOTE_OVER: 'overhead: block it standing', NOTE_MULTI: '{n} hits',
