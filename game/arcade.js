@@ -159,14 +159,14 @@ function loadStep(dt) {
     if (!im || !im.complete || !im.naturalWidth) return false;
     cx.drawImage(im, 0, 0, 2, 2); LW.img[i] = im; LW.drawn++; return false;
   }
-  if (VIEW.STAGE_WIN_SWAP && STG.lum) {
+  if (VIEW.STAGE_WIN_SWAP && STG.winReady >= 4) {
     if (STG.winBuilt < 4) { stageBuildStep(); return false; }
     if (LW.win < 4) {
       cx.globalCompositeOperation = 'color'; cx.drawImage(STG.winC[LW.win], 0, 0, 2, 2); cx.globalCompositeOperation = 'source-over';
       LW.win++; LW.winDrawn++; return false;
     }
-  } else if (VIEW.STAGE_WIN_SWAP && (LUM.wait[A.stageId] || LW.t < AR_CONFIG.LOAD_MIN_S)) return false;
-  // (a map still on its way is waited for, up to the cap; no map at all, e.g. a page that cannot fetch: the fight starts; the swap builds later as before)
+  } else if (VIEW.STAGE_WIN_SWAP && !STG.winFail) return false;
+  // (a winner picture that failed to load does not hold the card: the fight starts and the swap stays off; LOAD_CAP_S covers late ones)
   if (STG.cache) cx.drawImage(STG.cache, 0, 0, 2, 2);
   return warmStates();
 }
