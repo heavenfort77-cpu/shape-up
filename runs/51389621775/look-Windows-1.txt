@@ -1,0 +1,12 @@
+PASS opening 1.5 s: mean difference 0.161 of 255, largest 76, over 24: 0.12%, drawn 70k
+PASS opening 5 s: mean difference 0.023 of 255, largest 27, over 24: 0.00%, drawn 80k
+FAIL opening 9 s: mean difference 0.651 of 255, largest 108, over 24: 0.39%, drawn 379k
+PASS opening 12 s: mean difference 0.433 of 255, largest 85, over 24: 0.19%, drawn 248k
+PASS opening 16 s: mean difference 0.120 of 255, largest 42, over 24: 0.01%, drawn 135k
+PASS opening 18.6 s: mean difference 0.139 of 255, largest 49, over 24: 0.00%, drawn 159k
+PASS opening 19.5 s: mean difference 0.123 of 255, largest 95, over 24: 0.03%, drawn 131k
+PASS opening 22 s: mean difference 0.130 of 255, largest 150, over 24: 0.10%, drawn 94k
+PASS VS 0-1: mean difference 0.059 of 255, largest 110, over 24: 0.07%, drawn 1230k
+PASS VS 2-3: mean difference 0.053 of 255, largest 110, over 24: 0.06%, drawn 1200k
+PASS VS 5-6: mean difference 0.052 of 255, largest 110, over 24: 0.06%, drawn 1178k
+LOOK: FAIL 1
