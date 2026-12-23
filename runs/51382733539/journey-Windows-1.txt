@@ -1,0 +1,345 @@
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 fast20 TRACE=1
+game fast20 trace on: page errors 0; scenes page 0.09, title 0.34, card 3.23, menu 5.70, select 6.48, load 7.27, fight 9.91
+GAP 41.8 ms in page, from page +145 ms (page 0.24 s); own calls: -
+    GPU Process / GpuVSyncThread: busy 42 ms: Edge_RunTask 41.8
+    GPU Process / ThreadPoolForegroundWorker: busy 20 ms: CompileShaderFXC 19.0
+    GPU Process / CrGpuMain: busy 24 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 20.6, Queue::Submit 1.4
+GAP 278.2 ms in title, from title +0 ms (page 0.34 s); own calls: -
+    Browser / ThreadPoolBackgroundWorker: busy 155 ms: Edge_RunTask 155.1
+    Browser / ThreadPoolForegroundWorker: busy 130 ms: Receive mojo message 108.8, Edge_RunTask 21.1
+    Renderer / CrRendererMain: busy 278 ms: v8.run 274.9, V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE 1.0
+    GPU Process / GpuVSyncThread: busy 278 ms: Edge_RunTask 278.1
+GAP 714.7 ms in title, from title +278 ms (page 0.62 s); own calls: -
+    Service: network.mojom.NetworkService / Chrome_ChildIOThread: busy 250 ms: Edge_RunTask 213.2, IOHandler::OnIOCompleted 29.5, Receive mojo message 7.1
+    Renderer / CrRendererMain: busy 308 ms: ProxyMain::Stop 254.0, WebFrameWidgetImpl::UpdateLifecycle 12.5, Receive mojo message 12.1, Edge_RunTask 6.0, TextResourceDecoder::Decode 5.0, v8.run 4.9, RasterImplementation::RasterCHROMIUM 3.2
+    GPU Process / GpuVSyncThread: busy 715 ms: Edge_RunTask 713.4, WinVSyncProvider::GetVSyncIntervalIfAvailable 1.0
+    GPU Process / ThreadPoolForegroundWorker: busy 324 ms: CompileShaderFXC 294.6, tint::hlsl::writer::Generate 16.4, CreatePipelineAsyncEvent::InitializeImpl 4.7, ShaderModuleD3D11::Compile 4.0, RenderPipelineD3D11::CreatePixelShader 3.4
+    GPU Process / CrGpuMain: busy 703 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 404.6, Queue::Submit 227.8, DeviceBase::APICreateShaderModule 26.8, createGraphicsPipeline 14.5, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 8.7, CommandBufferService:PutChanged 5.0, SkSL::ToWGSL 3.2
+    GPU Process / ThreadPoolForegroundWorker: busy 273 ms: CompileShaderFXC 253.4, tint::hlsl::writer::Generate 14.2, ShaderModuleD3D11::Compile 2.0, CreatePipelineAsyncEvent::InitializeImpl 1.3, RenderPipelineD3D11::CreatePixelShader 1.0
+    Renderer / Compositor: busy 255 ms: CommandBufferProxyImpl::WaitForGetOffset 253.7
+    Renderer / ThreadPoolForegroundWorker: busy 158 ms: Edge_RunTask 157.8
+    GPU Process / ThreadPoolServiceThread: busy 164 ms: Edge_RunTask 111.1, ThreadControllerImpl::RunTask:ScheduleProcessRipeTasksOnServiceThread 52.8
+GAP 31.2 ms in title, from title +1163 ms (page 1.50 s); own calls: -
+    Service: network.mojom.NetworkService / Chrome_ChildIOThread: busy 6 ms: Edge_RunTask 6.4
+    Renderer / CrRendererMain: busy 8 ms: ProxyMain::BeginMainFrame 3.2, FunctionCall:frame 1.9, ResponseBodyLoader::DidFinishLoadingBody 0.9
+    GPU Process / GpuVSyncThread: busy 31 ms: Edge_RunTask 31.2
+    Renderer / ThreadPoolForegroundWorker: busy 19 ms: Edge_RunTask 18.5
+GAP 36.1 ms in title, from title +1266 ms (page 1.61 s); own calls: -
+    Service: network.mojom.NetworkService / Chrome_ChildIOThread: busy 10 ms: Edge_RunTask 7.4, IOHandler::OnIOCompleted 2.4
+    Renderer / CrRendererMain: busy 36 ms: RendererWebAudioDeviceImpl::RendererWebAudioDeviceImpl 34.3, FunctionCall:http://127.0.0.1:49830/ 1.5
+    GPU Process / GpuVSyncThread: busy 36 ms: Edge_RunTask 36.1
+    Service: audio.mojom.AudioService / audio.CrUtilityMain: busy 7 ms: Edge_RunTask 6.2, Receive mojo message 1.1
+GAP 48.6 ms in title, from title +1319 ms (page 1.66 s); own calls: -
+    Service: tracing.mojom.TracingService / tracing.CrUtilityMain: busy 8 ms: Receive mojo message 8.2
+    Renderer / CrRendererMain: busy 17 ms: v8.callFunction 14.0, ProxyMain::BeginMainFrame 0.9
+    GPU Process / GpuVSyncThread: busy 49 ms: Edge_RunTask 48.6
+    GPU Process / ThreadPoolForegroundWorker: busy 49 ms: CompileShaderFXC 47.1
+    GPU Process / CrGpuMain: busy 49 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 48.6
+    Renderer / ThreadPoolForegroundWorker: busy 11 ms: Edge_RunTask 9.9
+    Renderer / ThreadPoolForegroundWorker: busy 40 ms: Edge_RunTask 39.7
+    Renderer / Media: busy 49 ms: CommandBufferProxyImpl::Initialize 48.6
+    Renderer / VideoFrameCompositor: busy 39 ms: CommandBufferProxyImpl::Initialize 39.3
+    Renderer / OfflineAudioRender thread: busy 26 ms: Edge_RunTask 25.7
+GAP 48.6 ms in title, from title +1890 ms (page 2.23 s); own calls: -
+    GPU Process / GpuVSyncThread: busy 49 ms: Edge_RunTask 48.6
+    GPU Process / ThreadPoolForegroundWorker: busy 42 ms: CompileShaderFXC 40.3
+    GPU Process / CrGpuMain: busy 47 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 42.4, Queue::Submit 2.6
+GAP 179.7 ms in card, from card +1206 ms (page 4.43 s); own calls: -
+    GPU Process / GpuVSyncThread: busy 180 ms: Edge_RunTask 179.6
+    GPU Process / ThreadPoolForegroundWorker: busy 170 ms: CompileShaderFXC 162.6, tint::hlsl::writer::Generate 3.5, ShaderModuleD3D11::Compile 1.3, RenderPipelineD3D11::CreateVertexShader 1.2
+    GPU Process / CrGpuMain: busy 179 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 170.0, Queue::Submit 7.9
+    Renderer / OfflineAudioRender thread: busy 180 ms: Edge_RunTask 179.7
+GAP 31.8 ms in menu, from menu +0 ms (page 5.70 s); own calls: -
+    Browser / CrBrowserMain: busy 11 ms: LayerTreeHost::DoUpdateLayers 5.1, Edge_RunTask 4.1, SingleThreadProxy::DoComposite 1.1
+    Renderer / CrRendererMain: busy 32 ms: FunctionCall:frame 31.3
+    GPU Process / GpuVSyncThread: busy 32 ms: Edge_RunTask 31.8
+    Renderer / OfflineAudioRender thread: busy 32 ms: Edge_RunTask 31.8
+GAP 32.2 ms in menu, from menu +32 ms (page 5.73 s); own calls: -
+    Service: tracing.mojom.TracingService / tracing.CrUtilityMain: busy 18 ms: Receive mojo message 18.2
+    Renderer / CrRendererMain: busy 29 ms: ImageFrameGenerator::decodeToYUV 19.6, FunctionCall:frame 3.8, RasterImplementation::RasterCHROMIUM 1.5, InlineNode::ShapeTextIncludingFirstLine 0.9, LayerTreeHost::WaitForCommitCompletion 0.8
+    GPU Process / GpuVSyncThread: busy 32 ms: Edge_RunTask 32.2
+    GPU Process / CrGpuMain: busy 8 ms: Queue::Submit 4.8, CommandBufferService:PutChanged 1.6
+    Renderer / OfflineAudioRender thread: busy 32 ms: Edge_RunTask 32.2
+GAP 77.8 ms in load, from load +33 ms (page 7.30 s); own calls: vs.begin 5.3 ms
+    Browser / CrBrowserMain: busy 47 ms: SingleThreadProxy::SetNeedsAnimate 24.2, Edge_RunTask 22.7
+    Service: network.mojom.NetworkService / Chrome_ChildIOThread: busy 39 ms: Edge_RunTask 38.9
+    GPU Process / GpuVSyncThread: busy 78 ms: Edge_RunTask 77.8
+    GPU Process / CrGpuMain: busy 77 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 33.3, Queue::Submit 19.5, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 12.7, CompileShaderFXC 2.8, Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 2.3, DeviceBase::APICreateShaderModule 2.2, tint::hlsl::writer::Generate 1.2
+    GPU Process / ThreadPoolForegroundWorker: busy 35 ms: CompileShaderFXC 31.3, tint::hlsl::writer::Generate 2.4
+    Renderer / ThreadPoolForegroundWorker: busy 23 ms: ImageDecoder::DecodeFrameBufferAtIndex 21.5, Edge_RunTask 1.0
+    Renderer / ThreadPoolForegroundWorker: busy 17 ms: ImageDecoder::DecodeFrameBufferAtIndex 15.6, Edge_RunTask 1.5
+    Service: audio.mojom.AudioService / audio.CrUtilityMain: busy 32 ms: Edge_RunTask 31.6
+    Renderer / OfflineAudioRender thread: busy 78 ms: Edge_RunTask 77.8
+GAP 48.6 ms in load, from load +665 ms (page 7.93 s); own calls: -
+    Renderer / CrRendererMain: busy 48 ms: FunctionCall:frame 48.2
+    GPU Process / GpuVSyncThread: busy 49 ms: Edge_RunTask 48.6
+    Renderer / OfflineAudioRender thread: busy 49 ms: Edge_RunTask 48.6
+GAP 47.9 ms in load, from load +746 ms (page 8.01 s); own calls: -
+    Service: network.mojom.NetworkService / Chrome_ChildIOThread: busy 10 ms: Edge_RunTask 10.2
+    Renderer / CrRendererMain: busy 47 ms: ImageFrameGenerator::decodeToYUV 23.4, FunctionCall:frame 10.1, ImageDecoder::DecodeFrameBufferAtIndex 8.1, GpuImageDecodeCache::DecodeImage 3.4, V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED 0.8
+    GPU Process / GpuVSyncThread: busy 48 ms: Edge_RunTask 47.9
+    Renderer / OfflineAudioRender thread: busy 48 ms: Edge_RunTask 47.9
+GAP 33.2 ms in load, from load +810 ms (page 8.08 s); own calls: -
+    Renderer / CrRendererMain: busy 31 ms: ThreadControllerImpl::RunTask:static Handle cppgc::internal::Sweeper::SweeperImpl::IncrementalSweepTask::Post(SweeperImpl &, const std::shared_ptr<cppgc::TaskRunner> &, cppgc::TaskPriority, std::optional<v8::base::TimeDelta>) 22.3, FunctionCall:frame 4.5, V8.GC_MC_EVACUATE_COPY_PARALLEL 0.9
+    GPU Process / GpuVSyncThread: busy 33 ms: Edge_RunTask 33.2
+    GPU Process / CrGpuMain: busy 14 ms: CommandBufferService:PutChanged 5.2, Queue::Submit 3.4, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 2.5, createGraphicsPipeline 0.9
+    Browser / DevToolsPipeHandlerWriteThread: busy 29 ms: Edge_RunTask 29.3
+    Browser / Chrome_IOThread: busy 28 ms: SimpleWatcher::OnHandleReady 28.0
+    Renderer / OfflineAudioRender thread: busy 33 ms: Edge_RunTask 33.2
+GAP 51.1 ms in load, from load +944 ms (page 8.21 s); own calls: -
+    GPU Process / GpuVSyncThread: busy 51 ms: Edge_RunTask 51.1
+    GPU Process / ThreadPoolForegroundWorker: busy 26 ms: CompileShaderFXC 23.0, tint::hlsl::writer::Generate 1.6
+    GPU Process / CrGpuMain: busy 50 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 25.9, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 15.6, Queue::Submit 3.3, CommandBufferService:PutChanged 3.3
+    Browser / DevToolsPipeHandlerWriteThread: busy 24 ms: Edge_RunTask 24.2
+    Renderer / ThreadPoolForegroundWorker: busy 51 ms: Edge_RunTask 51.1
+    Renderer / OfflineAudioRender thread: busy 51 ms: Edge_RunTask 51.1
+GAP 56.9 ms in load, from load +1020 ms (page 8.29 s); own calls: -
+    Service: tracing.mojom.TracingService / tracing.CrUtilityMain: busy 57 ms: Receive mojo message 56.9
+    GPU Process / GpuVSyncThread: busy 57 ms: Edge_RunTask 56.9
+    GPU Process / CrGpuMain: busy 57 ms: DXGISwapChainImageBacking::Present 52.9, Queue::Submit 1.1, CommandBufferService:PutChanged 0.8
+    Browser / DevToolsPipeHandlerWriteThread: busy 57 ms: Edge_RunTask 56.9
+    Renderer / ThreadPoolForegroundWorker: busy 57 ms: Edge_RunTask 56.9
+    Renderer / ThreadPoolForegroundWorker: busy 52 ms: Edge_RunTask 52.4
+    Renderer / Media: busy 14 ms: Edge_RunTask 9.0, RendererImpl::OnBufferingStateChange 2.7, ThreadControllerImpl::RunTask:ReadFrameIfNeeded 2.2
+    Renderer / OfflineAudioRender thread: busy 57 ms: Edge_RunTask 56.9
+GAP 32.8 ms in load, from load +1525 ms (page 8.79 s); own calls: -
+    Browser / CrBrowserMain: busy 32 ms: Edge_RunTask 14.3, Receive mojo message 12.3, ThreadControllerImpl::RunTask:PostDispatchNextMessageFromPipe 3.3, ThreadControllerImpl::RunTask:Accept 2.6
+    Service: tracing.mojom.TracingService / tracing.CrUtilityMain: busy 33 ms: Receive mojo message 32.8
+    GPU Process / GpuVSyncThread: busy 33 ms: Edge_RunTask 32.8
+    GPU Process / CrGpuMain: busy 32 ms: Queue::Submit 30.8
+    Browser / DevToolsPipeHandlerWriteThread: busy 33 ms: Edge_RunTask 32.8
+    Renderer / ThreadPoolForegroundWorker: busy 33 ms: Edge_RunTask 32.8
+    Renderer / ThreadPoolForegroundWorker: busy 14 ms: Edge_RunTask 14.3
+    Renderer / OfflineAudioRender thread: busy 33 ms: Edge_RunTask 32.8
+GAP 34.7 ms in load, from load +1736 ms (page 9.00 s); own calls: -
+    Browser / CrBrowserMain: busy 35 ms: Receive mojo message 34.6
+    Service: tracing.mojom.TracingService / tracing.CrUtilityMain: busy 35 ms: Receive mojo message 34.7
+    Renderer / CrRendererMain: busy 23 ms: RasterImplementation::RasterCHROMIUM 12.2, FunctionCall:frame 6.5, PageAnimator::serviceScriptedAnimations 2.9, FunctionCall:f 1.0
+    GPU Process / GpuVSyncThread: busy 35 ms: Edge_RunTask 34.7
+    GPU Process / CrGpuMain: busy 8 ms: Queue::Submit 3.5, DXGISwapChainImageBacking::Present 2.1, CommandBufferService:PutChanged 2.0
+    Browser / DevToolsPipeHandlerWriteThread: busy 35 ms: Edge_RunTask 34.7
+    Renderer / ThreadPoolForegroundWorker: busy 35 ms: Edge_RunTask 34.7
+    Renderer / OfflineAudioRender thread: busy 35 ms: Edge_RunTask 34.7
+GAP 32.3 ms in load, from load +1832 ms (page 9.10 s); own calls: -
+    Browser / CrBrowserMain: busy 31 ms: CalculateRenderSurfaceLayerList 17.7, LayerTreeHostImpl::CommitComplete 7.8, Edge_RunTask 4.9
+    GPU Process / GpuVSyncThread: busy 32 ms: Edge_RunTask 32.3
+    GPU Process / CrGpuMain: busy 21 ms: Queue::Submit 18.2, CommandBufferService:PutChanged 1.6
+    Renderer / ThreadPoolForegroundWorker: busy 16 ms: Edge_RunTask 16.4
+    Renderer / OfflineAudioRender thread: busy 32 ms: Edge_RunTask 32.3
+GAP 50.5 ms in load, from load +1864 ms (page 9.13 s); own calls: -
+GAP 46.5 ms in fight, from fight +42 ms (page 9.95 s); own calls: -
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 fast20 TRACE=0
+game fast20 trace off: page errors 0; scenes page 0.15, title 0.35, card 3.06, menu 5.53, select 6.31, load 7.09, fight 9.36
+GAP 94.8 ms in page, from page +0 ms (page 0.15 s); own calls: -
+GAP 56.5 ms in page, from page +134 ms (page 0.29 s); own calls: -
+GAP 95.5 ms in title, from title +0 ms (page 0.35 s); own calls: -
+GAP 756.5 ms in title, from title +117 ms (page 0.47 s); own calls: -
+GAP 34.4 ms in title, from title +914 ms (page 1.27 s); own calls: -
+GAP 31.1 ms in title, from title +980 ms (page 1.33 s); own calls: -
+GAP 32.4 ms in title, from title +1062 ms (page 1.41 s); own calls: -
+GAP 66.6 ms in title, from title +1114 ms (page 1.47 s); own calls: -
+GAP 195.6 ms in card, from card +962 ms (page 4.02 s); own calls: -
+GAP 57.6 ms in load, from load +36 ms (page 7.12 s); own calls: -
+GAP 48.9 ms in load, from load +732 ms (page 7.82 s); own calls: -
+GAP 48.5 ms in load, from load +813 ms (page 7.90 s); own calls: -
+GAP 40.8 ms in load, from load +861 ms (page 7.95 s); own calls: -
+GAP 34.7 ms in load, from load +992 ms (page 8.08 s); own calls: -
+GAP 69.3 ms in load, from load +1027 ms (page 8.12 s); own calls: -
+GAP 30.2 ms in load, from load +1251 ms (page 8.34 s); own calls: vs.draw 2.3 ms
+GAP 40.4 ms in load, from load +1745 ms (page 8.83 s); own calls: -
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 nolimit TRACE=1
+game nolimit trace on: page errors 0; scenes title 0.09, card 2.98, menu 5.46, select 6.24, load 7.02, fight 9.20
+GAP 160.7 ms in title, from title +0 ms (page 0.09 s); own calls: -
+    GPU Process / CrGpuMain: busy 122 ms: Queue::Submit 70.3, DXGISwapChainImageBacking::Present 13.7, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 12.2, createGraphicsPipeline 5.1, CommandBufferService:PutChanged 4.6, CompileShaderFXC 3.2, GpuChannel::ExecuteDeferredRequest 1.9
+    Browser / ThreadPoolForegroundWorker: busy 161 ms: Edge_RunTask 160.7
+    Browser / ThreadPoolBackgroundWorker: busy 161 ms: Edge_RunTask 160.7
+    Browser / ThreadPoolForegroundWorker: busy 161 ms: Edge_RunTask 160.7
+    GPU Process / GpuVSyncThread: busy 161 ms: Edge_RunTask 160.3
+    Renderer / CrRendererMain: busy 158 ms: v8.run 140.7, CommandBufferProxyImpl::Initialize 7.7, RasterImplementation::RasterCHROMIUM 3.4, LocalFrameView::performLayout 1.6, V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE 1.5, InlineNode::ShapeTextIncludingFirstLine 1.1, V8.GC_SCAVENGER_SCAVENGE 1.0
+    Service: storage.mojom.StorageService / ThreadPoolForegroundWorker: busy 161 ms: Edge_RunTask 160.7
+    Browser / ThreadPoolBackgroundWorker: busy 161 ms: Edge_RunTask 160.7
+    Renderer / ThreadPoolForegroundWorker: busy 41 ms: Edge_RunTask 21.1, V8.GC_BACKGROUND_SAFEPOINT 18.8, V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL 0.8
+    Browser / ThreadPoolForegroundWorker: busy 161 ms: Edge_RunTask 160.7
+    Browser / ThreadPoolForegroundWorker: busy 93 ms: Receive mojo message 92.6
+    Service: network.mojom.NetworkService / ThreadPoolForegroundWorker: busy 49 ms: Edge_RunTask 49.0
+GAP 795.1 ms in title, from title +177 ms (page 0.26 s); own calls: -
+    GPU Process / CrGpuMain: busy 794 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 607.5, Queue::Submit 98.5, DeviceBase::APICreateShaderModule 33.4, createGraphicsPipeline 12.4, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 10.6, CommandBufferService:PutChanged 7.5, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 4.7
+    GPU Process / ThreadPoolForegroundWorker: busy 511 ms: CompileShaderFXC 480.9, tint::hlsl::writer::Generate 19.1, ShaderModuleD3D11::Compile 4.6, CreatePipelineAsyncEvent::InitializeImpl 4.2, RenderPipelineD3D11::CreatePixelShader 1.6
+    Browser / ThreadPoolBackgroundWorker: busy 793 ms: Edge_RunTask 792.5
+    Browser / ThreadPoolForegroundWorker: busy 377 ms: Edge_RunTask 377.1
+    Service: network.mojom.NetworkService / Chrome_ChildIOThread: busy 215 ms: Edge_RunTask 202.1, Receive mojo message 7.7, IOHandler::OnIOCompleted 4.9
+    GPU Process / GpuVSyncThread: busy 795 ms: Edge_RunTask 791.8, WinVSyncProvider::GetVSyncIntervalIfAvailable 3.0
+    Service: storage.mojom.StorageService / ThreadPoolForegroundWorker: busy 381 ms: Edge_RunTask 381.2
+    Browser / ThreadPoolBackgroundWorker: busy 795 ms: Edge_RunTask 794.9
+    Renderer / ThreadPoolForegroundWorker: busy 286 ms: Edge_RunTask 264.6, ImageFrameGenerator::decodeToYUV 15.9, ImageDecoder::DecodeFrameBufferAtIndex 4.7
+    Browser / ThreadPoolForegroundWorker: busy 795 ms: Edge_RunTask 795.1
+    Renderer / ThreadPoolForegroundWorker: busy 171 ms: Edge_RunTask 170.7
+    Browser / ThreadPoolForegroundWorker: busy 270 ms: Receive mojo message 234.1, Edge_RunTask 36.0
+    Service: network.mojom.NetworkService / ThreadPoolForegroundWorker: busy 795 ms: Edge_RunTask 795.1
+    GPU Process / ThreadPoolForegroundWorker: busy 270 ms: CompileShaderFXC 251.1, tint::hlsl::writer::Generate 12.5, ShaderModuleD3D11::Compile 2.3, CreatePipelineAsyncEvent::InitializeImpl 1.8, RenderPipelineD3D11::CreatePixelShader 1.1, RenderPipelineD3D11::CreateVertexShader 0.8
+    Browser / ThreadPoolForegroundWorker: busy 752 ms: Edge_RunTask 751.9
+    Service: network.mojom.NetworkService / ThreadPoolForegroundWorker: busy 568 ms: Edge_RunTask 568.4
+    Browser / ThreadPoolForegroundWorker: busy 545 ms: Edge_RunTask 544.6
+    Browser / ThreadPoolSingleThreadCOMSTASharedBackgroundBlocking: busy 395 ms: Edge_RunTask 394.9
+    Service: network.mojom.NetworkService / ThreadPoolBackgroundWorker: busy 372 ms: Edge_RunTask 371.7
+GAP 270.2 ms in title, from title +972 ms (page 1.06 s); own calls: -
+    GPU Process / CrGpuMain: busy 261 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 206.4, Queue::Submit 15.5, DeviceBase::APICreateShaderModule 11.0, DelayFlushQueue::BlockWaitForLastSubmittedSerial 9.7, CommandBufferService:PutChanged 6.4, createGraphicsPipeline 3.9, SkSL::ToWGSL 1.4
+    GPU Process / ThreadPoolForegroundWorker: busy 234 ms: CompileShaderFXC 214.3, tint::hlsl::writer::Generate 13.5, ShaderModuleD3D11::Compile 1.9, GpuPersistentCache::DiskCache::Cache::Find 1.1, RenderPipelineD3D11::CreateVertexShader 1.1, CreatePipelineAsyncEvent::InitializeImpl 1.0
+    Browser / ThreadPoolBackgroundWorker: busy 269 ms: Edge_RunTask 269.3
+    GPU Process / GpuVSyncThread: busy 270 ms: Edge_RunTask 270.1
+    Renderer / CrRendererMain: busy 270 ms: ProxyMain::Stop 267.9, Receive mojo message 0.9
+    Browser / ThreadPoolBackgroundWorker: busy 270 ms: Edge_RunTask 270.2
+    Renderer / Compositor: busy 268 ms: CommandBufferProxyImpl::WaitForGetOffset 265.3, LayerTreeHostImpl::ReleaseLayerTreeFrameSink 0.9, LayerTreeHostImpl::~LayerTreeHostImpl() 0.9
+    Browser / ThreadPoolForegroundWorker: busy 61 ms: Edge_RunTask 60.6
+    GPU Process / ThreadPoolForegroundWorker: busy 41 ms: CompileShaderFXC 35.5, tint::hlsl::writer::Generate 3.6, CreatePipelineAsyncEvent::InitializeImpl 1.3, ShaderModuleD3D11::Compile 0.9
+    Browser / ThreadPoolForegroundWorker: busy 103 ms: Edge_RunTask 102.6
+    Service: network.mojom.NetworkService / ThreadPoolForegroundWorker: busy 270 ms: Edge_RunTask 270.2
+    Browser / ThreadPoolForegroundWorker: busy 121 ms: Edge_RunTask 120.9
+GAP 57.9 ms in title, from title +1242 ms (page 1.33 s); own calls: -
+    Browser / CrBrowserMain: busy 16 ms: Edge_RunTask 5.3, Receive mojo message 4.4, Graphics.Pipeline 4.2
+    Browser / ThreadPoolBackgroundWorker: busy 58 ms: Edge_RunTask 57.9
+    GPU Process / GpuVSyncThread: busy 58 ms: Edge_RunTask 57.9
+    Renderer / CrRendererMain: busy 58 ms: RendererWebAudioDeviceImpl::RendererWebAudioDeviceImpl 45.2, WebFrameWidgetImpl::UpdateLifecycle 8.9, ImageFrameGenerator::decodeToYUV 1.4
+    Browser / ThreadPoolBackgroundWorker: busy 58 ms: Edge_RunTask 57.9
+    Service: network.mojom.NetworkService / ThreadPoolForegroundWorker: busy 58 ms: Edge_RunTask 57.9
+GAP 48.7 ms in title, from title +1317 ms (page 1.40 s); own calls: -
+    GPU Process / CrGpuMain: busy 49 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 48.7
+    GPU Process / ThreadPoolForegroundWorker: busy 49 ms: CompileShaderFXC 47.3
+    Browser / ThreadPoolBackgroundWorker: busy 49 ms: Edge_RunTask 48.7
+    GPU Process / GpuVSyncThread: busy 49 ms: Edge_RunTask 48.7
+    Renderer / CrRendererMain: busy 21 ms: v8.callFunction 8.3, ImageFrameGenerator::decodeToYUV 7.6, Edge_RunTask 1.7, BlinkScheduler_PerformMicrotaskCheckpoint 1.7
+    Browser / ThreadPoolBackgroundWorker: busy 49 ms: Edge_RunTask 48.7
+    Renderer / ThreadPoolForegroundWorker: busy 11 ms: ImageFrameGenerator::decodeToYUV 5.9, Edge_RunTask 4.4
+    Service: network.mojom.NetworkService / ThreadPoolForegroundWorker: busy 25 ms: Edge_RunTask 25.2
+    Renderer / Media: busy 49 ms: CommandBufferProxyImpl::Initialize 48.7
+    Renderer / VideoFrameCompositor: busy 49 ms: CommandBufferProxyImpl::Initialize 48.7
+    Renderer / OfflineAudioRender thread: busy 21 ms: Edge_RunTask 21.2
+GAP 32.1 ms in load, from load +16 ms (page 7.04 s); own calls: vs.begin 12.0 ms
+    GPU Process / CrGpuMain: busy 20 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 6.9, createGraphicsPipeline 3.4, DeviceBase::APICreateShaderModule 2.8, Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 2.8, CommandBufferService:PutChanged 2.1
+    GPU Process / ThreadPoolForegroundWorker: busy 10 ms: CompileShaderFXC 8.1, tint::hlsl::writer::Generate 0.8, CreatePipelineAsyncEvent::InitializeImpl 0.8
+    Service: network.mojom.NetworkService / Chrome_ChildIOThread: busy 18 ms: IOHandler::OnIOCompleted 8.3, Receive mojo message 5.9, Edge_RunTask 4.0
+    GPU Process / GpuVSyncThread: busy 32 ms: Edge_RunTask 32.1
+    Renderer / CrRendererMain: busy 31 ms: ImageFrameGenerator::decodeToYUV 26.7, ProxyMain::BeginMainFrame 0.9, ResponseBodyLoader::OnStateChange 0.8
+    GPU Process / ThreadPoolForegroundWorker: busy 10 ms: CompileShaderFXC 7.6, tint::hlsl::writer::Generate 2.0
+    Renderer / OfflineAudioRender thread: busy 32 ms: Edge_RunTask 32.1
+GAP 61.2 ms in load, from load +48 ms (page 7.07 s); own calls: -
+    Browser / CrBrowserMain: busy 55 ms: Edge_RunTask 54.8
+    Service: tracing.mojom.TracingService / tracing.CrUtilityMain: busy 58 ms: Receive mojo message 57.5
+    GPU Process / CrGpuMain: busy 58 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 25.3, Queue::Submit 19.2, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 10.9, CommandBufferService:PutChanged 1.4
+    GPU Process / GpuVSyncThread: busy 61 ms: Edge_RunTask 61.2
+    Renderer / CrRendererMain: busy 44 ms: ImageDecoder::DecodeFrameBufferAtIndex 36.4, ImageFrameGenerator::decodeToYUV 4.6, BlinkScheduler_PerformMicrotaskCheckpoint 1.5
+    Renderer / ThreadPoolForegroundWorker: busy 55 ms: ImageFrameGenerator::decodeToYUV 54.7
+    Renderer / ThreadPoolForegroundWorker: busy 55 ms: ImageDecoder::DecodeFrameBufferAtIndex 54.5
+    Browser / Chrome_IOThread: busy 20 ms: SimpleWatcher::OnHandleReady 18.5, IOHandler::OnIOCompleted 1.6
+    GPU Process / ThreadPoolForegroundWorker: busy 25 ms: CompileShaderFXC 24.0
+    Renderer / OfflineAudioRender thread: busy 61 ms: Edge_RunTask 61.2
+GAP 48.5 ms in load, from load +632 ms (page 7.65 s); own calls: -
+    GPU Process / GpuVSyncThread: busy 48 ms: Edge_RunTask 48.5
+    Renderer / CrRendererMain: busy 48 ms: FunctionCall:frame 48.2
+    Renderer / ThreadPoolForegroundWorker: busy 49 ms: Edge_RunTask 48.5
+    Renderer / OfflineAudioRender thread: busy 49 ms: Edge_RunTask 48.5
+GAP 47.9 ms in load, from load +714 ms (page 7.74 s); own calls: -
+    GPU Process / GpuVSyncThread: busy 48 ms: Edge_RunTask 47.9
+    Renderer / CrRendererMain: busy 48 ms: ImageFrameGenerator::decodeToYUV 19.5, ImageDecoder::DecodeFrameBufferAtIndex 15.3, FunctionCall:frame 10.5, GpuImageDecodeCache::DecodeImage 1.5
+    Renderer / ThreadPoolForegroundWorker: busy 48 ms: Edge_RunTask 47.9
+    Renderer / OfflineAudioRender thread: busy 48 ms: Edge_RunTask 47.9
+GAP 34.6 ms in load, from load +762 ms (page 7.78 s); own calls: -
+    GPU Process / CrGpuMain: busy 10 ms: CommandBufferService:PutChanged 6.5, Queue::Submit 3.3
+    GPU Process / GpuVSyncThread: busy 35 ms: Edge_RunTask 34.6
+    Renderer / CrRendererMain: busy 34 ms: FunctionCall:frame 23.0, ImageDecoder::DecodeFrameBufferAtIndex 6.1, GpuImageDecodeCache::UploadImage 3.4, V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED 1.0
+    Renderer / ThreadPoolForegroundWorker: busy 35 ms: Edge_RunTask 34.6
+    Renderer / ThreadPoolForegroundWorker: busy 21 ms: V8.GC_MC_BACKGROUND_MARKING 20.6
+    Renderer / ThreadPoolForegroundWorker: busy 20 ms: V8.GC_MC_BACKGROUND_MARKING 18.8
+    Renderer / OfflineAudioRender thread: busy 35 ms: Edge_RunTask 34.6
+GAP 70 ms in load, from load +811 ms (page 7.83 s); own calls: -
+    GPU Process / CrGpuMain: busy 11 ms: Queue::Submit 4.5, createGraphicsPipeline 1.6, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 1.1
+    GPU Process / GpuVSyncThread: busy 70 ms: Edge_RunTask 70.0
+    Renderer / CrRendererMain: busy 70 ms: V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 53.4, V8.GC_MC_MARK_EMBEDDER_TRACING 16.6
+    Renderer / ThreadPoolForegroundWorker: busy 70 ms: Edge_RunTask 70.0
+    Renderer / ThreadPoolForegroundWorker: busy 31 ms: V8.GC_MC_BACKGROUND_MARKING 31.2
+    Renderer / ThreadPoolForegroundWorker: busy 31 ms: V8.GC_MC_BACKGROUND_MARKING 31.2
+    Renderer / OfflineAudioRender thread: busy 70 ms: Edge_RunTask 70.0
+GAP 59.2 ms in load, from load +1025 ms (page 8.05 s); own calls: -
+    Service: tracing.mojom.TracingService / tracing.CrUtilityMain: busy 9 ms: Receive mojo message 9.1
+    GPU Process / CrGpuMain: busy 45 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 28.2, Queue::Submit 12.8, CommandBufferService:PutChanged 2.8
+    GPU Process / ThreadPoolForegroundWorker: busy 28 ms: CompileShaderFXC 25.2, tint::hlsl::writer::Generate 1.9
+    GPU Process / GpuVSyncThread: busy 59 ms: Edge_RunTask 59.2
+    Renderer / CrRendererMain: busy 17 ms: v8.callFunction 8.2, V8.GC_MC_EVACUATE_COPY_PARALLEL 2.2, BlinkScheduler_PerformMicrotaskCheckpoint 2.1, Edge_RunTask 1.2
+    Renderer / ThreadPoolForegroundWorker: busy 10 ms: Edge_RunTask 7.7, V8.GC_MC_BACKGROUND_EVACUATE_COPY 2.0
+    Renderer / OfflineAudioRender thread: busy 53 ms: Edge_RunTask 52.6
+    Renderer / OfflineAudioRender thread: busy 29 ms: Edge_RunTask 29.4
+GAP 50.7 ms in load, from load +1512 ms (page 8.53 s); own calls: -
+    GPU Process / CrGpuMain: busy 39 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 33.3, Queue::Submit 3.2, CommandBufferService:PutChanged 1.6
+    GPU Process / ThreadPoolForegroundWorker: busy 33 ms: CompileShaderFXC 30.3, tint::hlsl::writer::Generate 1.8
+    GPU Process / GpuVSyncThread: busy 51 ms: Edge_RunTask 50.7
+    Renderer / CrRendererMain: busy 10 ms: BlinkScheduler_PerformMicrotaskCheckpoint 4.0, Edge_RunTask 3.4, v8.callFunction 1.6
+    Renderer / PerfettoTrace: busy 10 ms: Edge_RunTask 10.1
+    Renderer / OfflineAudioRender thread: busy 51 ms: Edge_RunTask 50.7
+    Renderer / OfflineAudioRender thread: busy 8 ms: Edge_RunTask 7.7
+    Renderer / OfflineAudioRender thread: busy 17 ms: Edge_RunTask 17.1
+GAP 34.4 ms in load, from load +1705 ms (page 8.73 s); own calls: -
+    Browser / CrBrowserMain: busy 15 ms: Edge_RunTask 10.9, Receive mojo message 2.3, SimpleWatcher::OnHandleReady 2.0
+    GPU Process / CrGpuMain: busy 34 ms: DXGISwapChainImageBacking::Present 32.4
+    GPU Process / GpuVSyncThread: busy 34 ms: Edge_RunTask 34.4
+    Renderer / CrRendererMain: busy 9 ms: Edge_RunTask 7.9
+    Renderer / ThreadPoolForegroundWorker: busy 8 ms: Edge_RunTask 8.1
+    Browser / Chrome_IOThread: busy 9 ms: IOHandler::OnIOCompleted 8.6
+    Renderer / Media: busy 12 ms: Edge_RunTask 11.8
+    Renderer / PerfettoTrace: busy 21 ms: Edge_RunTask 21.0
+    Renderer / OfflineAudioRender thread: busy 34 ms: Edge_RunTask 34.4
+    Renderer / OfflineAudioRender thread: busy 16 ms: Edge_RunTask 15.6
+GAP 36.5 ms in load, from load +1769 ms (page 8.79 s); own calls: -
+    Browser / CrBrowserMain: busy 27 ms: ThreadControllerImpl::RunTask:Accept 19.7, Receive mojo message 4.9, Edge_RunTask 2.7
+    GPU Process / CrGpuMain: busy 36 ms: DXGISwapChainImageBacking::Present 34.5
+    GPU Process / GpuVSyncThread: busy 36 ms: Edge_RunTask 36.5
+    Renderer / CrRendererMain: busy 36 ms: Edge_RunTask 23.2, BlinkScheduler_PerformMicrotaskCheckpoint 7.7, BitmapImage::draw 4.8
+    Renderer / PerfettoTrace: busy 37 ms: Edge_RunTask 36.5
+    Renderer / OfflineAudioRender thread: busy 37 ms: Edge_RunTask 36.5
+GAP 79.3 ms in load, from load +1806 ms (page 8.83 s); own calls: -
+    Browser / CrBrowserMain: busy 14 ms: Receive mojo message 13.4
+    GPU Process / CrGpuMain: busy 37 ms: DXGISwapChainImageBacking::Present 32.8, Queue::Submit 1.5, CommandBufferService:PutChanged 1.4
+    GPU Process / GpuVSyncThread: busy 79 ms: Edge_RunTask 79.3
+    Renderer / CrRendererMain: busy 75 ms: v8.callFunction 25.8, ProxyMain::BeginMainFrame 14.6, FunctionCall:frame 14.0, Edge_RunTask 7.8, LocalFrameView::UpdateViewportIntersectionsForSubtree 7.5, LocalFrameView::ScheduleAnimation 1.9, Blink.PrePaint.UpdateTime 1.7
+    Renderer / PerfettoTrace: busy 79 ms: Edge_RunTask 79.3
+    Renderer / OfflineAudioRender thread: busy 79 ms: Edge_RunTask 79.3
+    Renderer / OfflineAudioRender thread: busy 32 ms: Edge_RunTask 32.3
+GAP 31.1 ms in load, from load +1952 ms (page 8.97 s); own calls: -
+    Service: tracing.mojom.TracingService / tracing.CrUtilityMain: busy 7 ms: Receive mojo message 6.0, Edge_RunTask 0.9
+    GPU Process / GpuVSyncThread: busy 31 ms: Edge_RunTask 31.1
+    Renderer / CrRendererMain: busy 31 ms: v8.callFunction 16.9, FrameRequestCallbackCollection::ExecuteFrameCallbacks 7.4, FunctionCall:frame 5.6
+    Browser / Gamepad polling thread: busy 11 ms: Edge_RunTask 10.6
+    Renderer / OfflineAudioRender thread: busy 31 ms: Edge_RunTask 31.1
+    Renderer / OfflineAudioRender thread: busy 8 ms: Edge_RunTask 7.7
+GAP 31.5 ms in fight, from fight +52 ms (page 9.25 s); own calls: -
+    GPU Process / CrGpuMain: busy 8 ms: Queue::Submit 7.3
+    GPU Process / GpuVSyncThread: busy 32 ms: Edge_RunTask 31.5
+    Renderer / OfflineAudioRender thread: busy 32 ms: Edge_RunTask 31.5
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 nolimit TRACE=0
+game nolimit trace off: page errors 0; scenes page 0.30, title 0.42, card 3.23, menu 5.66, select 6.44, load 7.23, fight 9.58
+GAP 67.3 ms in page, from page +0 ms (page 0.30 s); own calls: -
+GAP 35.7 ms in page, from page +67 ms (page 0.37 s); own calls: -
+GAP 113.5 ms in title, from title +0 ms (page 0.42 s); own calls: -
+GAP 56.7 ms in title, from title +114 ms (page 0.53 s); own calls: -
+GAP 730.1 ms in title, from title +170 ms (page 0.59 s); own calls: -
+GAP 234.4 ms in title, from title +900 ms (page 1.32 s); own calls: -
+GAP 33.7 ms in title, from title +1165 ms (page 1.58 s); own calls: -
+GAP 64.3 ms in title, from title +1215 ms (page 1.63 s); own calls: -
+GAP 32.6 ms in title, from title +1799 ms (page 2.22 s); own calls: -
+GAP 32.1 ms in load, from load +17 ms (page 7.24 s); own calls: vs.begin 4.1 ms
+GAP 66.3 ms in load, from load +49 ms (page 7.27 s); own calls: -
+GAP 48.5 ms in load, from load +488 ms (page 7.71 s); own calls: -
+GAP 31.5 ms in load, from load +553 ms (page 7.78 s); own calls: -
+GAP 48.1 ms in load, from load +584 ms (page 7.81 s); own calls: -
+GAP 89.5 ms in load, from load +709 ms (page 7.93 s); own calls: -
+GAP 34.6 ms in load, from load +1055 ms (page 8.28 s); own calls: -
+GAP 81.4 ms in load, from load +1266 ms (page 8.49 s); own calls: -
+GAP 33.7 ms in load, from load +1429 ms (page 8.65 s); own calls: -
+GAP 34 ms in load, from load +1493 ms (page 8.72 s); own calls: -
+GAP 44.1 ms in load, from load +1557 ms (page 8.78 s); own calls: -
+GAP 38.3 ms in load, from load +1601 ms (page 8.83 s); own calls: -
+GAP 34.9 ms in load, from load +1639 ms (page 8.86 s); own calls: -
+GAP 34.4 ms in load, from load +1734 ms (page 8.96 s); own calls: -
+GAP 56.4 ms in load, from load +1816 ms (page 9.04 s); own calls: -
+GAP 30.3 ms in fight, from fight +16 ms (page 9.60 s); own calls: -
+GAP 33.5 ms in fight, from fight +66 ms (page 9.65 s); own calls: -
+=== 54141bc3870dd9c25e11cb9c5d5e000b92afaca8 fast20 TRACE=1
