@@ -16,6 +16,10 @@ const AR_CONFIG = {
   BTN_END_RETRY: [240, 340, 220, 64], BTN_END_MENU: [500, 340, 220, 64], BTN_END_MENU_ONLY: [370, 340, 220, 64],
   // menu: the line that shows the chosen controls (tap or click it to change)
   BTN_CONTROLS: [690, 196, 230, 50],
+  // EASY2: the CPU level button under it: a tap steps easy, normal, hard (phones had no way to change it); 62 high = 44 px on a 390 px phone
+  BTN_DIFF: [690, 256, 230, 62],
+  // EASY2 (leo 2026-12-23 picked Easy controls and met the Normal CPU): choosing Easy controls also sets the CPU to Easy (false = not linked)
+  LINK_EASY: true,
   BTN_LADDER_FIGHT: [560, 448, 160, 56], BTN_LADDER_MENU: [740, 448, 160, 56],
   // leo 2026-12-22: the arcade winner gets the painted ending (ending.js), a lost arcade fight the generic defeat scene
   ENDING: true,
@@ -64,7 +68,7 @@ const AR_CONFIG = {
 const TEXT = {
   MODES: { arcade: 'Arcade', training: 'Training', cpu: 'Versus CPU', online: 'Online versus (2 players)' },
   MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'New here? Learn specials, the floor and the guard on a dummy.', cpu: 'One match against a CPU painter.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
-  DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: '   (left/right to change)',
+  DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: 'Left/right: change', DIFF_TAP: 'Tap: change',
   CTL_EASY: 'Controls: Easy', CTL_CLASSIC: 'Controls: Classic', CTL_KEY: 'E: change', CTL_TAP: 'Tap: change',
   MENU_TITLE: 'SHAPE UP', MENU_SUB: 'Seven styles. One frame.', MENU_KEYS: 'Up/down choose, Enter starts',
   BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS',
@@ -169,6 +173,8 @@ function warmStates() {
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.lineCap = 'butt'; cx.setLineDash(NO_DASH);
   return false;
 }
+// ADAPT: what versus matches have learned about the player (t = null until the first match)
+const VT = { t: null };
 // page asks to start a match from the select screen
 function startMatch() {
   if (A.mode === 'arcade') { A.L = MO.makeLadder(P.length, pick, (Math.random() * 1e9) | 0, B.rng); scene = 'ladder'; return; }
@@ -177,13 +183,17 @@ function startMatch() {
   if (A.mode === 'training') { A.cpu = null; startFight(pick, (pick + 1) % P.length, pick); return; }
   const c = (pick + 1 + Math.floor(Math.random() * (P.length - 1))) % P.length;
   const lv = MO.cpuLevel();
-  A.cpu = CPU.makeCpu(lv, Math.max(lv, MO.ladderLevels()[MO.ladderLevels().length - 1]), (Math.random() * 1e9) | 0);
+  // ADAPT: versus matches keep learning while the page is open; a new CPU level starts over
+  if (!VT.t || VT.t.diff !== MO.MODES_CONFIG.DIFFICULTY) VT.t = MO.makeTrack(); else VT.t.fight++;
+  A.cpu = CPU.makeCpu(lv, Math.max(lv, MO.ladderLevels()[MO.ladderLevels().length - 1]), (Math.random() * 1e9) | 0, VT.t);
   startFight(pick, c, pick);
 }
 function ladderFight() {
   const o = MO.ladderOpponent(A.L), lv = MO.ladderLevels();
   // the CPU of this fight, rubber-banded up to the difficulty's last-fight level at most
-  A.cpu = CPU.makeCpu(MO.ladderLevel(A.L), lv[lv.length - 1], (Math.random() * 1e9) | 0);
+  // ADAPT: the run's first two rivals learn how the player plays, the rest use it (a retry keeps what was learned)
+  if (A.L.track) A.L.track.fight = A.L.idx;
+  A.cpu = CPU.makeCpu(MO.ladderLevel(A.L), lv[lv.length - 1], (Math.random() * 1e9) | 0, A.L.track);
   startFight(A.L.pick, o, o);
 }
 
@@ -363,10 +373,19 @@ function key(e) {
 const DIFFS = ['easy', 'normal', 'hard'];
 // menu rows (built once)
 const MENU = AR_CONFIG.MODES;
-function setDiff(d) {
-  const i = Math.max(0, Math.min(DIFFS.length - 1, DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + d));
-  MO.MODES_CONFIG.DIFFICULTY = DIFFS[i];
-  try { localStorage.setItem('shapeup.difficulty', DIFFS[i]); } catch (e) { /* storage off */ }
+function setDiff(d) { saveDiff(DIFFS[Math.max(0, Math.min(DIFFS.length - 1, DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + d))]); }
+function saveDiff(v) {
+  MO.MODES_CONFIG.DIFFICULTY = v;
+  try { localStorage.setItem('shapeup.difficulty', v); } catch (e) { /* storage off */ }
+}
+// EASY2: a change of controls moves the CPU level once: to Easy with Easy controls, from Easy back to Normal with Classic. Hard is never
+// touched, and a level the player sets afterwards stays. linked = the controls this was last done for ('easy', 'classic' or '')
+let linked = '';
+try { linked = localStorage.getItem('shapeup.difficulty.for') || ''; } catch (e) { /* storage off */ }
+function linkDiff(now) {
+  if (now === 'easy' ? MO.MODES_CONFIG.DIFFICULTY === 'normal' : linked === 'easy' && MO.MODES_CONFIG.DIFFICULTY === 'easy') saveDiff(now === 'easy' ? 'easy' : 'normal');
+  linked = now;
+  try { localStorage.setItem('shapeup.difficulty.for', now); } catch (e) { /* storage off */ }
 }
 try { const d = localStorage.getItem('shapeup.difficulty'); if (DIFFS.indexOf(d) >= 0) MO.MODES_CONFIG.DIFFICULTY = d; } catch (e) { /* storage off */ }
 function chooseMode(md) {
@@ -387,6 +406,7 @@ function tap(x, y) {
   if (scene === 'menu') {
     for (let i = 0; i < MENU.length; i++) { const y0 = 196 + i * 62; if (x > 300 && x < 660 && y > y0 && y < y0 + 50) { if (A.menu === i) chooseMode(MENU[i]); else A.menu = i; } }
     if (inBtn(AR_CONFIG.BTN_CONTROLS, x, y)) chooseControls();
+    if (inBtn(AR_CONFIG.BTN_DIFF, x, y)) saveDiff(DIFFS[(DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + 1) % DIFFS.length]);
     return true;
   }
   if (scene === 'ladder') { if (inBtn(AR_CONFIG.BTN_LADDER_MENU, x, y)) back(); else ladderFight(); return true; }
@@ -455,7 +475,8 @@ function drawLoad() {
   cx.textAlign = 'left';
 }
 function drawMenu() {
-  const K = AR_CONFIG;
+  const K = AR_CONFIG, ctl = CTLMODE.easy ? 'easy' : 'classic';
+  if (K.LINK_EASY && CTLMODE.known && linked !== ctl) linkDiff(ctl);
   cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
   cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 64px system-ui'; cx.fillText(TEXT.MENU_TITLE, 480, 120);
   cx.fillStyle = K.COL_DIM; cx.font = 'italic 20px system-ui'; cx.fillText(TEXT.MENU_SUB, 480, 160);
@@ -464,12 +485,14 @@ function drawMenu() {
     cx.fillStyle = on ? K.COL_HI : K.COL_PANEL; cx.fillRect(300, y0, 360, 50);
     cx.fillStyle = on ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 22px system-ui'; cx.fillText(TEXT.MODES[MENU[i]], 480, y0 + 33);
   }
-  cx.fillStyle = K.COL_HI; cx.font = 'bold 17px system-ui'; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY] + TEXT.DIFF_KEYS, 480, 462);
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.MODE_HINT[MENU[A.menu]], 480, 488);
   cx.fillText(TEXT.MENU_KEYS, 480, 515);
   const B = K.BTN_CONTROLS; cx.fillStyle = K.COL_PANEL; cx.fillRect(B[0], B[1], B[2], B[3]); cx.strokeStyle = K.COL_HI; cx.lineWidth = 1; cx.strokeRect(B[0], B[1], B[2], B[3]);
   cx.fillStyle = K.COL_TEXT; cx.font = 'bold 15px system-ui'; cx.fillText(CTLMODE.easy ? TEXT.CTL_EASY : TEXT.CTL_CLASSIC, B[0] + B[2] / 2, B[1] + 21);
-  cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.CTL_TAP : TEXT.CTL_KEY, B[0] + B[2] / 2, B[1] + 40); cx.textAlign = 'left';
+  cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.CTL_TAP : TEXT.CTL_KEY, B[0] + B[2] / 2, B[1] + 40);
+  const D = K.BTN_DIFF; cx.fillStyle = K.COL_PANEL; cx.fillRect(D[0], D[1], D[2], D[3]); cx.strokeRect(D[0], D[1], D[2], D[3]);
+  cx.fillStyle = K.COL_HI; cx.font = 'bold 17px system-ui'; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY], D[0] + D[2] / 2, D[1] + 27);
+  cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.DIFF_TAP : TEXT.DIFF_KEYS, D[0] + D[2] / 2, D[1] + 47); cx.textAlign = 'left';
 }
 function portrait(i, x, y, w, h, dim) {
   const im = CARD_IMG[i];
