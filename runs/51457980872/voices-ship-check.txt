@@ -1,0 +1,7 @@
+PASS shipped VOICE_SETS swirl,constellation,mosaic,dot,grid,howl,wave loaded per fight {"swirl+howl":"swirl,howl","constellation+mosaic":"constellation,mosaic","grid+dot":"grid,dot"} errors 0
+JOB SECONDS 0
+89768d3a9d3f671d32907ec10503f83e  index.html
+51e8d34b71493c77aa4876564598a6f9  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+c36335de689988c09342911ea4d94aef  build/shape-up.html
