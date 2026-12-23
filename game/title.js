@@ -399,7 +399,7 @@
 
   // the stripe title card, painted once when the opening is made (stripes, band, title; the prompt is drawn per frame)
   function buildCard(W, H, order) {
-    const c = makeCanvas(W, H), g = c.getContext('2d');
+    const c = makeCanvas(W, H), g = c.getContext('2d', CPU_2D);
     g.fillStyle = OP.BG; g.fillRect(0, 0, W, H);
     const step = (H - CARD.BAND) / 7, top = step * CARD.TOP, cy = top + CARD.BAND / 2;
     for (let i = 0; i < 7; i++) {
