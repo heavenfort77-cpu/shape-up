@@ -1,0 +1,25 @@
+wave: 463 frames, p50 16.7 p95 16.8 worst 67 ms, long 13, max draw() JS 3.3 ms
+  long 67 ms (draw JS 0.1 ms) before: first draw 344x300 OffscreenCanvas 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 1431x654 HTMLImageElement 0.2ms | fight start, warm drawn 7, queued 0 | round 1 | first draw 1745x654 HTMLImageElement 0.0ms
+  long 67 ms (draw JS 0.0 ms) before: first draw 128x196 HTMLCanvasElement 0.0ms | first draw 134x193 HTMLCanvasElement 0.0ms | first draw 167x218 HTMLCanvasElement 0.0ms | first draw 151x166 HTMLCanvasElement 0.0ms | first draw 140x200 HTMLCanvasElement 0.0ms | first draw 136x234 HTMLCanvasElement 0.0ms | warm 6 in load | first draw 92x120 ImageBitmap 0.1ms | first draw 70x120 ImageBitmap 0.0ms | first draw 77x120 ImageBitmap 0.1ms | first draw 960x86 HTMLCanvasElement 1.3ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 3.6ms | first draw 3200x224 HTMLCanvasElement 0.2ms
+  long 67 ms (draw JS 0.1 ms) before: first draw 960x86 HTMLCanvasElement 1.3ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 3.6ms | first draw 3200x224 HTMLCanvasElement 0.2ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 320x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 0.0ms | side0 move 2
+  long 33 ms (draw JS 0.1 ms) before: first draw 320x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 0.0ms | side0 move 2
+  long 33 ms (draw JS 0.0 ms) before: side0 move 2 | side1 move 7
+  long 33 ms (draw JS 0.0 ms) before: side0 move 2 | side1 move 7
+  long 33 ms (draw JS 0.0 ms) before: side0 move 2 | side1 move 7
+  long 34 ms (draw JS 0.0 ms) before: side0 move 2 | side1 move 7
+  long 33 ms (draw JS 0.0 ms) before: side1 move 7
+  long 33 ms (draw JS 0.1 ms) before: side1 move 7
+  long 33 ms (draw JS 0.0 ms) before: nothing logged
+  long 33 ms (draw JS 3.3 ms) before: nothing logged
+wave rAF events 933 gaps>30ms 4
+  gap 49.0 ms: CrRendererMain:RunTask 33.6, ThreadPoolForegroundWorker:ImageDecodeTask 26.7, ThreadPoolForegroundWorker:Decode LazyPixelRef 26.5, ThreadPoolForegroundWorker:Decode Image 26.4, CrRendererMain:Commit 25.1, CrRendererMain:Decode LazyPixelRef 22.2, CrRendererMain:Decode Image 22.1
+  gap 49.5 ms: CrRendererMain:RunTask 33.6, CrRendererMain:Commit 33.1, ThreadPoolForegroundWorker:ImageDecodeTask 27.8, ThreadPoolForegroundWorker:Decode LazyPixelRef 26.6, ThreadPoolForegroundWorker:Decode Image 26.4, CrRendererMain:Decode LazyPixelRef 24.7, CrRendererMain:Decode Image 24.7
+  gap 71.4 ms: OfflineAudioRender thread:RunTask 839.6, CrRendererMain:RunTask 72.0, CrRendererMain:Commit 7.1
+  gap 71.0 ms: OfflineAudioRender thread:RunTask 839.6, CrRendererMain:RunTask 71.2, CrRendererMain:Commit 7.7
+JOB SECONDS 10
+f440cf01ab3079270d5396c30f07c2bb  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+f64e4f15adc3912bb3f8d186201228fd  sim.js
+24f389c3a50b97d51cd330a341059deb  arcade.js
+b87eae2b7f213144c2ae0c8606e7bf1a  build/shape-up.html

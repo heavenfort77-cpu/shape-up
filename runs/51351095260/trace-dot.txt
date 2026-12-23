@@ -1,0 +1,15 @@
+dot: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 3, max draw() JS 1.7 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 344x300 OffscreenCanvas 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 1431x654 HTMLImageElement 0.0ms | fight start, warm drawn 7, queued 0 | round 1 | first draw 1745x654 HTMLImageElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 131x207 HTMLCanvasElement 0.0ms | warm 1 in load | first draw 960x86 HTMLCanvasElement 0.8ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.9ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 960x86 HTMLCanvasElement 0.8ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.9ms | first draw 3200x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+dot rAF events 963 gaps>30ms 4
+  gap 54.8 ms: CrRendererMain:RunTask 44.5, CrRendererMain:Commit 38.8, CrRendererMain:Decode LazyPixelRef 35.4, CrRendererMain:Decode Image 35.3, ThreadPoolForegroundWorker:ImageDecodeTask 18.9, ThreadPoolForegroundWorker:Decode LazyPixelRef 18.5, ThreadPoolForegroundWorker:Decode Image 17.0, CrRendererMain:FireAnimationFrame 5.4
+  gap 30.2 ms: CrRendererMain:RunTask 24.9, CrRendererMain:Commit 24.4, CrRendererMain:Decode LazyPixelRef 20.5, CrRendererMain:Decode Image 20.4
+  gap 45.3 ms: OfflineAudioRender thread:RunTask 504.2, CrRendererMain:RunTask 46.0, CrRendererMain:Commit 4.3
+  gap 40.7 ms: OfflineAudioRender thread:RunTask 504.2, CrRendererMain:RunTask 41.2, CrRendererMain:Commit 4.5
+JOB SECONDS 10
+f440cf01ab3079270d5396c30f07c2bb  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+f64e4f15adc3912bb3f8d186201228fd  sim.js
+24f389c3a50b97d51cd330a341059deb  arcade.js
+b87eae2b7f213144c2ae0c8606e7bf1a  build/shape-up.html
