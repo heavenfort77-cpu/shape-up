@@ -1,0 +1,13 @@
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: ReferenceError: T is not defined
+    at eval (eval at evaluate (:377:30), <anonymous>:1:9)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at /home/runner/work/shape-up/shape-up/game/tools/net-rtc-check.js:16:27 {
+  log: []
+}
+
+Node.js v20.20.2
