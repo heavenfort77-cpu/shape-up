@@ -37,6 +37,9 @@ jobs:
           # phone fix 12-22: no strip, hint or tag text cut off, overlapping or under the ? button
           - { name: hint-fit-check, cmd: "node tools/hint-fit-check.js", browser: true }
           - { name: easy-check, cmd: "node tools/easy-check.js", browser: false }
+          - { name: newplayer-easy, cmd: "node tools/newplayer-check.js 8 easy && if ADAPT=0 node tools/newplayer-check.js 1 easy > ../out/newplayer-easy-old.log 2>&1; then echo \"FAIL self-test: the old fixed CPU passed\"; else echo \"SELF-TEST PASS: the old fixed CPU fails this check\"; fi", browser: false }
+          - { name: newplayer-normal, cmd: "node tools/newplayer-check.js 8 normal && if ADAPT=0 node tools/newplayer-check.js 1 normal > ../out/newplayer-normal-old.log 2>&1; then echo \"FAIL self-test: the old fixed CPU passed\"; else echo \"SELF-TEST PASS: the old fixed CPU fails this check\"; fi", browser: false }
+          - { name: cpu-level-check, cmd: "mkdir -p ../out/cpu-level && node tools/cpu-level-check.js ../out/cpu-level", browser: true }
           - { name: touch-pause-gaps, cmd: "node tools/touch-pause-gaps.js", browser: true }
           - { name: key-pause-check, cmd: "node tools/key-pause-check.js", browser: true }
           - { name: touch-run, cmd: "cd .. && bash fixes/touch/run-touch.sh game", browser: true }
