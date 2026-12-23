@@ -1,0 +1,11 @@
+allchecks run 51461888958 commit ad706810fc7c4a0eef0adb3fefbc9f6441fd5158 ref claude/project-thread-1t1azp
+PASS audio-check+band (44 s)
+    PASS wave toss vs super (A): -2.3 dB
+    PASS howl toss vs super (hp500): -2.3 dB
+    PASS howl toss vs super (A): -2.7 dB
+    PASS dot toss vs super (hp500): -2.3 dB
+    PASS dot toss vs super (A): -2.9 dB
+    PASS loop seam ch0: 0.0002 vs 0.0426
+    PASS loop seam ch1: 0.0004 vs 0.0273
+    AUDIO BAND: PASS
+ALLCHECKS: 1 PASS, 0 FAIL, 0 MEASURE of 1 jobs (expected 77 jobs)
