@@ -165,6 +165,7 @@ const VIEW = {
   STAGE_WIN_SWAP: true,
   // fade in/out time of the winner palette in seconds
   STAGE_WIN_FADE: 0.4,
+  // WIN_LUM, WIN_RAMP, WIN_ORDER, WIN_SAT, WIN_ORDER_BY and the painters' fx colours are baked into the winner pictures: after a change run tools/make-win.js
   // winner ramp: stage luminance (0-255) mapped from WIN_LUM[0] (ink) to WIN_LUM[1] (lightest colour); ramp stops of colour 1 and colour 3
   WIN_LUM: [18, 110], WIN_RAMP: [0.35, 0.7],
   // ramp order as STYLE fx indexes, darks to lights: ink, colour 1, colour 3, colour 2
@@ -173,7 +174,7 @@ const VIEW = {
   WIN_SAT: { grid: 0.35 },
   // ramp order override per painter (Quadra: ink -> blue -> red -> yellow, so the big dark areas go muted blue, not red)
   WIN_ORDER_BY: { grid: [0, 3, 1, 2] },
-  // batch S5: colour field size as a share of the desktop layer (game/stages/<id>_lum.json, base64; hue only, light and shade stay full size)
+  // batch S5: winner colour picture size as a share of the desktop layer (stages/<arena>_c_win_<painter>_<layer>.webp; hue only, light and shade stay full size)
   WIN_SCALE: 0.125,
 };
 // ---------- style movesets (batch M1; design: art-study/movesets/Style-Movesets.md) ----------
@@ -326,21 +327,16 @@ const CARD_IMG = P.map(p => { const im = new Image(); im.onload = () => { im.dec
 const STG = { id: '', far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
   prev: new Int8Array(C.TILES), wipe: new Float32Array(C.TILES),
   // winner palette copies [side*2 + layer(0 far, 1 near)], built once per match one per frame; win = last round's winner
-  winC: [null, null, null, null], winBuilt: 0, win: -1, winA: 0, pid: ['', ''], drawn: false, lum: null };
+  winC: [null, null, null, null], winBuilt: 0, win: -1, winA: 0, pid: ['', ''], drawn: false,
+  // winner colour pictures of this match (side * 2 + layer), how many are decoded and warm, and whether one failed to load (then the swap stays off)
+  winIm: [null, null, null, null], winReady: 0, winFail: false };
 // I3: a stage image counts as ready only after it is decoded and has had its warm-up draw (warmStep adds to STG.ready)
 function stageImg(src) { const im = new Image(); im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); }; im.src = src; return im; }
-// R4 (next update; laptop 2026-12-22: with the map 1.5 s late the winner build ran during play in 2 of 4 fights): every arena's
-// luminance map is fetched once at page load and kept (7 x 87 KB); a fight whose map is still missing gets it when it arrives
-const LUM = { map: Object.create(null), wait: Object.create(null) };
-function lumFetch(pid) {
-  if (!LUM.wait[pid]) LUM.wait[pid] = fetch(VIEW.STAGE_DIR + pid + '_c_lum.json').then(r => r.ok ? r.json() : null).then(j => {
-    if (!j) { LUM.wait[pid] = null; return null; }
-    const t = atob(j.b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); LUM.map[pid] = u; return u;
-  }, () => { LUM.wait[pid] = null; return null; });
-  return LUM.wait[pid];
+// winner colour picture k of this match: decoded off the main thread and warmed like the stage layers (warmStep adds to STG.winReady)
+function winPic(k, arena, painter) {
+  const im = STG.winIm[k] = stageImg(VIEW.STAGE_DIR + arena + '_c_win_' + painter + (k & 1 ? '_near.webp' : '_far.webp'));
+  im.onerror = () => { if (STG.winIm[k] === im) STG.winFail = true; };
 }
-// R4: the arenas' luminance maps load with the page, so the winner build always finds its map under the VS card
-if (VIEW.STAGE_WIN_SWAP) for (let i = 0; i < P.length; i++) lumFetch(P[i].id);
 function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
   const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, suf = small ? '_p' : '';
@@ -348,10 +344,10 @@ function loadStage(pid, p0, p1) {
     const art = pid + '_c';
     STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : 1;
     STG.far = stageImg(VIEW.STAGE_DIR + art + '_far' + suf + '.webp'); STG.near = stageImg(VIEW.STAGE_DIR + art + '_near' + suf + '.webp');
-    // luminance map for the winner colour field (if it fails to load, the swap just stays off)
-    STG.lum = LUM.map[pid] || null; if (!STG.lum) { const want = STG.id; lumFetch(pid).then(u => { if (u && STG.id === want) STG.lum = u; }); }
   }
-  STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; WIN.step = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
+  STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
+  STG.winReady = 0; STG.winFail = false;
+  if (VIEW.STAGE_WIN_SWAP) for (let k = 0; k < 4; k++) winPic(k, pid, k < 2 ? p0 : p1);
   STG.tiles[0] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p0 + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p1 + '.webp');
   if (!STG.cache) {
     STG.cache = document.createElement('canvas'); STG.cache.width = Math.ceil(C.ARENA_W * VIEW.ZOOM); STG.cache.height = VIEW.TILE_PX_H;
@@ -374,43 +370,14 @@ function stageBake(i, o) {
   k.clearRect(x, 0, Math.round((i + 1) * tw) - x, VIEW.TILE_PX_H);
   if (o >= 0 && STG.tiles[o].complete) k.drawImage(STG.tiles[o], (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H, x, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H);
 }
-// winner palette (job k = side*2 + layer): a palette swap that keeps the stage's light and shade.
+// winner palette (picture k = side*2 + layer): a palette swap that keeps the stage's light and shade.
 // Each pixel's luminance picks a colour on the winner's ramp (ink -> colour 1 -> colour 3 -> colour 2, darks to lights).
-// Batch S5: only a small colour field per layer is built (WIN_SCALE size, hue is low-detail) from a shipped luminance map,
-// one small step per frame after the stage was first drawn; drawStage lays it on with the 'color' blend right after its layer (luminance kept, fighters still read;
-// the field keeps the layer's alpha so the near field tints only near pixels). No full-size copies. Canvases reused across matches.
-const WIN = { lut: new Uint8Array(768), rgb: Object.create(null), img: [null, null], step: 0 };
-// every painter's ramp colours as numbers, parsed once at load (WIN_ORDER of STYLE fx)
-for (const pid in STYLE) { const f = new Float32Array(12); for (let c = 0; c < 4; c++) { const h = STYLE[pid].fx[(VIEW.WIN_ORDER_BY[pid] || VIEW.WIN_ORDER)[c]]; for (let o = 0; o < 3; o++) f[c * 3 + o] = parseInt(h.slice(1 + o * 2, 3 + o * 2), 16); } WIN.rgb[pid] = f; }
-// field image per layer (0 far, 1 near), made once for each size and reused
-function winImg(L, w, h) { let d = WIN.img[L]; if (!d || d.width !== w || d.height !== h) d = WIN.img[L] = new ImageData(w, h); return d; }
-// the winner's ramp as a 256-entry LUT (ink -> colour 1 -> colour 3 -> colour 2, saturation per painter)
-function winLut(pid) {
-  const lut = WIN.lut, rgb = WIN.rgb[pid], r0 = VIEW.WIN_RAMP[0], r1 = VIEW.WIN_RAMP[1];
-  const sat = VIEW.WIN_SAT[pid] !== undefined ? VIEW.WIN_SAT[pid] : 1;
-  for (let v = 0; v < 256; v++) {
-    const t = Math.min(1, Math.max(0, (v - VIEW.WIN_LUM[0]) / (VIEW.WIN_LUM[1] - VIEW.WIN_LUM[0])));
-    const s = t > r1 ? 2 : t > r0 ? 1 : 0, a = s === 0 ? 0 : s === 1 ? r0 : r1, b = s === 0 ? r0 : s === 1 ? r1 : 1, u = (t - a) / (b - a);
-    const R = rgb[s * 3] * (1 - u) + rgb[s * 3 + 3] * u, G = rgb[s * 3 + 1] * (1 - u) + rgb[s * 3 + 4] * u, B = rgb[s * 3 + 2] * (1 - u) + rgb[s * 3 + 5] * u;
-    const grey = 0.3 * R + 0.59 * G + 0.11 * B;
-    lut[v * 3] = grey + (R - grey) * sat; lut[v * 3 + 1] = grey + (G - grey) * sat; lut[v * 3 + 2] = grey + (B - grey) * sat;
-  }
-}
-// one field: the stage's luminance map (stages/<id>_lum.json, no pixel readback) through the LUT into the field canvas
-function winField(k) {
-  const L = k & 1, b = STG.lum, w0 = b[0] | (b[1] << 8), h0 = b[2] | (b[3] << 8), off = L ? 4 + w0 * h0 * 2 : 0;
-  const w = b[off] | (b[off + 1] << 8), h = b[off + 2] | (b[off + 3] << 8), d = winImg(L, w, h), a = d.data, lut = WIN.lut;
-  for (let i = 0, j = off + 4, n = w * h * 4; i < n; i += 4, j += 2) { const l = b[j] * 3; a[i] = lut[l]; a[i + 1] = lut[l + 1]; a[i + 2] = lut[l + 2]; a[i + 3] = b[j + 1]; }
-  let c = STG.winC[k]; if (!c) c = STG.winC[k] = document.createElement('canvas');
-  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  c.getContext('2d').putImageData(d, 0, 0);
-}
-// one frame's share of the build: one step (LUT, then its 2 fields), 2 painters
-function stageBuildStep() {
-  const side = STG.winBuilt >> 1;
-  if (WIN.step === 0) { winLut(STG.pid[side]); WIN.step = 1; return; }
-  winField(STG.winBuilt); STG.winBuilt++; WIN.step = STG.winBuilt & 1 ? 1 : 0;
-}
+// The small colour pictures (WIN_SCALE size, hue is low-detail) are made before release by tools/make-win.js, so the game does no
+// pixel work: run 51339684314 failed on it (9.1 ms step; cold pixel loop + main thread descheduled while the loop was compiled).
+// drawStage lays a picture on with the 'color' blend right after its layer (luminance kept, fighters still read;
+// the picture keeps the layer's alpha so the near one tints only near pixels).
+// one frame's share: take one decoded picture into use
+function stageBuildStep() { STG.winC[STG.winBuilt] = STG.winIm[STG.winBuilt]; STG.winBuilt++; }
 // winner colour over layer k (crop like the layer), only while it shows
 function drawWin(k, ox, h, top) {
   const f = STG.winC[k], s = VIEW.WIN_SCALE;
@@ -422,8 +389,8 @@ function drawWin(k, ox, h, top) {
 function stageTiles(dt) {
   PAINT.step(dt, g.f[0].hp, g.f[1].hp, C.HP, g.frame, g.f[0].x, g.f[1].x);
   if (VIEW.STAGE_WIN_SWAP) {
-    // R4: a map that arrives after the card is built only while a banner is up (round intro or end), never during active play
-    if (STG.winBuilt < 4 && STG.drawn && STG.lum && (scene !== 'fight' || bannerT > 0)) stageBuildStep();
+    // R4: pictures that arrive after the card are taken into use only while a banner is up (round intro or end), never during active play
+    if (STG.winBuilt < 4 && STG.drawn && STG.winReady >= 4 && (scene !== 'fight' || bannerT > 0)) stageBuildStep();
     const want = STG.win >= 0 && (scene === 'end' || bannerT > 0) ? 1 : 0, step = dt / VIEW.STAGE_WIN_FADE;
     STG.winA = want > STG.winA ? Math.min(1, STG.winA + step) : Math.max(0, STG.winA - step);
   }
@@ -648,6 +615,7 @@ function warmStep() {
     const im = WARM.q[WARM.i]; WARM.q[WARM.i++] = null;
     cx.drawImage(im, 0, 0, 2, 2); px += im.width * im.height; WARM.drawn++;
     if (im === STG.far || im === STG.near || im === STG.tiles[0] || im === STG.tiles[1]) STG.ready++;
+    else if (im === STG.winIm[0] || im === STG.winIm[1] || im === STG.winIm[2] || im === STG.winIm[3]) STG.winReady++;
   }
   cx.fillStyle = '#000'; cx.fillRect(0, 0, 2, 2);
   if (WARM.i === WARM.n) { WARM.i = 0; WARM.n = 0; }
