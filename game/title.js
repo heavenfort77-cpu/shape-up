@@ -78,6 +78,9 @@
     return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   }
 
+  // HITCH1 (Windows traces 51385847528): these pictures are painted by the processor, not the graphics chip. Painted on the chip, their gradients
+  // and strokes made Edge build drawing programs first (131 to 440 ms, one frozen frame); painted here they need none, only one copy to the chip
+  const CPU_2D = { willReadFrequently: true };
   function makeCanvas(w, h) {
     if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
     const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
@@ -263,7 +266,7 @@
   function buildLogo(boxH, cfg) {
     cfg = cfg || LOGO_CONFIG;
     const s = Math.round(boxH * cfg.V_SHARE_ALONE), boxW = Math.round(s * 1.35);
-    const c = makeCanvas(boxW, boxH), g = c.getContext('2d'), r = rng(cfg.SEED);
+    const c = makeCanvas(boxW, boxH), g = c.getContext('2d', CPU_2D), r = rng(cfg.SEED);
     const cx = boxW / 2, top = s * 0.1, tipY = s * 0.97;
     const lx = cx - s * cfg.ARM_SPREAD, rx = cx + s * cfg.ARM_SPREAD;
     if (cfg.BACK_SHAPES) {
@@ -339,7 +342,7 @@
   // one horizontal brush stroke, built once (tip to the right); styles: one id, or a list painted in sections from base to tip
   function buildStroke(style, len, wid, seed, tip) {
     const styles = Array.isArray(style) ? style : [style];
-    const pad = Math.ceil(wid * 0.6), c = makeCanvas(len + pad * 2, wid + pad * 2), g = c.getContext('2d');
+    const pad = Math.ceil(wid * 0.6), c = makeCanvas(len + pad * 2, wid + pad * 2), g = c.getContext('2d', CPU_2D);
     const r = rng(seed), bristle = wid * 0.25, u = wid * 0.32, ink = Math.max(2, wid * 0.07);
     g.translate(pad, pad + wid / 2); g.rotate(-Math.PI / 2);
     const ps = (r() * 1e9) | 0;
@@ -371,10 +374,10 @@
 
   // the empty gilded frame and its glow, built once
   function buildFrame(fw, fh) {
-    const W = fw || OP.FRAME_W, H = fh || OP.FRAME_H, pad = 60, c = makeCanvas(W + pad * 2, H + pad * 2), g = c.getContext('2d');
+    const W = fw || OP.FRAME_W, H = fh || OP.FRAME_H, pad = 60, c = makeCanvas(W + pad * 2, H + pad * 2), g = c.getContext('2d', CPU_2D);
     const gl = g.createRadialGradient(W / 2 + pad, H / 2 + pad, 10, W / 2 + pad, H / 2 + pad, W * 0.75);
     gl.addColorStop(0, 'rgba(243,217,139,0.35)'); gl.addColorStop(1, 'rgba(243,217,139,0)');
-    const glow = makeCanvas(W + pad * 2, H + pad * 2), gg = glow.getContext('2d');
+    const glow = makeCanvas(W + pad * 2, H + pad * 2), gg = glow.getContext('2d', CPU_2D);
     gg.fillStyle = gl; gg.fillRect(0, 0, W + pad * 2, H + pad * 2);
     g.translate(pad, pad);
     const b = 22;
@@ -412,7 +415,7 @@
     // the duel slot of each row (-1 = the survivor)
     const slot = order.map((_, i) => (i === seed ? -1 : OP.TAKE_ORDER.indexOf(i)));
     const logo = buildLogo(OP.IDENT_H), fr = buildFrame();
-    const spark = makeCanvas(160, 160); drawSpark(spark.getContext('2d'), 80, 80, 48, LOGO_CONFIG.SPARK_COL);
+    const spark = makeCanvas(160, 160); drawSpark(spark.getContext('2d', CPU_2D), 80, 80, 48, LOGO_CONFIG.SPARK_COL);
     const st = { t: 0, gt: 0, atTitle: false, started: false, gated: false, cue: 0, revealed: false };
     const onCue = opts.onCue || null, onStart = opts.onStart || null, onSkip = opts.onSkip || null;
 
