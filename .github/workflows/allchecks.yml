@@ -23,7 +23,7 @@ jobs:
           - { name: frames-check, cmd: "node tools/frames-check.js", browser: true }
           - { name: title-check, cmd: "node tools/title-check.js", browser: true }
           - { name: flow-check, cmd: "node tools/flow-check.js", browser: true }
-          - { name: ladder-check, cmd: "node tools/ladder-check.js", browser: false }
+          - { name: ladder-check, cmd: "node tools/ladder-check.js 4", browser: false }
           - { name: net-check, cmd: "node tools/net-check.js", browser: false }
           - { name: blockout-check, cmd: "mkdir -p reports/b2 reports/m1 && node tools/blockout-check.js", browser: true }
           - { name: spam-check, cmd: "node tools/spam-check.js", browser: false }
