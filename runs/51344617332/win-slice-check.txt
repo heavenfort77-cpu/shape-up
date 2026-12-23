@@ -1,0 +1,40 @@
+size     stage          built  steps  worst-step-ms  frames  worst-frame-ms  >40ms
+desktop  swirl off          0         0           0.0     234            50.1  1
+desktop  swirl win          4         6           2.1     238            50.1  1
+note desktop swirl: 1 long frame(s) with no build step in them (swap off run: 1)
+desktop  grid off           0         0           0.0     240            33.4  0
+desktop  grid win           4         6           2.4     236            50.0  1
+note desktop grid: 1 long frame(s) with no build step in them (swap off run: 0)
+desktop  constellation off  0         0           0.0     240            33.4  0
+desktop  constellation win  4         6           2.2     237            50.0  1
+note desktop constellation: 1 long frame(s) with no build step in them (swap off run: 0)
+desktop  mosaic off         0         0           0.0     240            33.3  0
+desktop  mosaic win         4         6           3.0     236            66.7  1
+note desktop mosaic: 1 long frame(s) with no build step in them (swap off run: 0)
+desktop  wave off           0         0           0.0     241            16.8  0
+desktop  wave win           4         6           2.5     238            50.0  1
+note desktop wave: 1 long frame(s) with no build step in them (swap off run: 0)
+desktop  howl off           0         0           0.0     240            16.8  0
+desktop  howl win           4         6           3.3     236            66.7  2
+note desktop howl: 2 long frame(s) with no build step in them (swap off run: 0)
+desktop  dot off            0         0           0.0     239            33.4  0
+desktop  dot win            4         6           6.2     233            50.0  2
+FAIL desktop dot: build step 6.2 ms
+note desktop dot: 2 long frame(s) with no build step in them (swap off run: 0)
+phone    swirl off          0         0           0.0     241            16.8  0
+phone    swirl win          4         6           2.7     239            50.0  1
+note phone swirl: 1 long frame(s) with no build step in them (swap off run: 0)
+phone    grid off           0         0           0.0     241            16.8  0
+phone    grid win           4         6           2.4     240            33.5  0
+phone    constellation off  0         0           0.0     241            16.8  0
+phone    constellation win  4         6           3.2     240            33.4  0
+phone    mosaic off         0         0           0.0     241            16.8  0
+phone    mosaic win         4         6           2.6     238            33.3  0
+phone    wave off           0         0           0.0     241            16.8  0
+phone    wave win           4         6           2.8     239            49.9  1
+note phone wave: 1 long frame(s) with no build step in them (swap off run: 0)
+phone    howl off           0         0           0.0     240            16.8  0
+phone    howl win           4         6           1.8     239            33.4  0
+phone    dot off            0         0           0.0     242            16.8  0
+phone    dot win            4         6           1.5     238            33.4  0
+WIN SLICE: FAIL 1

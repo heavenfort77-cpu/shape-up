@@ -1,0 +1,11 @@
+allchecks run 51344617332 commit 90635a1243355c71faeda58c78a44b930f87ff72 ref claude/project-thread-vj5way
+FAIL fight-band-howl (46 s)
+    PASS hits over music in their own octave: median 18.4 dB (need 9.0) over 108 hits
+    FAIL hits over music in their own octave: worst 1.6 dB (need 3.0), 10th pct 11.2; blocks median 16.7
+    PASS mix peak 0.786
+    PASS music RMS -32.1 dBFS, hit windows -19.9 dBFS: gap 12.3 dB (6-16)
+    FIGHT BAND: FAIL 1
+FAIL win-slice-check (? s)
+    FAIL desktop dot: build step 6.2 ms
+    WIN SLICE: FAIL 1
+ALLCHECKS: 0 PASS, 2 FAIL, 0 MEASURE of 2 jobs (expected 58 jobs)
