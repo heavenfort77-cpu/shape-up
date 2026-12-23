@@ -52,7 +52,7 @@ for (let p = 0; p < W.length; p++) for (const [x0, x1] of [[300, 660], [660, 300
       if (t !== 20) return;
       if (m === 'light') i.lp = true; else if (m === 'heavy') i.hp = true; else if (m === 'low') { i.down = i.lk = true; } else if (m === 'sweep') { i.down = i.hk = true; } else { i.lp = i.lk = true; }
     }, x0, x1);
-    const through = m === 'throw' || (m === 'back' && W[p].back.kind === 'grab');
+    const through = m === 'throw' || (['special', 'rise', 'back', 'super'].includes(m) && W[p][slot].kind === 'grab');
     if (through) chk(gap > 100 || r.hit[0] >= 6, `${at}: ${m} does not get through the block (${r.hit[0]})`);
     else { chk(r.hit[0] === 0, `${W[p].name} ${m} from ${gap}: ${r.hit[0]} clean hits on the blocking dummy, ${r.blk[0]} blocked`); if (gap === 70) r.any = r.blk[0]; }
     chk(!Object.keys(r.started).length, `${at}: the blocking dummy moved ${JSON.stringify(r.started)}`);

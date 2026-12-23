@@ -31,6 +31,8 @@ const AUD_CONFIG = {
   CLIP: 0.89,
   // sound mode cycle (M key): ON, MUSIC only, FX only, OFF
   MODES: ['ON', 'MUSIC', 'FX', 'OFF'],
+  // COMFORT: length of the music sample when the volume is changed on the pause screen (s)
+  PREVIEW_S: 1.2,
   // F2: the packed sample kit (VSCO 2 CE CC0, MuldjordKit CC BY 4.0), fetched from page load; seconds unlock waits for it before giving up
   KIT_URL: 'audio-kit', KIT_WAIT: 8,
   // opening (leo 2026-12-22, "grand and flourish"): the pre-rendered cue (tools/opening_cue.py) and the narrator's lines, fetched from page load
@@ -314,7 +316,7 @@ async function renderTheme(sr) {
 }
 
 // ---------- live chain (built once at unlock) ----------
-const A = { ctx: null, ready: false, mode: 0, intensity: AUD_CONFIG.INTENSITY, buf: [], theme: null, themeSrc: null, voices: [], vi: 0,
+const A = { ctx: null, ready: false, mode: 0, volMus: 1, volFx: 1, pv: null, intensity: AUD_CONFIG.INTENSITY, buf: [], theme: null, themeSrc: null, voices: [], vi: 0,
   master: null, sfx: null, music: null, duck: null, lp: null, last: new Int8Array(4), lastMv: new Int8Array(2), lastSt: new Int8Array(2), silent: null, wantTheme: false,
   // A9: previous sim step's crouch / landed / grab flags per fighter (state changes drive the move sounds)
   lastCr: new Int8Array(2), lastLd: new Int8Array(2), lastGr: new Int8Array(2) };
@@ -323,9 +325,33 @@ function setMode(m) {
   try { localStorage.setItem('shapeup.sound', String(m)); } catch (e) { /* storage blocked: keep the mode for this visit */ }
   if (!A.ctx) return;
   const name = AUD_CONFIG.MODES[m], t = A.ctx.currentTime;
-  A.sfx.gain.setTargetAtTime(name === 'ON' || name === 'FX' ? AUD_CONFIG.SFX : 0, t, 0.02);
-  A.music.gain.setTargetAtTime(name === 'ON' || name === 'MUSIC' ? AUD_CONFIG.MUSIC : 0, t, 0.02);
-  VO.bus.gain.setTargetAtTime(name === 'ON' || name === 'FX' ? AUD_CONFIG.VOICE_GAIN : 0, t, 0.02);
+  A.sfx.gain.setTargetAtTime(name === 'ON' || name === 'FX' ? AUD_CONFIG.SFX * A.volFx : 0, t, 0.02);
+  A.music.gain.setTargetAtTime(name === 'ON' || name === 'MUSIC' ? AUD_CONFIG.MUSIC * A.volMus : 0, t, 0.02);
+  VO.bus.gain.setTargetAtTime(name === 'ON' || name === 'FX' ? AUD_CONFIG.VOICE_GAIN * A.volFx : 0, t, 0.02);
+}
+// COMFORT (settings.js): slider positions 0..1, squared so half way sounds about half as loud; 1 = the mix as made.
+// ch ('mus' or 'fx') = the slider just moved: if the M key had muted that channel, it comes back
+function setVolume(mus, fx, ch) {
+  A.volMus = mus * mus; A.volFx = fx * fx;
+  const m = muted(), both = AUD_CONFIG.MODES[A.mode] === 'OFF';
+  if (ch && m[ch]) setMode(AUD_CONFIG.MODES.indexOf(!both ? 'ON' : ch === 'mus' ? 'MUSIC' : 'FX')); else if (A.ctx) setMode(A.mode);
+}
+function muted() { const n = AUD_CONFIG.MODES[A.mode]; return { mus: n === 'FX' || n === 'OFF', fx: n === 'MUSIC' || n === 'OFF' }; }
+// a short sample of the new level. On the menu the music itself plays on and effects click; on the pause screen the game's sound clock is
+// stopped (it must be: the fight music is written on it), so the sample plays on a small second context, made once
+function preview(ch) {
+  if (!A.ready) return;
+  const C = AUD_CONFIG, run = A.ctx.state === 'running';
+  if (run) { if (ch === 'fx') play(0, EV.UI_OK, 0); return; }
+  if (!A.pv) { const AC = root.AudioContext || root.webkitAudioContext; A.pv = { c: new AC(), s: null }; }
+  const c = A.pv.c, theme = ch === 'mus' && A.theme, b = theme || A.buf[0][EV.UI_OK], t = c.currentTime;
+  if (!b) return;
+  if (c.state !== 'running') c.resume().catch(() => {});
+  if (A.pv.s) A.pv.s.stop();
+  const s = c.createBufferSource(), g = c.createGain(), v = C.MASTER * (ch === 'mus' ? C.MUSIC * A.volMus : C.SFX * A.volFx);
+  s.buffer = b; g.gain.value = v; s.connect(g); g.connect(c.destination); s.start(t, 0);
+  if (theme) { g.gain.setValueAtTime(v, t + C.PREVIEW_S * 0.7); g.gain.linearRampToValueAtTime(0, t + C.PREVIEW_S); s.stop(t + C.PREVIEW_S); }
+  A.pv.s = s;
 }
 function buildChain() {
   const c = A.ctx, C = AUD_CONFIG;
@@ -1464,7 +1490,7 @@ async function renderHit2(r, sr) {
   return normalise(b, r.peak || 0.85);
 }
 
-root.ShapeAudio = { get voices() { return VO; }, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, panOf,
+root.ShapeAudio = { get voices() { return VO; }, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
   renderSfx, renderSet, renderTheme, UI, THEME_CHORDS, THEME_MEL, mtof };

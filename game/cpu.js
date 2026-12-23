@@ -52,7 +52,7 @@ const CPU_CONFIG = {
 // one CPU: the tested bot plus its band state; base = the level the difficulty sets for this fight
 // track (optional) = what earlier rounds taught (modes.js makeTrack); it then sets the base level
 function makeCpu(base, peak, seed, track) {
-  if (track) { base = MO.trackLevel(track, track.push); peak = MO.trackLevel(track, MO.MODES_CONFIG.ADAPT_TOP[track.diff]); }
+  if (track) { base = MO.trackLevel(track, track.push); peak = MO.trackLevel(track, MO.trackTop(track)); }
   const prof = MO.ladderProfile(B.PROFILES, base, {});
   return { base, peak, level: base, prof, bot: B.makeBot(prof, B.rng(seed)), R: B.rng(seed ^ 0x5bd1e995), hpKey: -1, lastBlock: 0, seenMs: new Int32Array(64).fill(-1), seenBorn: new Int32Array(64).fill(-1), act: 0, actAt: -1, aaSeen: -1, aaOn: false, track: track || null, push: 1, reactMin: track ? Math.ceil(MO.ladderProfile(B.PROFILES, MO.trackLevel(track, 0), {}).react / MO.MODES_CONFIG.ADAPT_REACT_CAP) : 0, restTo: 0, restMs: -1, hGrab: 0, hAir: 0, hShot: 0 };
 }
@@ -122,7 +122,7 @@ function cpuIntent(g, me, opp, c, inp, myWins, oppWins) {
       if (c.track) { c.push = MO.trackPush(c.track, (me.hp - opp.hp) / C.HP, myWins - oppWins); lv = MO.trackLevel(c.track, c.push); }
       if (lv > c.peak) lv = c.peak;
       if (lv < -1) lv = -1;
-      if (lv !== c.level) { c.level = lv; MO.ladderProfile(B.PROFILES, lv, c.prof); c.prof.grab += c.hGrab; if (c.prof.react < c.reactMin) c.prof.react = c.reactMin; }
+      if (lv !== c.level) { c.level = lv; MO.ladderProfile(B.PROFILES, lv, c.prof); c.prof.grab += c.hGrab; if (c.track) MO.trackSharp(c.track, c.push, c.prof); if (c.prof.react < c.reactMin) c.prof.react = c.reactMin; }
     }
   }
   B.botIntent(g, me, opp, c.bot, inp);

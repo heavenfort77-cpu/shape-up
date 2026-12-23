@@ -1,5 +1,5 @@
 // Shape Up Training dummy (leo 2026-12-23 "do all", item 4 "thin Training mode"): the rival in Training can stand, block, jump, attack or repeat one move,
-// and be any other painter. Own file. The lessons (coach.js) stay the first thing: 'lessons' is the start value and nothing here runs until the player picks another.
+// and be any painter. Own file. The lessons (coach.js) stay the first thing: 'lessons' is the start value and nothing here runs until the player picks another.
 // index.html calls ShapeDummy.frame() per frame; arcade.js calls ShapeDummy.tick() per sim step and ShapeDummy.rival() at the start.
 // The dummy only presses buttons (the same input object a player fills), so every tell and rule of the sim holds. Moves and names come from sim.js.
 (function (root) {
@@ -56,7 +56,7 @@ const Q = DUMMY_CFG, X = DUMMY_TEXT;
 // numpad steps of each motion, facing right (6 forward, 3 down-forward, 2 down, 1 down-back, 4 back)
 const SEQ = { special: [2, 3, 6], rise: [6, 2, 3], back: [2, 1, 4], super: [2, 3, 6, 2, 3, 6] };
 const D = {
-  act: Q.ACTS[0], move: Q.MOVES[0], who: -1, open: false,
+  act: Q.ACTS[0], move: Q.MOVES[0], who: -1, chosen: false, open: false,
   // running state: painter the ranges were built for, ticks of rest left, walk ticks, motion step, move being done, guard ticks left, low guard
   p: null, rest: 0, walk: 0, k: 0, cur: 0, hold: 0, low: false, hush: false, seed: 1, did: 0,
 };
@@ -171,8 +171,8 @@ function fillBar(g, S) {
   for (let own = -1; own <= 0; own++) for (let i = T.length - 1; i >= 0 && need > 0; i--) if (T[i] === own) { T[i] = 1; need--; }
 }
 
-// the painter in Training: the picked one, or the next after the player's (also when the player now plays the picked one)
-function rival(pick, n) { D.who = D.who >= 0 && D.who < n && D.who !== pick ? D.who : (pick + 1) % n; D.p = null; return D.who; }
+// the painter in Training: the one picked in the menu (the player's own too: same-painter matches are on, leo 2026-12-23), else the next after the player's
+function rival(pick, n) { if (!D.chosen) D.who = (pick + 1) % n; D.p = null; return D.who; }
 function training() { return scene === 'fight' && root.ShapeArcade.A.mode === 'training'; }
 
 // ---------- menu ----------
@@ -215,7 +215,7 @@ function change(d) {
   if (row === 0) D.act = next(Q.ACTS, D.act, d);
   // picking a move means: repeat it
   else if (row === 1) { if (D.act === 'repeat') D.move = next(Q.MOVES, D.move, d); D.act = 'repeat'; }
-  else if (row === 2) do D.who = (D.who + d + P.length) % P.length; while (D.who === pick);
+  else if (row === 2) { D.who = (D.who + d + P.length) % P.length; D.chosen = true; }
   SA.play(0, SA.EV.UI_MOVE, 0); paintUi();
 }
 function show() {
