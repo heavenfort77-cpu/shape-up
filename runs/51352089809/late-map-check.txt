@@ -1,0 +1,16 @@
+PASS swirl: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+PASS grid: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+PASS constellation: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+PASS howl: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+LATE MAP (1500 ms): PASS
+PASS swirl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+PASS grid: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+PASS constellation: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+PASS howl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+LATE MAP (8000 ms): PASS
+JOB SECONDS 101
+0aabb8da15b5a80dcb3f6fc4bb10d33c  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+f64e4f15adc3912bb3f8d186201228fd  sim.js
+51faf155faa59b3719fd65f2023da729  arcade.js
+d620a854f199d597af8f3a5317146cc6  build/shape-up.html

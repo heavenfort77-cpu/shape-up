@@ -1,0 +1,30 @@
+allchecks run 51352089809 commit 1080bf7ced86fb2f42c54deab31cc5669b432d74 ref claude/project-thread-vj5way
+PASS flow-check (59 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 604/604, 21 checksums compared, 0 differ, desyncs 0, rollbacks 2/0, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (24 of 24)
+PASS late-map-check (101 s)
+    PASS constellation: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    PASS howl: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    LATE MAP (1500 ms): PASS
+    PASS swirl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS grid: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS constellation: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS howl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    LATE MAP (8000 ms): PASS
+PASS paint-check (7 s)
+    PAINT-CHECK: PASS
+PASS paint-moves (101 s)
+    PAINT-MOVES: PASS
+PASS stage-perf (375 s)
+    STAGE PERF: PASS (7 stages, art on vs off)
+PASS win-pictures (1 s)
+    WIN PICTURES: PASS (98 of 98 match the source, worst difference 1.32 of 255)
+PASS win-slice-check (129 s)
+    WIN SLICE: PASS (7 stages x 2 sizes)
+ALLCHECKS: 7 PASS, 0 FAIL, 0 MEASURE of 7 jobs (expected 63 jobs)
