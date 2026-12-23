@@ -67,6 +67,10 @@ const AUD_CONFIG = {
   // dip of the fight music under a hit (gain): light hits and blocks, heavy hits (special, super, throw), recovery seconds
   // Gemini F1: ducking every hit "sounds timid"; a small 1.5-3 dB dip on heavy hits only
   FIGHT_DUCK: 1, FIGHT_DUCK_HEAVY: 0.71, FIGHT_DUCK_S: 0.25,
+  // low-band dip under every hit, blocks too [shelf Hz, dB, hold s]: only the music below the shelf steps back, the melody stays
+  // (FB1 2026-12-23, CI runs 51339684314/51344617332: Wail's blocked air hit sat 1.6 dB over a music onset in the 250 Hz octave; the fight-band sweep
+  // over 6 seeds x 7 painters found 5 more, all hits of normal level landing on a music onset 12-19 dB over its median in the hit's own octave)
+  FIGHT_LOWDIP: [900, -8, 0.08],
   // seconds of notes scheduled ahead on the audio clock (covers a 250 ms main-thread stall)
   FIGHT_LOOKAHEAD: 0.25,
   // seconds from startFight() to the first downbeat
@@ -440,9 +444,10 @@ function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
     if (att.hv !== undefined ? att.hv && isSpecial(mv) : att.motion && (isSpecial(mv) || mv === MV.SUPER)) play(p, EV.MOTION, pan);
   }
   // KO plays from stepMoves() on the change to ST.KO: the toss and armour paths call onHit before the damage lands
-  // the music dips under every big hit, blocked too (B2 sim: a blocked super sat 0.5 dB over Pointelle's music); light hits dip only where a track sets duck
+  // the music dips under every big hit, blocked too (B2 sim: a blocked super sat 0.5 dB over Pointelle's music); light hits dip only where a track sets duck;
+  // every hit and block also dips the music's low band (FIGHT_LOWDIP)
   const big = isSpecial(mv) || mv === MV.SUPER || mv === MV.THROW || mv === MV.HEAVY || mv === MV.SWEEP;
-  if (FM.on && (big || !blocked)) fightDuck(big);
+  if (FM.on) fightDuck(big, big || !blocked);
 }
 function attach(g, sim, camRef) {
   SIM = sim; CAMX = camRef || null;
@@ -1094,7 +1099,7 @@ async function bakeGrit(sr) {
   return normalise(await oc.startRendering(), 0.9);
 }
 // fight-music state; strips (panner -> layer gain) built once at bake; per note: one buffer source and one gain (velocity, length)
-const FM = { on: false, ready: false, bus: null, eq: null, lm: null, fduck: null, lay: [], lv: new Float32Array(4), tr: {}, cur: null, strip: {}, keys: {}, want: -1,
+const FM = { on: false, ready: false, bus: null, eq: null, lm: null, fduck: null, ldip: null, lay: [], lv: new Float32Array(4), tr: {}, cur: null, strip: {}, keys: {}, want: -1,
   t0: 0, loop: 0, i: 0, k: 0, over: false, ripArm: true, ripAt: -1, ri: 0 };
 function compileScore(T, compose, strips) {
   const ev = [], rr = {};
@@ -1116,7 +1121,8 @@ async function bakeFight(sr) {
   FM.bus = c.createGain(); FM.bus.gain.value = C.FIGHT_LEVEL;
   FM.eq = c.createBiquadFilter(); FM.eq.type = 'peaking'; FM.eq.frequency.value = C.FIGHT_EQ[0]; FM.eq.Q.value = C.FIGHT_EQ[1]; FM.eq.gain.value = C.FIGHT_EQ[2];
   FM.lm = c.createBiquadFilter(); FM.lm.type = 'peaking'; FM.lm.frequency.value = C.FIGHT_LOWMID[0]; FM.lm.Q.value = C.FIGHT_LOWMID[1]; FM.lm.gain.value = 0;
-  FM.fduck = c.createGain(); FM.bus.connect(FM.lm); FM.lm.connect(FM.eq); FM.eq.connect(FM.fduck); FM.fduck.connect(A.duck);
+  FM.ldip = c.createBiquadFilter(); FM.ldip.type = 'lowshelf'; FM.ldip.frequency.value = C.FIGHT_LOWDIP[0]; FM.ldip.gain.value = 0;
+  FM.fduck = c.createGain(); FM.bus.connect(FM.lm); FM.lm.connect(FM.eq); FM.eq.connect(FM.ldip); FM.ldip.connect(FM.fduck); FM.fduck.connect(A.duck);
     for (let l = 0; l < 4; l++) { const g = c.createGain(); g.gain.value = 0; g.connect(FM.bus); FM.lay.push(g); }
   // the rip plays at full level whatever the layers: its strip keys are routed to the bus directly
   FM.ripBus = c.createGain(); FM.ripBus.connect(FM.bus);
@@ -1223,8 +1229,10 @@ function fightTick(g) {
     if (++FM.i >= tr.n) { FM.i = 0; FM.loop++; }
   }
 }
-function fightDuck(heavy) {
-  const C = AUD_CONFIG, t = A.ctx.currentTime, g = FM.fduck.gain;
+function fightDuck(heavy, whole) {
+  const C = AUD_CONFIG, t = A.ctx.currentTime, g = FM.fduck.gain, l = FM.ldip.gain, D = C.FIGHT_LOWDIP;
+  l.cancelScheduledValues(t); l.setTargetAtTime(D[1], t, 0.004); l.setTargetAtTime(0, t + D[2], C.FIGHT_DUCK_S / 3);
+  if (!whole) return;
   g.cancelScheduledValues(t); g.setTargetAtTime(heavy ? C.FIGHT_DUCK_HEAVY : FM.cur.duck || C.FIGHT_DUCK, t, 0.005); g.setTargetAtTime(1, t + 0.05, C.FIGHT_DUCK_S / 3);
 }
 // ---- F2 sampled hits and move sounds: one buffer per event, rendered once at bake.
