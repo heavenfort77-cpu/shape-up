@@ -1,6 +1,7 @@
 // F1 fight-music capture: a real bot fight (sim.js + bot.js) with the live audio module rendered through an OfflineAudioContext,
 // one sim step per 1/60 s of audio clock. Writes the full mix and the music-only / effects-only stems (same fight, same seeds)
 // plus the hit times, for listening, Gemini and tools/fight-band.py. Usage: GAME=<dir with sim.js bot.js> AUDIO=<audio.js> node fight-capture.js <outdir> [seconds] [painter]
+// SEED=<n> shifts both bots' seeds (default 0): fight-band then covers more than one fixed fight per painter
 'use strict';
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), http = require('http');
 const KITDIR = process.env.KITDIR;
@@ -19,7 +20,7 @@ const wav = (chs, sr) => { const n = chs[0].length, c = chs.length, b = Buffer.a
     await pg.goto('http://localhost:8771/');
     if (process.env.CLIMAX === '1') await pg.evaluate(() => { window.__climax = true; });
     for (const f of ['sim.js', 'bot.js', 'audio.js']) await pg.addScriptTag({ url: '/' + f });
-    const r = await pg.evaluate(async ([SECS, PID, mode, process_mirror]) => {
+    const r = await pg.evaluate(async ([SECS, PID, mode, process_mirror, SEED]) => {
       const AU = ShapeAudio, S = ShapeSim, B = ShapeBot, sr = 48000;
 
       // CLIMAX demo: the fight starts at full intensity (every layer), as in a final round at low health
@@ -32,7 +33,7 @@ const wav = (chs, sr) => { const n = chs[0].length, c = chs.length, b = Buffer.a
       const g = S.makeGame(), hits = [], lv = [], i0 = S.makeInput(), i1 = S.makeInput(); let round = 0, wait = 0, b0, b1;
       g.onHit = (gg, att, def, mv, d, blocked) => { hits.push([+(oc.currentTime).toFixed(4), mv, blocked ? 1 : 0]); };
       AU.attach(g, S, () => 480);
-      const P = AU.PAINTER_IDS.indexOf(PID), newRound = () => { S.resetRound(g, P, AU.PAINTER_IDS.indexOf(OPP)); b0 = B.makeBot(B.PROFILES.expert, B.rng(5 + round)); b1 = B.makeBot(B.PROFILES.expert, B.rng(9 + round)); round++; };
+      const P = AU.PAINTER_IDS.indexOf(PID), newRound = () => { S.resetRound(g, P, AU.PAINTER_IDS.indexOf(OPP)); b0 = B.makeBot(B.PROFILES.expert, B.rng(5 + round + SEED)); b1 = B.makeBot(B.PROFILES.expert, B.rng(9 + round + SEED)); round++; };
       newRound(); let started = false, frame = 0;
       let terr = null;
       const tick = () => { try { tick0(); } catch (e) { terr = terr || String(e.stack || e); const nt = (frame + 1) / 60; frame++; if (nt < SECS - 0.05) oc.suspend(nt).then(tick).then(() => oc.resume()); } };
@@ -50,7 +51,7 @@ const wav = (chs, sr) => { const n = chs[0].length, c = chs.length, b = Buffer.a
       if (!AU.kit.buf) throw new Error('kit not loaded: ' + AU.kit.err);
       if (terr) throw new Error('tick: ' + terr);
       return { kitShift: AU.kit.shift, sr, ch: [Array.from(buf.getChannelData(0)), Array.from(buf.getChannelData(1))], hits, lv, rounds: round };
-    }, [SECS, PID, mode, process.env.MIRROR === '1']);
+    }, [SECS, PID, mode, process.env.MIRROR === '1', +(process.env.SEED || 0)]);
     fs.writeFileSync(path.join(OUT, `fight_${PID}_${mode}.wav`), wav(r.ch, r.sr));
     meta[mode] = { hits: r.hits.length, rounds: r.rounds, errs, kitShift: r.kitShift };
     if (mode === 'mix') { fs.writeFileSync(path.join(OUT, `fight_${PID}_hits.json`), JSON.stringify(r.hits)); meta.layers = r.lv; }
