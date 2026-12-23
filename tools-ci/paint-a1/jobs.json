@@ -1,0 +1,70 @@
+[
+{
+"fighter": "nocturne",
+"poses": "lightRec"
+},
+{
+"fighter": "nocturne",
+"poses": "heavySwing"
+},
+{
+"fighter": "nocturne",
+"poses": "heavyRec"
+},
+{
+"fighter": "nocturne",
+"poses": "sweepSwing"
+},
+{
+"fighter": "nocturne",
+"poses": "sweepRec"
+},
+{
+"fighter": "nocturne",
+"poses": "specSwing"
+},
+{
+"fighter": "nocturne",
+"poses": "specRec"
+},
+{
+"fighter": "nocturne",
+"poses": "riseSwing"
+},
+{
+"fighter": "nocturne",
+"poses": "riseRec"
+},
+{
+"fighter": "nocturne",
+"poses": "backSwing"
+},
+{
+"fighter": "nocturne",
+"poses": "backRec"
+},
+{
+"fighter": "nocturne",
+"poses": "superHit2"
+},
+{
+"fighter": "nocturne",
+"poses": "superRec"
+},
+{
+"fighter": "nocturne",
+"poses": "walk4"
+},
+{
+"fighter": "nocturne",
+"poses": "walk5"
+},
+{
+"fighter": "nocturne",
+"poses": "walk6"
+},
+{
+"fighter": "nocturne",
+"poses": "walk7"
+}
+]

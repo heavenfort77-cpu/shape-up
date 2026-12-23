@@ -1,0 +1,62 @@
+# painted move frames, batch A1: renders and paint recordings. Kit = branch render-kit, new poses = tools-ci/paint-a1 (overlaid).
+# Runs when tools-ci/paint-a1/jobs.json changes; results go to branch ci-out, folder renders-a1/.
+name: render-a1
+on:
+  push:
+    branches: [claude/project-thread-tcdm8s]
+    paths: [tools-ci/paint-a1/jobs.json]
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.s.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: echo "m=$(python3 -c 'import json;print(json.dumps(json.load(open("tools-ci/paint-a1/jobs.json"))))')" >> $GITHUB_OUTPUT
+  pose:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { include: "${{ fromJson(needs.list.outputs.m) }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: render-kit }
+      - uses: actions/checkout@v4
+        with: { path: a1src, sparse-checkout: tools-ci/paint-a1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q bpy==5.0.1 numpy pillow "scipy<1.15" "scikit-image<0.25"
+      - name: render and record paint
+        env: { F: "${{ matrix.fighter }}", POSES: "${{ matrix.poses }}" }
+        run: |
+          cp a1src/tools-ci/paint-a1/*.py a1src/tools-ci/paint-a1/style_poses.json .
+          mkdir -p /tmp/claude-0 && ln -sfn "$GITHUB_WORKSPACE" /tmp/claude-0/sw
+          t0=$(date +%s)
+          KEEP_CAM=1 bash render_moves.sh $F | tee r.log
+          grep -q "FAIL" r.log && exit 1
+          python make_moves_paint.py $F $POSES | tail -3
+          o=out/$F; mkdir -p $o/rec $o/expect $o/prev $o/joints
+          cp mvb/$F/rec/* $o/rec/; cp mvb/$F/expect/* $o/expect/
+          for p in $POSES; do
+            cp mvb/$F/preview_$p.png $o/prev/
+            cp mv/$F/$p/body/joints_three_quarter.json $o/joints/$p.json
+          done
+          echo "$F $POSES $(( $(date +%s) - t0 )) s" > $o/time_${POSES// /_}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: "r-${{ matrix.fighter }}-${{ strategy.job-index }}", path: out, retention-days: 3 }
+  collect:
+    needs: pose
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: arts, merge-multiple: true }
+      - run: |
+          git clone --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
+          mkdir -p co/renders-a1 && cp -r arts/. co/renders-a1/
+          cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add renders-a1 && git commit -qm "A1 renders and paint recordings (run ${{ github.run_id }})" && git push origin ci-out
