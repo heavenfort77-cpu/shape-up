@@ -1,0 +1,470 @@
+sound device: none
+=== f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 full TRACE=0
+FIRSTKEY full: worst frame after the key 32.7 ms, 72 ms after it; KEY, new AudioContext 25.0 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms
+game nolimit trace off: page errors 0; scenes title 1.04
+GAP 32.7 ms in title, from title +4252 ms (page 5.29 s); own calls: KEY, new AudioContext 25.0 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 2 ms
+=== f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 full TRACE=1
+FIRSTKEY full: worst frame after the key 32.3 ms, 77 ms after it; KEY, new AudioContext 28.1 ms, audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms
+game nolimit trace on: page errors 0; scenes page 0.19, title 0.20
+GAP 32.3 ms in title, from title +3611 ms (page 3.81 s); own calls: audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 42 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 42 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      FXC compiles 2: 33 5 ms
+    GPU Process / CrGpuMain: busy 32 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 32.3
+    GPU Process / ThreadPoolForegroundWorker: busy 32 ms: CompileShaderFXC 30.5
+    Renderer / CrRendererMain: busy 8 ms: v8.callFunction 5.6, BlinkScheduler_PerformMicrotaskCheckpoint 1.3
+    Renderer / Media: busy 32 ms: CommandBufferProxyImpl::Initialize 32.3
+    Renderer / VideoFrameCompositor: busy 32 ms: CommandBufferProxyImpl::Initialize 32.3
+=== f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 noctx TRACE=0
+FIRSTKEY noctx: worst frame after the key 31.4 ms, 86 ms after it; KEY
+game nolimit trace off: page errors 0; scenes page 0.36, title 0.39
+GAP 30.7 ms in title, from title +3543 ms (page 3.93 s); own calls: KEY
+GAP 31.4 ms in title, from title +3574 ms (page 3.96 s); own calls: -
+GAP 31.4 ms in title, from title +3621 ms (page 4.01 s); own calls: -
+GAP 31.1 ms in title, from title +3764 ms (page 4.15 s); own calls: -
+GAP 30.7 ms in title, from title +3827 ms (page 4.21 s); own calls: -
+GAP 30.8 ms in title, from title +4317 ms (page 4.70 s); own calls: -
+GAP 30.8 ms in title, from title +4541 ms (page 4.93 s); own calls: -
+GAP 30.9 ms in title, from title +4999 ms (page 5.39 s); own calls: -
+GAP 31.3 ms in title, from title +5189 ms (page 5.58 s); own calls: -
+GAP 30.8 ms in title, from title +5904 ms (page 6.29 s); own calls: -
+=== f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 noctx TRACE=1
+FIRSTKEY noctx: worst frame after the key 31.4 ms, 1724 ms after it; KEY
+game nolimit trace on: page errors 0; scenes title 0.10
+GAP 31.2 ms in title, from title +3540 ms (page 3.64 s); own calls: KEY
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31 ms in title, from title +3954 ms (page 4.06 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.3 ms in title, from title +4135 ms (page 4.24 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.3 ms in title, from title +4362 ms (page 4.46 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.4 ms in title, from title +5224 ms (page 5.32 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.9 ms in title, from title +5458 ms (page 5.56 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+=== f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 noelem TRACE=0
+FIRSTKEY noelem: worst frame after the key 32.3 ms, 74 ms after it; KEY, new AudioContext 29.7 ms, resume 0.1 ms, context running after 2 ms
+game nolimit trace off: page errors 0; scenes title 0.10
+GAP 32.3 ms in title, from title +3509 ms (page 3.61 s); own calls: resume 0.1 ms, context running after 2 ms
+=== f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 noelem TRACE=1
+FIRSTKEY noelem: worst frame after the key 32.3 ms, 77 ms after it; KEY, new AudioContext 32.2 ms, resume 0.0 ms, context running after 2 ms
+game nolimit trace on: page errors 0; scenes title 0.10
+GAP 32.3 ms in title, from title +3598 ms (page 3.70 s); own calls: resume 0.0 ms, context running after 2 ms
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 45 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 45 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      FXC compiles 1: 37 ms
+    GPU Process / CrGpuMain: busy 32 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 32.3
+    GPU Process / ThreadPoolForegroundWorker: busy 32 ms: CompileShaderFXC 32.3
+    Renderer / CrRendererMain: busy 8 ms: v8.callFunction 6.0, BlinkScheduler_PerformMicrotaskCheckpoint 1.5
+=== f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 noaudio TRACE=0
+FIRSTKEY noaudio: worst frame after the key 31.7 ms, 2038 ms after it; KEY
+game nolimit trace off: page errors 0; scenes page 1.63, title 1.64
+GAP 30.7 ms in title, from title +3501 ms (page 5.14 s); own calls: KEY
+GAP 30.9 ms in title, from title +3532 ms (page 5.17 s); own calls: KEY
+GAP 30.4 ms in title, from title +3595 ms (page 5.24 s); own calls: -
+GAP 31.6 ms in title, from title +3625 ms (page 5.27 s); own calls: -
+GAP 31.3 ms in title, from title +3672 ms (page 5.32 s); own calls: -
+GAP 30.6 ms in title, from title +3719 ms (page 5.36 s); own calls: -
+GAP 30.7 ms in title, from title +3766 ms (page 5.41 s); own calls: -
+GAP 31.1 ms in title, from title +3812 ms (page 5.46 s); own calls: -
+GAP 31.1 ms in title, from title +3843 ms (page 5.49 s); own calls: -
+GAP 30.9 ms in title, from title +3874 ms (page 5.52 s); own calls: -
+GAP 30.8 ms in title, from title +3921 ms (page 5.56 s); own calls: -
+GAP 31.1 ms in title, from title +3968 ms (page 5.61 s); own calls: -
+GAP 30.9 ms in title, from title +3999 ms (page 5.64 s); own calls: -
+GAP 31 ms in title, from title +4045 ms (page 5.69 s); own calls: -
+GAP 30.9 ms in title, from title +4092 ms (page 5.74 s); own calls: -
+GAP 31.1 ms in title, from title +4123 ms (page 5.77 s); own calls: -
+GAP 30.4 ms in title, from title +4154 ms (page 5.80 s); own calls: -
+GAP 31.3 ms in title, from title +4200 ms (page 5.84 s); own calls: -
+GAP 30.4 ms in title, from title +4232 ms (page 5.87 s); own calls: -
+GAP 30.9 ms in title, from title +4262 ms (page 5.90 s); own calls: -
+GAP 30.3 ms in title, from title +4293 ms (page 5.94 s); own calls: -
+GAP 30.8 ms in title, from title +4323 ms (page 5.97 s); own calls: -
+GAP 30.9 ms in title, from title +4370 ms (page 6.01 s); own calls: -
+GAP 30.9 ms in title, from title +4401 ms (page 6.04 s); own calls: -
+GAP 30.9 ms in title, from title +4432 ms (page 6.07 s); own calls: -
+GAP 31.2 ms in title, from title +4463 ms (page 6.11 s); own calls: -
+GAP 31.3 ms in title, from title +4669 ms (page 6.31 s); own calls: -
+GAP 30.5 ms in title, from title +4701 ms (page 6.34 s); own calls: -
+GAP 31.3 ms in title, from title +4842 ms (page 6.49 s); own calls: -
+GAP 30.9 ms in title, from title +4874 ms (page 6.52 s); own calls: -
+GAP 30.6 ms in title, from title +4904 ms (page 6.55 s); own calls: -
+GAP 30.5 ms in title, from title +4967 ms (page 6.61 s); own calls: -
+GAP 30.8 ms in title, from title +4997 ms (page 6.64 s); own calls: -
+GAP 30.5 ms in title, from title +5091 ms (page 6.73 s); own calls: -
+GAP 30.6 ms in title, from title +5122 ms (page 6.76 s); own calls: -
+GAP 30.7 ms in title, from title +5153 ms (page 6.80 s); own calls: -
+GAP 30.9 ms in title, from title +5183 ms (page 6.83 s); own calls: -
+GAP 30.7 ms in title, from title +5214 ms (page 6.86 s); own calls: -
+GAP 31.5 ms in title, from title +5245 ms (page 6.89 s); own calls: -
+GAP 30.6 ms in title, from title +5276 ms (page 6.92 s); own calls: -
+GAP 30.6 ms in title, from title +5323 ms (page 6.97 s); own calls: -
+GAP 31.7 ms in title, from title +5512 ms (page 7.15 s); own calls: -
+GAP 30.8 ms in title, from title +5544 ms (page 7.19 s); own calls: -
+GAP 31.2 ms in title, from title +5590 ms (page 7.23 s); own calls: -
+GAP 31.2 ms in title, from title +5621 ms (page 7.26 s); own calls: -
+GAP 31.1 ms in title, from title +5731 ms (page 7.37 s); own calls: -
+GAP 30.8 ms in title, from title +5763 ms (page 7.41 s); own calls: -
+GAP 30.9 ms in title, from title +5793 ms (page 7.44 s); own calls: -
+GAP 31.1 ms in title, from title +5872 ms (page 7.51 s); own calls: -
+GAP 31.4 ms in title, from title +5903 ms (page 7.55 s); own calls: -
+GAP 31.1 ms in title, from title +5934 ms (page 7.58 s); own calls: -
+GAP 30.7 ms in title, from title +5965 ms (page 7.61 s); own calls: -
+GAP 30.5 ms in title, from title +5996 ms (page 7.64 s); own calls: -
+GAP 31 ms in title, from title +6026 ms (page 7.67 s); own calls: -
+GAP 31.3 ms in title, from title +6057 ms (page 7.70 s); own calls: -
+=== f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 noaudio TRACE=1
+FIRSTKEY noaudio: worst frame after the key 31.3 ms, 13 ms after it; KEY
+game nolimit trace on: page errors 0; scenes page 0.55, title 0.57
+GAP 31.3 ms in title, from title +3529 ms (page 4.10 s); own calls: KEY
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.1 ms in title, from title +3576 ms (page 4.14 s); own calls: KEY
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 4 ms {"# tasks":1}
+      P createGraphicsPipeline 4 ms {"desc":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 44 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 44 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      FXC compiles 1: 36 ms
+    GPU Process / CrGpuMain: busy 31 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 26.3, DeviceBase::APICreateShaderModule 3.1, createGraphicsPipeline 1.1
+    GPU Process / ThreadPoolForegroundWorker: busy 26 ms: CompileShaderFXC 24.5, tint::hlsl::writer::Generate 1.8
+GAP 31 ms in title, from title +3646 ms (page 4.21 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.2 ms in title, from title +3677 ms (page 4.24 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.8 ms in title, from title +3804 ms (page 4.37 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.9 ms in title, from title +4085 ms (page 4.65 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.1 ms in title, from title +4851 ms (page 5.42 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.3 ms in title, from title +5874 ms (page 6.44 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+=== f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 full TRACE=0
+FIRSTKEY full: worst frame after the key 32.6 ms, 74 ms after it; KEY, new AudioContext 29.9 ms, audio.play 0.0 ms, resume 0.1 ms, context running after 2 ms
+game nolimit trace off: page errors 0; scenes title 0.13
+GAP 32.6 ms in title, from title +3689 ms (page 3.82 s); own calls: audio.play 0.0 ms, resume 0.1 ms, context running after 2 ms
+=== f2f0ae5728d7e5b3a13b3eb4fdc1641bf2655233 full TRACE=1
+FIRSTKEY full: worst frame after the key 48.6 ms, 87 ms after it; KEY, new AudioContext 32.7 ms, audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms
+game nolimit trace on: page errors 0; scenes title 0.10
+GAP 48.6 ms in title, from title +3527 ms (page 3.63 s); own calls: KEY, new AudioContext 32.7 ms, audio.play 0.1 ms, resume 0.0 ms, context running after 2 ms
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 4 ms {"# tasks":1}
+      P createGraphicsPipeline 4 ms {"desc":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 43 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 43 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      FXC compiles 2: 34 4 ms
+    GPU Process / CrGpuMain: busy 48 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 42.5, Queue::Submit 1.9, DeviceBase::APICreateShaderModule 1.9
+    Renderer / CrRendererMain: busy 13 ms: v8.callFunction 9.0, BlinkScheduler_PerformMicrotaskCheckpoint 1.5, Edge_RunTask 0.9
+    GPU Process / ThreadPoolForegroundWorker: busy 43 ms: CompileShaderFXC 38.4, tint::hlsl::writer::Generate 2.9
+    Renderer / Media: busy 49 ms: CommandBufferProxyImpl::Initialize 44.9, Edge_RunTask 3.7
+    Renderer / VideoFrameCompositor: busy 43 ms: CommandBufferProxyImpl::Initialize 42.8
+GAP 31.9 ms in title, from title +4128 ms (page 4.23 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 42 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 42 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      FXC compiles 2: 34 3 ms
+    GPU Process / CrGpuMain: busy 32 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 31.9
+    GPU Process / ThreadPoolForegroundWorker: busy 32 ms: CompileShaderFXC 30.6
+=== 95287bf9d287ea5b63229a5e92fd89d9a7f63d1d full TRACE=0
+FIRSTKEY full: worst frame after the key 32.4 ms, 72 ms after it; KEY, new AudioContext 28.1 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 1 ms
+game nolimit trace off: page errors 0; scenes title 0.21
+GAP 32.4 ms in title, from title +3733 ms (page 3.95 s); own calls: KEY, new AudioContext 28.1 ms, audio.play 0.0 ms, resume 0.0 ms, context running after 1 ms
+=== 95287bf9d287ea5b63229a5e92fd89d9a7f63d1d full TRACE=1
+FIRSTKEY full: worst frame after the key 32.4 ms, 89 ms after it; KEY, new AudioContext 23.4 ms, audio.play 0.1 ms, resume 0.1 ms, context running after 6 ms
+game nolimit trace on: page errors 0; scenes page 0.50, title 0.51
+GAP 31.5 ms in title, from title +3521 ms (page 4.04 s); own calls: KEY, new AudioContext 23.4 ms, audio.play 0.1 ms, resume 0.1 ms
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / CrRendererMain: busy 26 ms: RendererWebAudioDeviceImpl::RendererWebAudioDeviceImpl 23.0, FunctionCall:http://127.0.0.1:56501/ 1.6
+GAP 32.4 ms in title, from title +3584 ms (page 4.10 s); own calls: audio.play 0.1 ms, resume 0.1 ms, context running after 6 ms
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 44 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 44 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      FXC compiles 2: 36 4 ms
+    GPU Process / CrGpuMain: busy 32 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 32.4
+    GPU Process / ThreadPoolForegroundWorker: busy 32 ms: CompileShaderFXC 31.1
+    Renderer / CrRendererMain: busy 9 ms: v8.callFunction 5.9, BlinkScheduler_PerformMicrotaskCheckpoint 1.4
+=== 95287bf9d287ea5b63229a5e92fd89d9a7f63d1d noctx TRACE=0
+FIRSTKEY noctx: worst frame after the key 31.4 ms, 1522 ms after it; KEY
+game nolimit trace off: page errors 0; scenes title 0.22
+GAP 30.7 ms in title, from title +3543 ms (page 3.77 s); own calls: KEY
+GAP 31 ms in title, from title +3935 ms (page 4.16 s); own calls: -
+GAP 31.4 ms in title, from title +5025 ms (page 5.25 s); own calls: -
+GAP 31.1 ms in title, from title +5405 ms (page 5.63 s); own calls: -
+GAP 31.2 ms in title, from title +5978 ms (page 6.20 s); own calls: -
+=== 95287bf9d287ea5b63229a5e92fd89d9a7f63d1d noctx TRACE=1
+FIRSTKEY noctx: worst frame after the key 31.7 ms, 2564 ms after it; KEY
+game nolimit trace on: page errors 0; scenes title 0.10
+GAP 30.6 ms in title, from title +3581 ms (page 3.68 s); own calls: KEY
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 3 ms {"# tasks":1}
+      P createGraphicsPipeline 3 ms {"desc":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 37 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 37 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      FXC compiles 1: 30 ms
+    GPU Process / CrGpuMain: busy 30 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 27.1, DeviceBase::APICreateShaderModule 2.3
+    GPU Process / ThreadPoolForegroundWorker: busy 27 ms: CompileShaderFXC 25.3, tint::hlsl::writer::Generate 1.7
+GAP 30.9 ms in title, from title +3611 ms (page 3.71 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 37 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 37 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      FXC compiles 2: 30 4 ms
+    GPU Process / CrGpuMain: busy 13 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 9.8, Queue::Submit 1.9
+    GPU Process / ThreadPoolForegroundWorker: busy 10 ms: CompileShaderFXC 8.4
+GAP 31.4 ms in title, from title +3764 ms (page 3.86 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.8 ms in title, from title +3846 ms (page 3.94 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.9 ms in title, from title +3924 ms (page 4.02 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.8 ms in title, from title +3955 ms (page 4.05 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.6 ms in title, from title +4086 ms (page 4.18 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.5 ms in title, from title +4117 ms (page 4.21 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.2 ms in title, from title +4197 ms (page 4.29 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 36 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 36 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      FXC compiles 2: 30 3 ms
+    GPU Process / CrGpuMain: busy 10 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 7.6, Queue::Submit 1.7
+    GPU Process / ThreadPoolForegroundWorker: busy 8 ms: CompileShaderFXC 6.2
+GAP 30.7 ms in title, from title +4228 ms (page 4.32 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.3 ms in title, from title +5375 ms (page 5.47 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.8 ms in title, from title +5825 ms (page 5.92 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.7 ms in title, from title +6087 ms (page 6.18 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+=== 95287bf9d287ea5b63229a5e92fd89d9a7f63d1d noelem TRACE=0
+FIRSTKEY noelem: worst frame after the key 32.3 ms, 73 ms after it; KEY, new AudioContext 27.1 ms, resume 0.1 ms, context running after 1 ms
+game nolimit trace off: page errors 0; scenes title 0.15
+GAP 32.3 ms in title, from title +3720 ms (page 3.87 s); own calls: resume 0.1 ms, context running after 1 ms
+=== 95287bf9d287ea5b63229a5e92fd89d9a7f63d1d noelem TRACE=1
+FIRSTKEY noelem: worst frame after the key 48.6 ms, 96 ms after it; KEY, new AudioContext 42.1 ms, resume 0.1 ms, context running after 2 ms
+game nolimit trace on: page errors 0; scenes title 0.11
+GAP 32 ms in title, from title +3496 ms (page 3.61 s); own calls: KEY, new AudioContext 42.1 ms
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / CrRendererMain: busy 32 ms: RendererWebAudioDeviceImpl::RendererWebAudioDeviceImpl 30.6, FunctionCall:http://127.0.0.1:61872/ 0.8
+GAP 48.6 ms in title, from title +3544 ms (page 3.66 s); own calls: resume 0.1 ms, context running after 2 ms
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 4 ms {"# tasks":1}
+      P createGraphicsPipeline 4 ms {"desc":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 42 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 42 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      FXC compiles 2: 33 5 ms
+    GPU Process / CrGpuMain: busy 48 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 42.1, DeviceBase::APICreateShaderModule 2.6, Queue::Submit 1.8
+    GPU Process / ThreadPoolForegroundWorker: busy 42 ms: CompileShaderFXC 38.2, tint::hlsl::writer::Generate 2.6
+    Renderer / CrRendererMain: busy 12 ms: v8.callFunction 8.0, BlinkScheduler_PerformMicrotaskCheckpoint 1.3
+=== 95287bf9d287ea5b63229a5e92fd89d9a7f63d1d noaudio TRACE=0
+FIRSTKEY noaudio: worst frame after the key 31.7 ms, 942 ms after it; KEY
+game nolimit trace off: page errors 0; scenes title 0.52
+GAP 31.5 ms in title, from title +3955 ms (page 4.48 s); own calls: -
+GAP 30.9 ms in title, from title +4034 ms (page 4.55 s); own calls: -
+GAP 31.2 ms in title, from title +4065 ms (page 4.59 s); own calls: -
+GAP 30.9 ms in title, from title +4255 ms (page 4.78 s); own calls: -
+GAP 31.7 ms in title, from title +4429 ms (page 4.95 s); own calls: -
+GAP 31.6 ms in title, from title +4794 ms (page 5.31 s); own calls: -
+GAP 30.9 ms in title, from title +4858 ms (page 5.38 s); own calls: -
+GAP 30.8 ms in title, from title +4921 ms (page 5.44 s); own calls: -
+GAP 31.5 ms in title, from title +5047 ms (page 5.57 s); own calls: -
+GAP 31.7 ms in title, from title +5094 ms (page 5.61 s); own calls: -
+GAP 31.7 ms in title, from title +5268 ms (page 5.79 s); own calls: -
+GAP 31.5 ms in title, from title +5475 ms (page 6.00 s); own calls: -
+GAP 31.5 ms in title, from title +5666 ms (page 6.19 s); own calls: -
+GAP 31.1 ms in title, from title +5904 ms (page 6.42 s); own calls: -
+=== 95287bf9d287ea5b63229a5e92fd89d9a7f63d1d noaudio TRACE=1
+FIRSTKEY noaudio: worst frame after the key 46 ms, 73 ms after it; KEY
+game nolimit trace on: page errors 0; scenes page 1.20, title 1.21
+GAP 46 ms in title, from title +3565 ms (page 4.78 s); own calls: KEY
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 3 ms {"# tasks":1}
+      P createGraphicsPipeline 3 ms {"desc":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 38 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 38 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      FXC compiles 2: 31 4 ms
+    GPU Process / CrGpuMain: busy 44 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 37.6, DeviceBase::APICreateShaderModule 2.4, Queue::Submit 1.9
+    GPU Process / ThreadPoolForegroundWorker: busy 38 ms: CompileShaderFXC 34.3, tint::hlsl::writer::Generate 2.2
+GAP 30.7 ms in title, from title +3663 ms (page 4.88 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.9 ms in title, from title +3846 ms (page 5.06 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.5 ms in title, from title +4082 ms (page 5.30 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.9 ms in title, from title +4149 ms (page 5.36 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31 ms in title, from title +5473 ms (page 6.69 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+=== 95287bf9d287ea5b63229a5e92fd89d9a7f63d1d full TRACE=0
+FIRSTKEY full: worst frame after the key 32.3 ms, 74 ms after it; KEY, new AudioContext 30.1 ms, audio.play 0.1 ms, resume 0.1 ms, context running after 2 ms
+game nolimit trace off: page errors 0; scenes title 0.12
+GAP 32.3 ms in title, from title +3707 ms (page 3.82 s); own calls: audio.play 0.1 ms, resume 0.1 ms, context running after 2 ms
+=== 95287bf9d287ea5b63229a5e92fd89d9a7f63d1d full TRACE=1
+FIRSTKEY full: worst frame after the key 32.4 ms, 78 ms after it; KEY, new AudioContext 32.9 ms, audio.play 0.1 ms, resume 0.1 ms, context running after 2 ms
+game nolimit trace on: page errors 0; scenes page 0.29, title 0.30
+GAP 32.4 ms in title, from title +3569 ms (page 3.87 s); own calls: audio.play 0.1 ms, resume 0.1 ms, context running after 2 ms
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 46 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 46 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      FXC compiles 1: 39 ms
+    GPU Process / CrGpuMain: busy 32 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 32.4
+    GPU Process / ThreadPoolForegroundWorker: busy 32 ms: CompileShaderFXC 32.4
+    Renderer / CrRendererMain: busy 9 ms: v8.callFunction 5.9, BlinkScheduler_PerformMicrotaskCheckpoint 1.3
+    Renderer / Media: busy 32 ms: CommandBufferProxyImpl::Initialize 32.4
+    Renderer / VideoFrameCompositor: busy 32 ms: CommandBufferProxyImpl::Initialize 32.4
+=== blank blank-ctx TRACE=0
+FIRSTKEY blank-ctx: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 27.7 ms, resume 0.0 ms, context running after 0 ms
+game nolimit trace off: page errors 0; scenes title 0.14
+=== blank blank-ctx TRACE=1
+FIRSTKEY blank-ctx: worst frame after the key 0 ms, 0 ms after it; KEY, new AudioContext 28.5 ms, resume 0.0 ms, context running after 0 ms
+game nolimit trace on: page errors 0; scenes title 0.10
+=== blank blank-elem TRACE=0
+FIRSTKEY blank-elem: worst frame after the key 0 ms, 0 ms after it; KEY, audio.play 0.0 ms
+game nolimit trace off: page errors 0; scenes title 0.09
+=== blank blank-elem TRACE=1
+FIRSTKEY blank-elem: worst frame after the key 0 ms, 0 ms after it; KEY, audio.play 0.1 ms
+game nolimit trace on: page errors 0; scenes title 0.18
+=== blank blank-none TRACE=0
+FIRSTKEY blank-none: worst frame after the key 31.6 ms, 309 ms after it; KEY
+game nolimit trace off: page errors 0; scenes title 0.15
+GAP 31.4 ms in title, from title +3437 ms (page 3.59 s); own calls: -
+GAP 31.6 ms in title, from title +3500 ms (page 3.65 s); own calls: -
+GAP 30.9 ms in title, from title +3579 ms (page 3.73 s); own calls: -
+GAP 31.2 ms in title, from title +3610 ms (page 3.76 s); own calls: -
+GAP 31.3 ms in title, from title +3721 ms (page 3.87 s); own calls: -
+GAP 31.3 ms in title, from title +3897 ms (page 4.05 s); own calls: -
+GAP 31.3 ms in title, from title +4026 ms (page 4.18 s); own calls: -
+GAP 31.1 ms in title, from title +4152 ms (page 4.30 s); own calls: -
+GAP 31.6 ms in title, from title +4405 ms (page 4.55 s); own calls: -
+GAP 31.5 ms in title, from title +4708 ms (page 4.86 s); own calls: -
+GAP 30.8 ms in title, from title +4739 ms (page 4.89 s); own calls: -
+GAP 30.6 ms in title, from title +4883 ms (page 5.03 s); own calls: -
+GAP 31.4 ms in title, from title +5058 ms (page 5.21 s); own calls: -
+GAP 30.8 ms in title, from title +5279 ms (page 5.43 s); own calls: -
+GAP 30.7 ms in title, from title +5358 ms (page 5.51 s); own calls: -
+GAP 31.6 ms in title, from title +5515 ms (page 5.66 s); own calls: -
+GAP 31.1 ms in title, from title +5610 ms (page 5.76 s); own calls: -
+=== blank blank-none TRACE=1
+FIRSTKEY blank-none: worst frame after the key 31.5 ms, 2015 ms after it; KEY
+game nolimit trace on: page errors 0; scenes title 0.09
+GAP 31.2 ms in title, from title +4145 ms (page 4.23 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.8 ms in title, from title +4231 ms (page 4.32 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.1 ms in title, from title +4842 ms (page 4.93 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.3 ms in title, from title +5306 ms (page 5.39 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.2 ms in title, from title +5354 ms (page 5.44 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.5 ms in title, from title +5465 ms (page 5.55 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.2 ms in title, from title +5966 ms (page 6.05 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
