@@ -3,6 +3,8 @@
 // Gates: every fight ends; CPU reaction speed ramps at most 1.4x from fight 1 to fight 6; normal: human wins fight 1 >= 80% and the
 // final 40-85%, first-timer wins fight 1 >= 60% and the final >= 35%; hard final <= 60% for the human; CPU uses its defence move >= 1/min, defends (moves + blocks) >= 3/min, jumps >= 2/min; easy: first-timer wins the final >= 50%; hard: human wins the final >= 20%;
 // a human-like run clears the normal ladder (continues allowed). Usage: node tools/ladder-check.js [seeds per pair]
+// ADAPT 2026-12-23: Easy and Normal rivals now learn from the player over a ladder run, so their numbers come from whole runs played the way
+// arcade.js plays them (first try of each fight), with the same gates as before. Hard keeps its fixed levels and is measured per level.
 'use strict';
 const S = require('../sim.js'), B = require('../bot.js'), MO = require('../modes.js'), CPU = require('../cpu.js');
 const SEEDS = +process.argv[2] || 2;
@@ -14,10 +16,10 @@ let stuck = 0;
 // stats of the last batch of fights: close matches, CPU defences and jumps per minute
 const ST = { matches: 0, close: 0, frames: 0, def: 0, jump: 0, blk: 0 };
 // CPU side uses cpu.js (rubber band + visible defence and jumps) at level lv, capped at peak
-function fight(pick, opp, pp, lv, peak, seed) {
+function fight(pick, opp, pp, lv, peak, seed, track) {
   const m = MO.makeMatch(S); MO.matchStart(m, pick, opp);
   let bp, round = -1; const i0 = S.makeInput(), i1 = S.makeInput();
-  const c = CPU.makeCpu(lv, peak, seed + 1);
+  const c = CPU.makeCpu(lv, peak, seed + 1, track);
   let prevMv = 0, prevY = 0, prevSt = 0;
   for (let f = 0; f < MAX_FRAMES && !m.done; f++) {
     // a fresh bot each round, as in the game (bot memory is keyed on the round's frame count)
@@ -39,6 +41,15 @@ function winRate(player, level, peak) {
   for (let a = 0; a < S.PAINTERS.length; a++) for (let b = 0; b < S.PAINTERS.length; b++) if (a !== b) for (let s = 0; s < SEEDS; s++) { n++; if (fight(a, b, player, level, peak, a * 1000 + b * 31 + s * 7 + 1) === 0) w++; }
   return Math.round(100 * w / n);
 }
+// first-try win % of each ladder fight over whole runs (7 painters x 3 x SEEDS runs)
+function ladderRates(player) {
+  const w = [0, 0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0, 0], lv = MO.ladderLevels();
+  for (let pick = 0; pick < S.PAINTERS.length; pick++) for (let r = 0; r < SEEDS * 3; r++) {
+    const L = MO.makeLadder(S.PAINTERS.length, pick, 1000 * pick + r, B.rng); let seed = 40000 * pick + 911 * r, t = 0, last = -1;
+    while (L.state === 'fight' && t < 90) { t++; const at = L.idx; if (L.track) L.track.fight = at; const won = fight(pick, MO.ladderOpponent(L), player, MO.ladderLevel(L), lv[5], seed += 17, L.track) === 0; if (at !== last) { n[at]++; if (won) w[at]++; last = at; } MO.ladderResult(L, won); }
+  }
+  return w.map((x, i) => Math.round(100 * x / Math.max(1, n[i])));
+}
 let fails = 0; const lines = [];
 const check = (ok, t) => { if (!ok) fails++; lines.push(`${ok ? 'PASS' : 'FAIL'} ${t}`); };
 const R = {};
@@ -47,8 +58,9 @@ for (const d of ['easy', 'normal', 'hard']) {
   const lv = MO.ladderLevels(), react = lv.map(l => MO.ladderProfile(B.PROFILES, l, {}).react);
   const peak = lv[lv.length - 1];
   resetStats();
-  const h = lv.map(l => winRate(HUMAN, l, peak)), f = lv.map(l => winRate(FIRST, l, peak));
+  const adapts = !!MO.makeTrack(), h = adapts ? ladderRates(HUMAN) : lv.map(l => winRate(HUMAN, l, peak)), f = adapts ? ladderRates(FIRST) : lv.map(l => winRate(FIRST, l, peak));
   const close = Math.round(100 * ST.close / ST.matches), dpm = ST.def / (ST.frames / 3600), bpm = ST.blk / (ST.frames / 3600), jpm = ST.jump / (ST.frames / 3600);
+  // (the versus column is the fixed level, without what versus matches learn; newplayer-check plays those)
   const vs = [winRate(HUMAN, MO.cpuLevel(), Math.max(peak, MO.cpuLevel())), winRate(FIRST, MO.cpuLevel(), Math.max(peak, MO.cpuLevel()))];
   R[d] = { h, f, close, dpm, bpm, jpm };
   lines.push(`INFO ${d.padEnd(6)} close matches ${close}% (3 rounds or winner under 30% HP), CPU defence moves ${dpm.toFixed(1)}/min, blocks ${bpm.toFixed(1)}/min, jumps ${jpm.toFixed(1)}/min`);
@@ -68,7 +80,7 @@ check(R.hard.h[5] >= 20, `hard: human final ${R.hard.h[5]}% (>= 20)`);
   let cleared = 0, runs = 0, tries = 0;
   for (let pick = 0; pick < S.PAINTERS.length; pick++) for (let r = 0; r < SEEDS; r++) {
     runs++; const L = MO.makeLadder(S.PAINTERS.length, pick, 1000 * pick + r, B.rng); let seed = 50000 * pick + 977 * r, t = 0;
-    while (L.state === 'fight' && t < 90) { t++; tries++; const w = fight(pick, MO.ladderOpponent(L), HUMAN, MO.ladderLevel(L), MO.ladderLevels()[5], seed += 17); MO.ladderResult(L, w === 0); }
+    while (L.state === 'fight' && t < 90) { t++; tries++; if (L.track) L.track.fight = L.idx; const w = fight(pick, MO.ladderOpponent(L), HUMAN, MO.ladderLevel(L), MO.ladderLevels()[5], seed += 17, L.track); MO.ladderResult(L, w === 0); }
     if (L.state === 'champion') cleared++;
   }
   check(cleared === runs, `normal ladder runs, human-like: cleared ${cleared}/${runs}, ${(tries / runs).toFixed(1)} fights per run (6 = no losses)`);

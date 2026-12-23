@@ -7,6 +7,9 @@ on:
       only:
         description: 'job names to run, separated by | (default .* = all); a smoke run of the route uses a few'
         default: '.*'
+      sha:
+        description: 'commit to check (default: the head of the branch the run is started on)'
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -23,20 +26,31 @@ jobs:
           - { name: frames-check, cmd: "node tools/frames-check.js", browser: true }
           - { name: title-check, cmd: "node tools/title-check.js", browser: true }
           - { name: flow-check, cmd: "node tools/flow-check.js", browser: true }
-          - { name: ladder-check, cmd: "node tools/ladder-check.js", browser: false }
+          - { name: ladder-check, cmd: "node tools/ladder-check.js 4", browser: false }
           - { name: net-check, cmd: "node tools/net-check.js", browser: false }
           - { name: blockout-check, cmd: "mkdir -p reports/b2 reports/m1 && node tools/blockout-check.js", browser: true }
           - { name: spam-check, cmd: "node tools/spam-check.js", browser: false }
           - { name: win-slice-check, cmd: "node tools/win-slice-check.js", browser: true }
+          - { name: win-pictures, cmd: "node tools/make-win.js check", browser: true }
           - { name: moves2-check, cmd: "node tools/moves2-check.js", browser: false }
           - { name: lesson-check, cmd: "node tools/lesson-check.js", browser: true }
           # TEACH1 + EASY1: roll, floor and guard lessons, tile tags, first-fight hints, Easy or Classic choice
           - { name: lesson-check-easy, cmd: "LESSON_MODE=easy node tools/lesson-check.js", browser: true }
+          - { name: dummy-check, cmd: "node tools/dummy-check.js && if MUT=1 node tools/dummy-check.js > ../out/dummy-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: false }
+          - { name: dummy-ui-check, cmd: "node tools/dummy-ui-check.js ../out/dummy", browser: true }
           - { name: coach-check-easy, cmd: "mkdir -p ../out/coach && node tools/coach-check.js ../out/coach easy", browser: true }
           - { name: coach-check-classic, cmd: "mkdir -p ../out/coach && node tools/coach-check.js ../out/coach classic", browser: true }
           # phone fix 12-22: no strip, hint or tag text cut off, overlapping or under the ? button
           - { name: hint-fit-check, cmd: "node tools/hint-fit-check.js", browser: true }
+          # COMFORT: volume sliders, shake switch, colour-blind help, command list arrows after a side swap, whole clock
+          - { name: comfort-check-desk, cmd: "node tools/comfort-check.js - desk", browser: true }
+          - { name: comfort-check-pad, cmd: "node tools/comfort-check.js - pad", browser: true }
+          - { name: comfort-check-phone, cmd: "node tools/comfort-check.js - phone", browser: true }
           - { name: easy-check, cmd: "node tools/easy-check.js", browser: false }
+          - { name: newplayer-easy, cmd: "node tools/newplayer-check.js 8 easy && if ADAPT=0 node tools/newplayer-check.js 1 easy > ../out/newplayer-easy-old.log 2>&1; then echo \"FAIL self-test: the old fixed CPU passed\"; else echo \"SELF-TEST PASS: the old fixed CPU fails this check\"; fi", browser: false }
+          - { name: newplayer-normal, cmd: "node tools/newplayer-check.js 8 normal && if ADAPT=0 node tools/newplayer-check.js 1 normal > ../out/newplayer-normal-old.log 2>&1; then echo \"FAIL self-test: the old fixed CPU passed\"; else echo \"SELF-TEST PASS: the old fixed CPU fails this check\"; fi", browser: false }
+          - { name: shot-check, cmd: "node tools/shot-check.js && if SHOT_GAP=0 node tools/shot-check.js > ../out/shot-check-old.log 2>&1; then echo \"FAIL the shot mix off passes\"; exit 1; else echo \"PASS mutation caught\"; fi", browser: false }
+          - { name: cpu-level-check, cmd: "mkdir -p ../out/cpu-level && node tools/cpu-level-check.js ../out/cpu-level", browser: true }
           - { name: touch-pause-gaps, cmd: "node tools/touch-pause-gaps.js", browser: true }
           - { name: key-pause-check, cmd: "node tools/key-pause-check.js", browser: true }
           - { name: touch-run, cmd: "cd .. && bash fixes/touch/run-touch.sh game", browser: true }
@@ -54,6 +68,7 @@ jobs:
           - { name: trace-dot, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js dot 8 && cd /tmp/claude-0/sm && python3 tr.py dot", browser: true }
           - { name: moves3-check, cmd: "node tools/moves3-check.js && if MUT=1 node tools/moves3-check.js > ../out/moves3-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: false }
           - { name: wash-check, cmd: "node tools/wash-check.js && if MUT=1 node tools/wash-check.js > ../out/wash-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: false }
+          - { name: tiles-check, cmd: "node tools/tiles-check.js && if MUT=1 node tools/tiles-check.js > ../out/tiles-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: false }
           - { name: specials-check, cmd: "node tools/specials-check.js && if MUT=1 node tools/specials-check.js > ../out/specials-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: false }
           - { name: movelist-check, cmd: "node tools/movelist-check.js && if MUT=1 node tools/movelist-check.js > ../out/movelist-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: true }
           - { name: hud-desktop, cmd: "node tools/hud-check.js . ../out/hud", browser: true }
@@ -77,8 +92,13 @@ jobs:
           - { name: fight-band-dot, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 dot && python3 tools/fight-band.py /tmp/fc dot", browser: true }
           - { name: late-map-check, cmd: "node tools/late-map-check.js . 1500 && node tools/late-map-check.js . 8000", browser: true }
           - { name: stage-perf, cmd: "node tools/stage-perf.js", browser: true }
+          - { name: art-load-check, cmd: "node tools/art-load-check.js && if MUT=1 node tools/art-load-check.js > ../out/art-load-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: true }
+          - { name: vs-check, cmd: "node tools/vs-check.js", browser: true }
+          - { name: net-late-check, cmd: "node tools/net-late-check.js", browser: false }
+          - { name: load-check, cmd: "MAX_TITLE=1.5 node tools/load-check.js build/shape-up.html fast20 && MAX_TITLE=5 node tools/load-check.js build/shape-up.html phone", browser: true }
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.inputs.sha || github.sha }}" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: python deps
@@ -117,7 +137,7 @@ jobs:
           git fetch origin ci-out --depth 1 || true
           if git rev-parse --verify origin/ci-out >/dev/null 2>&1; then git checkout -B ci-out origin/ci-out; else git checkout --orphan ci-out; git rm -rf . -q; fi
           mkdir -p $R && cp /tmp/dl/*.txt $R/ 2>/dev/null || true
-          python3 - "$R" "${{ github.run_id }}" "${{ github.sha }}" "${{ github.ref_name }}" > $S.tmp <<'PY'
+          python3 - "$R" "${{ github.run_id }}" "${{ github.event.inputs.sha || github.sha }}" "${{ github.ref_name }}" > $S.tmp <<'PY'
           import sys, glob, os, re
           R, rid, sha, ref = sys.argv[1:5]; out = [f"allchecks run {rid} commit {sha} ref {ref}"]; n = {'PASS': 0, 'FAIL': 0, 'MEASURE': 0}
           for f in sorted(glob.glob(R + '/*.txt')):
@@ -133,7 +153,7 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 58 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 73 jobs)")
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S

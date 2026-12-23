@@ -6,6 +6,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(dir, q.url.split('
 let bad = 0; const say = (n, ok, x) => { if (!ok) bad++; console.log(`${ok ? 'pass' : 'FAIL'} ${n}: ${x}`); };
 async function run(b, name, opt) {
   const pg = await b.newPage(opt), er = []; pg.on('pageerror', e => er.push(e.message)); await pg.goto(`http://localhost:${srv.address().port}/index.html`);
+  await pg.waitForFunction(() => typeof FR === 'object'); await pg.evaluate(() => FR.all());
   await pg.waitForFunction(() => typeof MFR !== 'undefined' && MFR.every(fr => fr.every(o => o.img || !o.w)), null, { timeout: 90000 });
   // the real way into a fight: VS card and rehearsal
   await pg.evaluate(() => { ShapeArcade.A.mode = 'training'; scene = 'select'; pick = 6; ShapeArcade.startMatch(); });

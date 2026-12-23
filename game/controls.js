@@ -85,6 +85,8 @@
     CH_EASY: 'EASY', CH_CLASSIC: 'CLASSIC',
     CH_EASY_SUB: 'One button for every special', CH_CLASSIC_SUB: 'Roll two keys, then attack', CH_CLASSIC_SUB_TOUCH: 'Roll your thumb, then attack',
     CH_E1: 'special', CH_E2: 'rising special', CH_E3: 'third special (away from rival)', CH_E4: 'super, when the bar is READY',
+    // EASY2: the CPU level each choice starts with (arcade.js linkDiff)
+    CH_CPU_EASY: 'The computer rival starts on Easy.', CH_CPU_CLASSIC: 'The computer rival starts on Normal.',
     CH_LESS_1: 'Specials and super do {pct}% less damage.', CH_LESS_2: 'Rolling them works too, at full damage.',
     CH_R1: 'hold', CH_R2: 'add, both held', CH_R3: 'let go of the first', CH_R4: 'press an attack',
     CH_FULL_1: 'Specials and super do full damage.', CH_FULL_2: 'Training shows the roll step by step.',
@@ -105,8 +107,9 @@
     CMD_TITLE: 'COMMAND LIST',
     CMD_SPECIAL: 'Special', CMD_RISE: 'Rising special', CMD_BACK: 'Third special', CMD_DEF: 'Defence', CMD_SUPER: 'Super (bar READY)',
     CMD_WASH: 'Wash Guard',
-    CMD_FACING: 'Arrows: directions with your rival on the right. Light: quicker. Heavy: slower, further, harder.',
-    CMD_FACING_TOUCH: 'Arrows: roll your thumb on the D-pad, rival on the right. LP / LK quicker, HP / HK further and harder.',
+    SIDE_R: 'right', SIDE_L: 'left',
+    CMD_FACING: 'Arrows: directions with your rival on the {side}, as now. Light: quicker. Heavy: slower, further, harder.',
+    CMD_FACING_TOUCH: 'Arrows: roll your thumb on the D-pad, rival on the {side}. LP / LK quicker, HP / HK further and harder.',
     NOTE_proj: 'a shot', NOTE_mine: 'a mine set down ahead: it waits, then bursts', NOTE_field: 'a floor field that bites again and again',
     NOTE_grab: 'a grab: a guard cannot stop it', NOTE_counter: 'a stance: after its wind-up it catches a strike (not shots)',
     NOTE_melee: 'a strike', NOTE_LOW: 'hits low: block it crouching', NOTE_OVER: 'overhead: block it standing', NOTE_MULTI: '{n} hits',
@@ -140,9 +143,10 @@
   };
   // keys that are not game actions but appear on the card (the game handles these in index.html)
   const EXTRA_KEYS = { pause: ['KeyP', 'Escape'], card: ['KeyC'], confirm: ['Enter', 'Space'] };
+  // leo 2026-12-23: "add in space as jump along with w": W stays the main jump key, Space is a second one
   // default keyboard map (leo 12-22 via coordinator: a 2x2 block under the right hand, punches over kicks, light left, heavy right;
   // throw = LP + LK = U + J; L = the painter's own defence (leo 12-22); no special key: skills are motions (leo 12-22)). Actions only: the sim, the net and the bots never see a key.
-  const DEFAULT_KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
+  const DEFAULT_KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', Space: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
     KeyU: 'lp', KeyI: 'hp', KeyJ: 'lk', KeyK: 'hk', KeyL: 'df', KeyO: 'ez' };
   // keys a player cannot take: the game uses them for pause, this card, sound and menus ({what} in the refusal)
   const RESERVED = { Escape: 'pause', KeyP: 'pause', KeyC: 'this card', KeyM: 'sound', Enter: 'menus', Tab: 'the browser', F5: 'the browser' };
@@ -165,11 +169,12 @@
     if (/^Numpad\d$/.test(code)) return 'Num ' + code.slice(6);
     return code;
   }
-  // codes bound to an action, letters first (WASD + JKLI is the main layout)
+  // codes bound to an action: letters first (the main layout), then Space, then the rest
+  const RANK = c => /^Key/.test(c) ? 0 : c === 'Space' ? 1 : 2;
   function codesFor(keymap, action) {
     const out = [];
     for (const c in keymap) if (keymap[c] === action) out.push(c);
-    out.sort((a, b) => (/^Key/.test(b) ? 1 : 0) - (/^Key/.test(a) ? 1 : 0));
+    out.sort((a, b) => RANK(a) - RANK(b));
     return out;
   }
 
@@ -232,10 +237,14 @@
     return parts.join(', ');
   }
   // easy: the Easy button's keys come first, then the roll (the full-damage way)
-  function easyKeys(slot, b) { const z = b.ez[0] || '?', d = slot === 'rise' ? b.down[0] : slot === 'back' ? b.left[0] : ''; return d ? [d, '+', z] : [z]; }
-  function commandRows(p, b, touch, easy) {
-    const T = CTRL_TEXT, pk = [(b.lp[0] || 'LP') + '/' + (b.hp[0] || 'HP')], kk = [(b.lk[0] || 'LK') + '/' + (b.hk[0] || 'HK')];
-    const row = (slot, label, s, note) => ({ slot, label, name: s.name, keys: (easy ? easyKeys(slot, b).concat('~') : []).concat(MOTIONS[slot], '+', s.btn === 'k' ? kk : pk), note });
+  // the same motions with the rival on the left
+  const MIRROR = { '\u2192': '\u2190', '\u2190': '\u2192', '\u2198': '\u2199', '\u2199': '\u2198', '\u2193': '\u2193' }, MOTIONS_L = {};
+  for (const m in MOTIONS) MOTIONS_L[m] = MOTIONS[m].map(c => MIRROR[c]);
+  function easyKeys(slot, b, face) { const z = b.ez[0] || '?', d = slot === 'rise' ? b.down[0] : slot === 'back' ? (face < 0 ? b.right : b.left)[0] : ''; return d ? [d, '+', z] : [z]; }
+  // face: 1 (or left out) = the rival is on the right, -1 = on the left
+  function commandRows(p, b, touch, easy, face) {
+    const T = CTRL_TEXT, MO = face < 0 ? MOTIONS_L : MOTIONS, pk = [(b.lp[0] || 'LP') + '/' + (b.hp[0] || 'HP')], kk = [(b.lk[0] || 'LK') + '/' + (b.hk[0] || 'HK')];
+    const row = (slot, label, s, note) => ({ slot, label, name: s.name, keys: (easy ? easyKeys(slot, b, face).concat('~') : []).concat(MO[slot], '+', s.btn === 'k' ? kk : pk), note });
     const sup = p.sup && p.sup.kind ? p.sup : p.special;
     return [
       row('special', T.CMD_SPECIAL, p.special, moveNote(p.special)),
@@ -264,6 +273,8 @@
     if (saved && typeof saved === 'object') for (const c in saved) if (ACTIONS.indexOf(saved[c]) < 0) delete saved[c];
     const src = validMap(saved) ? saved : DEFAULT_KEYS;
     for (const c in src) live[c] = src[c];
+    // a map saved before Space jumped gets it, unless the player has already put another action on Space
+    if (!live.Space) live.Space = 'up';
     if (!codesFor(live, 'ez').length) { const c = EASY_KEYS.find(k => !live[k]); if (c) live[c] = 'ez'; }
     return live;
   }
@@ -316,7 +327,7 @@
     // every string the card shows, kept for the instruction audit
     const shown = [];
     const st = { open: false, t: 0, hintA: 0, page: 0, card, card2, card3, strip, shown, sets: null, helpBtn: null,
-      prompt: '', promptMore: '', sel: 0, wait: false, msg: '', keysPage: !opts.touch, cmdFor: null, shownCmd: [] };
+      prompt: '', promptMore: '', sel: 0, wait: false, msg: '', face: 1, keysPage: !opts.touch, cmdFor: null, shownCmd: [] };
     // draws pages 1-2 and the hint strip from the current bindings (at start and after a rebind; never per frame)
     function build() {
       shown.length = 0;
@@ -425,7 +436,7 @@
       const s2 = strip.getContext('2d'), b0 = st.sets[0].b, easy = !!opts.mode && opts.mode.easy, T = CTRL_TEXT, room = opts.touch ? CTRL.STRIP_W_TOUCH : W, pair = (x, y) => b0[x][0] + '/' + b0[y][0];
       s2.clearRect(0, 0, W, 60); s2.fillStyle = CTRL.STRIP_BG; s2.fillRect(0, 0, room, 60);
       for (let side = 0; side < 2; side++) {
-        const items = [[[b0.left[0], b0.right[0]], T.STRIP_MOVE], [[b0.up[0]], T.STRIP_JUMP], [[], T.STRIP_BLOCK]];
+        const items = [[[b0.left[0], b0.right[0]], T.STRIP_MOVE], [b0.up.indexOf('Space') > 0 ? [b0.up[0], 'Space'] : [b0.up[0]], T.STRIP_JUMP], [[], T.STRIP_BLOCK]];
         // a phone's buttons already carry these names, so punches and kicks are one entry each
         if (opts.touch) items.push([[pair('lp', 'hp')], T.STRIP_PUNCH], [[pair('lk', 'hk')], T.STRIP_KICK]);
         else items.push([[b0.lp[0]], T.STRIP_LP], [[b0.hp[0]], T.STRIP_HP], [[b0.lk[0]], T.STRIP_LK], [[b0.hk[0]], T.STRIP_HK]);
@@ -472,6 +483,7 @@
           for (const c of r[0]) { if (c === '+') { k.fillStyle = CTRL.DIM; k.font = CTRL.HEAD_FONT; k.textBaseline = 'middle'; k.fillText('+', cx0 + 2, y); cx0 += 18; } else cx0 += cap(k, cx0, y, CTRL.CAP, c, CTRL.CAP_FONT) + 4; }
           k.fillStyle = CTRL.TEXT; k.font = CTRL.ROW_FONT; k.textBaseline = 'middle'; k.fillText(r[1], x + 104, y); k.textBaseline = 'alphabetic';
         });
+        k.fillStyle = CTRL.TEXT; k.font = CTRL.ROW_FONT; k.fillText(i ? T.CH_CPU_CLASSIC : T.CH_CPU_EASY, x, B[1] + 264);
         k.fillStyle = i ? CTRL.CH_FULL : CTRL.CH_LESS; k.font = CTRL.HEAD_FONT; k.fillText(i ? T.CH_FULL_1 : pct(T.CH_LESS_1), x, B[1] + 290);
         k.fillStyle = CTRL.TEXT; k.font = CTRL.ROW_FONT; k.fillText(i ? T.CH_FULL_2 : T.CH_LESS_2, x, B[1] + 316);
       }
@@ -494,7 +506,7 @@
     // ---- page 3: command list of painter p, drawn into card4 when it opens (an event, never per frame) ----
     function buildCmd(p) {
       st.cmdFor = p; st.shownCmd.length = 0;
-      const k = card4.getContext('2d'), easy = !!(opts.mode && opts.mode.easy), rows = commandRows(p, st.sets[0].b, !!opts.touch, easy), sh = st.shownCmd;
+      const k = card4.getContext('2d'), easy = !!(opts.mode && opts.mode.easy), rows = commandRows(p, st.sets[0].b, !!opts.touch, easy, st.face), sh = st.shownCmd;
       k.clearRect(0, 0, W, H); k.fillStyle = CTRL.BG; k.fillRect(0, 0, W, H);
       k.strokeStyle = CTRL.EDGE; k.lineWidth = 3; k.strokeRect(14, 14, W - 28, H - 28);
       k.fillStyle = CTRL.TEXT; k.font = CTRL.TITLE_FONT; k.textAlign = 'center'; k.fillText(CTRL_TEXT.CMD_TITLE, W / 2, 62);
@@ -510,7 +522,7 @@
         sh.push(r.label, r.name, r.slot + ':' + r.keys.join('|'), r.note);
       });
       if (opts.mode) modeLine(k);
-      const foot = easy ? pct(CTRL_TEXT.CMD_EASY) : opts.touch ? CTRL_TEXT.CMD_FACING_TOUCH : CTRL_TEXT.CMD_FACING;
+      const foot = easy ? pct(CTRL_TEXT.CMD_EASY) : fill(opts.touch ? CTRL_TEXT.CMD_FACING_TOUCH : CTRL_TEXT.CMD_FACING, { side: st.face < 0 ? CTRL_TEXT.SIDE_L : CTRL_TEXT.SIDE_R });
       k.fillStyle = CTRL.DIM; k.font = CTRL.SMALL_FONT; k.fillText(foot, 40, H - (opts.mode ? 64 : 54)); sh.push(foot);
       st.promptCmd = opts.touch ? CTRL_TEXT.PROMPT_CMD_TOUCH : CTRL_TEXT.PROMPT_CMD_KEYS; sh.push(st.promptCmd);
     }
@@ -579,7 +591,8 @@
       const old = codesFor(m, a)[0];
       if (old) delete m[old];
       m[code] = a;
-      if (!prev) { changed(fill(CTRL_TEXT.KEY_SAVED, { act: ACT_NAME[a], key: keyName(code) })); return; }
+      // Space is a spare jump key: taking it for another action leaves W as it is and moves nothing onto the old key
+      if (!prev || (code === 'Space' && prev === 'up' && codesFor(m, 'up').length)) { changed(fill(CTRL_TEXT.KEY_SAVED, { act: ACT_NAME[a], key: keyName(code) })); return; }
       if (old) m[old] = prev;
       changed(fill(old ? CTRL_TEXT.KEY_SWAP : CTRL_TEXT.KEY_LOST, { key: keyName(code), old: ACT_NAME[prev], prev: old ? keyName(old) : '' }));
     }
@@ -634,7 +647,9 @@
       st.hintA = on ? Math.min(1, st.hintA + k) : Math.max(0, st.hintA - k);
     };
     // face: 1 = the rival is on the right, -1 = on the left
+    // also remembered for the command list, which opens from the pause screen
     st.hintDraw = function (cx, training, face) {
+      st.face = face;
       if (st.hintA <= 0) return;
       cx.save(); cx.globalAlpha = st.hintA; cx.drawImage(strip, 0, face < 0 ? 30 : 0, W, 30, 0, (training ? CTRL.STRIP_Y_TRAIN : CTRL.STRIP_Y) - 15, W, 30); cx.restore();
     };

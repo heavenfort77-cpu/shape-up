@@ -8,7 +8,8 @@ const path = require('path');
   const page = await browser.newPage({ viewport: { width: 1500, height: 1200 }, deviceScaleFactor: 1 });
   const errs = [];
   page.on('pageerror', e => errs.push(String(e)));
-  await page.goto('file://' + path.join(__dirname, '..', 'index.html'));
+  const web = await require('./serve.js')(path.join(__dirname, '..', 'index.html')); await page.goto(web.url);
+  await page.waitForFunction(() => typeof FR === 'object'); await page.evaluate(() => FR.all());
   const res = await page.evaluate(() => {
     const out = { fails: [], slip: 0, walkFrames: 0, poses: 0 };
     const ST = S.ST, MV = S.MV;
@@ -90,7 +91,7 @@ const path = require('path');
     }
     return out;
   });
-  await browser.close();
+  await browser.close(); web.close();
   console.log('shape cover: ' + res.cover.join(', '));
   for (const f of res.fails) console.log('FAIL ' + f);
   for (const e of errs) console.log('FAIL page error: ' + e);

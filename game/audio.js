@@ -31,6 +31,8 @@ const AUD_CONFIG = {
   CLIP: 0.89,
   // sound mode cycle (M key): ON, MUSIC only, FX only, OFF
   MODES: ['ON', 'MUSIC', 'FX', 'OFF'],
+  // COMFORT: length of the music sample when the volume is changed on the pause screen (s)
+  PREVIEW_S: 1.2,
   // F2: the packed sample kit (VSCO 2 CE CC0, MuldjordKit CC BY 4.0), fetched from page load; seconds unlock waits for it before giving up
   KIT_URL: 'audio-kit', KIT_WAIT: 8,
   // opening (leo 2026-12-22, "grand and flourish"): the pre-rendered cue (tools/opening_cue.py) and the narrator's lines, fetched from page load
@@ -67,6 +69,10 @@ const AUD_CONFIG = {
   // dip of the fight music under a hit (gain): light hits and blocks, heavy hits (special, super, throw), recovery seconds
   // Gemini F1: ducking every hit "sounds timid"; a small 1.5-3 dB dip on heavy hits only
   FIGHT_DUCK: 1, FIGHT_DUCK_HEAVY: 0.71, FIGHT_DUCK_S: 0.25,
+  // low-band dip under every hit, blocks too [shelf Hz, dB, hold s]: only the music below the shelf steps back, the melody stays
+  // (FB1 2026-12-23, CI runs 51339684314/51344617332: Wail's blocked air hit sat 1.6 dB over a music onset in the 250 Hz octave; the fight-band sweep
+  // over 6 seeds x 7 painters found 5 more, all hits of normal level landing on a music onset 12-19 dB over its median in the hit's own octave)
+  FIGHT_LOWDIP: [900, -8, 0.08],
   // seconds of notes scheduled ahead on the audio clock (covers a 250 ms main-thread stall)
   FIGHT_LOOKAHEAD: 0.25,
   // seconds from startFight() to the first downbeat
@@ -314,7 +320,7 @@ async function renderTheme(sr) {
 }
 
 // ---------- live chain (built once at unlock) ----------
-const A = { ctx: null, ready: false, mode: 0, intensity: AUD_CONFIG.INTENSITY, buf: [], theme: null, themeSrc: null, voices: [], vi: 0,
+const A = { ctx: null, ready: false, mode: 0, volMus: 1, volFx: 1, pv: null, intensity: AUD_CONFIG.INTENSITY, buf: [], theme: null, themeSrc: null, voices: [], vi: 0,
   master: null, sfx: null, music: null, duck: null, lp: null, last: new Int8Array(4), lastMv: new Int8Array(2), lastSt: new Int8Array(2), silent: null, wantTheme: false,
   // A9: previous sim step's crouch / landed / grab flags per fighter (state changes drive the move sounds)
   lastCr: new Int8Array(2), lastLd: new Int8Array(2), lastGr: new Int8Array(2) };
@@ -323,9 +329,33 @@ function setMode(m) {
   try { localStorage.setItem('shapeup.sound', String(m)); } catch (e) { /* storage blocked: keep the mode for this visit */ }
   if (!A.ctx) return;
   const name = AUD_CONFIG.MODES[m], t = A.ctx.currentTime;
-  A.sfx.gain.setTargetAtTime(name === 'ON' || name === 'FX' ? AUD_CONFIG.SFX : 0, t, 0.02);
-  A.music.gain.setTargetAtTime(name === 'ON' || name === 'MUSIC' ? AUD_CONFIG.MUSIC : 0, t, 0.02);
-  VO.bus.gain.setTargetAtTime(name === 'ON' || name === 'FX' ? AUD_CONFIG.VOICE_GAIN : 0, t, 0.02);
+  A.sfx.gain.setTargetAtTime(name === 'ON' || name === 'FX' ? AUD_CONFIG.SFX * A.volFx : 0, t, 0.02);
+  A.music.gain.setTargetAtTime(name === 'ON' || name === 'MUSIC' ? AUD_CONFIG.MUSIC * A.volMus : 0, t, 0.02);
+  VO.bus.gain.setTargetAtTime(name === 'ON' || name === 'FX' ? AUD_CONFIG.VOICE_GAIN * A.volFx : 0, t, 0.02);
+}
+// COMFORT (settings.js): slider positions 0..1, squared so half way sounds about half as loud; 1 = the mix as made.
+// ch ('mus' or 'fx') = the slider just moved: if the M key had muted that channel, it comes back
+function setVolume(mus, fx, ch) {
+  A.volMus = mus * mus; A.volFx = fx * fx;
+  const m = muted(), both = AUD_CONFIG.MODES[A.mode] === 'OFF';
+  if (ch && m[ch]) setMode(AUD_CONFIG.MODES.indexOf(!both ? 'ON' : ch === 'mus' ? 'MUSIC' : 'FX')); else if (A.ctx) setMode(A.mode);
+}
+function muted() { const n = AUD_CONFIG.MODES[A.mode]; return { mus: n === 'FX' || n === 'OFF', fx: n === 'MUSIC' || n === 'OFF' }; }
+// a short sample of the new level. On the menu the music itself plays on and effects click; on the pause screen the game's sound clock is
+// stopped (it must be: the fight music is written on it), so the sample plays on a small second context, made once
+function preview(ch) {
+  if (!A.ready) return;
+  const C = AUD_CONFIG, run = A.ctx.state === 'running';
+  if (run) { if (ch === 'fx') play(0, EV.UI_OK, 0); return; }
+  if (!A.pv) { const AC = root.AudioContext || root.webkitAudioContext; A.pv = { c: new AC(), s: null }; }
+  const c = A.pv.c, theme = ch === 'mus' && A.theme, b = theme || A.buf[0][EV.UI_OK], t = c.currentTime;
+  if (!b) return;
+  if (c.state !== 'running') c.resume().catch(() => {});
+  if (A.pv.s) A.pv.s.stop();
+  const s = c.createBufferSource(), g = c.createGain(), v = C.MASTER * (ch === 'mus' ? C.MUSIC * A.volMus : C.SFX * A.volFx);
+  s.buffer = b; g.gain.value = v; s.connect(g); g.connect(c.destination); s.start(t, 0);
+  if (theme) { g.gain.setValueAtTime(v, t + C.PREVIEW_S * 0.7); g.gain.linearRampToValueAtTime(0, t + C.PREVIEW_S); s.stop(t + C.PREVIEW_S); }
+  A.pv.s = s;
 }
 function buildChain() {
   const c = A.ctx, C = AUD_CONFIG;
@@ -440,9 +470,10 @@ function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
     if (att.hv !== undefined ? att.hv && isSpecial(mv) : att.motion && (isSpecial(mv) || mv === MV.SUPER)) play(p, EV.MOTION, pan);
   }
   // KO plays from stepMoves() on the change to ST.KO: the toss and armour paths call onHit before the damage lands
-  // the music dips under every big hit, blocked too (B2 sim: a blocked super sat 0.5 dB over Pointelle's music); light hits dip only where a track sets duck
+  // the music dips under every big hit, blocked too (B2 sim: a blocked super sat 0.5 dB over Pointelle's music); light hits dip only where a track sets duck;
+  // every hit and block also dips the music's low band (FIGHT_LOWDIP)
   const big = isSpecial(mv) || mv === MV.SUPER || mv === MV.THROW || mv === MV.HEAVY || mv === MV.SWEEP;
-  if (FM.on && (big || !blocked)) fightDuck(big);
+  if (FM.on) fightDuck(big, big || !blocked);
 }
 function attach(g, sim, camRef) {
   SIM = sim; CAMX = camRef || null;
@@ -1094,7 +1125,7 @@ async function bakeGrit(sr) {
   return normalise(await oc.startRendering(), 0.9);
 }
 // fight-music state; strips (panner -> layer gain) built once at bake; per note: one buffer source and one gain (velocity, length)
-const FM = { on: false, ready: false, bus: null, eq: null, lm: null, fduck: null, lay: [], lv: new Float32Array(4), tr: {}, cur: null, strip: {}, keys: {}, want: -1,
+const FM = { on: false, ready: false, bus: null, eq: null, lm: null, fduck: null, ldip: null, lay: [], lv: new Float32Array(4), tr: {}, cur: null, strip: {}, keys: {}, want: -1,
   t0: 0, loop: 0, i: 0, k: 0, over: false, ripArm: true, ripAt: -1, ri: 0 };
 function compileScore(T, compose, strips) {
   const ev = [], rr = {};
@@ -1116,7 +1147,8 @@ async function bakeFight(sr) {
   FM.bus = c.createGain(); FM.bus.gain.value = C.FIGHT_LEVEL;
   FM.eq = c.createBiquadFilter(); FM.eq.type = 'peaking'; FM.eq.frequency.value = C.FIGHT_EQ[0]; FM.eq.Q.value = C.FIGHT_EQ[1]; FM.eq.gain.value = C.FIGHT_EQ[2];
   FM.lm = c.createBiquadFilter(); FM.lm.type = 'peaking'; FM.lm.frequency.value = C.FIGHT_LOWMID[0]; FM.lm.Q.value = C.FIGHT_LOWMID[1]; FM.lm.gain.value = 0;
-  FM.fduck = c.createGain(); FM.bus.connect(FM.lm); FM.lm.connect(FM.eq); FM.eq.connect(FM.fduck); FM.fduck.connect(A.duck);
+  FM.ldip = c.createBiquadFilter(); FM.ldip.type = 'lowshelf'; FM.ldip.frequency.value = C.FIGHT_LOWDIP[0]; FM.ldip.gain.value = 0;
+  FM.fduck = c.createGain(); FM.bus.connect(FM.lm); FM.lm.connect(FM.eq); FM.eq.connect(FM.ldip); FM.ldip.connect(FM.fduck); FM.fduck.connect(A.duck);
     for (let l = 0; l < 4; l++) { const g = c.createGain(); g.gain.value = 0; g.connect(FM.bus); FM.lay.push(g); }
   // the rip plays at full level whatever the layers: its strip keys are routed to the bus directly
   FM.ripBus = c.createGain(); FM.ripBus.connect(FM.bus);
@@ -1223,8 +1255,10 @@ function fightTick(g) {
     if (++FM.i >= tr.n) { FM.i = 0; FM.loop++; }
   }
 }
-function fightDuck(heavy) {
-  const C = AUD_CONFIG, t = A.ctx.currentTime, g = FM.fduck.gain;
+function fightDuck(heavy, whole) {
+  const C = AUD_CONFIG, t = A.ctx.currentTime, g = FM.fduck.gain, l = FM.ldip.gain, D = C.FIGHT_LOWDIP;
+  l.cancelScheduledValues(t); l.setTargetAtTime(D[1], t, 0.004); l.setTargetAtTime(0, t + D[2], C.FIGHT_DUCK_S / 3);
+  if (!whole) return;
   g.cancelScheduledValues(t); g.setTargetAtTime(heavy ? C.FIGHT_DUCK_HEAVY : FM.cur.duck || C.FIGHT_DUCK, t, 0.005); g.setTargetAtTime(1, t + 0.05, C.FIGHT_DUCK_S / 3);
 }
 // ---- F2 sampled hits and move sounds: one buffer per event, rendered once at bake.
@@ -1464,7 +1498,7 @@ async function renderHit2(r, sr) {
   return normalise(b, r.peak || 0.85);
 }
 
-root.ShapeAudio = { get voices() { return VO; }, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, panOf,
+root.ShapeAudio = { get voices() { return VO; }, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
   renderSfx, renderSet, renderTheme, UI, THEME_CHORDS, THEME_MEL, mtof };
