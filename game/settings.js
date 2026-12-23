@@ -26,9 +26,9 @@ const CFG = {
   // colour-blind marks on a floor tile (px): height of your plain edge, height of the rival's striped edge, stripe step, dark line under both
   MARK_MINE: 7, MARK_RIVAL: 13, MARK_STEP: 14, MARK_LINE: 2,
   MARK_LIGHT: '#ffffff', MARK_DARK: '#0b0d1c',
-  // default look when both floors look alike (waits for leo's yes on the before and after picture): Nocturne and Namiko share one navy, so in that
+  // default look when both floors look alike (leo 2026-12-23, card: "Yes, use the new floor"): Nocturne and Namiko share one navy, so in that
   // match Namiko's tiles are blue waves on print paper; two players with the same painter: the rival's tiles get the striped edge
-  CLASH_ON: false,
+  CLASH_ON: true,
   // the pair, and who changes: [painter, against, tile art]
   CLASH: ['wave', 'swirl', 'tiles_wave_paper'],
 };

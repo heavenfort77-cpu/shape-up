@@ -96,6 +96,10 @@ const PAD = () => { const b = Array.from({ length: 16 }, () => ({ pressed: false
   const baked = () => p.evaluate(() => { for (let i = 0; i < 32; i++) g.tiles[i] = i < 16 ? 0 : 1; for (let i = 0; i < 40; i++) stageTiles(0.05); const d = STG.cctx.getImageData(0, 3, STG.cache.width, 1).data, w = STG.cache.width; const u = (a, b) => { let lo = 255, hi = 0; for (let x = a; x < b; x++) { const l = d[x * 4]; lo = Math.min(lo, l); hi = Math.max(hi, l); } return hi - lo; }; return [u(4, w / 2 - 60), u(w / 2 + 60, w - 4)]; });
   const bk = await baked(); chk(bk[0] < 5 && bk[1] > 200, 'marks are not on the real floor', bk);
   const h1 = await p.evaluate(() => STG.cache.toDataURL()); await p.evaluate(() => COMFORT.setTo('cb', false)); const h0 = await p.evaluate(() => STG.cache.toDataURL());
+  // ---- leo 2026-12-23: Nocturne against Namiko is told apart in the normal look too, by light and dark, and no other pair changes
+  const pair = await p.evaluate(() => { const d = STG.cctx.getImageData(0, 0, STG.cache.width, STG.cache.height).data, w = STG.cache.width, h = STG.cache.height, m = (a, b) => { let s = 0, n = 0; for (let y = 5; y < h - 5; y++) for (let x = a; x < b; x++) { const i = (y * w + x) * 4; s += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; n++; } return Math.round(s / n); };
+    const other = []; for (const a of P) for (const z of P) if (COMFORT.tileArt(a.id, z.id) !== 'tiles_' + a.id) other.push(a.id + '>' + z.id); return { mine: m(4, w / 2 - 60), rival: m(w / 2 + 60, w - 4), other }; });
+  chk(pair.rival - pair.mine > 80 && pair.other.join() === 'wave>swirl', 'normal look, Nocturne against Namiko', pair);
   chk(h0 !== h1, 'switching the help off left the marks on the floor');
   if (OUT) for (const [name, cb, cl, a, z] of [['before', 0, 0, 0, 4], ['after', 0, 1, 0, 4], ['cb', 1, 0, 0, 4], ['cb-dot', 1, 0, 6, 1], ['same-before', 0, 0, 4, 4], ['same-after', 0, 1, 4, 4]]) {
     await p.evaluate(([cb, cl]) => { COMFORT.setTo('cb', !!cb); COMFORT.CFG.CLASH_ON = !!cl; }, [cb, cl]);
