@@ -44,9 +44,9 @@ const CONFIG = {
   TILES: 32,
   PAINT_HIT: 3,
   PAINT_BLOCK: 1,
-  // leo 2026-12-23 "change only Pointelle's Dot Rush": most tiles one 236 special may paint in all (light, heavy, Easy, combo). Every other
-  // painter's special is one hit (3 tiles) and their biggest multi-hit skill paints 9; Dot Rush's 6 stabs painted 18 (a full bar from one special)
-  SPECIAL_TILES: 6,
+  // leo 2026-12-23 (card "Yes, fix both"): most tiles one use of any skill (236, 623, 214; light, heavy, Easy, combo) may paint in all, however
+  // many times it hits. Before: Dot Rush 6 (18 until that morning), Parasol Rise 12, Dot Field 12, Golden Branch 9, all others 3. Supers are not capped.
+  SPECIAL_TILES: 3,
   // share of tiles a painter must own to unlock the super; share wiped back to neutral on use
   SUPER_SHARE: 0.5,
   SUPER_WIPE: 0.5,
@@ -196,7 +196,8 @@ const PAINTERS = [
     special: { name: 'Ruler Rush', kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 320, h: 18, dmg: 10, y: 70, cd: 85, blockRecover: 14 },
     rise: { name: 'Vertical Line', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 28, reach: 60, h: 220, y: 130, dmg: 11, cd: 60 },
     back: { name: 'Red Panel', kind: 'melee', shape: 'rect', startup: 30, active: 6, recovery: 24, reach: 70, h: 80, y: 60, dmg: 12, lunge: 60, hl: 2, cd: 75, blockRecover: 16 },
-    sup: { name: 'Composition' },
+    // leo 2026-12-23 (card): super reach px, was special reach x 1.6 = 512, the whole 528 px wide screen; 320 = about 60% of it
+    sup: { name: 'Composition', reach: 320 },
     defence: { kind: 'wall', soak: 'stop' },
     air: { shape: 'rect', dx: 56, dy: -10, w: 28, h: 100 }, dash: 'step' },
   // leo 2026-12-20 "Vektor spams K and wins": startup 16 -> 20 and speed 560 -> 500 (41% of hits came under 0.4 s warning), cooldown 80; K4: the fan lands once (first triangle), so dmg per volley 12
@@ -247,7 +248,8 @@ const PAINTERS = [
   { id: 'dot', name: 'Pointelle', cls: 'point', color: '#2d4f8a', accent: '#e8d26a',
     // leo 12-22 motions only: rolled motions cost Pointelle most (botpanel 96 seeds: 41%, combined build 44%); Dot Rush dmg 2 -> 2.4,
     // recovery 20 -> 16, cd 90 -> 80 brought her to 47 with every painter 46-54
-    special: { name: 'Dot Rush', btn: 'k', kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 16, reach: 150, h: 90, dmg: 2.4, y: 55, multi: 6, lunge: 100, cd: 80, blockRecover: 14 },
+    // 2026-12-23 (after the 3 tile cap): Dot Rush cooldown 80 -> 105; with fewer supers she won 58% of expert rounds, 55% at 105 (tiles were 51%)
+    special: { name: 'Dot Rush', btn: 'k', kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 16, reach: 150, h: 90, dmg: 2.4, y: 55, multi: 6, lunge: 100, cd: 105, blockRecover: 14 },
     rise: { name: 'Parasol Rise', kind: 'melee', shape: 'circle', startup: 24, active: 12, recovery: 26, reach: 70, h: 140, y: 130, dmg: 2.5, multi: 4, cd: 60 },
     back: { name: 'Dot Field', kind: 'field', shape: 'field', startup: 24, recovery: 24, at: 160, size: 120, dmg: 3, y: 0, life: 120, rehit: 30, hl: 1, cd: 210 },
     sup: { name: 'Thousand Dots', btn: 'k' },
@@ -308,13 +310,13 @@ function makeFighter(side) {
     mv: MV.NONE, mf: 0, hitDone: 0, multiLeft: 0, cd: 0, blocking: false, defOn: false,
     moveStart: 0, wins: 0,
     crouch: false, airT: 0, airUsed: false, airSu: 0, landed: 0, grab: 0, protect: 0, combo: 0, comboUntil: -1,
-    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, hv: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1, defSlow: 0, washMs: -1, m6: 0, m6F: -99, m4: 0, m4F: -99, ez: 0, pEz: false, pressE: -99 };
+    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, hv: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1, defSlow: 0, washMs: -1, m6: 0, m6F: -99, m4: 0, m4F: -99, ez: 0, pEz: false, pressE: -99, painted: 0 };
 }
 
 function makeGame() {
   const g = { f: [makeFighter(0), makeFighter(1)], frame: 0, over: false, winner: -1,
     tiles: new Int8Array(CONFIG.TILES), proj: [], log: null, inv: null, onHit: null };
-  for (let i = 0; i < CONFIG.POOL; i++) g.proj.push({ on: false, owner: 0, x: 0, y: 0, vx: 0, vy: 0, size: 0, shape: 'circle', cls: 'circle', dmg: 0, born: 0, moveStart: 0, ground: false, mv: 0, hold: 0, fuse: 0, life: -1, rehit: 0, hl: 0 });
+  for (let i = 0; i < CONFIG.POOL; i++) g.proj.push({ on: false, owner: 0, x: 0, y: 0, vx: 0, vy: 0, size: 0, shape: 'circle', cls: 'circle', dmg: 0, born: 0, moveStart: 0, ground: false, mv: 0, hold: 0, fuse: 0, life: -1, rehit: 0, hl: 0, painted: 0 });
   return g;
 }
 
@@ -326,7 +328,7 @@ function resetRound(g, p0, p1) {
     a.face = i ? -1 : 1; a.hp = CONFIG.HP; a.st = ST.IDLE; a.stun = 0; a.mv = MV.NONE; a.mf = 0;
     a.hitDone = 0; a.multiLeft = 0; a.cd = 0; a.blocking = false; a.defOn = false; a.moveStart = 0;
     a.crouch = false; a.airT = 0; a.airUsed = false; a.airSu = 0; a.landed = 0; a.grab = 0; a.protect = 0; a.combo = 0; a.comboUntil = -1;
-    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.hv = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1; a.defSlow = 0; a.washMs = -1; a.m6 = 0; a.m6F = -99; a.m4 = 0; a.m4F = -99; a.ez = 0; a.pEz = false; a.pressE = -99;
+    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.hv = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1; a.defSlow = 0; a.washMs = -1; a.m6 = 0; a.m6F = -99; a.m4 = 0; a.m4F = -99; a.ez = 0; a.pEz = false; a.pressE = -99; a.painted = 0;
   }
   for (let i = 0; i < g.proj.length; i++) g.proj[i].on = false;
   g.tiles.fill(-1); g.frame = 0; g.over = false; g.winner = -1;
@@ -361,7 +363,7 @@ function paint(g, side, x, n) {
 // a move fired with the Easy button hits for less than the same move rolled
 function easyK(a) { return a.ez ? CONFIG.EASY_DMG : 1; }
 function startMove(g, a, mv) {
-  a.st = ST.MOVE; a.mv = mv; a.mf = 0; a.hitDone = 0; a.moveStart = g.frame; a.defSlow = 0; a.washMs = -1; a.vx = 0; a.crouch = false; a.combo = 0; a.chain = 0; a.grab = 0; a.hv = 0; a.ez = 0;
+  a.st = ST.MOVE; a.mv = mv; a.mf = 0; a.hitDone = 0; a.moveStart = g.frame; a.defSlow = 0; a.washMs = -1; a.vx = 0; a.crouch = false; a.combo = 0; a.chain = 0; a.grab = 0; a.hv = 0; a.ez = 0; a.painted = 0;
   a.multiLeft = isSpec(mv) ? (specOf(a, mv).multi || 1) : 1;
   if (isSpec(mv)) a.cd = specOf(a, mv).cd || CONFIG.SPECIAL_CD;
 }
@@ -397,7 +399,7 @@ function spawnProj(g, a, sup) {
     pr.vx = s.at ? 0 : a.face * s.speed; pr.vy = s.at ? 0 : s.rise ? s.speed : ang * s.speed; pr.size = s.size * (sup ? 1.6 : 1);
     pr.shape = s.shape; pr.cls = a.p.cls; pr.dmg = s.dmg * (sup ? 2 : a.combo ? 1 : CONFIG.SPECIAL_K) * (a.combo ? comboScale(a.p) : 1) * easyK(a); pr.born = g.frame;
     pr.moveStart = a.moveStart; pr.ground = !!s.ground; pr.mv = a.mv; pr.hold = 0;
-    pr.fuse = s.fuse || 0; pr.life = s.at ? (s.life || 1) : -1; pr.rehit = s.rehit || 0; pr.hl = s.hl || 0;
+    pr.fuse = s.fuse || 0; pr.life = s.at ? (s.life || 1) : -1; pr.rehit = s.rehit || 0; pr.hl = s.hl || 0; pr.painted = 0;
   }
 }
 
@@ -440,8 +442,8 @@ function meleeBox(a) {
     _box[0] = a.x + a.face * (CONFIG.BODY_W / 2 + L.reach / 2); _box[1] = a.y + 70; _box[2] = L.reach / 2; _box[3] = 14; _box[4] = 0;
     return _box;
   }
-  const s = specOf(a, a.mv), k = a.mv === MV.SUPER ? 1.6 : 1;
-  _box[0] = a.x + a.face * (CONFIG.BODY_W / 2 + s.reach * k / 2); _box[1] = a.y + s.y; _box[2] = s.reach * k / 2; _box[3] = s.h * k / 2;
+  const s = specOf(a, a.mv), k = a.mv === MV.SUPER ? 1.6 : 1, len = a.mv === MV.SUPER && a.p.sup.reach || s.reach * k;
+  _box[0] = a.x + a.face * (CONFIG.BODY_W / 2 + len / 2); _box[1] = a.y + s.y; _box[2] = len / 2; _box[3] = s.h * k / 2;
   _box[4] = s.shape === 'circle' ? 1 : 0;
   return _box;
 }
@@ -492,7 +494,7 @@ function washHit(g, att, def, dmg, mv, x, isProj, start) {
 }
 
 // hl: 0 mid, 1 low (crouch to block), 2 overhead (stand to block); low and sweep are always low, air attacks always overhead
-function applyHit(g, att, def, dmg, mv, x, isProj, start, hl) {
+function applyHit(g, att, def, dmg, mv, x, isProj, start, hl, shot) {
   // returns true if the hit connected (blocked or not)
   if (def.st === ST.KO || def.st === ST.GRABBED || def.st === ST.DOWN) return false;
   const back = (att.x < def.x) ? 1 : -1;
@@ -546,9 +548,10 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start, hl) {
   }
   // a multi-stab move paints for a block once (its first stab), so blocked stab strings do not fill the super meter
   const extraStab = !isProj && att.multiLeft > 1 && att.hitDone > 0;
-  // a melee 236 special paints at most SPECIAL_TILES in all: the earlier stabs of this move already painted PAINT_HIT each
-  const capLeft = mv === MV.SPECIAL && !isProj ? Math.max(0, CONFIG.SPECIAL_TILES - att.hitDone * CONFIG.PAINT_HIT) : CONFIG.TILES;
-  paint(g, att.side, x, Math.min(capLeft, blocked ? (extraStab ? 0 : CONFIG.PAINT_BLOCK) : CONFIG.PAINT_HIT));
+  let n = blocked ? (extraStab ? 0 : CONFIG.PAINT_BLOCK) : CONFIG.PAINT_HIT;
+  // one use of a skill paints at most SPECIAL_TILES in all: the count sits on the shot (a field bites several times) or on the fighter (stabs)
+  if (isSpec(mv) && mv !== MV.SUPER) { const u = shot || att; n = Math.min(n, CONFIG.SPECIAL_TILES - u.painted); u.painted += n; }
+  paint(g, att.side, x, n);
   if (def.hp <= 0) { def.hp = 0; def.st = ST.KO; g.over = true; g.winner = att.side; }
   return true;
 }
@@ -886,7 +889,7 @@ function stepProj(g) {
         washTiles(g, p.owner, p.x, CONFIG.WASH.steal, def.side);
         p.owner = def.side; p.vx = -p.vx * CONFIG.REFLECT_SPEED; p.vy = -p.vy; p.moveStart = g.frame; p.hold = CONFIG.REFLECT_HOLD; p.mv = MV.DEFENCE; continue;
       }
-      applyHit(g, att, def, p.dmg, p.mv, p.x, true, p.moveStart, p.hl);
+      applyHit(g, att, def, p.dmg, p.mv, p.x, true, p.moveStart, p.hl, p);
       // a field stays and bites again after `rehit` frames; any other shot is spent
       if (p.rehit && p.life > 0) { p.hold = Math.min(p.rehit, p.life); p.life -= p.hold; p.moveStart = g.frame; continue; }
       p.on = false;
