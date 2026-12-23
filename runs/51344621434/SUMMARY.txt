@@ -1,0 +1,10 @@
+allchecks run 51344621434 commit 54141bc3870dd9c25e11cb9c5d5e000b92afaca8 ref main
+PASS fight-band-howl (36 s)
+    PASS hits over music in their own octave: median 18.0 dB (need 9.0) over 116 hits
+    PASS hits over music in their own octave: worst 4.3 dB (need 3.0), 10th pct 10.3; blocks median 16.5
+    PASS mix peak 0.776
+    PASS music RMS -32.0 dBFS, hit windows -19.5 dBFS: gap 12.5 dB (6-16)
+    FIGHT BAND: PASS
+PASS win-slice-check (125 s)
+    WIN SLICE: PASS (7 stages x 2 sizes)
+ALLCHECKS: 2 PASS, 0 FAIL, 0 MEASURE of 2 jobs (expected 58 jobs)
