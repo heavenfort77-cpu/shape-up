@@ -1,0 +1,25 @@
+pass swirl colour           health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 4.9
+pass grid colour            health edge 7.3 (100% ok) fill 10.1 | power edge 6.9 (100% ok) fill 4.9
+pass constellation colour   health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 6.0
+pass mosaic colour          health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 7.3
+pass wave colour            health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 6.3
+pass howl colour            health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 6.3
+pass dot colour             health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 5.4
+pass #ffffff                health edge 19.3 (100% ok) fill 10.1 | power edge 19.3 (100% ok) fill 5.4
+pass #000000                health edge 19.4 (100% ok) fill 10.1 | power edge 19.4 (100% ok) fill 5.4
+pass #808080                health edge 4.9 (100% ok) fill 10.1 | power edge 4.9 (100% ok) fill 5.4
+pass #767676                health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 5.4
+pass #ffd800                health edge 13.8 (100% ok) fill 10.1 | power edge 13.8 (100% ok) fill 5.4
+pass #f0231a                health edge 4.6 (100% ok) fill 10.1 | power edge 4.6 (100% ok) fill 5.4
+pass #2f7bff                health edge 5.0 (100% ok) fill 10.1 | power edge 5.0 (100% ok) fill 5.4
+pass #2fa36b                health edge 6.0 (100% ok) fill 10.1 | power edge 6.0 (100% ok) fill 5.4
+pass #ff6a1a                health edge 6.7 (100% ok) fill 10.1 | power edge 6.7 (100% ok) fill 5.4
+pass still fight: 10 part redraws in 600 frames (clock only)
+pass ready prompt after rebinds: READY: PRESS ↓↘→↓↘→+J|READY: 236236 + P|READY
+HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+JOB SECONDS 3
+e335873e58c894119e0633b6e897122b  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+f64e4f15adc3912bb3f8d186201228fd  sim.js
+3b55097fc130ff9f61138c1184229612  arcade.js
+4ce20d26453b12d8e82ee06240fa6d02  build/shape-up.html

@@ -1,0 +1,8 @@
+MOVELIST CHECK: PASS (472 of 472)
+SELF-TEST PASS: planted fault failed as it must
+JOB SECONDS 1
+e335873e58c894119e0633b6e897122b  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+f64e4f15adc3912bb3f8d186201228fd  sim.js
+3b55097fc130ff9f61138c1184229612  arcade.js
+4ce20d26453b12d8e82ee06240fa6d02  build/shape-up.html

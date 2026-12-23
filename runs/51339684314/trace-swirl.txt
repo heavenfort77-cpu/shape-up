@@ -1,0 +1,12 @@
+swirl: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 1.4 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 129x168 HTMLCanvasElement 0.0ms | first draw 129x168 HTMLCanvasElement 0.0ms | first draw 110x206 HTMLCanvasElement 0.0ms | first draw 110x206 HTMLCanvasElement 0.0ms | first draw 107x210 HTMLCanvasElement 0.0ms | first draw 107x210 HTMLCanvasElement 0.0ms | first draw 131x207 HTMLCanvasElement 0.0ms | warm 7 in load | first draw 131x207 HTMLCanvasElement 0.1ms | warm 2 in load | warm 2 in load | warm 2 in load | side1 move 4 | warm 2 in load | warm 1 in load | warm 1 in load | warm 2 in load | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.5ms | first draw 3200x224 HTMLCanvasElement 0.2ms | side1 move 1
+  long 33 ms (draw JS 0.0 ms) before: warm 2 in load | side1 move 4 | warm 2 in load | warm 1 in load | warm 1 in load | warm 2 in load | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.5ms | first draw 3200x224 HTMLCanvasElement 0.2ms | side1 move 1 | first draw 3200x224 HTMLCanvasElement 0.0ms
+swirl rAF events 961 gaps>30ms 2
+  gap 44.1 ms: OfflineAudioRender thread:RunTask 283.1, CrRendererMain:RunTask 44.9, CrRendererMain:Commit 9.5
+  gap 35.4 ms: OfflineAudioRender thread:RunTask 283.1, CrRendererMain:RunTask 35.8, CrRendererMain:Commit 6.0
+JOB SECONDS 9
+e335873e58c894119e0633b6e897122b  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+f64e4f15adc3912bb3f8d186201228fd  sim.js
+3b55097fc130ff9f61138c1184229612  arcade.js
+4ce20d26453b12d8e82ee06240fa6d02  build/shape-up.html
