@@ -481,7 +481,9 @@ MOVE_ARM_FIX = {('howl', 'stance'): {'R': (90, 120, 40)}, ('howl', 'lightWind'):
                 ('wave', 'specWind'): {'R': (150, 50, 40)}, ('wave', 'specHit'): {'R': (60, 60, 40)}, ('wave', 'def'): {'R': (100, 70, 40)},
                 ('wave', 'superWind'): {'R': (170, 40, 40)}, ('wave', 'superHit'): {'R': (50, 70, 40)},
                 # A1 (2026-12-23 smoother attacks, gate_a1.py): far arm off the face in the in-betweens
-                **{('howl', f'walk{i}'): {'R': (90, 120, 40)} for i in range(4, 8)}, ('howl', 'heavySwing'): {'R': (90, 120, 40)}, ('howl', 'heavyRec'): {'R': (70, 130, 40)},
+                **{('howl', f'walk{i}'): {'R': (90, 120, 40)} for i in range(4, 8)}, ('howl', 'idle1'): {'R': (86, 120, 40)}, ('nocturne', 'jumpTop'): {'R': (80, 50, 40)}, ('nocturne', 'guardIn'): {'R': (45, 90, 40)}, ('howl', 'jumpTop'): {'R': (130, 10, 30)}, ('howl', 'land'): {'R': (70, 100, 40)},
+                ('howl', 'guardIn'): {'R': (75, 60, 40)}, ('wave', 'jumpTop'): {'R': (78, 30, 45)}, ('wave', 'guardIn'): {'R': (70, 50, 40)}, ('mosaic', 'land'): {'R': (45, 80, 40)},
+                ('howl', 'heavySwing'): {'R': (90, 120, 40)}, ('howl', 'heavyRec'): {'R': (70, 130, 40)},
                 ('howl', 'sweepSwing'): {'R': (40, 100, 40)}, ('howl', 'sweepRec'): {'R': (60, 110, 40)}, ('howl', 'riseRec'): {'R': (60, 110, 40)}, ('howl', 'backRec'): {'R': (70, 110, 40)},
                 ('wave', 'heavySwing'): {'R': (70, 60, 40)}, ('wave', 'specSwing'): {'R': (100, 60, 40)}, ('mosaic', 'backRec'): {'L': (75, 55, -10), 'R': (75, 55, -10)}}
 def _frame(arm):

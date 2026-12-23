@@ -1,5 +1,5 @@
 # Shape Up A1 (smoother attacks: swings, recoveries, walk halves, new super poses): ONE double-click. The paint recordings were made on GitHub runners
-# (recordings-a1.zip, 117 jobs); this builds manifest.json from them and runs the Pigment paint batch (render-moves.ps1).
+# (recordings-a1.zip, 152 jobs); this builds manifest.json from them and runs the Pigment paint batch (render-moves.ps1).
 # Progress: moves\status-a1.txt, then moves\status.txt. Nothing is deleted: the older rec\ and expect\ files stay.
 $ErrorActionPreference = 'Continue'
 $here = $PSScriptRoot
@@ -16,7 +16,7 @@ $jobs = @(); foreach ($r in Get-ChildItem "$tmp\rec\*.json" | Sort-Object Name) 
   if (-not (Test-Path "$tmp\expect\$b.txt")) { Log "FAIL expect missing for $b"; exit 1 }
   $jobs += [ordered]@{ recording = "rec/$($r.Name)"; out = "out/transparent/$b.png"; mode = 'transparent' }
 }
-if ($jobs.Count -ne 117) { Log "FAIL expected 117 recordings, found $($jobs.Count)"; exit 1 }
+if ($jobs.Count -ne 152) { Log "FAIL expected 152 recordings, found $($jobs.Count)"; exit 1 }
 $man = Join-Path $here 'manifest.json'
 if (Test-Path $man) { Copy-Item -Force $man (Join-Path $here ('manifest_before_a1_' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.json')) }
 [ordered]@{ format = 'pigment-studio-batch-v1'; jobs = $jobs } | ConvertTo-Json -Depth 4 | Set-Content $man
