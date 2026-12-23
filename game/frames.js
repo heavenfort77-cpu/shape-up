@@ -1,0 +1,160 @@
+// LOAD1 (2026-12-23): painted fighter art, loaded per fighter just before it is needed (files and sizes: frames-meta.js, made by
+// tools/split_moves.py). The title no longer waits for any of it. want([a, b]) on the VS card (or the ladder screen) downloads and
+// decodes two fighters and lets the others go, so memory holds two painted fighters at most; the downloaded bytes are kept (about
+// 4 MB for all seven), so a rematch never downloads again. background() fetches the rest quietly while the player is in the menus.
+// A file that fails is tried again; after the last try the fight starts with the small standing sprites, and the next fight tries again.
+(function (root) {
+'use strict';
+// ===================== FRAMES CONFIG =====================
+const FR_CONFIG = {
+  // tries per file, and the wait before each new try (ms)
+  TRIES: 3, RETRY_MS: [400, 1200],
+  // a download that brings no byte for this long is dropped and tried again (ms); a slow one that still moves is never dropped
+  STALL_MS: 6000,
+  // pictures decoded at the same time
+  DECODE_AT_ONCE: 4,
+};
+// ===================== end FRAMES CONFIG =====================
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// animated WebP bytes -> [first byte of the picture's chunks, end, w, h] per picture; throws on a cut-off file
+function pictures(u) {
+  const out = [], u24 = i => u[i] | (u[i + 1] << 8) | (u[i + 2] << 16), u32 = i => (u24(i) | (u[i + 3] << 24)) >>> 0;
+  if (u.length < 12 || u32(8) !== 0x50424557) throw new Error('not a WebP file');
+  for (let i = 12; i + 8 <= u.length;) {
+    const n = u32(i + 4); if (i + 8 + n > u.length) throw new Error('file cut off');
+    if (u32(i) === 0x464d4e41) out.push([i + 24, i + 8 + n, u24(i + 14) + 1, u24(i + 17) + 1]);
+    i += 8 + n + (n & 1);
+  }
+  return out;
+}
+// one picture as a still WebP file: a new header in front of the untouched picture chunks
+function still(u, p) {
+  const n = p[1] - p[0], b = new Uint8Array(30 + n), w = p[2] - 1, h = p[3] - 1, size = 22 + n;
+  b.set([82, 73, 70, 70, size & 255, size >> 8 & 255, size >> 16 & 255, size >>> 24, 87, 69, 66, 80, 86, 80, 56, 88, 10, 0, 0, 0, 16, 0, 0, 0, w & 255, w >> 8, 0, h & 255, h >> 8, 0]);
+  b.set(u.subarray(p[0], p[1]), 30); return new Blob([b], { type: 'image/webp' });
+}
+function canvasOf(im, white) {
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const k = c.getContext('2d'); k.drawImage(im, 0, 0);
+  if (white) { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height); }
+  return c;
+}
+async function decoded(u, p) {
+  const im = new Image(), url = URL.createObjectURL(still(u, p)); im.src = url;
+  try { await im.decode(); } finally { URL.revokeObjectURL(url); }
+  return im;
+}
+// opts: { meta, painters, poses (index order), flash (poses that get a white hit silhouette), bodyH, small (120 px art), warm(canvas), next() (painter index to fetch first) }
+function create(o) {
+  const M = o.meta, ids = o.painters.map(p => p.id), size = o.small ? 120 : 200, st = [];
+  // SPR: standing sprite per painter (KO pose, and the stand-in); MFR: one entry per pose, img null until painted
+  const SPR = ids.map(id => ({ ax: M.f[id].ax, img: null, flash: null }));
+  const MFR = ids.map((id, i) => {
+    const f = M.f[id][size], row = o.poses.map(() => ({ img: null, flash: null, w: 0, h: 0, ax: 0, ay: 0, k: 0 })), at = [];
+    for (let j = 0; j < f.t.length; j += 5) { const e = row[o.poses.indexOf(M.poses[f.t[j]])]; at.push(e || null); if (e) { e.w = f.t[j + 1]; e.h = f.t[j + 2]; e.ax = f.t[j + 3]; e.ay = f.t[j + 4]; } }
+    // world units per picture px: the stance picture's height maps to the body height (one scale per painter)
+    const k = row[0].h ? o.bodyH / row[0].h : 0; for (const e of row) e.k = k;
+    st.push({ id, file: f.src, bytes: f.bytes, at, buf: null, got: 0, load: null, ctl: null, want: false, painted: false, failed: false, tried: false, halted: false, gen: 0, job: null });
+    return row;
+  });
+  const FLASH = o.poses.map(n => o.flash.indexOf(n) >= 0), spare = ids.map(() => null), WANT = [];
+  const R = { SPR, MFR, state: st, err: '', spare: false };
+  // bytes of one file, or null after the last try (or when s was let go)
+  async function fetchFile(src, bytes, count, s) {
+    for (let k = 0; k < FR_CONFIG.TRIES; k++) {
+      if (k) await sleep(FR_CONFIG.RETRY_MS[k - 1]);
+      const ctl = new AbortController(); let timer = 0, stopped = false;
+      const alive = () => { clearTimeout(timer); timer = setTimeout(() => ctl.abort(), FR_CONFIG.STALL_MS); };
+      if (s) { s.got = 0; s.ctl = { stop: () => { stopped = true; ctl.abort(); } }; }
+      try {
+        alive();
+        const r = await fetch(src, { signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status);
+        let u;
+        if (r.body && r.body.getReader) {
+          u = new Uint8Array(bytes); let n = 0; const rd = r.body.getReader();
+          for (;;) { const c = await rd.read(); if (c.done) break; alive(); if (n + c.value.length > bytes) throw new Error('wrong size'); u.set(c.value, n); n += c.value.length; if (s) s.got = n; }
+          if (n !== bytes) throw new Error('file cut off');
+        } else u = new Uint8Array(await r.arrayBuffer());
+        if (pictures(u).length !== count) throw new Error('wrong picture count');
+        clearTimeout(timer); if (s) { s.got = bytes; s.ctl = null; } return u;
+      } catch (e) { clearTimeout(timer); if (s) s.ctl = null; if (stopped) { s.halted = true; return null; } R.err = src + ': ' + e; }
+    }
+    return null;
+  }
+  function download(s) {
+    if (s.buf) return Promise.resolve(s.buf);
+    if (!s.load) s.load = fetchFile(s.file, s.bytes, s.at.length + 1, s).then(u => { s.load = null; s.buf = u; return u; });
+    return s.load;
+  }
+  async function paint(s) {
+    if (s.painted || !s.want) return;
+    const i = st.indexOf(s), gen = s.gen;
+    let u = await download(s);
+    // a background download stopped just before it was wanted starts again
+    if (!u && s.want && s.gen === gen && !s.tried && s.halted) { s.tried = true; u = await download(s); }
+    if (s.gen !== gen) return;
+    if (!u) { s.failed = true; return; }
+    const P = pictures(u); let n = 0;
+    const lane = async () => {
+      while (n < P.length && s.gen === gen) {
+        const j = n++, im = await decoded(u, P[j]); if (s.gen !== gen) return;
+        const e = j ? s.at[j - 1] : SPR[i]; if (!e) continue;
+        const f = !j || FLASH[MFR[i].indexOf(e)] ? canvasOf(im, true) : null, c = canvasOf(im, false);
+        e.flash = f; e.img = c; o.warm(c); if (f) o.warm(f);
+      }
+    };
+    try { await Promise.all(Array.from({ length: FR_CONFIG.DECODE_AT_ONCE }, lane)); if (s.gen === gen) s.painted = true; }
+    catch (e) { if (s.gen !== gen) return; R.err = s.file + ': ' + e; s.buf = null; s.failed = true; }
+  }
+  // a canvas let go gives its memory back at once
+  function drop(e) { if (e.img) e.img.width = 0; if (e.flash) e.flash.width = 0; e.img = null; e.flash = null; }
+  function release(s) {
+    const i = st.indexOf(s); s.gen++; s.want = false; s.painted = false; s.failed = false;
+    for (const e of MFR[i]) drop(e);
+    if (!spare[i] || SPR[i].img !== spare[i].img) drop(SPR[i]);
+    if (spare[i]) { SPR[i].img = spare[i].img; SPR[i].flash = spare[i].flash; }
+  }
+  // the fighters (painter indices) the next fight draws; the others are let go. Resolves when both are painted or have failed
+  R.want = function (a, b) {
+    WANT.length = 0; WANT.push(st[a]); if (b !== a) WANT.push(st[b]);
+    for (const s of st) if (WANT.indexOf(s) < 0 && (s.want || s.painted)) release(s);
+    for (const s of st) if (WANT.indexOf(s) < 0 && s.ctl) s.ctl.stop();
+    for (const s of WANT) if (!s.painted && !(s.job && s.want && !s.failed)) {
+      // an older job of this fighter (let go, then wanted again) ends first, so two never paint at once
+      const old = s.job; s.want = true; s.failed = false; s.tried = false; s.halted = false;
+      const job = s.job = (old || Promise.resolve()).then(() => paint(s)).then(() => { if (s.job === job) s.job = null; });
+    }
+    return Promise.all(WANT.map(s => s.job));
+  };
+  // per frame: still downloading or decoding a wanted fighter (no allocation)
+  function busy() { for (let i = 0; i < WANT.length; i++) if (!WANT[i].painted && !WANT[i].failed) return true; return false; }
+  // share of the wanted bytes that has arrived, 0 to 1
+  function progress() { let g = 0, n = 0; for (let i = 0; i < WANT.length; i++) { g += WANT[i].buf ? WANT[i].bytes : WANT[i].got; n += WANT[i].bytes; } return n ? g / n : 1; }
+  R.busy = busy; R.progress = progress;
+  async function loadSpare() {
+    const u = await fetchFile(M.spare, M.spareBytes, M.ids.length, null); if (!u) return;
+    const P = pictures(u);
+    for (let j = 0; j < P.length; j++) {
+      const i = ids.indexOf(M.ids[j]), im = await decoded(u, P[j]), c = spare[i] = { img: canvasOf(im, false), flash: canvasOf(im, true) };
+      if (!SPR[i].img) { SPR[i].img = c.img; SPR[i].flash = c.flash; }
+    }
+    R.spare = true;
+  }
+  // quiet downloads for the rest of the visit, one at a time: stand-ins, the highlighted fighter, extra() (other files), then everyone else.
+  // A wanted fighter always goes first; one failed round here is no harm, the fight asks again
+  R.background = async function (extra) {
+    try { await loadSpare(); } catch (e) { R.err = 'spare: ' + e; }
+    const tries = st.map(() => 0);
+    for (let first = true; ; first = false) {
+      while (R.busy()) await Promise.all(WANT.map(s => s.load || s.job));
+      let s = st[o.next()]; if (s.buf || tries[st.indexOf(s)] > 1) s = st.find((x, i) => !x.buf && tries[i] < 2);
+      if (s) { s.halted = false; if (!await download(s) && !s.halted) tries[st.indexOf(s)]++; }
+      if (first && extra) await extra();
+      if (!s) return;
+    }
+  };
+  // checks only: every fighter painted at once
+  R.all = async function () { WANT.length = 0; for (const s of st) { s.want = true; WANT.push(s); if (!s.painted) await (s.job = paint(s)); s.job = null; } return st.every(s => s.painted); };
+  return R;
+}
+root.ShapeFrames = { FR_CONFIG, create, pictures, still };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

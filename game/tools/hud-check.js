@@ -12,6 +12,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(dir, decodeURIComp
   await new Promise(r => srv.listen(0, r)); const b = await chromium.launch(); let bad = 0;
   const phone = process.argv[4] === 'phone', pg = await b.newPage(phone ? devices['Pixel 7'] : { viewport: { width: 960, height: 540 } }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(`http://localhost:${srv.address().port}/index.html`);
+  await pg.waitForFunction(() => typeof FR === 'object'); await pg.evaluate(() => FR.all());
   await pg.waitForFunction(() => typeof MFR !== 'undefined' && MFR.every(fr => fr.every(o => o.img || !o.w)), null, { timeout: 120000 });
   await pg.evaluate(() => { window.requestAnimationFrame = () => 0; ShapeArcade.steps = () => {}; });
   const rows = [];

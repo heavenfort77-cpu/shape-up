@@ -9,7 +9,8 @@ const fs = require('fs');
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   const src = path.join(__dirname, '..', process.argv[2] || 'index.html'); let page = src;
   let r;
-  await pg.goto('file://' + page);
+  const web = await require('./serve.js')(page); await pg.goto(web.url);
+  await pg.waitForFunction(() => typeof FR === 'object'); await pg.evaluate(() => FR.all());
   await pg.waitForFunction(() => MFR.every(fr => fr.every(o => o.img || !o.w)), null, { timeout: 60000 }).catch(() => {});
   r = await pg.evaluate(() => {
     const fails = [], MV = S.MV, ST = S.ST; let loaded = 0;
@@ -72,7 +73,7 @@ const fs = require('fs');
     }
     return { fails, loaded, poses: MOVE_POSES.length };
   });
-  await b.close();
+  await b.close(); web.close();
   for (const f of r.fails) console.log('FAIL ' + f);
   for (const e of errs) console.log('FAIL page error: ' + e);
   const ok = !r.fails.length && !errs.length;
