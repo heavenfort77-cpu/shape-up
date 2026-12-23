@@ -9,6 +9,7 @@
   canvas { display: block; margin: 0 auto; background: #1b1d2e; image-rendering: auto; }
   /* LOAD1: seen while the page is still arriving on a slow connection; the first drawn frame removes it */
   #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #a9acc4; pointer-events: none; }
+  body.vs #touch { opacity: 0; }
   #touch { position: fixed; left: 0; right: 0; bottom: 8px; display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
   #touch div { display: flex; gap: 8px; pointer-events: auto; }
   #touch button { width: 56px; height: 56px; border-radius: 12px; border: 2px solid #888; background: #0008; color: #fff; font-size: 16px; }
@@ -27,6 +28,7 @@
 <script src="net.js"></script>
 <script src="cpu.js"></script>
 <script src="arcade.js"></script>
+<script src="vscard.js"></script>
 <script src="frames-meta.js"></script>
 <script src="frames.js"></script>
 <script src="title.js"></script>
@@ -307,6 +309,8 @@ const SPR = FR.SPR, MFR = FR.MFR;
 // LOAD1: files now, asked for right after the title; one more try if one fails (the select screen shows a colour block until then)
 const CARD_IMG = P.map(p => { const im = new Image(), src = FRAME_META.cards[p.id]; let again = true; im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); };
   im.onerror = () => { if (again) { again = false; setTimeout(() => { im.src = src; }, VIEW.CARD_RETRY_MS); } }; im.src = src; return im; });
+// VS1: the painted VS card (vscard.js); its pictures download from the menu on, the small select cards stand in until then
+ShapeVs.init({ painters: P, fx: id => VIEW.COLOR_FX[id], card: i => CARD_IMG[i].complete && CARD_IMG[i].naturalWidth ? CARD_IMG[i] : null, busy: () => FR.busy() || scene === 'load' || scene === 'fight', warm: warmPush, still: () => !FEEL.FEEL_CONFIG.SHAKE_ON });
 // ---------- painted stage (batch S3): loaded per match, drawn as 3 images per frame ----------
 // stage layers of the picked painter; floor cache = one canvas of all owned tiles, redrawn only where an owner changed
 const STG = { id: '', far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
@@ -324,7 +328,7 @@ function winPic(k, arena, painter) {
 }
 // LOAD1: after the opening's sounds (heard first), the other fighters' files come quietly in the background, the highlighted one first.
 // A fight that starts sooner asks for its own files under the VS card
-Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background());
+Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background()).then(() => ShapeVs.warm());
 function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
   const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, suf = small ? '_p' : '';
@@ -456,7 +460,7 @@ function sceneAudio() {
   // the winner ending plays the winner's own fight music (audio.js startEnding) instead of the theme, when audio.js has it
   else if (lastScene === 'fight' || lastScene === 'end') { if (scene !== 'end') SA.stopFight(); if (scene !== 'champion' || !SA.startEnding) { SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); } }
   else if (lastScene === 'champion' && SA.startEnding) { if (SA.stopEnding) SA.stopEnding(); SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); }
-  lastScene = scene;
+  lastScene = scene; document.body.classList.toggle('vs', scene === 'load');
 }
 
 function resize() {

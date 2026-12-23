@@ -123,7 +123,7 @@ function startFight(p0, p1, stageOf) {
   root.ShapeAudio.preparePainters([P[p0].id, P[p1].id]).then(() => { A.prep = true; }, () => { A.prep = true; });
   MO.matchStart(m, p0, p1); A.seenRound = -1; A.prevKo = 0; A.endState = '';
   acc = 0;
-  if (AR_CONFIG.LOAD_CARD) { scene = 'load'; LW.t = 0; LW.img.fill(null); LW.win = 0; LW.ws = 0; RH.r = 0; RH.done = !AR_CONFIG.REH; } else scene = 'fight';
+  if (AR_CONFIG.LOAD_CARD) { root.ShapeVs.begin(p0, p1); scene = 'load'; LW.t = 0; LW.img.fill(null); LW.win = 0; LW.ws = 0; RH.r = 0; RH.done = !AR_CONFIG.REH; } else scene = 'fight';
 }
 // W1 warm state: the stage images already given a first draw under the card (by object, so a reloaded tile counts again),
 // the winner fields drawn with the 'color' blend this match, and counters the checks read (proof the warm-up ran)
@@ -477,6 +477,8 @@ function rehearse() {
 // W1 VS card: opaque, both painters' names in their colours (nothing of the fight is drawn behind it)
 function drawLoad() {
   const K = AR_CONFIG;
+  // VS1 (leo 2026-12-23): two paintings clash instead of words on blue; the bar shows on a slow download only
+  if (root.ShapeVs.VS_CONFIG.ON) { root.ShapeVs.draw(cx, LW.t, LW.t >= K.LOAD_BAR_S && FR.busy() ? FR.progress() : -1, TEXT.LOAD_ART); return; }
   cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540); cx.textAlign = 'center';
   cx.font = 'bold 48px system-ui'; cx.fillStyle = P[pick].color; cx.fillText(P[pick].name, 480, 210);
   cx.fillStyle = K.COL_HI; cx.font = 'bold 36px system-ui'; cx.fillText(TEXT.LOAD_VS, 480, 275);
