@@ -822,8 +822,13 @@ function drawFighter(a) {
   }
   if (!melee) {
     if (a.mf <= su) {
-      if (K.style) { cx.globalAlpha = VIEW.COLOR_TELL; fxProj(K, s.shape, x + a.face * (s.at || 40), sy(s.y), (s.shape === 'field' ? 30 : s.size) * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
-      else { cx.strokeStyle = a.p.accent; cx.lineWidth = 2; shapePath(s.shape, x + a.face * 40, sy(s.y), s.size * (a.mf / su)); cx.stroke(); }
+      // B4: a super set on the rival (onFoe) shows its tell where it will land (S.superSpot: the rival, at most 320 px away), one per shot
+      const n = s.onFoe ? (s.count || 1) : 1, c0 = s.onFoe ? S.superSpot(a, g.f[1 - a.side], s) : 0;
+      for (let k = 0; k < n; k++) {
+        const tx = s.onFoe ? c0 + (k - (n - 1) / 2) * (s.gap || 0) : x + a.face * (s.at || 40);
+        if (K.style) { cx.globalAlpha = VIEW.COLOR_TELL; fxProj(K, s.shape, tx, sy(s.y), (s.shape === 'field' ? 30 : s.size) * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
+        else { cx.strokeStyle = a.p.accent; cx.lineWidth = 2; shapePath(s.shape, tx, sy(s.y), s.size * (a.mf / su)); cx.stroke(); }
+      }
     }
     return;
   }
