@@ -35,6 +35,8 @@ const AUD_CONFIG = {
   PREVIEW_S: 1.2,
   // F2: the packed sample kit (VSCO 2 CE CC0, MuldjordKit CC BY 4.0), fetched from page load; seconds unlock waits for it before giving up
   KIT_URL: 'audio-kit', KIT_WAIT: 8,
+  // HITCH2: ask the browser for its sound devices at page load, so the first press does not wait for Windows to wake them (false = old behaviour)
+  WAKE_DEVICE: true,
   // opening (leo 2026-12-22, "grand and flourish"): the pre-rendered cue (tools/opening_cue.py) and the narrator's lines, fetched from page load
   OPENING_URL: 'audio-opening', NARRATOR_URL: 'audio-narrator',
   // opening cue level, and the music level under a narrator line (the dip), in gain (0.35: speech 10-13 dB over the music, opening-check)
@@ -379,6 +381,12 @@ function setIntensity(v, now) {
   const t = A.ctx.currentTime, tc = now ? 0.001 : C.INTENSITY_GLIDE / 3, k = A.intensity * A.intensity * (3 - 2 * A.intensity);
   A.lp.frequency.setTargetAtTime(C.LP_LOW * Math.pow(C.LP_HIGH / C.LP_LOW, k), t, tc);
   A.duck.gain.setTargetAtTime(C.MUS_LOW + (C.MUS_HIGH - C.MUS_LOW) * k, t, tc);
+}
+// HITCH2 (runs 51452952615, 51455659880): on a machine that has not played a sound yet, new AudioContext() holds the page 163 to 278 ms while the
+// browser opens the sound device, even on an empty page. Listing the devices does that same opening in the background; no permission is asked,
+// and the list is not used. If the browser refuses, the first press waits as before
+function wakeDevice() {
+  try { const m = root.navigator && root.navigator.mediaDevices; if (AUD_CONFIG.WAKE_DEVICE && m && m.enumerateDevices) m.enumerateDevices().catch(() => {}); } catch (e) { /* not available: nothing to wake */ }
 }
 // One-time unlock: call inside the first tap / key. Creates the context, starts the iOS keep-alive, bakes every buffer.
 // useCtx (test hook): an OfflineAudioContext to capture the live mix (tools/fight-capture.js); no keep-alive then
@@ -1508,7 +1516,7 @@ async function renderHit2(r, sr) {
   return normalise(b, r.peak || 0.85);
 }
 
-root.ShapeAudio = { get voices() { return VO; }, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
+root.ShapeAudio = { get voices() { return VO; }, wakeDevice, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
   renderSfx, renderSet, renderTheme, UI, THEME_CHORDS, THEME_MEL, mtof };
