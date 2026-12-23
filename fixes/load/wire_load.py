@@ -1,6 +1,6 @@
 """LOAD1 first load (2026-12-23): painted fighters and select cards leave the page and load as files. Drawing and loading only: sim.js is not touched.
-Usage: python3 wire_load.py <game dir>   edits index.html, arcade.js, tools/build_single.py; every anchor text must match exactly once.
-Run after wire_a1.py (works before it too: the MFR loader block is replaced whole, with A1's flash rule kept). Needs frames.js, frames-meta.js, frames/, cards/."""
+Usage: python3 wire_load.py <game dir>   edits index.html, arcade.js, tools/build_single.py and six checks; every anchor text must match exactly once.
+Run after wire_a1.py (works before it too: the MFR loader block is replaced whole, with A1's flash rule kept). Needs frames.js, frames-meta.js, frames/, cards/ (tools/split_moves.py makes the last three) and the new tools."""
 import re, sys
 G = sys.argv[1]
 def edit(path, reps):
@@ -18,8 +18,8 @@ edit(G + '/index.html', [
 (re.compile(r"// painted move frames \(M2\):.*?\n(?=const MOVE_POSES)", re.S), '// MOVE_POSES order = frame index used per frame (no name lookups while drawing). Until a frame is painted, the standing sprite is drawn.\n'),
 (re.compile(r"(?:// A1 memory: [^\n]*\nconst FLASH_POSE = [^\n]*\n)?const MOVE_SMALL = [^\n]*\n"), 'const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;\n') if 'FLASH_POSE = ' not in open(G + '/index.html').read() else (re.compile(r"// A1 memory: [^\n]*\nconst FLASH_POSE = [^\n]*\n"), ''),
 (re.compile(r"// painted frames: moves7\.js.*?for \(const fr of MFR\) \{[^\n]*\n", re.S), """// LOAD1: painted fighters load as one file per fighter (frames.js): the title waits for none, a fight's VS card for its two.
-// The white hit flash is only ever drawn over stance, jumpUp, jumpDown and hit (held or in hitstun), so only those get a silhouette
-const FR = ShapeFrames.create({ meta: FRAME_META, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, warm: warmPush, next: () => pick });
+// The white hit flash is only ever drawn over stance, jumpUp, jumpTop, jumpDown and hit (held or in hitstun), so only those get a silhouette
+const FR = ShapeFrames.create({ meta: FRAME_META, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpTop', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, warm: warmPush, next: () => pick });
 const SPR = FR.SPR, MFR = FR.MFR;
 """),
 (re.compile(r"const CARD_IMG = [^\n]*\n"), """// LOAD1: files now, asked for right after the title; one more try if one fails (the select screen shows a colour block until then)
@@ -95,4 +95,14 @@ edit(G + '/tools/build_single.py', [
 ("open(f'{G}/build/shape-up.html', 'w').write(s);", "s = code(s); open(f'{G}/build/shape-up.html', 'w').write(s);"),
 ("G = os.path", "# LOAD1: whole-line comments stay in the source and leave the built page (about 150 KB less before the title)\ndef code(t): return re.sub(r'(?m)^[ \\t]*//.*\\n', '', t)\nG = os.path"),
 ])
+# checks that look at painted fighters: the page is served over http and asked to paint everybody first
+ALL = "  await pg.waitForFunction(() => typeof FR === 'object'); await pg.evaluate(() => FR.all());\n"
+WAIT = "  await pg.waitForFunction(() => "
+for f in ('hud-check', 'paint-check', 'feel-clip', 'frames-check'):
+    a = WAIT + ('' if f == 'frames-check' else "typeof MFR !== 'undefined' && ") + 'MFR.every('
+    r = [(a, ALL + a)]
+    if f in ('feel-clip', 'frames-check'): r += [("  await pg.goto('file://' + page);", "  const web = await require('./serve.js')(page); await pg.goto(web.url);"), ("await b.close();", "await b.close(); web.close();")]
+    edit(f'{G}/tools/{f}.js', r)
+edit(G + '/tools/blockout-check.js', [("  await page.goto('file://' + path.join(__dirname, '..', 'index.html'));", "  const web = await require('./serve.js')(path.join(__dirname, '..', 'index.html')); await page.goto(web.url);\n  await page.waitForFunction(() => typeof FR === 'object'); await page.evaluate(() => FR.all());"), ("await browser.close();", "await browser.close(); web.close();")])
+edit(G + '/tools/static-check.js', [("[rd('paint.js'), PAINT_HOT]]", "[rd('paint.js'), PAINT_HOT], [rd('frames.js'), FRAMES_HOT]]"), ("PAINT_HOT.length} per", "PAINT_HOT.length + FRAMES_HOT.length} per"), ("let fails = 0;", "// LOAD1: frames.js, asked every frame of the VS card\nconst FRAMES_HOT = ['busy', 'progress'];\nlet fails = 0;")])
 print('wired LOAD1')

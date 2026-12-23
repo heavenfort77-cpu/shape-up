@@ -290,8 +290,8 @@ const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
 const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
 function warmPush(im) { if (WARM.n < WARM.q.length) WARM.q[WARM.n++] = im; }
 // LOAD1: painted fighters load as one file per fighter (frames.js): the title waits for none, a fight's VS card for its two.
-// The white hit flash is only ever drawn over stance, jumpUp, jumpDown and hit (held or in hitstun), so only those get a silhouette
-const FR = ShapeFrames.create({ meta: FRAME_META, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, warm: warmPush, next: () => pick });
+// The white hit flash is only ever drawn over stance, jumpUp, jumpTop, jumpDown and hit (held or in hitstun), so only those get a silhouette
+const FR = ShapeFrames.create({ meta: FRAME_META, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpTop', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, warm: warmPush, next: () => pick });
 const SPR = FR.SPR, MFR = FR.MFR;
 // painted select cards: decoded once at load, in PAINTERS order (drawSelect only reads this array)
 // W1: each card gets its first draw from the warm-up queue (the select screen's first frame was 30 ms on the laptop)
