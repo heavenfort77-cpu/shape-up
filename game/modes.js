@@ -38,7 +38,7 @@ const MODES_CONFIG = {
   ADAPT_TOP: { easy: 1.5, normal: 1.65 },
   ADAPT_REACT_CAP: 1.4,
   // share of the damage in a round the player should deal, per ladder fight: above it the next round pushes harder, below it softer
-  ADAPT_AIM: { easy: [0.6, 0.58, 0.55, 0.53, 0.52, 0.5], normal: [0.57, 0.54, 0.52, 0.51, 0.5, 0.5] },
+  ADAPT_AIM: { easy: [0.6, 0.58, 0.55, 0.53, 0.52, 0.5], normal: [0.57, 0.54, 0.53, 0.52, 0.52, 0.52] },
   // how far one round moves the push: in the rivals that learn, and in the later ones
   ADAPT_LEARN: 1.2, ADAPT_LATER: 0.7,
   // rivals that learn before the rest use what they saw (leo: "the first 2 cpu")
