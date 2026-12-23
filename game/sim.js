@@ -44,6 +44,9 @@ const CONFIG = {
   TILES: 32,
   PAINT_HIT: 3,
   PAINT_BLOCK: 1,
+  // leo 2026-12-23 "change only Pointelle's Dot Rush": most tiles one 236 special may paint in all (light, heavy, Easy, combo). Every other
+  // painter's special is one hit (3 tiles) and their biggest multi-hit skill paints 9; Dot Rush's 6 stabs painted 18 (a full bar from one special)
+  SPECIAL_TILES: 6,
   // share of tiles a painter must own to unlock the super; share wiped back to neutral on use
   SUPER_SHARE: 0.5,
   SUPER_WIPE: 0.5,
@@ -543,7 +546,9 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start, hl) {
   }
   // a multi-stab move paints for a block once (its first stab), so blocked stab strings do not fill the super meter
   const extraStab = !isProj && att.multiLeft > 1 && att.hitDone > 0;
-  paint(g, att.side, x, blocked ? (extraStab ? 0 : CONFIG.PAINT_BLOCK) : CONFIG.PAINT_HIT);
+  // a melee 236 special paints at most SPECIAL_TILES in all: the earlier stabs of this move already painted PAINT_HIT each
+  const capLeft = mv === MV.SPECIAL && !isProj ? Math.max(0, CONFIG.SPECIAL_TILES - att.hitDone * CONFIG.PAINT_HIT) : CONFIG.TILES;
+  paint(g, att.side, x, Math.min(capLeft, blocked ? (extraStab ? 0 : CONFIG.PAINT_BLOCK) : CONFIG.PAINT_HIT));
   if (def.hp <= 0) { def.hp = 0; def.st = ST.KO; g.over = true; g.winner = att.side; }
   return true;
 }
