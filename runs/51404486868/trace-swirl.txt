@@ -1,0 +1,13 @@
+swirl: 481 frames, p50 16.7 p95 16.7 worst 33 ms, long 1, max draw() JS 2.9 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 960x86 HTMLCanvasElement 0.7ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.5ms | first draw 3200x224 HTMLCanvasElement 0.1ms | side1 move 11 | first draw 3200x224 HTMLCanvasElement 0.1ms
+swirl rAF events 969 gaps>30ms 4
+  gap 46.3 ms: CrRendererMain:RunTask 42.9, ThreadPoolForegroundWorker:ImageDecodeTask 38.6, ThreadPoolForegroundWorker:Decode LazyPixelRef 37.3, ThreadPoolForegroundWorker:Decode Image 37.3, CrRendererMain:Commit 27.3, CrRendererMain:Decode LazyPixelRef 20.3, CrRendererMain:Decode Image 20.3, Chrome_ChildIOThread:RunTask 4.8
+  gap 55.1 ms: ThreadPoolForegroundWorker:ImageDecodeTask 51.4, ThreadPoolForegroundWorker:Decode LazyPixelRef 51.0, ThreadPoolForegroundWorker:Decode Image 51.0, CrRendererMain:RunTask 42.9, CrRendererMain:Commit 42.1, CrRendererMain:Decode LazyPixelRef 37.8, CrRendererMain:Decode Image 34.6
+  gap 39.8 ms: OfflineAudioRender thread:RunTask 687.5, CrRendererMain:RunTask 40.5
+  gap 39.7 ms: OfflineAudioRender thread:RunTask 687.5, CrRendererMain:RunTask 39.9
+JOB SECONDS 10
+e2eb2f497872013822361f1cf1ba750b  index.html
+739d498899ac069c4423df9cdb691be6  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+b064e0c2a473efa9584acef7a5318469  build/shape-up.html

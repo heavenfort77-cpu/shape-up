@@ -1,0 +1,23 @@
+SPAM vs expert bot, win % per pattern: 236 / 236H / 623 / 623H / 214 / 214H / LP / LP+fwd / LP+back / DEF / DEF+back / all / 236236 / jump+LP / throw / down+back / down+LK / dash+throw / LP,236 / HP / HP+fwd / HK / LK / down+LP / down+HK / LP,HP / O / O+fwd / O+back / O+down / LP,O
+  Nocturne     6   6   0   0   0   0   0   0   0   0   0   0   9   0   0   0  18   0   0   8   8   8   0  18   0   6   0   0   0   0   0  PASS
+  Quadra       9  13   0   0   0   0   0   0   0   0   0   0   4   0   0   0  18   0   0  10  10  10   0  18   0   6   0   0   0   0   2  PASS
+  Vektor       7  11   0   0   0   0   0   0   0   0   0   0   7   0   0   0  13   0   0  11  11  11   0  13   0   6   0   0   0   0   1  PASS
+  Gilda       17  19   0   0  27  18   0   0   0   0   0   0  11   0   0   0  18   0   0  11  11  11   0  18   0   6   0   0   1   0   6  PASS
+  Namiko       0   1   0   0   0   0   0   0   0   0   0   0   0   0   0   0  18   0   0   8   8   8   0  18   0   6   0   0   0   0   0  PASS
+  Wail         8   8  12   0   0   0   0   0   0   0   0   0  13   0   0   0  18   0   0  10  10  10   0  18   0   6   0   0   0   0   1  PASS
+  Pointelle    0   4   0   0   0   1   0   0   0   0   0   0   0   0   0   0  13   0   0  11  11  11   0  13   0   6   0   0   0   0   0  PASS
+SPAM vs average bot, win % per pattern: 236 / 236H / 623 / 623H / 214 / 214H / LP / LP+fwd / LP+back / DEF / DEF+back / all / 236236 / jump+LP / throw / down+back / down+LK / dash+throw / LP,236 / HP / HP+fwd / HK / LK / down+LP / down+HK / LP,HP / O / O+fwd / O+back / O+down / LP,O
+  Nocturne    33  26   0   1   0   0   0   0   0   0   0   0  27   0   0   0   4   0   0  25  25  25   0   4   2  11   1   0   0   0   3  PASS
+  Quadra      20  27   0   0   0   0   0   0   0   0   0   0  17   0   0   0   4   0   0  21  21  21   0   4   2  11   1   0   0   0   7  PASS
+  Vektor      26  26   0   0   0   0   0   0   0   0   0   0  29   0   0   0   3   0   0  25  25  25   0   3   1  11   1   0   1   0  13  PASS
+  Gilda       15  31   7   0  27  19   0   0   0   0   0   0  22   0   0   0   4   0   0  26  26  26   0   4   2  11   0   0   1   2   2  PASS
+  Namiko       5   7   0   0   0   0   0   0   0   0   0   0   2   0   0   0   4   0   0  25  25  25   0   4   2  11   0   0   0   0   1  PASS
+  Wail        18  30  21   1   1   1   0   0   0   0   0   0  27   0   0   0   4   0   0  21  21  21   0   4   2  11   3   0   0   8   4  PASS
+  Pointelle    4  19   0   0   0   7   0   0   0   0   0   0   4   0   0   0   3   0   0  25  25  25   0   3   1  11   0   0   0   0   0  PASS
+SPAM CHECK: PASS, 434 of 434 cells pass (pattern win <= 35%)
+JOB SECONDS 97
+e2eb2f497872013822361f1cf1ba750b  index.html
+739d498899ac069c4423df9cdb691be6  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+b064e0c2a473efa9584acef7a5318469  build/shape-up.html

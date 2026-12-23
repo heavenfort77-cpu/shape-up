@@ -1,0 +1,7 @@
+CHOICE STUCK CHECK (cpu x4): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic":15,"mouse classic":15}
+JOB SECONDS 206
+e2eb2f497872013822361f1cf1ba750b  index.html
+739d498899ac069c4423df9cdb691be6  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+b064e0c2a473efa9584acef7a5318469  build/shape-up.html

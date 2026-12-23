@@ -1,0 +1,14 @@
+pass Nocturne  hit changes at least 1.9% of the view on their own arena, 3.3% on another; floor tile 1053 px; rounds with unpainted damage 0 of 6; 80 real hits, 80 took floor tiles: special 45, light 7, heavy 15, low 7, super 2, sweep 4
+pass Quadra    hit changes at least 5.6% of the view on their own arena, 6.3% on another; floor tile 2259 px; rounds with unpainted damage 0 of 6; 68 real hits, 68 took floor tiles: special 28, low 11, heavy 17, light 6, back 1, super 2, sweep 3
+pass Vektor    hit changes at least 2.6% of the view on their own arena, 2.2% on another; floor tile 2428 px; rounds with unpainted damage 0 of 6; 88 real hits, 88 took floor tiles: low 13, heavy 19, special 37, sweep 4, light 10, super 4, back 1
+pass Gilda     hit changes at least 2.9% of the view on their own arena, 3.4% on another; floor tile 1787 px; rounds with unpainted damage 0 of 6; 106 real hits, 106 took floor tiles: low 20, special 33, heavy 26, light 23, air 2, sweep 1, super 1
+pass Namiko    hit changes at least 2.0% of the view on their own arena, 2.0% on another; floor tile 2274 px; rounds with unpainted damage 0 of 6; 78 real hits, 78 took floor tiles: light 9, heavy 21, special 28, air 1, low 11, sweep 4, throw 3, super 1
+pass Wail      hit changes at least 3.4% of the view on their own arena, 4.7% on another; floor tile 1654 px; rounds with unpainted damage 0 of 6; 82 real hits, 82 took floor tiles: light 9, heavy 19, special 29, low 17, super 2, throw 1, air 3, back 2
+pass Pointelle hit changes at least 3.9% of the view on their own arena, 2.0% on another; floor tile 2454 px; rounds with unpainted damage 0 of 6; 221 real hits, 88 took floor tiles: special 166, low 13, heavy 23, light 13, back 2, sweep 1, air 2, super 1
+PAINT-MOVES: PASS
+JOB SECONDS 78
+e2eb2f497872013822361f1cf1ba750b  index.html
+739d498899ac069c4423df9cdb691be6  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+b064e0c2a473efa9584acef7a5318469  build/shape-up.html

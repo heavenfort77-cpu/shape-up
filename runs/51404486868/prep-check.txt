@@ -1,0 +1,6 @@
+PASS startFight before prepare starts the music when prepare finishes (early false, then on true)
+PASS before any prepare: no painter holds fight sounds (0,0,0,0,0,0,0)
+FAIL 14 fights: only the two fighters prepared, their kits only, all 27 fight sounds while prepared and none after release: fight 1: wave has 26 of 27 fight sounds while prepared; fight 3: mosaic has 26 of 27 fight sounds while prepared; fight 4: wave has 26 of 27 fight sounds while prepared; fight 4: dot has 26 of 27 fight sounds while prepared
+PASS memory flat: painter-kit frames after fight 7 = 3092138, after fight 14 = 3092138 (same pair)
+FAIL failed painter kit: 26 of 27 sounds from the core kit (26 audible), music not started true, the other fighter still prepared true
+PREP CHECK: FAIL 2
