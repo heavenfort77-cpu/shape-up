@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix: { os: [windows-latest], rep: [1, 2], sound: [none, virtual] }
+      matrix: { os: [windows-latest], rep: [1, 2, 3], sound: [virtual] }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -32,14 +32,21 @@ jobs:
           mkdir -p out; F="out/journey-$RUNNER_OS-${{ matrix.sound }}-${{ matrix.rep }}.txt"
           MODE=$(cat tools-ci/journey/mode.txt 2>/dev/null | tr -d '\r\n'); echo "sound device: ${{ matrix.sound }}" >> "$F"
           for sha in $(tr -d '\r' < tools-ci/journey/builds.txt); do mkdir -p b/$sha; git archive $sha game | tar x -C b/$sha; D=b/$sha/game
-            if [ "$MODE" = first ]; then
-              for v in full noctx noelem noaudio full; do for tr in 0 1; do echo "=== $sha $v TRACE=$tr" >> "$F"; FIRST=1 VARIANT=$v TRACE=$tr node tools-ci/journey/trace.js $D nolimit >> "$F" 2>&1 || true; done; done
+            if [ "$MODE" = first ]; then :
             else for prof in fast20 nolimit; do for tr in 1 0; do for act in 150 700; do echo "=== $sha $prof TRACE=$tr ACT=$act" >> "$F"; TRACE=$tr ACT=$act node tools-ci/journey/trace.js $D $prof >> "$F" 2>&1 || true; done; done; done; fi; done
-          if [ "$MODE" = first ]; then for v in blank-ctx blank-elem blank-none; do for k in 0 1; do echo "=== blank $v TRACE=$k" >> "$F"; FIRST=1 VARIANT=$v TRACE=$k node tools-ci/journey/trace.js $D nolimit >> "$F" 2>&1 || true; done; done; fi
+          if [ "$MODE" = first ]; then
+            # cold: Windows' sound services are restarted before every run, as on a machine that has not played a sound for a while
+            cold() { powershell -NoProfile -Command "Restart-Service AudioEndpointBuilder -Force; Start-Service Audiosrv; Start-Sleep 2; (Get-Service Audiosrv).Status" 2>&1 | tail -1; }
+            A=$(sed -n 1p tools-ci/journey/builds.txt | tr -d '\r'); B=$(sed -n 2p tools-ci/journey/builds.txt | tr -d '\r')
+            for round in 1 2 3; do for v in blank-ctx blank-enum blank-sink blank-muted blank-nosink blank-early blank-none full:$A full:$B; do
+              D=b/$B/game; case $v in full:*) D=b/${v#full:}/game;; esac
+              echo "=== cold $v round $round, sound service $(cold)" >> "$F"; FIRST=1 VARIANT=${v%%:*} TRACE=0 node tools-ci/journey/trace.js $D nolimit >> "$F" 2>&1 || true; done; done
+            for v in blank-ctx blank-enum blank-sink; do echo "=== cold traced $v, sound service $(cold)" >> "$F"; FIRST=1 VARIANT=$v TRACE=1 node tools-ci/journey/trace.js $D nolimit >> "$F" 2>&1 || true; done
+          fi
           # with two builds listed: first line = the build before, second = after
           A=$(sed -n 1p tools-ci/journey/builds.txt | tr -d '\r'); B=$(sed -n 2p tools-ci/journey/builds.txt | tr -d '\r')
           if [ -n "$B" ] && [ "$MODE" != first ]; then PNG=out node tools-ci/journey/look.js b/$A/game b/$B/game > "out/look-$RUNNER_OS-${{ matrix.sound }}-${{ matrix.rep }}.txt" 2>&1 || true; cat "out/look-$RUNNER_OS-${{ matrix.sound }}-${{ matrix.rep }}.txt"; fi
-          grep -E "^(===|GAP|FIRSTKEY)" "$F" | cut -c1-260 || true
+          grep -E "^(===|GAP|FIRSTKEY)" "$F" | cut -c1-420 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "j-${{ matrix.os }}-${{ matrix.sound }}-${{ matrix.rep }}", path: out/ }

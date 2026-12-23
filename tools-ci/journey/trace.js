@@ -7,7 +7,20 @@
 'use strict';
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(process.argv[2]), PROFILE = process.argv[3] || 'nolimit', LIMIT = +process.env.LIMIT || 30, ACT = +process.env.ACT || 700, FIGHTS = +process.env.FIGHTS || 1, TRACE = process.env.TRACE !== '0', FIRST = process.env.FIRST === '1', VARIANT = process.env.VARIANT || 'full';
-const BLANK = `<!DOCTYPE html><canvas id=c width=960 height=540></canvas><script>var scene='opening',cardOpen=false,ShapeArcade={},ShapeAudio={},n=0;const x=c.getContext('2d');(function f(){requestAnimationFrame(f);x.fillStyle='#123';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.fillRect(n++%900,200,40,40)})();addEventListener('keydown',()=>{if('${VARIANT}'==='blank-ctx'){const a=new AudioContext();a.resume();const g=a.createGain();g.connect(a.destination)}if('${VARIANT}'==='blank-elem'){const s=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');s.play().catch(()=>{})}})</script>`;
+// blank page: what the page does at load (PRE) and on the key (KEY), by VARIANT
+const NEWC = "const a=window.__a=new AudioContext();a.resume();const g=a.createGain();g.connect(a.destination);";
+const BL = { 'blank-ctx': ['', NEWC], 'blank-elem': ['', "new Audio(W).play().catch(()=>{})"], 'blank-none': ['', ''],
+  // the browser lists the sound devices in the background at load
+  'blank-enum': ["navigator.mediaDevices.enumerateDevices().then(d=>window.__M.push([performance.now(),'enumerateDevices '+d.length+' after '+Math.round(performance.now()-T)+' ms']))", NEWC],
+  // a muted sound plays at load
+  'blank-muted': ["const m=new Audio(W);m.muted=true;m.loop=true;m.play().then(()=>window.__M.push([performance.now(),'muted audio plays after '+Math.round(performance.now()-T)+' ms']),e=>window.__M.push([performance.now(),'muted refused']))", NEWC],
+  // the sound graph starts without a device, which is attached in the background
+  'blank-sink': ['', "const a=window.__a=new AudioContext({sinkId:{type:'none'}});a.resume();const g=a.createGain();g.connect(a.destination);const t=performance.now();const q=a.setSinkId('');window.__M.push([t,'setSinkId call '+(performance.now()-t).toFixed(1)+' ms, rate '+a.sampleRate]);q.then(()=>window.__M.push([performance.now(),'device attached after '+Math.round(performance.now()-t)+' ms']),e=>window.__M.push([performance.now(),'setSinkId refused '+e]))"],
+  // the same without a device ever: the control for the constructor alone
+  'blank-nosink': ['', "const a=window.__a=new AudioContext({sinkId:{type:'none'}});a.resume()"],
+  // the sound graph is made at load, before any key (moves the wait to the load: the control)
+  'blank-early': [NEWC, 'window.__a.resume()'] }[VARIANT] || ['', ''];
+const BLANK = `<!DOCTYPE html><canvas id=c width=960 height=540></canvas><script>var scene='opening',cardOpen=false,ShapeArcade={},ShapeAudio={},n=0;const T=performance.now(),W='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';const x=c.getContext('2d');(function f(){requestAnimationFrame(f);x.fillStyle='#123';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.fillRect(n++%900,200,40,40)})();setTimeout(()=>{${BL[0]}},500);addEventListener('keydown',()=>{${BL[1]}},{once:true})</script>`;
 const NET = { nolimit: null, fast20: [20, 20] };
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const PAGE = Buffer.from(rd('index.html').replace(/<script src="([\w.]+)"><\/script>/g, (m, f) => '<script>\n' + rd(f) + '\n</script>').replace(/^[ \t]*\/\/.*\n/gm, ''));
@@ -37,7 +50,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     if (v === 'noctx' || v === 'noaudio') { window.AudioContext = undefined; window.webkitAudioContext = undefined; }
     if (v === 'noelem' || v === 'noaudio') window.Audio = function () { return { play: () => Promise.resolve(), pause() {}, setAttribute() {}, style: {} }; };
     const M = window.__M, tm = (n, f) => { const a = performance.now(), r = f(), d = performance.now() - a; M.push([a, n + ' ' + d.toFixed(1) + ' ms']); performance.measure('OWN ' + n, { start: a, end: a + d }); return r; };
-    const AC = window.AudioContext; if (AC) window.AudioContext = class extends AC { constructor(o) { const a = performance.now(); super(o); M.push([a, 'new AudioContext ' + (performance.now() - a).toFixed(1) + ' ms']); } };
+    const AC = window.AudioContext; if (AC) window.AudioContext = class extends AC { constructor(o) { const a = performance.now(); if (o) super(o); else super(); M.push([a, 'new AudioContext ' + (performance.now() - a).toFixed(1) + ' ms']); } };
     if (AC) { const rs = AC.prototype.resume; AC.prototype.resume = function () { const a = performance.now(); return tm('resume', () => rs.call(this)).then(x => { M.push([performance.now(), 'context running after ' + (performance.now() - a).toFixed(0) + ' ms']); return x; }); }; }
     const pl = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { return tm('audio.play', () => pl.call(this)); };
     addEventListener('keydown', () => { M.push([performance.now(), 'KEY']); window.__KEY = window.__KEY || performance.now(); }, true);
@@ -61,7 +74,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   const r = await p.evaluate(() => ({ g: __G, s: __S, m: __M, st: __ST }));
   if (tr) { const done = new Promise(k => tr.once('Tracing.tracingComplete', k)); await tr.send('Tracing.end'); await done; }
   if (FIRST) { const key = await p.evaluate(() => window.__KEY || 0), a = r.g.filter(x => x[2] + x[0] > key), w = a.reduce((m, x) => x[0] > m[0] ? x : m, [0, '', key]);
-    console.log(`FIRSTKEY ${VARIANT}: worst frame after the key ${w[0]} ms, ${Math.round(w[2] + w[0] - key)} ms after it; ${r.m.filter(x => x[0] >= key - 1).slice(0, 14).map(x => x[1]).join(', ')}`); r.g = a; }
+    console.log(`FIRSTKEY ${VARIANT}: worst frame after the key ${w[0]} ms, ${Math.round(w[2] + w[0] - key)} ms after it; ${r.m.filter(x => x[0] >= key - 1).slice(0, 14).map(x => x[1]).join(', ')} || before the key, from 0.4 s: worst frame ${r.g.filter(x => x[2] > 400 && x[2] + x[0] <= key).reduce((m, x) => Math.max(m, x[0]), 0)} ms; ${r.m.filter(x => x[0] < key - 1).map(x => x[1]).join(', ')}`); r.g = a; }
   const at = t => { let a = r.s[0]; for (const x of r.s) if (x[0] <= t + 1) a = x; return a ? `${a[1]} +${Math.round(t - a[0])} ms` : ''; };
   console.log(`${path.basename(ROOT)} ${PROFILE} trace ${TRACE ? 'on' : 'off'}: page errors ${errs.length}${errs[0] ? ' ' + errs[0] : ''}; scenes ${r.s.map(x => x[1] + ' ' + (x[0] / 1000).toFixed(2)).join(', ')}`);
   const name = {}, pn = {}; for (const e of ev) if (e.ph === 'M') { if (e.name === 'thread_name') name[e.pid + ':' + e.tid] = e.args.name; if (e.name === 'process_name') pn[e.pid] = e.args.name; }
