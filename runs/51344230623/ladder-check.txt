@@ -1,0 +1,19 @@
+INFO easy   close matches 63% (3 rounds or winner under 30% HP), CPU defence moves 0.6/min, blocks 3.4/min, jumps 16.6/min
+PASS easy   CPU reaction ramp 1.14x (frames 42 41 40 39 38 37, cap 1.4x)
+INFO easy   win% per fight  human 90 91 93 92 92 89  first-timer 68 69 74 69 71 65  | versus CPU match: human 89 first-timer 65
+INFO normal close matches 73% (3 rounds or winner under 30% HP), CPU defence moves 1.0/min, blocks 4.7/min, jumps 12.7/min
+PASS normal CPU reaction ramp 1.38x (frames 36 34 32 30 28 26, cap 1.4x)
+INFO normal win% per fight  human 92 88 86 80 67 67  first-timer 67 61 55 45 35 34  | versus CPU match: human 76 first-timer 43
+INFO hard   close matches 78% (3 rounds or winner under 30% HP), CPU defence moves 2.5/min, blocks 6.5/min, jumps 8.7/min
+PASS hard   CPU reaction ramp 1.39x (frames 25 24 22 21 19 18, cap 1.4x)
+INFO hard   win% per fight  human 67 55 57 58 48 46  first-timer 38 27 21 22 18 20  | versus CPU match: human 46 first-timer 20
+PASS normal: human fight 1 92% (>= 80), final 67% (40-85)
+FAIL normal: first-timer final 34% (>= 35, below fight 1)
+PASS hard: human final 46% (<= 60, a real step up)
+PASS normal: first-timer fight 1 67% (>= 60)
+PASS easy: first-timer final 65% (>= 50)
+PASS hard: human final 46% (>= 20)
+PASS normal ladder runs, human-like: cleared 28/28, 7.6 fights per run (6 = no losses)
+FAIL normal: CPU visibly defends (defence moves 1.0 + blocks 4.7 per min, moves >= 1, total >= 3) and jumps 12.7/min (>= 2)
+PASS every fight ended (stuck 0)
+LADDER CHECK: FAIL 2

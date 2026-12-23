@@ -1,0 +1,15 @@
+PASS lan                desyncs 0 replay-mismatch 0 compared 96 stalls 0.0% (max 2%) rollbacks/s 0.0 max depth 0 waits 0 rounds 6
+PASS city 40ms          desyncs 0 replay-mismatch 0 compared 64 stalls 0.0% (max 3%) rollbacks/s 3.6 max depth 2 waits 17 rounds 6
+PASS country 100ms      desyncs 0 replay-mismatch 0 compared 3 stalls 0.0% (max 6%) rollbacks/s 7.0 max depth 4 waits 25 rounds 6
+PASS far 160ms          desyncs 0 replay-mismatch 0 compared 16 stalls 0.0% (max 15%) rollbacks/s 8.5 max depth 7 waits 109 rounds 6
+PASS bad wifi 15% loss  desyncs 0 replay-mismatch 0 compared 13 stalls 0.0% (max 20%) rollbacks/s 6.8 max depth 7 waits 129 rounds 6
+PASS determinism (4000 random-input frames twice)
+PASS rollback across a round win (win at frame 3461; snapshot 10 frames before it, replayed)
+PASS worst tick (save + 9 frames replayed) 0.033 ms in node (budget 2 ms)
+NET CHECK: PASS (8 of 8)
+JOB SECONDS 3
+e335873e58c894119e0633b6e897122b  index.html
+8511f8bb296a4a5bb2924c9506ab9303  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+3b55097fc130ff9f61138c1184229612  arcade.js
+0dfc48dbf2b2b15d6436b836bdb658c1  build/shape-up.html
