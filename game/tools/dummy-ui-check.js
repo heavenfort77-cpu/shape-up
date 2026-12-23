@@ -52,9 +52,18 @@ const DEVS = [['desktop', { viewport: { width: 960, height: 540 } }], ['portrait
     chk(await until(() => scene === 'fight' && bannerT <= 0) && (s = await st()).cpu === s.who && s.act === 'repeat', dev + ': the new painter did not come');
     chk(await until(() => g.f[1].st === S.ST.MOVE && g.f[1].mv === S.MV.SPECIAL), dev + ': the special is not repeated'); await fr(); await shot('6-repeat');
     chk(await ev(() => ShapeDummy.chip.includes(P[ShapeDummy.D.who].special.name)), dev + ': the line does not name the move');
+    // the player's own painter can be the dummy too
+    await open(); for (let i = 0; i < 6 && (await st()).who !== 0; i++) await step(2, 1); await close(); chk(await until(() => scene === 'fight' && bannerT <= 0) && await ev(() => g.f[0].p === g.f[1].p), dev + ': no dummy of the same painter'); await shot('9-same');
     // gamepad: Back opens; the button that closes the menu does not also attack
     await ev(() => { ShapeArcade.A.pads = true; PAD.buttons[8].pressed = true; }); await fr(); chk((await st()).open, dev + ': pad Back does not open the menu');
     await ev(() => { PAD.buttons[8].pressed = false; PAD.buttons[0].pressed = true; window.F0 = g.frame; g.f[0].x = 100; ShapeDummy.close(); }); await until(() => g.frame >= F0 + 8); chk(await ev(() => g.f[0].st !== S.ST.MOVE), dev + ': closing with A also kicked'); await ev(() => { PAD.buttons[0].pressed = false; });
+    // the whole menu by gamepad (settings.js turns the pad into the menu's keys): Back opens, D-pad changes, A closes without a kick, B closes too
+    const tapPad = async i => { await ev(i => { PAD.buttons[i].pressed = true; }, i); await fr(); await ev(i => { PAD.buttons[i].pressed = false; }, i); await fr(); };
+    await ev(() => window.dispatchEvent(new Event('gamepadconnected'))); await tapPad(8); s = await st(); chk(s.open && s.act === 'repeat', dev + ': pad Back lost the menu ' + JSON.stringify(s));
+    await tapPad(15); await tapPad(15); chk((await st()).act === 'stand', dev + ': pad right does not change the dummy, ' + (await st()).act);
+    await ev(() => { g.f[0].x = 100; PAD.buttons[0].pressed = true; }); await fr(); s = await st(); chk(!s.open && !s.paused, dev + ': pad A does not close the menu'); await ev(() => { window.F0 = g.frame; }); await until(() => g.frame >= F0 + 8); chk(await ev(() => g.f[0].st !== S.ST.MOVE), dev + ': pad A closed the menu and kicked'); await ev(() => { PAD.buttons[0].pressed = false; }); await fr();
+    await tapPad(8); await tapPad(14); await tapPad(1); s = await st(); chk(!s.open && !s.paused && s.act === 'lessons', dev + ': pad B does not close the menu');
+    await open(); for (let i = 0; i < 5; i++) await step(0, 1); await close(); chk((await st()).act === 'repeat', dev + ': repeat not back on');
     // back to the lessons: they go on; all done: the card says what is next
     await open(); await step(0, 1); await close(); s = await st(); await fr(); chk((await st()).act === 'lessons' && (await st()).coach === 'easy', dev + ': the lessons did not come back');
     await ev(() => { LES.i = LES.text.length; }); await fr(); await shot('7-all-done');
