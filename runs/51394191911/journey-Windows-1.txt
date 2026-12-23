@@ -1,0 +1,1098 @@
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 fast20 TRACE=1 ACT=150
+game fast20 trace on: page errors 0; scenes page 0.10, title 0.34, card 1.76, menu 3.29, select 3.52, load 3.75, fight 5.58
+GAP 178 ms in title, from title +0 ms (page 0.34 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 2 ms {"# tasks":1}
+      P createGraphicsPipeline 2 ms {"desc":"RP((BGRA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"TessellateWedgesRenderStep[Convex]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 20 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 20 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      FXC compiles 2: 17 1 ms
+    Renderer / CrRendererMain: busy 178 ms: v8.run 176.6
+GAP 442.3 ms in title, from title +201 ms (page 0.54 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 17 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CircularArcRenderStep + SolidColor SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 16 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 18 ms {"label":"RP((BGRA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 40 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateWedgesRenderStep[Convex]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 1 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 14 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 14 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateStrokesRenderStep[Fill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P createGraphicsPipeline 4 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 3 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      FXC compiles 13: 13 32 4 3 4 12 54 71 92 10 59 9 3 ms
+      S -17 fillRect source-over col
+      S -17 drawImage(img) source-over a<1 col
+      S -17 fillText 18px system-ui, sans-serif source-over a<1 col
+    GPU Process / CrGpuMain: busy 442 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 242.9, Queue::Submit 155.0, DeviceBase::APICreateShaderModule 14.6, createGraphicsPipeline 7.8, CommandBufferService:PutChanged 7.1, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 4.1, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 2.8
+    GPU Process / ThreadPoolForegroundWorker: busy 180 ms: CompileShaderFXC 166.1, tint::hlsl::writer::Generate 8.4, CreatePipelineAsyncEvent::InitializeImpl 2.1, RenderPipelineD3D11::CreatePixelShader 1.5, ShaderModuleD3D11::Compile 1.2
+    GPU Process / ThreadPoolForegroundWorker: busy 184 ms: CompileShaderFXC 173.8, tint::hlsl::writer::Generate 6.7, CreatePipelineAsyncEvent::InitializeImpl 1.0, ShaderModuleD3D11::Compile 1.0
+    Renderer / ThreadPoolForegroundWorker: busy 100 ms: Edge_RunTask 98.3, Receive mojo message 0.8
+GAP 31.8 ms in title, from title +677 ms (page 1.02 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 23 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 23 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 23 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[HWYUVImageNoSwizzle+PreAlpha] Src "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      FXC compiles 2: 12 8 ms
+      S -30 drawImage(img) source-over col
+    GPU Process / CrGpuMain: busy 20 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 17.1, Queue::Submit 2.1
+    GPU Process / ThreadPoolForegroundWorker: busy 17 ms: CompileShaderFXC 15.7, tint::hlsl::writer::Generate 0.8
+    Renderer / CrRendererMain: busy 32 ms: RendererWebAudioDeviceImpl::RendererWebAudioDeviceImpl 31.8
+GAP 47.1 ms in title, from title +725 ms (page 1.07 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 39 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 39 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 39 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":0}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":0}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 6 ms {"sync":true}
+      P MediaPipeline.MediaInitialization.DemuxerStream 0 ms {"StreamIndex":0,"StreamInfo":"StreamType:Audio;IsLive:Recorded;ConfigString:codec: pcm, profile: unknown, bytes_per_channel: 1, channel_layout: MONO, channels: 1, samples_per_second: 8000, sample_format: Unsigned 8-bit with bias of 128, bytes_per_frame: 1, se
+      FXC compiles 2: 32 4 ms
+    GPU Process / CrGpuMain: busy 42 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 32.7, DelayFlushQueue::BlockWaitForLastSubmittedSerial 6.1, Queue::Submit 1.6
+    GPU Process / ThreadPoolForegroundWorker: busy 33 ms: CompileShaderFXC 31.3
+    Renderer / CrRendererMain: busy 47 ms: ProxyMain::Stop 44.9, v8.callFunction 1.6
+    Renderer / Compositor: busy 43 ms: CommandBufferProxyImpl::WaitForGetOffset 42.1
+    Renderer / ThreadPoolForegroundWorker: busy 47 ms: Edge_RunTask 47.1
+    Renderer / Media: busy 38 ms: CommandBufferProxyImpl::Initialize 33.0, Edge_RunTask 5.1
+    GPU Process / ThreadPoolSingleThreadCOMSTASharedForegroundBlocking: busy 14 ms: Receive mojo message 13.9
+GAP 97.1 ms in select>load, from select +130 ms (page 3.65 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 115 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 114 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      FXC compiles 2: 48 59 ms
+      S -37 stroke source-over col rot offscreen
+      S -37 stroke source-over LinearGradient rot offscreen
+      S -37 stroke source-atop a<1 col rot offscreen
+      S -37 drawImage(canvas) source-over col offscreen
+    GPU Process / CrGpuMain: busy 97 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 93.8, Queue::Submit 1.8
+    GPU Process / ThreadPoolForegroundWorker: busy 94 ms: CompileShaderFXC 89.0, tint::hlsl::writer::Generate 2.5, RenderPipelineD3D11::CreateVertexShader 0.8
+GAP 32.1 ms in load, from load +589 ms (page 4.34 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      S -48 drawImage(canvas) source-over col rot
+      S -48 drawImage(img) source-over col rot
+      S -48 drawImage(img) color col rot
+      S -48 fillRect source-over a<1 col
+      S -48 strokeRect source-over a<1 col
+      S -48 fill source-over a<1 col
+      S -48 stroke source-over a<1 col
+      S -31 drawImage(img) color a<1 col
+      S -31 fillRect source-over a<1 col rot
+      S -31 strokeRect source-over a<1 col rot
+      S -16 fill source-over a<1 col rot
+      S -16 stroke source-over a<1 col rot
+      S -16 drawImage(canvas) source-over a<1 col rot
+      S -16 drawImage(img) source-over a<1 col rot
+      S -16 drawImage(img) color a<1 col rot
+      S 1 fillText 14px system-ui source-over col
+      S 7 fillText bold 44px system-ui source-over col
+      S 15 fillText bold 19px system-ui source-over col
+      S 26 fillText bold 40px system-ui source-over col
+    Renderer / CrRendererMain: busy 32 ms: FunctionCall:frame 31.8
+GAP 34 ms in load, from load +718 ms (page 4.46 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 39 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 38 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 38 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      FXC compiles 2: 31 3 ms
+      S -21 drawImage(canvas) destination-in col offscreen
+      S -21 drawImage(canvas) source-out col offscreen
+    GPU Process / CrGpuMain: busy 33 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 28.4, Queue::Submit 3.3
+    GPU Process / ThreadPoolForegroundWorker: busy 28 ms: CompileShaderFXC 26.3
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 fast20 TRACE=1 ACT=700
+game fast20 trace on: page errors 0; scenes page 0.06, title 0.34, card 2.98, menu 5.40, select 6.19, load 6.97, fight 8.60
+GAP 33 ms in page, from page +0 ms (page 0.06 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 48 ms {"# tasks":3}
+      P CreatePipelineAsyncEvent::InitializeImpl 48 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + TessellateStrokesRenderStep[Fill] + SolidColor Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 48 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P createGraphicsPipeline 0 ms {"desc":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[RegularCover]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      FXC compiles 2: 42 1 ms
+    GPU Process / CrGpuMain: busy 32 ms: Queue::Submit 16.3, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 13.7, CommandBufferService:PutChanged 1.0
+    GPU Process / ThreadPoolForegroundWorker: busy 14 ms: CompileShaderFXC 12.2
+    Renderer / CrRendererMain: busy 12 ms: LocalFrameView::performLayout 6.0, v8.compile:http://127.0.0.1:56649/ 1.6
+    Renderer / Compositor: busy 15 ms: CommandBufferProxyImpl::Initialize 14.0
+GAP 64 ms in title, from title +0 ms (page 0.34 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 24 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 23 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 6 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Winding] + (empty)"}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateWedgesRenderStep[Winding]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Winding] + (empty)"}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Winding] + (empty)"}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[RegularCover]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor Src "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + SolidColor Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor Src "}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + AnalyticRRectRenderStep + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"AnalyticRRectRenderStep + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"AnalyticRRectRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + AnalyticRRectRenderStep + SolidColor SrcOver "}
+      FXC compiles 2: 20 1 ms
+    GPU Process / CrGpuMain: busy 19 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 11.6, createGraphicsPipeline 2.4, Queue::Submit 1.1, SkiaOutputSurfaceImplOnGpu::SwapBuffers 0.8
+    GPU Process / ThreadPoolForegroundWorker: busy 12 ms: CompileShaderFXC 10.7, CreatePipelineAsyncEvent::InitializeImpl 0.8
+    Renderer / CrRendererMain: busy 62 ms: v8.run 45.8, CommandBufferProxyImpl::Initialize 9.4, RasterImplementation::RasterCHROMIUM 2.2, TextResourceDecoder::Decode 2.1
+GAP 428 ms in title, from title +83 ms (page 0.42 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 19 ms {"label":"RP((BGRA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateWedgesRenderStep[Convex]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 14 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 14 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateStrokesRenderStep[Fill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P createGraphicsPipeline 5 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 3 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P createGraphicsPipeline 8 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + AnalyticRRectRenderStep + LocalMatrix[RadialGradient4+PreAlpha]+Dither SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 81 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P DeviceBase::APICreateShaderModule 4 ms {"label":"AnalyticRRectRenderStep + LocalMatrix[RadialGradient4+PreAlpha]+Dither SrcOver "}
+      FXC compiles 10: 13 4 13 49 61 86 9 77 8 3 ms
+      S -17 fillRect source-over col
+      S -17 drawImage(img) source-over a<1 col
+      S -17 fillText 18px system-ui, sans-serif source-over a<1 col
+    GPU Process / CrGpuMain: busy 427 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 247.6, Queue::Submit 139.0, DeviceBase::APICreateShaderModule 14.6, createGraphicsPipeline 7.7, CommandBufferService:PutChanged 4.9, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 4.4, RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 1.7
+    GPU Process / ThreadPoolForegroundWorker: busy 186 ms: CompileShaderFXC 172.0, tint::hlsl::writer::Generate 9.2, CreatePipelineAsyncEvent::InitializeImpl 2.4, RenderPipelineD3D11::CreatePixelShader 1.3, ShaderModuleD3D11::Compile 1.3
+    GPU Process / ThreadPoolForegroundWorker: busy 150 ms: CompileShaderFXC 139.1, tint::hlsl::writer::Generate 8.0, CreatePipelineAsyncEvent::InitializeImpl 1.0, ShaderModuleD3D11::Compile 1.0
+GAP 62.8 ms in title, from title +511 ms (page 0.85 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 3 ms {"# tasks":1}
+      P createGraphicsPipeline 3 ms {"desc":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 2 ms {"# tasks":1}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P CreatePipelineAsyncEvent::InitializeImpl 36 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 35 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 2 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 2 ms {"# tasks":1}
+      P createGraphicsPipeline 0 ms {"desc":"RP((BGRA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[InverseCover] + (empty)"}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[InverseCover]"}
+      FXC compiles 3: 29 3 13 ms
+      S 10 drawImage(img) source-over col
+    GPU Process / CrGpuMain: busy 62 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 43.8, Queue::Submit 9.0, createGraphicsPipeline 3.2, DeviceBase::APICreateShaderModule 2.0, CommandBufferService:PutChanged 1.8, SkiaOutputSurfaceImplOnGpu::SwapBuffers 0.8
+    Renderer / CrRendererMain: busy 12 ms: SimpleWatcher::OnHandleReady 5.7, WebFrameWidgetImpl::UpdateLifecycle 1.8, BlinkScheduler_PerformMicrotaskCheckpoint 1.6, ImageFrameGenerator::decodeToYUV 0.9, ResponseBodyLoader::DidFinishLoadingBody 0.8
+    GPU Process / ThreadPoolForegroundWorker: busy 36 ms: CompileShaderFXC 32.1, tint::hlsl::writer::Generate 3.0
+    Renderer / ThreadPoolForegroundWorker: busy 47 ms: Edge_RunTask 47.2
+GAP 30.4 ms in title, from title +730 ms (page 1.07 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 33.7 ms in title, from title +1091 ms (page 1.43 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 41 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 41 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      FXC compiles 2: 32 4 ms
+    GPU Process / CrGpuMain: busy 34 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 31.5, Queue::Submit 1.6
+    GPU Process / ThreadPoolForegroundWorker: busy 31 ms: CompileShaderFXC 29.6
+    Renderer / CrRendererMain: busy 14 ms: v8.callFunction 8.4, Edge_RunTask 4.0, BlinkScheduler_PerformMicrotaskCheckpoint 1.0
+    Renderer / ThreadPoolForegroundWorker: busy 20 ms: Edge_RunTask 20.0
+    Renderer / Media: busy 34 ms: CommandBufferProxyImpl::Initialize 32.0, Edge_RunTask 1.7
+    Renderer / VideoFrameCompositor: busy 34 ms: CommandBufferProxyImpl::Initialize 32.0, Edge_RunTask 1.7
+GAP 114.3 ms in card, from card +649 ms (page 3.63 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 114 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 113 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 1 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      FXC compiles 2: 46 60 ms
+      S -22 stroke source-over col rot offscreen
+      S -22 stroke source-over LinearGradient rot offscreen
+      S -22 stroke source-atop a<1 col rot offscreen
+      S -22 drawImage(canvas) source-over col offscreen
+    GPU Process / CrGpuMain: busy 114 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 108.1, Queue::Submit 4.5
+    GPU Process / ThreadPoolForegroundWorker: busy 107 ms: CompileShaderFXC 102.5, tint::hlsl::writer::Generate 2.5
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 fast20 TRACE=0 ACT=150
+game fast20 trace off: page errors 0; scenes page 0.08, title 0.33, card 1.60, menu 3.13, select 3.36, load 3.58, fight 5.22
+GAP 124.9 ms in page, from page +0 ms (page 0.08 s); own calls: -
+GAP 48.6 ms in title, from title +0 ms (page 0.33 s); own calls: -
+GAP 445.2 ms in title, from title +67 ms (page 0.40 s); own calls: -
+GAP 48 ms in title, from title +577 ms (page 0.91 s); own calls: -
+GAP 148.5 ms in load, from load +0 ms (page 3.58 s); own calls: vs.begin 3.0 ms
+GAP 50.3 ms in load, from load +179 ms (page 3.76 s); own calls: -
+GAP 32.3 ms in load, from load +647 ms (page 4.23 s); own calls: -
+GAP 36.2 ms in load, from load +728 ms (page 4.31 s); own calls: -
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 fast20 TRACE=0 ACT=700
+game fast20 trace off: page errors 0; scenes page 0.51, title 0.81, card 3.40, menu 5.84, select 6.62, load 7.40, fight 8.95
+GAP 30.8 ms in page, from page +0 ms (page 0.51 s); own calls: -
+GAP 32.4 ms in title, from title +0 ms (page 0.81 s); own calls: -
+GAP 380.5 ms in title, from title +59 ms (page 0.86 s); own calls: -
+GAP 48.6 ms in title, from title +439 ms (page 1.24 s); own calls: -
+GAP 31.1 ms in title, from title +721 ms (page 1.53 s); own calls: -
+GAP 30.7 ms in title, from title +894 ms (page 1.70 s); own calls: -
+GAP 30.8 ms in title, from title +925 ms (page 1.73 s); own calls: -
+GAP 97.6 ms in card, from card +585 ms (page 3.98 s); own calls: -
+GAP 43.3 ms in load, from load +16 ms (page 7.41 s); own calls: vs.begin 2.5 ms
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 nolimit TRACE=1 ACT=150
+game nolimit trace on: page errors 0; scenes title 0.08, card 1.49, menu 3.01, select 3.25, load 3.48, fight 4.86
+GAP 67.6 ms in title, from title +0 ms (page 0.08 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 52 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + TessellateStrokesRenderStep[Fill] + SolidColor Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 52 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 52 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P createGraphicsPipeline 0 ms {"desc":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[RegularCover]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":0}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":0}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      FXC compiles 1: 1 ms
+    GPU Process / CrGpuMain: busy 42 ms: Queue::Submit 33.5, DXGISwapChainImageBacking::Present 2.3, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 1.3, CommandBufferService:PutChanged 1.3, Scheduler::RunTask 1.1
+    Renderer / CrRendererMain: busy 68 ms: v8.run 64.8, CommandBufferProxyImpl::Initialize 1.7
+    Renderer / ThreadPoolForegroundWorker: busy 16 ms: Edge_RunTask 15.5
+    Renderer / ThreadPoolForegroundWorker: busy 14 ms: Edge_RunTask 13.1, V8.GC_BACKGROUND_SAFEPOINT 1.1
+GAP 539.9 ms in title, from title +105 ms (page 0.18 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 18 ms {"label":"RP((BGRA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 25 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 25 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 1 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 13 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 13 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateStrokesRenderStep[Fill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P createGraphicsPipeline 4 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 3 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P createGraphicsPipeline 8 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + AnalyticRRectRenderStep + LocalMatrix[RadialGradient4+PreAlpha]+Dither SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 124 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P DeviceBase::APICreateShaderModule 4 ms {"label":"AnalyticRRectRenderStep + LocalMatrix[RadialGradient4+PreAlpha]+Dither SrcOver "}
+      P DeviceBase::APICreateShaderModule 3 ms {"label":"AnalyticRRectRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + AnalyticRRectRenderStep + LocalMatrix[RadialGradient4+PreAlpha]+Dither SrcOver "}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[RegularCover] + SolidColor Src "}
+      FXC compiles 11: 21 3 1 12 77 104 118 11 66 12 3 ms
+      S -24 fillRect source-over col
+      S -24 drawImage(img) source-over a<1 col
+      S -24 fillText 18px system-ui, sans-serif source-over a<1 col
+      S 1 drawImage(img) source-over col
+      S 249 drawImage(img) source-over col offscreen
+      S 249 fillRect source-in col offscreen
+      S 279 stroke source-over col rot offscreen
+      S 279 stroke source-over LinearGradient rot offscreen
+      S 279 stroke source-atop a<1 col rot offscreen
+      S 279 drawImage(canvas) source-over col offscreen
+    GPU Process / CrGpuMain: busy 539 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 327.2, Queue::Submit 167.5, DeviceBase::APICreateShaderModule 14.8, CommandBufferService:PutChanged 8.0, createGraphicsPipeline 7.7, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 4.0, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 2.5
+    GPU Process / ThreadPoolForegroundWorker: busy 246 ms: CompileShaderFXC 228.5, tint::hlsl::writer::Generate 10.2, CreatePipelineAsyncEvent::InitializeImpl 3.3, RenderPipelineD3D11::CreatePixelShader 1.9, ShaderModuleD3D11::Compile 1.7
+    GPU Process / ThreadPoolForegroundWorker: busy 210 ms: CompileShaderFXC 198.2, tint::hlsl::writer::Generate 8.9, CreatePipelineAsyncEvent::InitializeImpl 0.9, ShaderModuleD3D11::Compile 0.9
+    Renderer / CrRendererMain: busy 224 ms: RendererWebAudioDeviceImpl::RendererWebAudioDeviceImpl 167.5, v8.callFunction 12.7, Receive mojo message 10.5, Edge_RunTask 10.5, BlinkScheduler_PerformMicrotaskCheckpoint 8.4, ResponseBodyLoader::DidFinishLoadingBody 3.0, SimpleWatcher::OnHandleReady 2.8
+    Renderer / ThreadPoolForegroundWorker: busy 127 ms: Edge_RunTask 121.0, ImageFrameGenerator::decodeToYUV 3.8, ImageDecoder::DecodeFrameBufferAtIndex 1.2
+    Renderer / ThreadPoolForegroundWorker: busy 223 ms: Edge_RunTask 220.4, ImageFrameGenerator::decodeToYUV 2.6
+GAP 50 ms in title, from title +645 ms (page 0.72 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 3 ms {"# tasks":1}
+      P createGraphicsPipeline 3 ms {"desc":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 2 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 2 ms {"# tasks":1}
+      P createGraphicsPipeline 2 ms {"desc":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[HWYUVImageNoSwizzle+PreAlpha] Src "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[HWYUVImageNoSwizzle+PreAlpha] Src "}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[HWYUVImageNoSwizzle+PreAlpha] Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 26 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 26 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 39 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 26 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[HWYUVImageNoSwizzle+PreAlpha] Src "}
+      P MediaPipeline.MediaInitialization.Start 1 ms {"Render":-1,"Target":"data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC
+      P MediaPipeline.MediaInitialization.Demuxer 0 ms {"Name":"FFmpegDemuxer","Type":"Stream"}
+      P MediaFoundation.MediaInitialization.MediaPipelineFactory 0 ms {"Factory":"RendererImpl"}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 13 ms {"# tasks":1}
+      P MediaPipeline.MediaInitialization.DemuxerStream 0 ms {"StreamIndex":0,"StreamInfo":"StreamType:Audio;IsLive:Recorded;ConfigString:codec: pcm, profile: unknown, bytes_per_channel: 1, channel_layout: MONO, channels: 1, samples_per_second: 8000, sample_format: Unsigned 8-bit with bias of 128, bytes_per_frame: 1, se
+      P WebMediaPlayerImpl::OnPipelineSeeked 0 ms {"id":0,"target":0}
+      FXC compiles 4: 13 31 9 4 ms
+    GPU Process / CrGpuMain: busy 49 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 38.6, Queue::Submit 3.3, createGraphicsPipeline 2.9, DeviceBase::APICreateShaderModule 1.7
+    GPU Process / ThreadPoolForegroundWorker: busy 39 ms: CompileShaderFXC 35.2, tint::hlsl::writer::Generate 2.8
+    GPU Process / ThreadPoolForegroundWorker: busy 26 ms: CompileShaderFXC 22.3, tint::hlsl::writer::Generate 2.3
+    Renderer / CrRendererMain: busy 23 ms: v8.callFunction 8.8, BlinkScheduler_PerformMicrotaskCheckpoint 6.8, WebFrameWidgetImpl::UpdateLifecycle 2.0, Edge_RunTask 1.3, FunctionCall:frame 1.0, TimerBase::run 0.9, ImageFrameGenerator::decodeToYUV 0.9
+    Renderer / PerfettoTrace: busy 12 ms: Edge_RunTask 11.8
+    Renderer / Media: busy 19 ms: CommandBufferProxyImpl::Initialize 18.6
+    Renderer / VideoFrameCompositor: busy 16 ms: CommandBufferProxyImpl::Initialize 16.0
+    GPU Process / ThreadPoolSingleThreadCOMSTASharedForegroundBlocking: busy 20 ms: Receive mojo message 12.0, MediaFoundationVideoEncodeAccelerator::GetSupportedProfiles 7.6
+GAP 136.1 ms in title, from title +717 ms (page 0.79 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 98 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 97 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 2 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 2 ms {"# tasks":1}
+      P createGraphicsPipeline 2 ms {"desc":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 25 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 25 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 25 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      FXC compiles 4: 40 50 20 2 ms
+    GPU Process / CrGpuMain: busy 136 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 123.7, Queue::Submit 7.0, DeviceBase::APICreateShaderModule 1.7, createGraphicsPipeline 1.4
+    GPU Process / ThreadPoolForegroundWorker: busy 121 ms: CompileShaderFXC 112.4, tint::hlsl::writer::Generate 5.6
+GAP 32.3 ms in load, from load +403 ms (page 3.88 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":2}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver "}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"BitmapTextRenderStep[Mask]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      S -58 fill source-over a<1 col rot
+      S -58 stroke source-over a<1 col rot
+      S -58 drawImage(canvas) source-over a<1 col rot
+      S -58 drawImage(img) source-over a<1 col rot
+      S -58 drawImage(img) color a<1 col rot
+      S -45 fillText 14px system-ui source-over col
+      S -40 fillText bold 44px system-ui source-over col
+      S -33 fillText bold 19px system-ui source-over col
+      S -23 fillText bold 40px system-ui source-over col
+      S -16 fillText 28px system-ui source-over col
+      S -5 fillText 14px system-ui source-over a<1 col
+      S -2 drawImage(img) copy col offscreen
+      S -0 fillRect source-over a<1 col offscreen
+      S 4 fillText bold 16px system-ui source-over col offscreen
+      S 4 fillText bold 13px system-ui source-over col offscreen
+      S 5 fillText bold 30px system-ui source-over col offscreen
+    Renderer / CrRendererMain: busy 32 ms: ImageDecoder::DecodeFrameBufferAtIndex 12.2, ImageFrameGenerator::decodeToYUV 9.3, FunctionCall:frame 5.4, GpuImageDecodeCache::DecodeImage 2.8, BlinkScheduler_PerformMicrotaskCheckpoint 0.8
+GAP 43.7 ms in load, from load +484 ms (page 3.96 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 39 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 38 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 38 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 11 ms {"sync":false}
+      FXC compiles 2: 32 3 ms
+      S -21 drawImage(canvas) destination-in col offscreen
+      S -21 drawImage(canvas) source-out col offscreen
+    GPU Process / CrGpuMain: busy 43 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 26.6, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 11.1, Queue::Submit 3.7
+    GPU Process / ThreadPoolForegroundWorker: busy 27 ms: CompileShaderFXC 24.7
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 nolimit TRACE=1 ACT=700
+game nolimit trace on: page errors 0; scenes title 0.50, card 3.05, menu 5.46, select 6.24, load 7.02, fight 8.41
+GAP 65.6 ms in title, from title +0 ms (page 0.50 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 22 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 22 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      FXC compiles 2: 18 2 ms
+    GPU Process / CrGpuMain: busy 18 ms: Queue::Submit 9.9, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 3.3, GPUTracer::ProcessTraces 2.5, CommandBufferService:PutChanged 1.0
+    Renderer / CrRendererMain: busy 66 ms: v8.run 50.6, LocalFrameView::performLayout 6.6, V8.GC_TIME_TO_SAFEPOINT 4.3, InlineNode::ShapeTextIncludingFirstLine 1.7
+    Renderer / ThreadPoolForegroundWorker: busy 11 ms: Edge_RunTask 8.7, V8.GC_BACKGROUND_SAFEPOINT 2.1
+GAP 443.3 ms in title, from title +93 ms (page 0.59 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 18 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CircularArcRenderStep + SolidColor SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 17 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 19 ms {"label":"RP((BGRA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateWedgesRenderStep[Convex]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 15 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 15 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateStrokesRenderStep[Fill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P createGraphicsPipeline 5 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 3 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver "}
+      P createGraphicsPipeline 9 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + AnalyticRRectRenderStep + LocalMatrix[RadialGradient4+PreAlpha]+Dither SrcOver "}
+      FXC compiles 11: 13 4 4 13 60 80 104 12 63 15 2 ms
+      S -19 fillRect source-over col
+      S -19 drawImage(img) source-over a<1 col
+      S -19 fillText 18px system-ui, sans-serif source-over a<1 col
+      S 1 drawImage(img) source-over col
+      S 184 drawImage(img) source-over col offscreen
+      S 184 fillRect source-in col offscreen
+      S 218 stroke source-over col rot offscreen
+      S 218 stroke source-over LinearGradient rot offscreen
+      S 218 stroke source-atop a<1 col rot offscreen
+      S 218 drawImage(canvas) source-over col offscreen
+    GPU Process / CrGpuMain: busy 441 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 274.8, Queue::Submit 125.7, DeviceBase::APICreateShaderModule 16.3, createGraphicsPipeline 6.7, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 4.3, CommandBufferService:PutChanged 4.2, SkSL::ToWGSL 1.4
+    GPU Process / ThreadPoolForegroundWorker: busy 200 ms: CompileShaderFXC 184.8, tint::hlsl::writer::Generate 9.9, CreatePipelineAsyncEvent::InitializeImpl 2.4, ShaderModuleD3D11::Compile 1.4, RenderPipelineD3D11::CreatePixelShader 1.1
+    GPU Process / ThreadPoolForegroundWorker: busy 180 ms: CompileShaderFXC 168.4, tint::hlsl::writer::Generate 8.2, ShaderModuleD3D11::Compile 1.2, CreatePipelineAsyncEvent::InitializeImpl 1.1, RenderPipelineD3D11::CreatePixelShader 1.0
+    Renderer / ThreadPoolForegroundWorker: busy 165 ms: Edge_RunTask 156.5, ImageFrameGenerator::decodeToYUV 5.8, ImageDecoder::DecodeFrameBufferAtIndex 1.9
+    Renderer / ThreadPoolForegroundWorker: busy 94 ms: Edge_RunTask 93.7
+GAP 49 ms in title, from title +536 ms (page 1.03 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 3 ms {"# tasks":1}
+      P createGraphicsPipeline 3 ms {"desc":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 1 ms {"# tasks":1}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 33 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 32 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      FXC compiles 2: 26 3 ms
+    GPU Process / CrGpuMain: busy 48 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 32.7, Queue::Submit 13.1
+    GPU Process / ThreadPoolForegroundWorker: busy 32 ms: CompileShaderFXC 28.8, tint::hlsl::writer::Generate 2.5
+    Renderer / ThreadPoolForegroundWorker: busy 7 ms: Receive mojo message 3.7, ImageFrameGenerator::decodeToYUV 3.6
+GAP 144.6 ms in title, from title +601 ms (page 1.10 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 17 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 17 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 17 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[HWYUVImageNoSwizzle+PreAlpha] Src "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":3}
+      P createGraphicsPipeline 1 ms {"desc":"RP((BGRA8+D24_S8 x4->1).rgba w/ msaa load) + CoverageMaskRenderStep + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverageMaskRenderStep + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverageMaskRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba w/ msaa load) + CoverageMaskRenderStep + SolidColor SrcOver "}
+      P createGraphicsPipeline 0 ms {"desc":"RP((BGRA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[RegularCover] + (empty)"}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[RegularCover]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[RegularCover] + (empty)"}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 2 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 1 ms {"# tasks":3}
+      FXC compiles 4: 9 6 39 53 ms
+    GPU Process / CrGpuMain: busy 138 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 110.7, Queue::Submit 10.5, DeviceBase::APICreateShaderModule 4.7, createGraphicsPipeline 3.7, CommandBufferService:PutChanged 3.1, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 1.1
+    GPU Process / ThreadPoolForegroundWorker: busy 110 ms: CompileShaderFXC 102.1, tint::hlsl::writer::Generate 5.4, CreatePipelineAsyncEvent::InitializeImpl 0.8
+GAP 30.7 ms in title, from title +785 ms (page 1.28 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31 ms in title, from title +847 ms (page 1.34 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 33.3 ms in load, from load +49 ms (page 7.07 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 26 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 23 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba) + TessellateCurvesRenderStep[Winding] + (empty)"}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 7 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 1 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 2 ms {"sync":false}
+      FXC compiles 3: 20 2 3 ms
+      S -51 clip source-over col offscreen
+      S -50 stroke source-over col offscreen
+      S -50 fillText 900 62px "Arial Black", "Segoe UI Black", Impact, system-ui, sans-serif source-over col offscreen
+      S -49 fillRect source-over col offscreen
+      S -49 fill source-over col offscreen
+      S -49 stroke source-over a<1 col offscreen
+      S -36 drawImage(canvas) source-over col
+    GPU Process / CrGpuMain: busy 31 ms: void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 12.2, CompileShaderFXC 5.1, CommandBufferService:PutChanged 3.0, Queue::Submit 2.9, SharedImageStub::OnCreateSharedImage 1.2, RendererMainThread 1.2, Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0.9
+    Renderer / CrRendererMain: busy 21 ms: ImageFrameGenerator::GetYUVAInfo 11.2, ImageFrameGenerator::decodeToYUV 8.3
+    Renderer / Compositor: busy 12 ms: GpuChannelHost::VerifyFlush 12.2
+    Renderer / ThreadPoolForegroundWorker: busy 33 ms: ImageFrameGenerator::decodeToYUV 24.9, ImageDecoder::DecodeFrameBufferAtIndex 3.9, DecodingImageGenerator::GetYUVAPlanes 2.5, DecodingImageGenerator::getPixels 1.8
+GAP 32.4 ms in load, from load +422 ms (page 7.44 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":2}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver "}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"BitmapTextRenderStep[Mask]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      S -48 fillText 14px system-ui source-over col
+      S -40 fillText bold 44px system-ui source-over col
+      S -29 fillText bold 19px system-ui source-over col
+      S -21 fillText bold 40px system-ui source-over col
+      S -16 fillText 28px system-ui source-over col
+      S -3 fillText 14px system-ui source-over a<1 col
+      S -0 drawImage(img) copy col offscreen
+      S 2 fillRect source-over a<1 col offscreen
+      S 2 fillText bold 16px system-ui source-over col offscreen
+      S 3 fillText bold 13px system-ui source-over col offscreen
+      S 4 fillText bold 30px system-ui source-over col offscreen
+    Renderer / CrRendererMain: busy 32 ms: ImageFrameGenerator::decodeToYUV 11.3, GpuImageDecodeCache::DecodeImage 8.3, ImageDecoder::DecodeFrameBufferAtIndex 8.2, FunctionCall:frame 4.1
+    Renderer / ThreadPoolForegroundWorker: busy 32 ms: Edge_RunTask 32.4
+    Renderer / ThreadPoolForegroundWorker: busy 8 ms: Edge_RunTask 8.2
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 nolimit TRACE=0 ACT=150
+game nolimit trace off: page errors 0; scenes title 0.10, card 1.52, menu 3.04, select 3.27, load 3.49, fight 5.03
+GAP 147 ms in title, from title +0 ms (page 0.10 s); own calls: -
+GAP 516.1 ms in title, from title +175 ms (page 0.28 s); own calls: -
+GAP 147.6 ms in title, from title +721 ms (page 0.83 s); own calls: -
+GAP 33.1 ms in load, from load +32 ms (page 3.53 s); own calls: vs.begin 2.8 ms
+GAP 32.2 ms in load, from load +485 ms (page 3.98 s); own calls: -
+GAP 59.3 ms in load, from load +598 ms (page 4.09 s); own calls: -
+=== 82dbd8c0ea4fd946a56779cdbb75b6ea323ed397 nolimit TRACE=0 ACT=700
+game nolimit trace off: page errors 0; scenes title 0.08, card 2.59, menu 5.00, select 5.78, load 6.56, fight 8.05
+GAP 126.8 ms in title, from title +0 ms (page 0.08 s); own calls: -
+GAP 31.4 ms in title, from title +127 ms (page 0.20 s); own calls: -
+GAP 476.3 ms in title, from title +185 ms (page 0.26 s); own calls: -
+GAP 112 ms in title, from title +688 ms (page 0.76 s); own calls: -
+GAP 32.4 ms in title, from title +962 ms (page 1.04 s); own calls: -
+GAP 32.9 ms in load, from load +33 ms (page 6.59 s); own calls: -
+GAP 31.4 ms in load, from load +66 ms (page 6.62 s); own calls: -
+GAP 32.2 ms in load, from load +520 ms (page 7.08 s); own calls: -
+=== db578e1ed5397970583bcf04a6da8a47dc46c7c1 fast20 TRACE=1 ACT=150
+game fast20 trace on: page errors 0; scenes page 0.08, title 0.33, card 1.52, menu 3.04, select 3.27, load 3.50, fight 5.22
+GAP 65 ms in title, from title +0 ms (page 0.33 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / CrRendererMain: busy 64 ms: v8.run 43.7, OffscreenCanvasRenderingContext2D::FinalizeFrame 17.9, v8.compile:http://127.0.0.1:52989/ 0.9
+GAP 32.1 ms in title, from title +95 ms (page 0.42 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 19 ms {"label":"RP((BGRA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 17 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 17 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 10 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      FXC compiles 5: 13 13 3 3 3 ms
+      S -18 fillRect source-over col
+      S -18 drawImage(img) source-over a<1 col
+      S -18 fillText 18px system-ui, sans-serif source-over a<1 col
+    GPU Process / CrGpuMain: busy 32 ms: Queue::Submit 21.2, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 9.8
+    GPU Process / ThreadPoolForegroundWorker: busy 11 ms: CompileShaderFXC 9.5
+GAP 47.3 ms in title, from title +127 ms (page 0.46 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 3 ms {"# tasks":1}
+      P createGraphicsPipeline 3 ms {"desc":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":1}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 1 ms {"# tasks":1}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 37 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 37 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] Src "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      FXC compiles 2: 29 4 ms
+      S -51 fillRect source-over col
+      S -51 drawImage(img) source-over a<1 col
+      S -50 fillText 18px system-ui, sans-serif source-over a<1 col
+    GPU Process / CrGpuMain: busy 46 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 37.6, Queue::Submit 5.3
+    GPU Process / ThreadPoolForegroundWorker: busy 37 ms: CompileShaderFXC 33.0, tint::hlsl::writer::Generate 2.8
+GAP 32.3 ms in title, from title +492 ms (page 0.82 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 43 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 43 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      FXC compiles 1: 34 ms
+    GPU Process / CrGpuMain: busy 32 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 32.3
+    GPU Process / ThreadPoolForegroundWorker: busy 32 ms: CompileShaderFXC 32.3
+    Renderer / CrRendererMain: busy 6 ms: v8.callFunction 4.6
+    Renderer / ThreadPoolForegroundWorker: busy 32 ms: Edge_RunTask 32.3
+    Renderer / Media: busy 32 ms: CommandBufferProxyImpl::Initialize 32.3
+    Renderer / VideoFrameCompositor: busy 32 ms: CommandBufferProxyImpl::Initialize 32.3
+GAP 32.4 ms in load, from load +665 ms (page 4.16 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      S -48 drawImage(canvas) source-over col rot
+      S -48 drawImage(img) source-over col rot
+      S -48 drawImage(img) color col rot
+      S -48 fillRect source-over a<1 col
+      S -48 strokeRect source-over a<1 col
+      S -48 fill source-over a<1 col
+      S -48 stroke source-over a<1 col
+      S -31 drawImage(img) color a<1 col
+      S -31 fillRect source-over a<1 col rot
+      S -31 strokeRect source-over a<1 col rot
+      S -16 fill source-over a<1 col rot
+      S -16 stroke source-over a<1 col rot
+      S -16 drawImage(canvas) source-over a<1 col rot
+      S -16 drawImage(img) source-over a<1 col rot
+      S -15 drawImage(img) color a<1 col rot
+      S 1 fillText 14px system-ui source-over col
+      S 7 fillText bold 44px system-ui source-over col
+      S 20 fillText bold 19px system-ui source-over col
+      S 28 fillText bold 40px system-ui source-over col
+    Renderer / CrRendererMain: busy 32 ms: FunctionCall:frame 32.0
+GAP 39 ms in load, from load +820 ms (page 4.32 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 47 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 47 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 39 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] DstIn "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOut "}
+      FXC compiles 2: 31 3 ms
+      S -37 drawImage(canvas) destination-in col offscreen
+      S -37 drawImage(canvas) source-out col offscreen
+    GPU Process / CrGpuMain: busy 39 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 39.0
+    GPU Process / ThreadPoolForegroundWorker: busy 39 ms: CompileShaderFXC 34.7, tint::hlsl::writer::Generate 2.9
+=== db578e1ed5397970583bcf04a6da8a47dc46c7c1 fast20 TRACE=1 ACT=700
+game fast20 trace on: page errors 0; scenes page 0.32, title 0.58, card 3.18, menu 5.60, select 6.39, load 7.16, fight 8.69
+GAP 64.9 ms in title, from title +0 ms (page 0.58 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / CrRendererMain: busy 63 ms: v8.run 40.0, OffscreenCanvasRenderingContext2D::FinalizeFrame 19.4, RasterImplementation::RasterCHROMIUM 1.4
+GAP 47.6 ms in title, from title +89 ms (page 0.67 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 18 ms {"label":"RP((BGRA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 35 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 17 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 17 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 10 ms {"# tasks":2}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 13 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      FXC compiles 5: 29 12 3 3 3 ms
+      S -20 fillRect source-over col
+      S -20 drawImage(img) source-over a<1 col
+      S -20 fillText 18px system-ui, sans-serif source-over a<1 col
+    GPU Process / CrGpuMain: busy 48 ms: Queue::Submit 24.5, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 22.3
+    GPU Process / ThreadPoolForegroundWorker: busy 10 ms: CompileShaderFXC 8.8
+    GPU Process / ThreadPoolForegroundWorker: busy 22 ms: CompileShaderFXC 21.3
+GAP 30.7 ms in title, from title +400 ms (page 0.98 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.1 ms in title, from title +498 ms (page 1.08 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / ThreadPoolForegroundWorker: busy 29 ms: Edge_RunTask 29.4
+GAP 31 ms in title, from title +608 ms (page 1.19 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31 ms in title, from title +670 ms (page 1.25 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 31.1 ms in title, from title +821 ms (page 1.40 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / CrRendererMain: busy 7 ms: v8.callFunction 3.3, Edge_RunTask 1.9
+    Renderer / ThreadPoolForegroundWorker: busy 29 ms: Edge_RunTask 28.1
+GAP 31.2 ms in title, from title +938 ms (page 1.52 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / ThreadPoolForegroundWorker: busy 29 ms: Edge_RunTask 28.6
+GAP 32.3 ms in title, from title +1049 ms (page 1.63 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 35 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 35 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      FXC compiles 2: 28 3 ms
+    GPU Process / CrGpuMain: busy 32 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 32.2
+    GPU Process / ThreadPoolForegroundWorker: busy 32 ms: CompileShaderFXC 30.6
+    Renderer / ThreadPoolForegroundWorker: busy 32 ms: Edge_RunTask 32.3
+    Renderer / Media: busy 32 ms: CommandBufferProxyImpl::Initialize 32.3
+    Renderer / VideoFrameCompositor: busy 32 ms: CommandBufferProxyImpl::Initialize 32.3
+=== db578e1ed5397970583bcf04a6da8a47dc46c7c1 fast20 TRACE=0 ACT=150
+game fast20 trace off: page errors 0; scenes page 0.61, title 0.91, card 2.07, menu 3.61, select 3.84, load 4.06, fight 5.87
+GAP 36.5 ms in page, from page +51 ms (page 0.66 s); own calls: -
+GAP 64.6 ms in title, from title +0 ms (page 0.91 s); own calls: -
+GAP 32.5 ms in title, from title +93 ms (page 1.00 s); own calls: -
+GAP 31.5 ms in title, from title +222 ms (page 1.13 s); own calls: -
+GAP 33.5 ms in title, from title +483 ms (page 1.39 s); own calls: -
+GAP 32.2 ms in load, from load +631 ms (page 4.69 s); own calls: -
+=== db578e1ed5397970583bcf04a6da8a47dc46c7c1 fast20 TRACE=0 ACT=700
+game fast20 trace off: page errors 0; scenes page 0.28, title 0.57, card 3.18, menu 5.59, select 6.37, load 7.15, fight 8.85
+GAP 80.8 ms in title, from title +0 ms (page 0.57 s); own calls: -
+GAP 32.7 ms in title, from title +97 ms (page 0.67 s); own calls: -
+GAP 30.3 ms in title, from title +193 ms (page 0.77 s); own calls: -
+GAP 30.9 ms in title, from title +313 ms (page 0.89 s); own calls: -
+GAP 31.3 ms in title, from title +424 ms (page 1.00 s); own calls: -
+GAP 30.4 ms in load, from load +584 ms (page 7.73 s); own calls: -
+GAP 30.1 ms in load, from load +648 ms (page 7.79 s); own calls: -
+GAP 41 ms in load, from load +678 ms (page 7.82 s); own calls: -
+GAP 32.3 ms in load, from load +1441 ms (page 8.59 s); own calls: -
+=== db578e1ed5397970583bcf04a6da8a47dc46c7c1 nolimit TRACE=1 ACT=150
+game nolimit trace on: page errors 0; scenes page 0.53, title 0.56, card 1.65, menu 3.19, select 3.42, load 3.65, fight 5.09
+GAP 85.6 ms in title, from title +0 ms (page 0.56 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":2}
+      P createGraphicsPipeline 1 ms {"desc":"RP((BGRA8+D16 x1).rgba) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"BitmapTextRenderStep[Mask]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 3 ms {"# tasks":1}
+      P createGraphicsPipeline 3 ms {"desc":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 37 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 37 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      FXC compiles 2: 29 4 ms
+    GPU Process / CrGpuMain: busy 51 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 37.2, Queue::Submit 9.9, SkiaOutputSurfaceImplOnGpu::SwapBuffers 1.2, CommandBufferService:PutChanged 1.0
+    GPU Process / ThreadPoolForegroundWorker: busy 37 ms: CompileShaderFXC 33.4, tint::hlsl::writer::Generate 2.7
+    Renderer / CrRendererMain: busy 84 ms: v8.run 50.1, OffscreenCanvasRenderingContext2D::FinalizeFrame 26.5, v8.compile:http://127.0.0.1:53083/ 1.4, InlineNode::ShapeTextIncludingFirstLine 1.3, RasterImplementation::RasterCHROMIUM 1.3
+GAP 32.8 ms in title, from title +109 ms (page 0.66 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 19 ms {"label":"RP((BGRA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 18 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 18 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 11 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      FXC compiles 4: 13 4 3 3 ms
+      S -20 fillRect source-over col
+      S -20 drawImage(img) source-over a<1 col
+      S -20 fillText 18px system-ui, sans-serif source-over a<1 col
+      S 1 drawImage(img) source-over col
+    GPU Process / CrGpuMain: busy 33 ms: Queue::Submit 20.3, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 10.9, CompileShaderFXC 1.1
+    GPU Process / ThreadPoolForegroundWorker: busy 12 ms: CompileShaderFXC 11.1
+    Renderer / ThreadPoolForegroundWorker: busy 33 ms: Edge_RunTask 32.8
+    Renderer / ThreadPoolForegroundWorker: busy 6 ms: Edge_RunTask 3.0, ThreadPool_RunTask:Notify 1.6, ImageFrameGenerator::decodeToYUV 1.2
+GAP 32.5 ms in title, from title +419 ms (page 0.97 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 40 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 40 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      FXC compiles 2: 32 4 ms
+      S -47 stroke source-over col rot offscreen
+      S -47 stroke source-over LinearGradient rot offscreen
+      S -47 stroke source-atop a<1 col rot offscreen
+      S -47 drawImage(canvas) source-over col offscreen
+    GPU Process / CrGpuMain: busy 32 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 28.7, Queue::Submit 2.0
+    GPU Process / ThreadPoolForegroundWorker: busy 29 ms: CompileShaderFXC 26.9
+    Renderer / CrRendererMain: busy 12 ms: v8.callFunction 5.4, ImageFrameGenerator::decodeToYUV 4.3, BlinkScheduler_PerformMicrotaskCheckpoint 1.2
+    Renderer / Media: busy 33 ms: CommandBufferProxyImpl::Initialize 29.1, ImplementationBase::Initialize 1.9, Edge_RunTask 1.5
+    Renderer / VideoFrameCompositor: busy 33 ms: CommandBufferProxyImpl::Initialize 29.1, Edge_RunTask 3.4
+GAP 32.1 ms in load, from load +388 ms (page 4.03 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      S -46 drawImage(canvas) source-over col rot
+      S -46 drawImage(img) source-over col rot
+      S -46 drawImage(img) color col rot
+      S -46 fillRect source-over a<1 col
+      S -46 strokeRect source-over a<1 col
+      S -46 fill source-over a<1 col
+      S -46 stroke source-over a<1 col
+      S -26 drawImage(img) color a<1 col
+      S -26 fillRect source-over a<1 col rot
+      S -26 strokeRect source-over a<1 col rot
+      S -14 fill source-over a<1 col rot
+      S -14 stroke source-over a<1 col rot
+      S -14 drawImage(canvas) source-over a<1 col rot
+      S -14 drawImage(img) source-over a<1 col rot
+      S -14 drawImage(img) color a<1 col rot
+      S 3 fillText 14px system-ui source-over col
+      S 9 fillText bold 44px system-ui source-over col
+      S 17 fillText bold 19px system-ui source-over col
+      S 29 fillText bold 40px system-ui source-over col
+    Renderer / CrRendererMain: busy 32 ms: FunctionCall:frame 29.4, BlinkScheduler_PerformMicrotaskCheckpoint 1.3
+    Renderer / ThreadPoolForegroundWorker: busy 8 ms: Edge_RunTask 5.5, V8.GC_BACKGROUND_SAFEPOINT 2.3
+GAP 48.7 ms in load, from load +535 ms (page 4.18 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 43 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 43 ms {"# tasks":1}
+      P CreatePipelineAsyncEvent::InitializeImpl 42 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 1 ms {"sync":false}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 3 ms {"sync":false}
+      FXC compiles 2: 35 4 ms
+      S -28 drawImage(canvas) destination-in col offscreen
+      S -28 drawImage(canvas) source-out col offscreen
+    GPU Process / CrGpuMain: busy 48 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 39.8, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 4.2, Queue::Submit 2.6
+    GPU Process / ThreadPoolForegroundWorker: busy 40 ms: CompileShaderFXC 37.7
+    Renderer / CrRendererMain: busy 21 ms: Edge_RunTask 12.4, BlinkScheduler_PerformMicrotaskCheckpoint 4.5, FunctionCall:frame 1.1, V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE 0.8
+=== db578e1ed5397970583bcf04a6da8a47dc46c7c1 nolimit TRACE=1 ACT=700
+game nolimit trace on: page errors 0; scenes title 0.08, card 2.69, menu 5.13, select 5.93, load 6.70, fight 8.10
+GAP 113.3 ms in title, from title +0 ms (page 0.08 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 58 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + TessellateStrokesRenderStep[Fill] + SolidColor Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 58 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 58 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P createGraphicsPipeline 0 ms {"desc":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[RegularCover]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":0}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":0}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[RegularCover] + SolidColor SrcOver "}
+      FXC compiles 2: 51 1 ms
+    GPU Process / CrGpuMain: busy 50 ms: Queue::Submit 34.0, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 8.4, DXGISwapChainImageBacking::Present 2.3, CommandBufferService:PutChanged 1.3, Scheduler::RunTask 1.2
+    Renderer / CrRendererMain: busy 111 ms: v8.run 60.4, CommandBufferProxyImpl::Initialize 23.1, OffscreenCanvasRenderingContext2D::FinalizeFrame 22.9, LocalFrameView::performLayout 1.7, RasterImplementation::RasterCHROMIUM 1.4
+GAP 64.4 ms in title, from title +135 ms (page 0.22 s); own calls: -
+      P CreatePipelineAsyncEvent::InitializeImpl 26 ms {"label":"RP((BGRA8+D24_S8 x4->1).rgba) + TessellateWedgesRenderStep[Convex] + SolidColor Src "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 26 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 5 ms {"# tasks":1}
+      P createGraphicsPipeline 2 ms {"desc":"RP((BGRA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P createGraphicsPipeline 3 ms {"desc":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 19 ms {"label":"RP((BGRA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha]+BlendCompose[SolidColor, Passthrough, PorterDuffBlender] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P CreatePipelineAsyncEvent::InitializeImpl 40 ms {"label":"RP((BGRA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[ImageShaderClamp(0)+PreAlpha] SrcOver "}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 3 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 3 ms {"# tasks":2}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba) + AnalyticRRectRenderStep + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"AnalyticRRectRenderStep + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"AnalyticRRectRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba) + AnalyticRRectRenderStep + SolidColor SrcOver "}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba) + BitmapTextRenderStep[Mask] + SolidColor SrcOver "}
+      FXC compiles 10: 22 13 32 1 3 12 2 3 3 4 ms
+      S -18 fillRect source-over col
+      S -18 drawImage(img) source-over a<1 col
+      S -17 fillText 18px system-ui, sans-serif source-over a<1 col
+      S 2 drawImage(img) source-over col
+    GPU Process / CrGpuMain: busy 63 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 28.2, Queue::Submit 18.8, CompileShaderFXC 4.5, createGraphicsPipeline 4.0, CommandBufferService:PutChanged 1.6, Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 1.5, DeviceBase::APICreateShaderModule 1.3
+    GPU Process / ThreadPoolForegroundWorker: busy 31 ms: CompileShaderFXC 26.6, CreatePipelineAsyncEvent::InitializeImpl 1.7, tint::hlsl::writer::Generate 1.6
+    GPU Process / ThreadPoolForegroundWorker: busy 19 ms: CompileShaderFXC 16.5, tint::hlsl::writer::Generate 1.9
+    GPU Process / ThreadPoolForegroundWorker: busy 40 ms: CompileShaderFXC 36.3, tint::hlsl::writer::Generate 2.5
+    Renderer / CrRendererMain: busy 14 ms: Receive mojo message 7.8, WebFrameWidgetImpl::UpdateLifecycle 3.5, ImageFrameGenerator::decodeToYUV 0.9, ResponseBodyLoader::DidFinishLoadingBody 0.8
+    Renderer / ThreadPoolForegroundWorker: busy 64 ms: Edge_RunTask 64.4
+    Renderer / ThreadPoolForegroundWorker: busy 43 ms: Edge_RunTask 42.5
+GAP 31.4 ms in title, from title +828 ms (page 0.91 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 33.5 ms in load, from load +437 ms (page 7.14 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      S -57 fillText bold 44px system-ui source-over col
+      S -50 fillText bold 19px system-ui source-over col
+      S -40 fillText bold 40px system-ui source-over col
+      S -34 fillText 28px system-ui source-over col
+      S -23 fillText 14px system-ui source-over a<1 col
+      S -20 drawImage(img) copy col offscreen
+      S -19 fillRect source-over a<1 col offscreen
+      S -18 fillText bold 16px system-ui source-over col offscreen
+      S -18 fillText bold 13px system-ui source-over col offscreen
+      S -17 fillText bold 30px system-ui source-over col offscreen
+    GPU Process / CrGpuMain: busy 14 ms: SubmitToGPU 8.4, Queue::Submit 2.4, CommandBufferService:PutChanged 2.2
+    Renderer / CrRendererMain: busy 33 ms: FunctionCall:frame 19.2, ImageDecoder::DecodeFrameBufferAtIndex 10.0, GpuImageDecodeCache::DecodeImage 1.6, GpuImageDecodeCache::UploadImage 1.5
+    Renderer / ThreadPoolForegroundWorker: busy 6 ms: Edge_RunTask 6.2
+=== db578e1ed5397970583bcf04a6da8a47dc46c7c1 nolimit TRACE=0 ACT=150
+game nolimit trace off: page errors 0; scenes title 0.12, card 1.26, menu 2.80, select 3.03, load 3.27, fight 4.72
+GAP 143.6 ms in title, from title +0 ms (page 0.12 s); own calls: -
+GAP 80.9 ms in title, from title +188 ms (page 0.30 s); own calls: -
+GAP 31.3 ms in title, from title +401 ms (page 0.52 s); own calls: -
+GAP 32.2 ms in title, from title +465 ms (page 0.58 s); own calls: -
+GAP 32 ms in load, from load +371 ms (page 3.64 s); own calls: -
+GAP 32.2 ms in load, from load +435 ms (page 3.70 s); own calls: -
+GAP 31.9 ms in load, from load +533 ms (page 3.80 s); own calls: -
+GAP 31 ms in load, from load +637 ms (page 3.91 s); own calls: -
+GAP 39.1 ms in load, from load +1325 ms (page 4.59 s); own calls: -
+GAP 38.7 ms in fight, from fight +52 ms (page 4.77 s); own calls: -
+=== db578e1ed5397970583bcf04a6da8a47dc46c7c1 nolimit TRACE=0 ACT=700
+game nolimit trace off: page errors 0; scenes title 0.46, card 3.04, menu 5.47, select 6.24, load 7.02, fight 8.41
+GAP 97.3 ms in title, from title +0 ms (page 0.46 s); own calls: -
+GAP 32.1 ms in title, from title +97 ms (page 0.56 s); own calls: -
+GAP 47.8 ms in title, from title +129 ms (page 0.59 s); own calls: -
+GAP 34.2 ms in title, from title +177 ms (page 0.64 s); own calls: -
+GAP 31.5 ms in title, from title +297 ms (page 0.76 s); own calls: -
+GAP 30.8 ms in title, from title +521 ms (page 0.98 s); own calls: -
+GAP 31.5 ms in title, from title +616 ms (page 1.07 s); own calls: -
+GAP 31.3 ms in title, from title +791 ms (page 1.25 s); own calls: -
+GAP 30.8 ms in title, from title +822 ms (page 1.28 s); own calls: -
+GAP 31.3 ms in title, from title +981 ms (page 1.44 s); own calls: -
+GAP 31.2 ms in load, from load +406 ms (page 7.43 s); own calls: -
+GAP 35.3 ms in load, from load +858 ms (page 7.88 s); own calls: -
