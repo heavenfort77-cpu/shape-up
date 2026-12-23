@@ -27,7 +27,7 @@ function actionableBot(a) { return a.st === ST.IDLE && a.y === 0; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 function makeBot(prof, R) {
-  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, wasDown: false, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99, aaJump: -1 };
+  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, wasDown: false, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99, aaJump: -1, zoneMs: -1, zoneOn: false, zoneAt: 0 };
 }
 
 function sampleReactN(pr, R) { return Math.max(6, Math.round(pr.react + (R() * 2 - 1) * pr.spread)); }
@@ -40,9 +40,9 @@ function threatReach(opp) {
   if (opp.mv === MV.HEAVY) return C.HEAVY.reach + C.BODY_W;
   if (opp.mv === MV.LOW) return C.LOW.reach + C.BODY_W;
   if (opp.mv === MV.SWEEP) return C.SWEEP.reach + C.BODY_W;
-  if (opp.mv === MV.SPECIAL || opp.mv === MV.SUPER) return s.kind === 'proj' ? 9999 : s.reach * (opp.mv === MV.SUPER ? 1.6 : 1) + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W;
+  if (opp.mv === MV.SPECIAL) return s.kind === 'proj' ? 9999 : s.reach + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W;
   // B2 623 and 214: a set-down or flying shot is answered when it flies (tracked); a grab or a counter stance is no strike to guard
-  if (opp.mv === MV.RISE || opp.mv === MV.BACK) {
+  if (opp.mv === MV.RISE || opp.mv === MV.BACK || opp.mv === MV.SUPER) {
     const t = S.specOf(opp, opp.mv);
     return t.kind === 'melee' ? t.reach + Math.min(t.lunge || 0, C.LUNGE_MAX) + C.BODY_W : 0;
   }
@@ -220,6 +220,15 @@ function botCore(g, me, opp, bot, inp) {
     const gap = Math.abs(p.x - me.x) - p.size / 2 - C.BODY_W / 2, ahead = (p.x - me.x) * (opp.x - me.x) > 0;
     if (gap < 0) { if (R() < 0.5 && ahead) { inp.up = true; fwd(); } else { back(); inp.down = true; bot.low = true; } return; }
     if (ahead && gap < 40) { if (R() < pr.jumpIn * 20) { inp.up = true; fwd(); } else if (R() < 0.5) back(); return; }
+  }
+  // B4: a super set on my spot (Composition, Convergence) gathers there for its fuse: seen in time (once per super), step or dash out of it
+  for (let i = 0; i < g.proj.length; i++) {
+    const p = g.proj[i];
+    if (!p.on || p.owner === me.side || p.mv !== MV.SUPER || p.life < 0 || p.fuse <= 0) continue;
+    if (bot.zoneMs !== p.moveStart) { bot.zoneMs = p.moveStart; bot.zoneOn = R() >= pr.skip && R() < pr.wary + 0.2; bot.zoneAt = f + sampleReact(); }
+    if (!bot.zoneOn || f < bot.zoneAt || !actionableBot(me) || Math.abs(p.x - me.x) > p.size + C.BODY_W) continue;
+    if (me.x < p.x) inp.left = true; else inp.right = true;
+    return;
   }
   const dist0 = Math.abs(opp.x - me.x), s0 = me.p.special;
   // poked: an opponent who just hit me with a poke is waiting at poke range, so I stop at its edge and use reach instead of walking in
