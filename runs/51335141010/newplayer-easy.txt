@@ -1,0 +1,18 @@
+PASS easy   attacker         first-try wins 100 98 98 93 89 71 | last fight: won 72%, third round 92%, close 99%, winner left 11 health | cleared 56/56, 6.6 fights a run | CPU attacks 28/min, reaction ramp 1.35x
+PASS easy   attacker-classic first-try wins 100 100 100 93 88 66 | last fight: won 69%, third round 91%, close 99%, winner left 10 health | cleared 56/56, 6.7 fights a run | CPU attacks 29/min, reaction ramp 1.35x
+PASS easy   careful          first-try wins 100 100 98 95 79 68 | last fight: won 58%, third round 91%, close 99%, winner left 15 health | cleared 56/56, 7.1 fights a run | CPU attacks 23/min, reaction ramp 1.35x
+PASS easy   distance         first-try wins 100 98 98 96 82 63 | last fight: won 64%, third round 90%, close 100%, winner left 15 health | cleared 56/56, 6.9 fights a run | CPU attacks 27/min, reaction ramp 1.35x
+PASS easy   lost             first-try wins 88 86 88 88 88 54 | last fight: won 54%, third round 85%, close 96%, winner left 25 health | cleared 56/56, 7.6 fights a run | CPU attacks 17/min, reaction ramp 1.35x
+PASS easy   first-timer      first-try wins 100 98 96 88 68 71 | last fight: won 75%, third round 63%, close 87%, winner left 24 health | cleared 56/56, 6.9 fights a run | CPU attacks 48/min, reaction ramp 1.35x
+FAIL easy   human            first-try wins 100 100 91 93 86 80 | last fight: won 80%, third round 41%, close 69%, winner left 30 health | cleared 56/56, 6.6 fights a run | CPU attacks 50/min, reaction ramp 1.32x
+PASS easy   expert           first-try wins 100 100 100 100 95 96 | last fight: won 97%, third round 21%, close 41%, winner left 43 health | cleared 56/56, 6.1 fights a run | CPU attacks 50/min, reaction ramp 1.32x
+PASS easy: a player who does nothing never wins a fight (40 tries each)
+INFO easy mashing lp: first-try wins 0 - - - - -
+PASS easy: mashing lp wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+INFO easy mashing hp: first-try wins 57 57 71 57 86 33
+PASS easy: mashing hp wins the last fight 18% (<= 35), 17 first-try wins in fights 3-6
+INFO easy mashing lk: first-try wins 0 - - - - -
+PASS easy: mashing lk wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+PASS easy: versus CPU, attacker wins 95% of 42
+PASS easy: versus CPU, lost wins 93% of 42
+NEW PLAYER CHECK: FAIL 1 of 14
