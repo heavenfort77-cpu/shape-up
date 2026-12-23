@@ -78,6 +78,9 @@
     return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   }
 
+  // HITCH1 (Windows traces 51385847528): these pictures are painted by the processor, not the graphics chip. Painted on the chip, their gradients
+  // and strokes made Edge build drawing programs first (131 to 440 ms, one frozen frame); painted here they need none, only one copy to the chip
+  const CPU_2D = { willReadFrequently: true };
   function makeCanvas(w, h) {
     if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
     const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
@@ -263,7 +266,7 @@
   function buildLogo(boxH, cfg) {
     cfg = cfg || LOGO_CONFIG;
     const s = Math.round(boxH * cfg.V_SHARE_ALONE), boxW = Math.round(s * 1.35);
-    const c = makeCanvas(boxW, boxH), g = c.getContext('2d'), r = rng(cfg.SEED);
+    const c = makeCanvas(boxW, boxH), g = c.getContext('2d', CPU_2D), r = rng(cfg.SEED);
     const cx = boxW / 2, top = s * 0.1, tipY = s * 0.97;
     const lx = cx - s * cfg.ARM_SPREAD, rx = cx + s * cfg.ARM_SPREAD;
     if (cfg.BACK_SHAPES) {
@@ -339,7 +342,7 @@
   // one horizontal brush stroke, built once (tip to the right); styles: one id, or a list painted in sections from base to tip
   function buildStroke(style, len, wid, seed, tip) {
     const styles = Array.isArray(style) ? style : [style];
-    const pad = Math.ceil(wid * 0.6), c = makeCanvas(len + pad * 2, wid + pad * 2), g = c.getContext('2d');
+    const pad = Math.ceil(wid * 0.6), c = makeCanvas(len + pad * 2, wid + pad * 2), g = c.getContext('2d', CPU_2D);
     const r = rng(seed), bristle = wid * 0.25, u = wid * 0.32, ink = Math.max(2, wid * 0.07);
     g.translate(pad, pad + wid / 2); g.rotate(-Math.PI / 2);
     const ps = (r() * 1e9) | 0;
@@ -369,12 +372,58 @@
     return c;
   }
 
+  // ===================== TITLE CARD CONFIG (leo 2026-12-23 "ok" to the stripe cover: the same design on the title card) =====================
+  const CARD = {
+    // on: the title card is the seven large stripes with SHAPE UP between them; off: the old title + small chips
+    STRIPES: true,
+    // stripe width and length (px); length runs past both edges so each stripe is cut by the frame
+    SW: 50, SL: 1240,
+    // height of the dark band that holds SHAPE UP and the prompt (px)
+    BAND: 168,
+    // stripes above the band (the rest go below)
+    TOP: 3,
+    // tilt of stripes, band and title (radians)
+    TILT: -0.07,
+    // sideways shift of alternate stripes (px), so the cut ends differ row to row
+    OFF: 60,
+    // largest title size and the width it must fit in (px)
+    TITLE_PX: 112, TITLE_FIT: 760,
+    // title and prompt offsets from the band centre, along the tilt (px)
+    TITLE_DY: -16, PROMPT_DY: 52,
+    // outline width of the title (px)
+    TITLE_LINE: 14,
+    // stripe seeds start here (the cover uses 300 too, so card and cover match)
+    SEED: 300,
+  };
+  // ===================== end TITLE CARD CONFIG =====================
+
+  // the stripe title card, painted once when the opening is made (stripes, band, title; the prompt is drawn per frame)
+  function buildCard(W, H, order) {
+    const c = makeCanvas(W, H), g = c.getContext('2d', CPU_2D);
+    g.fillStyle = OP.BG; g.fillRect(0, 0, W, H);
+    const step = (H - CARD.BAND) / 7, top = step * CARD.TOP, cy = top + CARD.BAND / 2;
+    for (let i = 0; i < 7; i++) {
+      const s = buildStroke(order[i], CARD.SL, CARD.SW, CARD.SEED + i, OP.STROKE_TIP);
+      const y = i < CARD.TOP ? step * (i + 0.5) : top + CARD.BAND + step * (i - CARD.TOP + 0.5);
+      g.save(); g.translate(W / 2 + (i % 2 ? -1 : 1) * CARD.OFF, y); g.rotate(CARD.TILT); g.scale(i % 2 ? -1 : 1, 1);
+      g.drawImage(s, -s.width / 2, -s.height / 2); g.restore();
+    }
+    g.save(); g.translate(W / 2, cy); g.rotate(CARD.TILT);
+    g.fillStyle = OP.BG; g.fillRect(-W, -CARD.BAND / 2 + 6, 2 * W, CARD.BAND - 12);
+    let px = CARD.TITLE_PX; g.font = `900 ${px}px "Arial Black", Impact, system-ui, sans-serif`;
+    while (px > 40 && g.measureText(TEXT.GAME_TITLE).width > CARD.TITLE_FIT) { px -= 2; g.font = `900 ${px}px "Arial Black", Impact, system-ui, sans-serif`; }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = CARD.TITLE_LINE; g.strokeStyle = LOGO_CONFIG.INK; g.strokeText(TEXT.GAME_TITLE, 0, CARD.TITLE_DY);
+    g.fillStyle = OP.TEXT_COL; g.fillText(TEXT.GAME_TITLE, 0, CARD.TITLE_DY);
+    g.restore();
+    return { c, cy };
+  }
   // the empty gilded frame and its glow, built once
   function buildFrame(fw, fh) {
-    const W = fw || OP.FRAME_W, H = fh || OP.FRAME_H, pad = 60, c = makeCanvas(W + pad * 2, H + pad * 2), g = c.getContext('2d');
+    const W = fw || OP.FRAME_W, H = fh || OP.FRAME_H, pad = 60, c = makeCanvas(W + pad * 2, H + pad * 2), g = c.getContext('2d', CPU_2D);
     const gl = g.createRadialGradient(W / 2 + pad, H / 2 + pad, 10, W / 2 + pad, H / 2 + pad, W * 0.75);
     gl.addColorStop(0, 'rgba(243,217,139,0.35)'); gl.addColorStop(1, 'rgba(243,217,139,0)');
-    const glow = makeCanvas(W + pad * 2, H + pad * 2), gg = glow.getContext('2d');
+    const glow = makeCanvas(W + pad * 2, H + pad * 2), gg = glow.getContext('2d', CPU_2D);
     gg.fillStyle = gl; gg.fillRect(0, 0, W + pad * 2, H + pad * 2);
     g.translate(pad, pad);
     const b = 22;
@@ -403,6 +452,7 @@
     });
     const strokes = order.map((id, i) => buildStroke(id, OP.STROKE_L, OP.STROKE_W, 100 + i, OP.STROKE_TIP));
     const chips = order.map((id, i) => buildStroke(id, OP.CHIP_L, OP.CHIP_W, 200 + i, OP.STROKE_TIP));
+    const card = CARD.STRIPES ? buildCard(W, H, order) : null;
     // the survivor after k duels: its own colour plus the k it has taken, built once (combo[0] matches its row's stroke)
     const seed = OP.TAKE_SEED, combo = [];
     for (let k = 0; k <= OP.TAKE_ORDER.length; k++) {
@@ -412,7 +462,7 @@
     // the duel slot of each row (-1 = the survivor)
     const slot = order.map((_, i) => (i === seed ? -1 : OP.TAKE_ORDER.indexOf(i)));
     const logo = buildLogo(OP.IDENT_H), fr = buildFrame();
-    const spark = makeCanvas(160, 160); drawSpark(spark.getContext('2d'), 80, 80, 48, LOGO_CONFIG.SPARK_COL);
+    const spark = makeCanvas(160, 160); drawSpark(spark.getContext('2d', CPU_2D), 80, 80, 48, LOGO_CONFIG.SPARK_COL);
     const st = { t: 0, gt: 0, atTitle: false, started: false, gated: false, cue: 0, revealed: false };
     const onCue = opts.onCue || null, onStart = opts.onStart || null, onSkip = opts.onSkip || null;
 
@@ -452,6 +502,13 @@
 
     // SHAPE UP, the seven palette chips and (on the card) the prompt
     function drawTitle(cx, a, t, prompt) {
+      if (prompt && card) {
+        cx.globalAlpha = a; cx.drawImage(card.c, 0, 0);
+        cx.save(); cx.translate(W / 2, card.cy); cx.rotate(CARD.TILT); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.globalAlpha = a * (0.55 + 0.45 * Math.sin(t * 3.2)); cx.font = OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
+        cx.fillText(TEXT.PRESS, 0, CARD.PROMPT_DY); cx.restore();
+        return;
+      }
       cx.globalAlpha = a; cx.font = OP.TITLE_FONT; cx.textAlign = 'center';
       cx.lineJoin = 'round'; cx.lineWidth = 10; cx.strokeStyle = LOGO_CONFIG.INK;
       cx.strokeText(TEXT.GAME_TITLE, W / 2, 230); cx.fillStyle = OP.TEXT_COL; cx.fillText(TEXT.GAME_TITLE, W / 2, 230);
