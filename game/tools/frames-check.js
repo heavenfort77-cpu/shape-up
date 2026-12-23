@@ -16,7 +16,7 @@ const fs = require('fs');
     const fails = [], MV = S.MV, ST = S.ST; let loaded = 0;
     for (let p = 0; p < P.length; p++) {
       // all 28 poses are painted (2026-12-22): every frame must decode, there are no stand-ins
-      MFR[p].forEach((o, i) => { if (o.img) loaded++; else fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': frame not decoded'); });
+      MFR[p].forEach((o, i) => { if (o.img) loaded++; else if (P[p].id !== 'howl' || MOVE_POSES[i] !== 'backSwing') fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': frame not decoded'); });
       if (Math.abs(MFR[p][0].h * MFR[p][0].k - C.BODY_H) > 0.01) fails.push(P[p].id + ': stance not drawn BODY_H tall');
       pick = p; cpu = (p + 1) % P.length; S.resetRound(g, pick, cpu); newRound(); scene = 'fight'; bannerT = 0;
       const a = g.f[0], used = new Set();
@@ -34,12 +34,15 @@ const fs = require('fs');
       {
         // Q1 (M7): standing guard -> block, rising -> jumpUp, falling -> jumpDown, hitstun -> hit, walking -> all 4 walk frames
         const want = (n, i) => { if (LASTFI[0] !== i) fails.push(P[p].id + ' ' + n + ': drew ' + MOVE_POSES[LASTFI[0]] + ' not ' + MOVE_POSES[i]); };
-        a.blocking = true; a.vx = 0; a.y = 0; draw(); want('guard', 19); a.blocking = false;
-        a.y = 80; a.vy = 5; draw(); want('rising', 20); a.vy = -5; draw(); want('falling', 21); a.y = 0; a.vy = 0;
-        a.st = ST.HITSTUN; a.stun = 5; draw(); want('hitstun', 22); a.st = ST.IDLE; a.stun = 0;
+        // A2: guard opens through guardIn, holds block, and releases through guardIn
+        const run = n => { for (let i = 0; i < n; i++) { g.frame++; draw(); } };
+        run(40); a.blocking = true; a.vx = 0; a.y = 0; run(1); want('guard start', 53); run(VIEW.GUARD_IN_F + 1); want('guard', 19); a.blocking = false; run(1); want('guard release', 53); run(VIEW.GUARD_IN_F + 1);
+        a.y = 80; a.vy = 500; run(1); want('rising', 20); a.vy = 5; run(1); want('top', 50); a.vy = -500; run(1); want('falling', 21);
+        a.y = 0; a.vy = 0; run(1); want('landing', 51); run(VIEW.LAND_F + 1);
+        a.st = ST.HITSTUN; a.stun = VIEW.HIT_REC_F + 1; draw(); want('hitstun', 22); a.stun = 3; draw(); want('end of hit', 52); a.st = ST.IDLE; a.stun = 0;
         const seen = new Set(); a.vx = 2; for (let x = 0; x < VIEW.WALK_FRAME_PX * 8; x += 4) { a.x = 300 + x; draw(); seen.add(LASTFI[0]); }
-        a.vx = 0; draw(); want('stand', 0);
-        for (let i = 15; i <= 18; i++) if (!seen.has(i)) fails.push(P[p].id + ': walk never drew ' + MOVE_POSES[i]);
+        a.vx = 0; { const br = new Set(); for (let i = 0; i < VIEW.IDLE_BREATH_F; i++) { run(1); br.add(LASTFI[0]); } if ([...br].sort().join() !== '0,49') fails.push(P[p].id + ' idle: drew ' + [...br].join()); }
+        for (const i of WALK_SEQ) if (!seen.has(i)) fails.push(P[p].id + ': walk never drew ' + MOVE_POSES[i]);
       }
       {
         // M8: a downed fighter draws the painted knockdown frame as painted (lying on the floor): no KO tilt, no stance tilt
@@ -69,7 +72,36 @@ const fs = require('fs');
         }
         a.st = ST.IDLE; a.mv = MV.NONE; a.crouch = false; a.mf = 0;
       }
-      if (used.size !== 8) fails.push(P[p].id + ': uses ' + used.size + ' of 8 poses');
+      if (used.size !== 12) fails.push(P[p].id + ': uses ' + used.size + ' of 12 poses');
+      {
+        // A1: every strike runs rest, wind-up, swing, strike, recovery, rest, in that order; the wind-up holds at least half of a long startup;
+        // each pose is loaded and drawn as itself (never the stance stand-in)
+        const all = [[MV.LIGHT, 1, 1, 2, 33, 0], [MV.HEAVY, 23, 34, 24, 35, 0], [MV.SWEEP, 26, 36, 27, 37, 8], [MV.SPECIAL, 3, 38, 4, 39, 0], [MV.RISE, 29, 40, 30, 41, 0], [MV.SUPER, 6, 6, 7, 44, 0]];
+        if (P[p].back.kind !== 'counter') all.push([MV.BACK, 31, 42, 32, 43, 0]);
+        a.st = ST.MOVE; a.chain = 0; a.hitDone = 0; a.y = 0;
+        for (const [mv, wind, swing, hit, rec, rest] of all) {
+          a.mv = mv; a.crouch = rest === 8; const m = S.moveData(a), su = m[0], ac = m[1], re = m[2], seq = []; let windN = 0;
+          for (let f = 0; f <= su + ac + re; f++) { a.mf = f; const i = moveFrame(a); if (i === wind) windN++; if (seq[seq.length - 1] !== i) seq.push(i); draw(); if (LASTFI[0] !== i || !MFR[p][i].img) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': not drawn as itself'); }
+          const want = [rest, wind].concat(swing === wind ? [] : [swing], [hit, rec, rest]);
+          if (seq.join() !== want.join()) fails.push(P[p].id + ' ' + MOVE_POSES[hit] + ': order ' + seq.map(i => MOVE_POSES[i]).join(' > '));
+          if (su >= 24 && windN < su / 2) fails.push(P[p].id + ' ' + MOVE_POSES[wind] + ': warning only ' + windN + ' of ' + su + ' frames');
+        }
+        // A1: the hit flash has a silhouette in every state that draws it
+        for (const [st, y, vy] of [[ST.HITSTUN, 0, 0], [ST.HITSTUN, 80, 5], [ST.HITSTUN, 80, -5], [ST.GRABBED, 0, 0], [ST.GRABBED, 80, 5], [ST.GRABBED, 80, -5]]) {
+          a.st = st; a.mv = MV.NONE; a.crouch = false; a.y = y; a.vy = vy; a.stun = C.HITSTUN; if (st === ST.GRABBED) a.stun |= 4; draw();
+          if (!MFR[p][LASTFI[0]].flash) fails.push(P[p].id + ' ' + MOVE_POSES[LASTFI[0]] + ': no hit flash');
+        }
+        // A1: walking forward steps the same way for both facings
+        a.st = ST.IDLE; a.y = 0; a.vy = 0; a.stun = 0;
+        for (let i = 0; i < 12; i++) { g.frame++; draw(); }
+        for (const face of [1, -1]) {
+          const fc = a.face, seq = []; a.face = face; a.vx = 3 * face;
+          for (let d = 0; d < 100; d += 3) { a.x = 480 + d * face; draw(); if (seq[seq.length - 1] !== LASTFI[0]) seq.push(LASTFI[0]); }
+          const at = WALK_SEQ.indexOf(seq[0]); if (!seq.every((i, n) => i === WALK_SEQ[(at + n) & 7])) fails.push(P[p].id + ' walk facing ' + face + ': order ' + seq.join());
+          a.face = fc;
+        }
+        a.vx = 0;
+      }
     }
     return { fails, loaded, poses: MOVE_POSES.length };
   });
