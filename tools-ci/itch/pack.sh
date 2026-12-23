@@ -13,20 +13,22 @@ cp stages/*.webp "$OUT/pkg/stages/"
 cp frames/*.webp "$OUT/pkg/frames/"
 cp cards/*.jpg "$OUT/pkg/cards/"
 cp vs/*.webp "$OUT/pkg/vs/"
-cp frames-meta.js "$OUT/pkg/frames-meta.js"
+# from next/update4 frames-meta.js is inlined: ship it only while the built page still loads it
+EXT=$(grep -o '<script[^>]*src="[^"]*"' build/shape-up.html | sed 's/.*src="//;s/"$//' || true)
+for f in $EXT; do cp "$f" "$OUT/pkg/$f"; done
 # 12-22 build: sampled fight music and hits, shouts, narrator, opening cue (fetched by audio.js at run time)
 cp audio-*.mp3 audio-*.json "$OUT/pkg/"
 cp lib/peerjs-1.5.4.min.js lib/peerjs-LICENSE.txt "$OUT/pkg/lib/"
 cp ../tools-ci/itch/CREDITS.txt "$OUT/pkg/CREDITS.txt"
 rm -f "$OUT/shape-up-itch.zip"
-( cd "$OUT/pkg" && TZ=UTC zip -qrX "$OUT/shape-up-itch.zip" index.html frames-meta.js CREDITS.txt audio-*.mp3 audio-*.json stages frames cards vs lib )
+( cd "$OUT/pkg" && TZ=UTC zip -qrX "$OUT/shape-up-itch.zip" index.html $EXT CREDITS.txt audio-*.mp3 audio-*.json stages frames cards vs lib )
 {
   echo "ZIP $(stat -c %s "$OUT/shape-up-itch.zip") bytes, $(unzip -Z1 "$OUT/shape-up-itch.zip" | grep -vc '/$') files"
   echo "game commit $(git rev-parse HEAD)"
   md5sum index.html sim.js arcade.js audio.js moves7.js ending.js build/shape-up.html | sed 's/  / /'
   # every run-time file of the build is in the zip (audio kits, voices, narrator, stage layers, PeerJS)
   L=$(unzip -Z1 "$OUT/shape-up-itch.zip")
-  miss=0; RT="audio-*.mp3 audio-*.json stages/*.webp frames/*.webp cards/*.jpg vs/*.webp frames-meta.js lib/peerjs-1.5.4.min.js"
+  miss=0; RT="audio-*.mp3 audio-*.json stages/*.webp frames/*.webp cards/*.jpg vs/*.webp $EXT lib/peerjs-1.5.4.min.js"
   for f in $RT; do grep -qx "$f" <<< "$L" || { echo "FAIL missing $f"; miss=1; }; done
   [ $miss = 0 ] && echo "PASS all $(ls $RT | wc -l) run-time files in the zip"
   [ "$(sed -n 1p <<< "$L")" = index.html ] && echo "PASS index.html at zip root" || echo "FAIL index.html not first/root"
