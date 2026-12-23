@@ -38,7 +38,7 @@ const CARD_IMG = P.map(p => { const im = new Image(), src = FRAME_META.cards[p.i
     cx.drawImage(im, 0, 0, 2, 2); px += im.width * im.height; WARM.drawn++;
 """),
 (re.compile(r"// R4: the arenas' luminance maps load with the page[^\n]*\nif \(VIEW\.STAGE_WIN_SWAP\)[^\n]*\n"), """// LOAD1: after the opening's sounds (heard first), the rest of the visit's files come quietly in the background: the highlighted fighter,
-// the arenas' luminance maps (R4), then the other fighters. A fight that starts sooner asks for its own files under the VS card
+// the other fighters, then the arenas' luminance maps (R4). A fight that starts sooner asks for its own files under the VS card
 Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background(async () => { if (VIEW.STAGE_WIN_SWAP) for (let i = 0; i < P.length; i++) await lumFetch(P[i].id); }));
 """),
 ("""let acc = 0, last = performance.now();

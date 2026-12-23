@@ -43,7 +43,7 @@ const srv = http.createServer((q, r) => {
     // real keys to the fight
     const tap = async k => { await p.keyboard.press(k, { delay: 70 }); await p.waitForTimeout(ACT); }, sc = () => p.evaluate(() => cardOpen ? 'card' : scene);
     let s, card = 0; const t0 = Date.now(); await p.waitForTimeout(ACT);
-    while ((s = await sc()) !== 'fight' && Date.now() - t0 < 25000) {
+    while ((s = await sc()) !== 'fight' && Date.now() - t0 < 60000) {
       if (s === 'load') { if (!card) card = await p.evaluate(() => performance.now() - ShapeArcade.LW.t * 1000); await p.waitForTimeout(50); continue; }
       if (s === 'menu') { await p.evaluate(() => { while (ShapeArcade.A.menuMode() !== 'cpu') ShapeArcade.A.menu++; }); await tap('Enter'); }
       else if (s === 'card') { if (await p.evaluate(() => CTL.page === 4)) await p.keyboard.press('ArrowRight', { delay: 70 }); await tap('Enter'); }

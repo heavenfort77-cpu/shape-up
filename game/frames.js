@@ -139,17 +139,16 @@ function create(o) {
     }
     R.spare = true;
   }
-  // quiet downloads for the rest of the visit, one at a time: stand-ins, the highlighted fighter, extra() (other files), then everyone else.
+  // quiet downloads for the rest of the visit, one at a time: stand-ins, the highlighted fighter, everyone else, then extra() (other files).
   // A wanted fighter always goes first; one failed round here is no harm, the fight asks again
   R.background = async function (extra) {
     try { await loadSpare(); } catch (e) { R.err = 'spare: ' + e; }
     const tries = st.map(() => 0);
-    for (let first = true; ; first = false) {
+    for (;;) {
       while (R.busy()) await Promise.all(WANT.map(s => s.load || s.job));
       let s = st[o.next()]; if (s.buf || tries[st.indexOf(s)] > 1) s = st.find((x, i) => !x.buf && tries[i] < 2);
       if (s) { s.halted = false; if (!await download(s) && !s.halted) tries[st.indexOf(s)]++; }
-      if (first && extra) await extra();
-      if (!s) return;
+      if (!s) { if (extra) await extra(); return; }
     }
   };
   // checks only: every fighter painted at once
