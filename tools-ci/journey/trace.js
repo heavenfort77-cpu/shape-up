@@ -26,6 +26,7 @@ const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const PAGE = Buffer.from(rd('index.html').replace(/<script src="([\w.]+)"><\/script>/g, (m, f) => '<script>\n' + rd(f) + '\n</script>').replace(/^[ \t]*\/\/.*\n/gm, ''));
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u);
+  if (u === '/host') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<!DOCTYPE html><iframe id=f src="http://localhost:${srv.address().port}/" width=960 height=540 style="border:0" allow="autoplay; fullscreen; gamepad"></iframe>`); }
   if (u === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(VARIANT.startsWith('blank') ? BLANK : PAGE); }
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(d); }); });
 (async () => {
@@ -50,6 +51,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     if (v === 'noctx' || v === 'noaudio') { window.AudioContext = undefined; window.webkitAudioContext = undefined; }
     if (v === 'noelem' || v === 'noaudio') window.Audio = function () { return { play: () => Promise.resolve(), pause() {}, setAttribute() {}, style: {} }; };
     const M = window.__M, tm = (n, f) => { const a = performance.now(), r = f(), d = performance.now() - a; M.push([a, n + ' ' + d.toFixed(1) + ' ms']); performance.measure('OWN ' + n, { start: a, end: a + d }); return r; };
+    if (navigator.mediaDevices && !v.startsWith('blank')) { const e0 = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices); navigator.mediaDevices.enumerateDevices = () => { const a = performance.now(); return tm('enumerateDevices call', e0).then(d => { M.push([performance.now(), 'enumerateDevices ' + d.length + ' after ' + Math.round(performance.now() - a) + ' ms']); return d; }); }; }
     const AC = window.AudioContext; if (AC) window.AudioContext = class extends AC { constructor(o) { const a = performance.now(); if (o) super(o); else super(); M.push([a, 'new AudioContext ' + (performance.now() - a).toFixed(1) + ' ms']); } };
     if (AC) { const rs = AC.prototype.resume; AC.prototype.resume = function () { const a = performance.now(); return tm('resume', () => rs.call(this)).then(x => { M.push([performance.now(), 'context running after ' + (performance.now() - a).toFixed(0) + ' ms']); return x; }); }; }
     const pl = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { return tm('audio.play', () => pl.call(this)); };
@@ -58,11 +60,11 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   let tr = null; const ev = [];
   if (TRACE) { tr = await b.newBrowserCDPSession(); tr.on('Tracing.dataCollected', e => { for (const x of e.value) ev.push(x); });
     await tr.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: ['toplevel', 'gpu', 'cc', 'viz', 'blink', 'v8', 'devtools.timeline', 'blink.user_timing', 'gpu.angle', 'disabled-by-default-gpu.service', 'disabled-by-default-skia.gpu', 'disabled-by-default-skia.shaders', 'skia', 'gpu.dawn', 'webaudio', 'media', 'ipc,toplevel.flow'].join(',').split(',') } }); }
-  await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => typeof ShapeArcade === 'object' && typeof ShapeAudio === 'object', null, { timeout: 60000 });
+  const IFR = process.env.IFRAME === '1'; await p.goto(`http://127.0.0.1:${srv.address().port}/${IFR ? 'host' : ''}`); const F = IFR ? p.frames().find(f => f !== p.mainFrame()) : p; await F.waitForFunction(() => typeof ShapeArcade === 'object' && typeof ShapeAudio === 'object', null, { timeout: 60000 });
   if (!FIRST) await p.evaluate(() => { if (window.ShapeVs) { __own(ShapeVs, 'begin', 'vs.begin'); __own(ShapeVs, 'draw', 'vs.draw'); __own(ShapeVs, 'warm', 'vs.warm'); } if (typeof FR === 'object') __own(FR, 'want', 'FR.want'); if (ShapeAudio.preparePainters) __own(ShapeAudio, 'preparePainters', 'preparePainters'); for (const k of ['loadStage', 'warmStep', 'drawSelect', 'drawMenu']) if (typeof window[k] === 'function') __own(window, k, k); });
   await p.waitForTimeout(+process.env.TITLE_WAIT || ACT);
   const tap = async k => { await p.keyboard.press(k, { delay: 70 }); await p.waitForTimeout(ACT); }, sc = () => p.evaluate(() => cardOpen ? 'card' : scene);
-  if (FIRST) { await p.waitForTimeout(+process.env.WAIT || 2500); await p.keyboard.press('Enter', { delay: 70 }); await p.waitForTimeout(2500); }
+  if (FIRST) { if (IFR) await p.locator('#f').focus(); await p.waitForTimeout(+process.env.WAIT || 2500); await p.keyboard.press('Enter', { delay: 70 }); await p.waitForTimeout(2500); }
   for (let n = 0; n < (FIRST ? 0 : FIGHTS); n++) { let s; const t0 = Date.now();
     while ((s = await sc()) !== 'fight' && Date.now() - t0 < 60000) {
       if (s === 'load') { await p.waitForTimeout(50); continue; }
@@ -71,9 +73,9 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
       else await tap('Enter'); }
     if (s !== 'fight') { console.log('FAIL stuck at ' + s); break; }
     await p.waitForTimeout(3000); if (n + 1 < FIGHTS) await p.evaluate(() => { scene = 'select'; pick = (pick + 1) % P.length; }); }
-  const r = await p.evaluate(() => ({ g: __G, s: __S, m: __M, st: __ST }));
+  const r = await F.evaluate(() => ({ g: __G, s: __S, m: __M, st: __ST }));
   if (tr) { const done = new Promise(k => tr.once('Tracing.tracingComplete', k)); await tr.send('Tracing.end'); await done; }
-  if (FIRST) { const key = await p.evaluate(() => window.__KEY || 0), a = r.g.filter(x => x[2] + x[0] > key), w = a.reduce((m, x) => x[0] > m[0] ? x : m, [0, '', key]);
+  if (FIRST) { const key = await F.evaluate(() => window.__KEY || 0), a = r.g.filter(x => x[2] + x[0] > key), w = a.reduce((m, x) => x[0] > m[0] ? x : m, [0, '', key]);
     console.log(`FIRSTKEY ${VARIANT}: worst frame after the key ${w[0]} ms, ${Math.round(w[2] + w[0] - key)} ms after it; ${r.m.filter(x => x[0] >= key - 1).slice(0, 14).map(x => x[1]).join(', ')} || before the key, from 0.4 s: worst frame ${r.g.filter(x => x[2] > 400 && x[2] + x[0] <= key).reduce((m, x) => Math.max(m, x[0]), 0)} ms; ${r.m.filter(x => x[0] < key - 1).map(x => x[1]).join(', ')}`); r.g = a; }
   const at = t => { let a = r.s[0]; for (const x of r.s) if (x[0] <= t + 1) a = x; return a ? `${a[1]} +${Math.round(t - a[0])} ms` : ''; };
   console.log(`${path.basename(ROOT)} ${PROFILE} trace ${TRACE ? 'on' : 'off'}: page errors ${errs.length}${errs[0] ? ' ' + errs[0] : ''}; scenes ${r.s.map(x => x[1] + ' ' + (x[0] / 1000).toFixed(2)).join(', ')}`);
