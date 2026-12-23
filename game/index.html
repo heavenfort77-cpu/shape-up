@@ -90,10 +90,20 @@ const VIEW = {
   // name band at the bottom of each card: height px and colour
   CARD_BAND_H: 40,
   CARD_BAND: 'rgba(12,12,18,0.72)',
-  // world px walked per painted walk frame (4 frames = one stride), so the painted feet keep pace with the ground
-  WALK_FRAME_PX: 16,
+  // world px walked per painted walk frame (8 frames = one 100 px stride, the painted foot travel), so the planted foot stays put
+  WALK_FRAME_PX: 12.5,
   // share of startup shown as stance before the wind-up frame, and share of recovery that still shows the strike frame
   FRAME_WIND_AT: 0.35, FRAME_HIT_HOLD: 0.5,
+  // A1: last startup frames that show the swing in-between (capped at that share of the startup, so quick chained hits keep their wind-up)
+  FRAME_SWING_N: 3, FRAME_SWING_SHARE: 0.2,
+  // A1: share of recovery at which the recovery pose ends and the rest pose returns
+  FRAME_REC_TO: 0.88,
+  // A2 (play feedback 2026-12-23 "a bit blocky, more frames"): idle breath period in frames (half of it on the second picture)
+  IDLE_BREATH_F: 84,
+  // A2: jump speed (px/s) under which the top-of-jump picture shows
+  JUMP_TOP_V: 230,
+  // A2: frames the landing, guard in/out and end-of-hit pictures show
+  LAND_F: 5, GUARD_IN_F: 3, HIT_REC_F: 7,
   // B2: frames the soak pose holds after a fresh wash takes a hit; frames the wash takes to rise to full size
   WASH_SOAK_F: 8, WASH_RISE_F: 4,
   // I1 (leo: "i dont see them defend or jump"): guard shape drawn in front of a blocking painted fighter (style colour), alpha
@@ -295,7 +305,11 @@ const MOVE_POSES = ['stance', 'lightWind', 'lightHit', 'specWind', 'specHit', 'd
   'crouch', 'dash', 'airWind', 'airHit', 'throwGrab', 'throwToss', 'knockdown',
   'walk0', 'walk1', 'walk2', 'walk3', 'block', 'jumpUp', 'jumpDown', 'hit',
   'heavyWind', 'heavyHit', 'lowHit', 'sweepWind', 'sweepHit',
-  'washSoak', 'riseWind', 'riseHit', 'backWind', 'backHit'];
+  'washSoak', 'riseWind', 'riseHit', 'backWind', 'backHit',
+  'lightRec', 'heavySwing', 'heavyRec', 'sweepSwing', 'sweepRec', 'specSwing', 'specRec', 'riseSwing', 'riseRec', 'backSwing', 'backRec', 'superRec',
+  'walk4', 'walk5', 'walk6', 'walk7', 'idle1', 'jumpTop', 'land', 'hitRec', 'guardIn'];
+// A1: painted walk order over one stride (the new halves sit between walk0-3)
+const WALK_SEQ = [15, 45, 16, 46, 17, 47, 18, 48];
 const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
 // I3 warm-up queue: every image gets its first draw here (2 px, covered), a few per frame in any scene, before a fight draws it
 const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
@@ -1085,6 +1099,11 @@ function walkLeg(out, ti, ki, u, K) {
 // Tilt and lunge follow the pose lean, bob follows the hip drop; white flash on the hit frames; falls back on KO.
 // which painted frame (MOVE_POSES index) a fighter shows now: stance outside moves; in a move stance -> wind-up -> strike -> stance,
 // switched on the sim's own frame data so the strike frame appears exactly on the first active frame
+// A1: one strike move on the sim's own frame data: rest -> wind-up -> swing (last startup frames) -> strike (first active frame) -> recovery -> rest
+function strikeFrame(f, su, ac, re, rest, wind, swing, hit, rec) {
+  if (f <= su) return f < su * VIEW.FRAME_WIND_AT ? rest : f > su - Math.min(VIEW.FRAME_SWING_N, Math.floor(su * VIEW.FRAME_SWING_SHARE)) ? swing : wind;
+  return f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? hit : f <= su + ac + re * VIEW.FRAME_REC_TO ? rec : rest;
+}
 function moveFrame(a) {
   if (a.st !== S.ST.MOVE) return 0;
   const md = S.moveData(a), su = md[0], ac = md[1], re = md[2], f = a.mf, MV = S.MV;
@@ -1092,16 +1111,20 @@ function moveFrame(a) {
   if (a.mv === MV.AIR) return f <= su ? 10 : 11;
   if (a.mv === MV.THROW) return f <= su + ac ? 12 : !a.grab ? 0 : f < su + ac + C.THROW.hold ? 12 : 13;
   // B1 painted frames (23 heavyWind, 24 heavyHit, 25 lowHit, 26 sweepWind, 27 sweepHit); the low poke winds up from the crouch (8)
-  if (a.mv === MV.HEAVY) return f <= su ? (f < su * VIEW.FRAME_WIND_AT ? 0 : 23) : f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 24 : 0;
+  if (a.mv === MV.HEAVY) return strikeFrame(f, su, ac, re, 0, 23, 34, 24, 35);
   if (a.mv === MV.LOW) return f > su && f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 25 : 8;
   if (a.mv === MV.DEFENCE && a.washMs !== -1 && f <= C.WASH.startup + C.WASH.fresh + VIEW.WASH_SOAK_F) return 28;
-  if (a.mv === MV.RISE) return f <= su ? (f < su * VIEW.FRAME_WIND_AT ? 0 : 29) : f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 30 : 0;
-  if (a.mv === MV.BACK) { if (a.p.back.kind === 'counter') return a.hitDone ? 32 : f <= su + ac ? 31 : 0; return f <= su ? (f < su * VIEW.FRAME_WIND_AT ? 0 : 31) : f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 32 : 0; }
-  if (a.mv === MV.SWEEP) return f <= su ? (f < su * VIEW.FRAME_WIND_AT ? 8 : 26) : f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 27 : 8;
-  const w = a.mv === MV.LIGHT ? 1 : a.mv === MV.SPECIAL ? 3 : a.mv === MV.SUPER ? 6 : 5, h = a.mv === MV.DEFENCE ? 5 : w + 1;
-  if (f <= su) return f < su * VIEW.FRAME_WIND_AT ? 0 : w;
-  if (f <= su + ac + re * VIEW.FRAME_HIT_HOLD) return h;
-  return 0;
+  if (a.mv === MV.RISE) return strikeFrame(f, su, ac, re, 0, 29, 40, 30, 41);
+  if (a.mv === MV.BACK) {
+    // the counter stance answers at once: held until it catches, then the strike; both end through the recovery pose
+    if (a.p.back.kind === 'counter') return f <= su + ac && !a.hitDone ? 31 : a.hitDone && f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 32 : f <= su + ac + re * VIEW.FRAME_REC_TO ? 43 : 0;
+    return strikeFrame(f, su, ac, re, 0, 31, 42, 32, 43);
+  }
+  if (a.mv === MV.SWEEP) return strikeFrame(f, su, ac, re, 8, 26, 36, 27, 37);
+  if (a.mv === MV.LIGHT) return strikeFrame(f, su, ac, re, 0, 1, 1, 2, 33);
+  if (a.mv === MV.SPECIAL) return strikeFrame(f, su, ac, re, 0, 3, 38, 4, 39);
+  if (a.mv === MV.SUPER) return strikeFrame(f, su, ac, re, 0, 6, 6, 7, 44);
+  return strikeFrame(f, su, ac, re, 0, 5, 5, 5, 0);
 }
 // N1: frame index for any state: downed, held, dash, moves, crouch
 function frameIndex(a) {
@@ -1112,6 +1135,18 @@ function frameIndex(a) {
   if (a.crouch && a.st !== ST.GRABBED) return 8;
   return 0;
 }
+// A2 view-only timers per side, counted in sim frames (so pause and hitstop hold them): land = landing frames left, guard = frames the
+// standing guard has been up, out = guard-release frames left. The sim never reads them.
+const EASE = { f: new Int32Array(2), air: new Uint8Array(2), land: new Float32Array(2), guard: new Float32Array(2), out: new Float32Array(2) };
+function easeStates(a, guard) {
+  const s = a.side, d = g.frame - EASE.f[s]; EASE.f[s] = g.frame;
+  if (d < 0 || d > 30) { EASE.air[s] = 0; EASE.land[s] = 0; EASE.guard[s] = guard ? 99 : 0; EASE.out[s] = 0; return; }
+  if (EASE.land[s] > 0) EASE.land[s] -= d;
+  if (EASE.out[s] > 0) EASE.out[s] -= d;
+  if (a.y > 0) { EASE.air[s] = 1; EASE.land[s] = 0; } else if (EASE.air[s]) { EASE.air[s] = 0; EASE.land[s] = VIEW.LAND_F; }
+  if (guard) EASE.guard[s] += d; else { if (EASE.guard[s] > 0) EASE.out[s] = VIEW.GUARD_IN_F; EASE.guard[s] = 0; }
+}
+function breath(s) { return (g.frame + s * 31) % VIEW.IDLE_BREATH_F < VIEW.IDLE_BREATH_F / 2 ? 0 : 49; }
 // Q1 test hook (read-only for checks): the MOVE_POSES index each side drew last
 const LASTFI = [0, 0];
 function drawSprite(a, sp) {
@@ -1119,15 +1154,18 @@ function drawSprite(a, sp) {
   const ko = a.st === S.ST.KO;
   posePuppet(a, o, VS[a.side]);
   const guard = a.st === S.ST.BLOCKSTUN || (a.blocking && a.vx === 0 && a.st === S.ST.IDLE), air = a.y > 0 && a.st !== S.ST.MOVE;
-  // Q1 (M7): standing guard -> block, rising/falling -> jumpUp/jumpDown, hitstun -> hit, walking -> walk0-3 by distance walked
+  // Q1 (M7): standing guard -> block, rising/falling -> jumpUp/jumpDown, hitstun -> hit, walking -> walk0-7 by distance walked, in the direction the fighter faces
   const walk = mfi === 0 && a.st === S.ST.IDLE && a.vx !== 0 && a.y === 0;
-  let fi = guard ? (a.crouch ? 8 : 19) : air ? (a.vy > 0 ? 20 : 21) : a.st === S.ST.HITSTUN ? 22 : walk ? 15 + (Math.floor(Math.abs(a.x) / VIEW.WALK_FRAME_PX) & 3) : mfi;
+  easeStates(a, guard);
+  let fi = guard ? (a.crouch ? 8 : a.st === S.ST.IDLE && EASE.guard[a.side] <= VIEW.GUARD_IN_F ? 53 : 19) : air ? (a.vy > VIEW.JUMP_TOP_V ? 20 : a.vy < -VIEW.JUMP_TOP_V ? 21 : 50)
+    : a.st === S.ST.HITSTUN ? (a.stun <= VIEW.HIT_REC_F ? 52 : 22) : a.st === S.ST.IDLE && mfi === 0 && EASE.land[a.side] > 0 ? 51
+    : walk ? WALK_SEQ[Math.floor(a.x * a.face / VIEW.WALK_FRAME_PX) & 7] : mfi === 0 && a.st === S.ST.IDLE ? (EASE.out[a.side] > 0 ? 53 : breath(a.side)) : mfi;
   const mo = fr ? fr[fi] : null; LASTFI[a.side] = fi;
   if (mo && mo.img && !ko) {
     // painted move frame: the pose is painted, so no extra tilt or lunge in moves; idle and walk keep the stance tilt and bob
     // N1: a held fighter shakes and flashes every 4 frames (the 0.4 s break window)
     const held = a.st === S.ST.GRABBED, shake = held ? ((a.stun & 2) ? VIEW.GRAB_SHAKE : -VIEW.GRAB_SHAKE) : 0;
-    const flash = (a.st === S.ST.HITSTUN && a.stun > C.HITSTUN - 4) || (held && (a.stun & 4) !== 0), inMove = a.st === S.ST.MOVE || a.st === S.ST.DASH || (walk && fi >= 15), k = mo.k;
+    const flash = (a.st === S.ST.HITSTUN && a.stun > C.HITSTUN - 4) || (held && (a.stun & 4) !== 0), inMove = a.st === S.ST.MOVE || a.st === S.ST.DASH || walk, k = mo.k;
     cx.save();
     // M8: the painted knockdown is painted lying on the floor (New-Moves-N1), so it is drawn as painted: no tilt, lunge or bob
     const kd = fi === 14 && a.st === S.ST.DOWN;
