@@ -1,142 +1,22 @@
 [
 {
-"fighter": "nocturne",
-"poses": "idle1"
+"fighter": "grid",
+"poses": "lightRec"
 },
 {
 "fighter": "grid",
-"poses": "idle1"
-},
-{
-"fighter": "constellation",
-"poses": "idle1"
-},
-{
-"fighter": "mosaic",
-"poses": "idle1"
-},
-{
-"fighter": "wave",
-"poses": "idle1"
-},
-{
-"fighter": "howl",
-"poses": "idle1"
-},
-{
-"fighter": "dot",
-"poses": "idle1"
-},
-{
-"fighter": "nocturne",
-"poses": "jumpTop"
+"poses": "heavyRec"
 },
 {
 "fighter": "grid",
-"poses": "jumpTop"
-},
-{
-"fighter": "constellation",
-"poses": "jumpTop"
-},
-{
-"fighter": "mosaic",
-"poses": "jumpTop"
-},
-{
-"fighter": "wave",
-"poses": "jumpTop"
-},
-{
-"fighter": "howl",
-"poses": "jumpTop"
-},
-{
-"fighter": "dot",
-"poses": "jumpTop"
-},
-{
-"fighter": "nocturne",
-"poses": "land"
+"poses": "specRec"
 },
 {
 "fighter": "grid",
-"poses": "land"
-},
-{
-"fighter": "constellation",
-"poses": "land"
-},
-{
-"fighter": "mosaic",
-"poses": "land"
-},
-{
-"fighter": "wave",
-"poses": "land"
-},
-{
-"fighter": "howl",
-"poses": "land"
-},
-{
-"fighter": "dot",
-"poses": "land"
-},
-{
-"fighter": "nocturne",
-"poses": "hitRec"
+"poses": "riseRec"
 },
 {
 "fighter": "grid",
-"poses": "hitRec"
-},
-{
-"fighter": "constellation",
-"poses": "hitRec"
-},
-{
-"fighter": "mosaic",
-"poses": "hitRec"
-},
-{
-"fighter": "wave",
-"poses": "hitRec"
-},
-{
-"fighter": "howl",
-"poses": "hitRec"
-},
-{
-"fighter": "dot",
-"poses": "hitRec"
-},
-{
-"fighter": "nocturne",
-"poses": "guardIn"
-},
-{
-"fighter": "grid",
-"poses": "guardIn"
-},
-{
-"fighter": "constellation",
-"poses": "guardIn"
-},
-{
-"fighter": "mosaic",
-"poses": "guardIn"
-},
-{
-"fighter": "wave",
-"poses": "guardIn"
-},
-{
-"fighter": "howl",
-"poses": "guardIn"
-},
-{
-"fighter": "dot",
-"poses": "guardIn"
+"poses": "backSwing"
 }
 ]
