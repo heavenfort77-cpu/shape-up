@@ -1,0 +1,85 @@
+allchecks run 51394238942 commit b8cee4633e8d07db6d3e75852e84113a783a03c9 ref claude/project-thread-1t1azp
+PASS art-load-check (35 s)
+    PASS slow download (6 s): the card waits past its 4 s cap, both painted at 7.4 s
+    PASS 14 quick changes of fighters: the last two are complete (33/33, 33/33), the others let go (0 left over), page errors 0 
+    PASS both players on the same fighter: loaded once
+    PASS 7 fighter files came in the background; 6 fights and rematches asked for 0 more
+    PASS never more than 2 painted fighters in memory; the same pair costs the same 7 MB on its first and last fight
+    PASS rehearsal restored every match, page errors 0
+    ART LOAD CHECK: PASS
+    SELF-TEST PASS: planted fault failed as it must
+PASS ending-check (27 s)
+    ENDING CHECK: PASS, 265 of 265 checks (+ page errors 0); build max 327.5 ms, draw max 105.2 ms (software GPU)
+PASS ending-flow-check (78 s)
+    PASS grid: ladder won -> grid's ending runs true, Enter skips true, Enter -> menu true
+    PASS constellation: ladder won -> constellation's ending runs true, Enter skips true, Enter -> menu true
+    PASS mosaic: ladder won -> mosaic's ending runs true, Enter skips true, Enter -> menu true
+    PASS wave: ladder won -> wave's ending runs true, Enter skips true, Enter -> menu true
+    PASS howl: ladder won -> howl's ending runs true, Enter skips true, Enter -> menu true
+    PASS dot: ladder won -> dot's ending runs true, Enter skips true, Enter -> menu true
+    PASS page errors 0
+    ENDING FLOW: PASS (8 of 8)
+PASS flow-check (57 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 605/606, 21 checksums compared, 0 differ, desyncs 0, rollbacks 0/1, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (24 of 24)
+PASS frames-build (3 s)
+    FRAMES CHECK: PASS (231 frames decoded, 7 painters x 33 poses, no stand-ins)
+PASS key-pause-check (14 s)
+    KEY PAUSE CHECK: PASS (26 of 26)
+PASS late-map-check (100 s)
+    PASS constellation: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    PASS howl: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    LATE MAP (1500 ms): PASS
+    PASS swirl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS grid: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS constellation: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS howl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    LATE MAP (8000 ms): PASS
+PASS load-check (32 s)
+    PASS fast20: title 0.38 s after 1.17 MB (9 files); fight at 8.2 s, 8.80 MB; VS card 1.5 s; frames at fight start 33/33,33/33; long tasks after title 0, worst 0 ms; page e
+    LOAD CHECK: PASS
+    PASS phone: title 2.83 s after 1.14 MB (8 files); fight at 22.5 s, 4.89 MB; VS card 13.5 s; frames at fight start 33/33,33/33; long tasks after title 0, worst 0 ms; page 
+    LOAD CHECK: PASS
+MEASURE longframe-real (93 s)
+    swirl: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.7 ms
+    grid: 481 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.4 ms
+    constellation: 481 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.4 ms
+    mosaic: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.5 ms
+    wave: 480 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.4 ms
+    howl: 481 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.8 ms
+    dot: 480 frames, p50 16.7 p95 16.7 worst 33 ms, long 1, max draw() JS 1.4 ms
+PASS opening-check (8 s)
+    PASS 3 dip 0.315 (want 0.315), back after words 0.894
+    PASS 4 unknown cues start 0; OP_LAST dip 0.315 then CUT 0.900
+    PASS 6 modes [music, narrator bus]: {"MUSIC":[0.550000011920929,0.0004757044371217489],"FX":[0.00029070855816826224,0.899524450302124],"OFF":[0,0.0005497123347595334],"ON
+    PASS 5 skip: gains 0.000,0.000, cleared true, sources stopped true
+    PASS 7 restart offset 0, live cue sources 1, level 0.900
+    PASS 8 late cue: not started early true, offset 1.58 s vs elapsed 1.58 s
+    PASS 9 failed cue: loaded false, start true, no source, error ''
+    ALL PASS
+PASS stage-perf (368 s)
+    STAGE PERF: PASS (7 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (147 per-frame functions)
+PASS title-check (2 s)
+    opening check: PASS (14 checks, frames 1236, first draw 10.3 ms, max later draw 12.00 ms, software GPU, allocs 0) slow undefined
+PASS touch-check-build (80 s)
+    touch-check: 974 of 974  PASS
+PASS vs-check (18 s)
+    PASS real fight 6 against 1: card 6|1|LL, up 1.40 s, not capped
+    PASS the touch pad is back in the fight
+    PASS no page errors 
+    PASS novs: card 3|5|SS, colours 1003/986, fight starts true 
+    PASS hang: card 3|5|SS, colours 1003/986, fight starts true 
+    PASS nocards: card 3|5|CC, colours 80/119, fight starts true 
+    PASS slow download: the progress bar shows
+    VS CHECK: PASS (13 checks)
+PASS win-slice-check (118 s)
+    WIN SLICE: PASS (7 stages x 2 sizes)
+ALLCHECKS: 15 PASS, 0 FAIL, 1 MEASURE of 16 jobs (expected 73 jobs)

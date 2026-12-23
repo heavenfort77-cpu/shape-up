@@ -1,0 +1,60 @@
+size     stage          built  steps  worst-step-ms  frames  worst-frame-ms  >40ms
+desktop  swirl off          0         0           0.0     236            66.7  2
+desktop  swirl win          4         4           0.1     236            49.9  1
+         first draws of winner pictures: 107, worst 0.1 ms
+note desktop swirl: 1 long frame(s) with no build step in them (swap off run: 2)
+desktop  grid off           0         0           0.0     237            50.1  1
+desktop  grid win           4         4           0.1     238            33.4  0
+         first draws of winner pictures: 106, worst 0.1 ms
+desktop  constellation off  0         0           0.0     238            49.9  1
+desktop  constellation win  4         4           0.1     238            49.9  1
+         first draws of winner pictures: 94, worst 0.1 ms
+note desktop constellation: 1 long frame(s) with no build step in them (swap off run: 1)
+desktop  mosaic off         0         0           0.0     237            50.0  1
+desktop  mosaic win         4         4           0.0     235            50.1  2
+         first draws of winner pictures: 99, worst 0.1 ms
+note desktop mosaic: 2 long frame(s) with no build step in them (swap off run: 1)
+desktop  wave off           0         0           0.0     237            50.0  1
+desktop  wave win           4         4           0.1     238            66.6  1
+         first draws of winner pictures: 104, worst 0.1 ms
+note desktop wave: 1 long frame(s) with no build step in them (swap off run: 1)
+desktop  howl off           0         0           0.0     238            66.7  1
+desktop  howl win           4         4           0.0     237            50.1  1
+         first draws of winner pictures: 99, worst 0.1 ms
+note desktop howl: 1 long frame(s) with no build step in them (swap off run: 1)
+desktop  dot off            0         0           0.0     239            66.7  1
+desktop  dot win            4         4           0.0     236            50.0  1
+         first draws of winner pictures: 105, worst 0.1 ms
+note desktop dot: 1 long frame(s) with no build step in them (swap off run: 1)
+phone    swirl off          0         0           0.0     238            33.3  0
+phone    swirl win          4         4           0.0     238            50.0  1
+         first draws of winner pictures: 93, worst 0.1 ms
+note phone swirl: 1 long frame(s) with no build step in them (swap off run: 0)
+phone    grid off           0         0           0.0     238            50.0  1
+phone    grid win           4         4           0.1     239            33.3  0
+         first draws of winner pictures: 106, worst 0.1 ms
+phone    constellation off  0         0           0.0     238            33.4  0
+phone    constellation win  4         4           0.0     237            33.3  0
+         first draws of winner pictures: 107, worst 0.1 ms
+phone    mosaic off         0         0           0.0     239            33.3  0
+phone    mosaic win         4         4           0.0     237            50.0  1
+         first draws of winner pictures: 94, worst 0.1 ms
+note phone mosaic: 1 long frame(s) with no build step in them (swap off run: 0)
+phone    wave off           0         0           0.0     239            33.3  0
+phone    wave win           4         4           0.1     237            50.1  1
+         first draws of winner pictures: 108, worst 0.1 ms
+note phone wave: 1 long frame(s) with no build step in them (swap off run: 0)
+phone    howl off           0         0           0.0     239            33.4  0
+phone    howl win           4         4           0.0     238            66.6  1
+         first draws of winner pictures: 107, worst 0.1 ms
+note phone howl: 1 long frame(s) with no build step in them (swap off run: 0)
+phone    dot off            0         0           0.0     239            33.3  0
+phone    dot win            4         4           0.0     237            33.4  0
+         first draws of winner pictures: 105, worst 0.1 ms
+WIN SLICE: PASS (7 stages x 2 sizes)
+JOB SECONDS 118
+7e2b8fc825a68a922066241b26e21021  index.html
+e8fc77fa6842b81d380a03453a9668cf  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+635eb82de22540ddaf78e99f43d54264  build/shape-up.html
