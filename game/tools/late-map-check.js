@@ -1,4 +1,4 @@
-// Late colour map check (R4): the arena's luminance maps (stages/*_lum.json) are served DELAY ms late. Real path into a fight
+// Late winner picture check (R4): the winner colour pictures (stages/*_win_*.webp) are served DELAY ms late. Real path into a fight
 // (select -> VS card -> fight), 4 fights per page run. PASS: no winner build step runs in a fight frame without a banner up,
 // every fight's build completes by the end of round 1 or the swap stays off, page errors 0. Usage: node late-map-check.js <game dir> <delay ms>
 'use strict';
@@ -7,7 +7,7 @@ const ROOT = path.resolve(process.argv[2]), DELAY = +process.argv[3] || 1500;
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); const f = path.join(ROOT, u === '/' ? '/index.html' : u);
   const send = () => fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
-  if (/_lum\.json$/.test(u)) setTimeout(send, DELAY); else send(); });
+  if (/_win_\w+\.webp$/.test(u)) setTimeout(send, DELAY); else send(); });
 (async () => {
   await new Promise(r => srv.listen(0, r)); const b = await chromium.launch(); let fails = 0; const say = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };
   for (const [pick, cpu] of [[0, 4], [1, 6], [2, 3], [5, 6]]) {
