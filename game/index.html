@@ -36,6 +36,7 @@
 <script src="coach.js"></script>
 <script src="paint.js"></script>
 <script src="feel.js"></script>
+<script src="settings.js"></script>
 <script>
 'use strict';
 // ===================== VIEW CONFIG =====================
@@ -135,6 +136,10 @@ const VIEW = {
   // M3: keyboard pause line; Q leaves any paused fight for the menu (Training included, P and Esc only pause)
   PAUSE_KEYS: 'Paused   P: resume   Q: menu   C: moves and controls',
   PAUSE_TOUCH: 'Paused',
+  // select screen: what the shape word on the cards does (sim CONFIG.BEATS); one line for the chosen painter, its place and font
+  SHAPE_TIP: { circle: 'Circle: when shots clash, circle breaks line. Point breaks circle.', line: 'Line: when shots clash, line breaks point. Circle breaks line.',
+    point: 'Point: when shots clash, point breaks circle. Line breaks point.', block: 'Block: no strong or weak side. When shots clash, both vanish.' },
+  SHAPE_TIP_Y: 498, SHAPE_TIP_FONT: '17px system-ui',
   PAUSE_RESUME: 'Resume', PAUSE_MENU: 'Menu',
   PAUSE_RESUME_BOX: [250, 290, 210, 110], PAUSE_MENU_BOX: [500, 290, 210, 110],
   LESSON_BG: 'rgba(11,10,13,0.8)', LESSON_EDGE: '#f3d98b', LESSON_TEXT: '#f4ecd8', LESSON_OK: '#8fe08a',
@@ -352,7 +357,7 @@ function loadStage(pid, p0, p1) {
     STG.lum = LUM.map[pid] || null; if (!STG.lum) { const want = STG.id; lumFetch(pid).then(u => { if (u && STG.id === want) STG.lum = u; }); }
   }
   STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; WIN.step = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
-  STG.tiles[0] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p0 + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + 'tiles_' + p1 + '.webp');
+  STG.tiles[0] = stageImg(VIEW.STAGE_DIR + COMFORT.tileArt(p0, p1) + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + COMFORT.tileArt(p1, p0) + '.webp');
   if (!STG.cache) {
     STG.cache = document.createElement('canvas'); STG.cache.width = Math.ceil(C.ARENA_W * VIEW.ZOOM); STG.cache.height = VIEW.TILE_PX_H;
     STG.cctx = STG.cache.getContext('2d');
@@ -372,8 +377,13 @@ function stageResetTiles() {
 function stageBake(i, o) {
   const k = STG.cctx, tw = C.ARENA_W / C.TILES * VIEW.ZOOM, x = Math.round(i * tw);
   k.clearRect(x, 0, Math.round((i + 1) * tw) - x, VIEW.TILE_PX_H);
-  if (o >= 0 && STG.tiles[o].complete) k.drawImage(STG.tiles[o], (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H, x, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H);
+  if (o < 0 || !STG.tiles[o].complete) return;
+  k.drawImage(STG.tiles[o], (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H, x, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H);
+  // COMFORT: whose tile it is, as a pattern (colour-blind help)
+  const m = COMFORT.mark(o); if (m) k.drawImage(m, x, 0);
 }
+// COMFORT: a setting that changes the tiles was switched: bake the settled ones again (a wiping one bakes itself when it lands)
+function stageRebake() { for (let i = 0; i < C.TILES; i++) if (STG.wipe[i] <= 0) stageBake(i, STG.prev[i]); }
 // winner palette (job k = side*2 + layer): a palette swap that keeps the stage's light and shade.
 // Each pixel's luminance picks a colour on the winner's ramp (ink -> colour 1 -> colour 3 -> colour 2, darks to lights).
 // Batch S5: only a small colour field per layer is built (WIN_SCALE size, hue is low-detail) from a shipped luminance map,
@@ -455,6 +465,7 @@ function drawStage() {
     const k = 1 - w / VIEW.TILE_WIPE, pw = Math.max(1, Math.round(VIEW.TILE_PX_W * k)), fromLeft = g.f[o].x < (i + 0.5) * C.ARENA_W / C.TILES;
     const sx = (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W + (fromLeft ? 0 : VIEW.TILE_PX_W - pw), dx = Math.round(i * tw) - no + (fromLeft ? 0 : VIEW.TILE_PX_W - pw);
     cx.drawImage(STG.tiles[o], sx, 0, pw, VIEW.TILE_PX_H, dx, gy, pw, VIEW.TILE_PX_H);
+    const m = COMFORT.mark(o); if (m) cx.drawImage(m, sx % VIEW.TILE_PX_W, 0, pw, VIEW.TILE_PX_H, dx, gy, pw, VIEW.TILE_PX_H);
   }
 }
 let camX = 480, camY = 0;
@@ -660,10 +671,12 @@ function readPlayer(i) {
   i.ez = CTLMODE.easy && !!keys.ez;
 }
 
+COMFORT.init();
 let acc = 0, last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   try {
+    COMFORT.frame();
     let dt = Math.min(VIEW.DT_MAX, (now - last) / 1000); last = now;
     // leo 12-22: the touch pads hide while a card is open, so the command list is not read through the D-pad and buttons (written on change only)
     if (cardOpen !== TOUCH_HID) { TOUCH_HID = cardOpen; TOUCH_EL.style.visibility = cardOpen ? 'hidden' : ''; if (CTL.helpBtn) CTL.helpBtn.style.visibility = TOUCH_EL.style.visibility; if (cardOpen) TP.release(); }
@@ -703,10 +716,10 @@ function draw() {
   if (scene === 'select') { drawSelect(); ShapeArcade.selectOverlay(); return; }
   if (scene === 'error') { cx.fillStyle = '#f66'; cx.font = '20px system-ui'; cx.fillText('Error: ' + banner, 40, 80); return; }
   drawFight();
-  CTL.hintDraw(cx, ShapeArcade.A.mode === 'training', ShapeArcade.A.mode === 'online' ? 1 : g.f[0].face);
+  CTL.hintDraw(cx, ShapeArcade.A.mode === 'training', g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0].face);
   lessonDraw();
   if (scene === 'end') ShapeArcade.endText();
-  if (paused) drawPause();
+  if (paused) { drawPause(); if (!TOUCH) COMFORT.drawPause(cx); }
 }
 
 // P1: pause overlay. Keyboard: the key line. Touch: Resume and Menu tap zones (the ? card closes onto this)
@@ -737,6 +750,7 @@ function drawSelect() {
     cx.fillStyle = '#aaa'; cx.font = '12px system-ui'; cx.fillText(p.cls + ' · ' + p.special.name, x + 12, y + 162);
     if (i === pick) { cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.strokeRect(x - 3, y - 3, 201, 176); }
   }
+  cx.fillStyle = '#ddd'; cx.font = VIEW.SHAPE_TIP_FONT; cx.fillText(VIEW.SHAPE_TIP[P[pick].cls], 60, VIEW.SHAPE_TIP_Y);
 }
 
 // camera: follows the fighters' midpoint (the sim's MAX_SEP keeps both on screen), lifts for high jumps.
