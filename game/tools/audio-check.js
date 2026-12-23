@@ -70,11 +70,11 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
     // and every move that has a start sound plays it on its first frame (scripted: bots rarely pick some moves, e.g. the rising special)
     out.tellSilent = [];
     for (const k of ['SPECIAL', 'RISE', 'BACK', 'SUPER', 'DEFENCE', 'AIR', 'THROW', 'HEAVY', 'SWEEP']) { if (MV[k] === undefined) continue; S.resetRound(g, 0, 6); const f = g.f[0]; f.st = ST.MOVE; f.mv = MV[k]; f.mf = 1; f.chain = false; const m0 = made; AU.step(g); if (made === m0) out.tellSilent.push(k); }
-    // B4 supers: a placed marker plays SUPER_MARK once (from the attacker's kit: Quadra, the only approved one; Nocturne's plays nothing yet),
+    // B4 supers: a placed marker plays SUPER_MARK once (from the attacker's kit; Nocturne's too, from her own),
     // a super projectile burst plays SUPER_HIT, a grab super plays no GRAB
     await AU.preparePainters(['grid', 'swirl']);
     { const pg = AU.PAINTER_IDS.indexOf('grid'); S.resetRound(g, pg, 6); AU.step(g); const f = g.f[0]; f.superMark = 5; const m0 = made; AU.step(g); out.markOnce = made - m0; out.markBuf = !!AU.buffers[pg][AU.EV.SUPER_MARK] && lastSrc && lastSrc.buffer === AU.buffers[pg][AU.EV.SUPER_MARK];
-      S.resetRound(g, 0, 6); AU.step(g); g.f[0].superMark = 5; const mn = made; AU.step(g); out.markNone = made - mn; S.resetRound(g, pg, 6); AU.step(g); g.f[0].superMark = 5; AU.step(g);
+      S.resetRound(g, 0, 6); AU.step(g); g.f[0].superMark = 5; const mn = made; AU.step(g); out.markNoc = made - mn; out.markNocBuf = !!AU.buffers[0][AU.EV.SUPER_MARK] && lastSrc && lastSrc.buffer === AU.buffers[0][AU.EV.SUPER_MARK]; S.resetRound(g, pg, 6); AU.step(g); g.f[0].superMark = 5; AU.step(g);
       const m1 = made; AU.step(g); AU.step(g); out.markAgain = made - m1;
       g.onHit(g, g.f[0], g.f[1], MV.SUPER, 1, false, true, 0); out.burst = lastSrc && lastSrc.buffer === AU.buffers[pg][AU.EV.SUPER_HIT];
       S.resetRound(g, 0, 6); AU.step(g); const h = g.f[0]; h.st = ST.MOVE; h.mv = MV.SUPER; h.mf = 9; h.grab = 1; const m2 = made; AU.step(g); out.grabSuper = made - m2;
@@ -135,7 +135,7 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
   const wav = (chs, sr) => { const n = chs[0].length, c = chs.length, buf = Buffer.alloc(44 + n * c * 2); buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * c * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(c, 22); buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * c * 2, 28); buf.writeUInt16LE(c * 2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * c * 2, 40); for (let i = 0; i < n; i++) for (let k = 0; k < c; k++) buf.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(chs[k][i] * 32767))), 44 + (i * c + k) * 2); return buf; };
   for (const [k, d] of Object.entries(r.sfx)) fs.writeFileSync(path.join(dir, `${k}.wav`), wav([d], r.sr));
   fs.writeFileSync(path.join(dir, 'menu_theme_loop.wav'), wav(r.theme, r.sr));
-  say(r.markOnce === 1 && r.markBuf && r.markNone === 0 && r.markAgain === 0 && r.burst && r.grabSuper === 0 && r.grabThrow === 1, `B4 supers: marker tell plays once ${r.markOnce}/${r.markAgain} (Quadra's SUPER_MARK ${!!r.markBuf}, Nocturne's unapproved one silent ${r.markNone}), super burst plays SUPER_HIT ${!!r.burst}, grab super adds no grab sound ${r.grabSuper} (throw grab ${r.grabThrow})`);
+  say(r.markOnce === 1 && r.markBuf && r.markNoc === 1 && r.markNocBuf && r.markAgain === 0 && r.burst && r.grabSuper === 0 && r.grabThrow === 1, `B4 supers: marker tell plays once ${r.markOnce}/${r.markAgain} (Quadra's SUPER_MARK ${!!r.markBuf}, Nocturne's ${r.markNoc} ${!!r.markNocBuf}), super burst plays SUPER_HIT ${!!r.burst}, grab super adds no grab sound ${r.grabSuper} (throw grab ${r.grabThrow})`);
   say(!r.tellSilent.length, `every move with a start sound plays it on frame 1${r.tellSilent.length ? ': silent ' + r.tellSilent.join(', ') : ''}`);
   say(!r.mvSilent.length, `every move id (${r.mvN}) makes a hit sound, blocked or not${r.mvSilent.length ? ': silent ' + r.mvSilent.join(', ') : ''}`);
   const L = r.live, c = L.c, want = c.mark + c.hit + c.acc + c.tell + c.dash + c.crouch + c.land + c.grab + c.brk + c.getup + c.ko;
