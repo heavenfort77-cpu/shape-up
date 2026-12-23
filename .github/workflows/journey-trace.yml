@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix: { os: [windows-latest], rep: [1, 2], sound: [virtual], first: [old, new, old-frame, new-frame, new-fast, blank-ctx, blank-enum, blank-sink, blank-muted] }
+      matrix: { os: [windows-latest], rep: [1, 2, 3], sound: [virtual], first: [old, new, new-fast, new-frame, new-long] }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -39,7 +39,7 @@ jobs:
             cold() { powershell -NoProfile -Command "Restart-Service AudioEndpointBuilder -Force; Start-Service Audiosrv; Start-Sleep 2; (Get-Service Audiosrv).Status" 2>&1 | tail -1; }
             A=$(sed -n 1p tools-ci/journey/builds.txt | tr -d '\r'); B=$(sed -n 2p tools-ci/journey/builds.txt | tr -d '\r')
             # only the first browser on a fresh machine is truly cold, so each machine starts with one case and repeats it warm twice
-            V="${{ matrix.first }}"; D=b/$B/game; W=2500; I=0; case $V in old*) D=b/$A/game;; esac; case $V in *fast*) W=500;; esac; case $V in *frame*) I=1;; esac
+            V="${{ matrix.first }}"; D=b/$B/game; W=2500; I=0; case $V in old*) D=b/$A/game;; esac; case $V in *fast*) W=500;; *long*) W=20000;; esac; case $V in *frame*) I=1;; esac
             N=full; case $V in blank*) N=${V%%:*};; esac
             for k in COLD warm warm; do echo "=== $k $V" >> "$F"; IFRAME=$I WAIT=$W FIRST=1 VARIANT=$N TRACE=0 node tools-ci/journey/trace.js $D nolimit >> "$F" 2>&1 || true; done
           fi

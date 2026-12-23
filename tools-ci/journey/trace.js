@@ -51,10 +51,9 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     if (v === 'noctx' || v === 'noaudio') { window.AudioContext = undefined; window.webkitAudioContext = undefined; }
     if (v === 'noelem' || v === 'noaudio') window.Audio = function () { return { play: () => Promise.resolve(), pause() {}, setAttribute() {}, style: {} }; };
     const M = window.__M, tm = (n, f) => { const a = performance.now(), r = f(), d = performance.now() - a; M.push([a, n + ' ' + d.toFixed(1) + ' ms']); performance.measure('OWN ' + n, { start: a, end: a + d }); return r; };
-    if (navigator.mediaDevices && !v.startsWith('blank')) { const e0 = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices); navigator.mediaDevices.enumerateDevices = () => { const a = performance.now(); return tm('enumerateDevices call', e0).then(d => { M.push([performance.now(), 'enumerateDevices ' + d.length + ' after ' + Math.round(performance.now() - a) + ' ms']); return d; }); }; }
     const AC = window.AudioContext; if (AC) window.AudioContext = class extends AC { constructor(o) { const a = performance.now(); if (o) super(o); else super(); M.push([a, 'new AudioContext ' + (performance.now() - a).toFixed(1) + ' ms']); } };
     if (AC) { const rs = AC.prototype.resume; AC.prototype.resume = function () { const a = performance.now(); return tm('resume', () => rs.call(this)).then(x => { M.push([performance.now(), 'context running after ' + (performance.now() - a).toFixed(0) + ' ms']); return x; }); }; }
-    const pl = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { return tm('audio.play', () => pl.call(this)); };
+    const pl = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { const a = performance.now(), mu = this.muted, q = tm('audio.play', () => pl.call(this)); q.then(() => M.push([performance.now(), (mu ? 'muted' : 'open') + ' sound plays after ' + Math.round(performance.now() - a) + ' ms']), e => M.push([performance.now(), (mu ? 'muted' : 'open') + ' sound refused ' + e.name])); return q; };
     addEventListener('keydown', () => { M.push([performance.now(), 'KEY']); window.__KEY = window.__KEY || performance.now(); }, true);
   }, VARIANT);
   let tr = null; const ev = [];
