@@ -1,7 +1,7 @@
 // N1 moves check: crouch, dash, air attack, throw, throw break, combo, for all 7 painters. Prints PASS/FAIL lines only.
 // Usage: node tools/moves2-check.js
 'use strict';
-const S = require('../sim.js');
+const S = require('../sim.js'), { motionAt } = require('./motion-input.js');
 const { CONFIG: C, PAINTERS: P, ST, MV } = S;
 let fails = 0, passes = 0;
 const ok = (cond, what) => { if (cond) passes++; else { fails++; console.log('FAIL ' + what); } };
@@ -63,35 +63,36 @@ for (let pi = 0; pi < P.length; pi++) {
     run(pi, 0, 250, gapF + 4, (f, a) => { if (f < held || f === gapF) a.right = true; }, g => { if (g.f[0].st === ST.DASH) dashed = true; });
     ok(dashed === want, `${id} dash taps ${gapF} frames apart: dashed ${dashed}, want ${want}`);
   }
-  // 7 combo: J hits, K at once; the special lands while the defender is still in hitstun (no gap)
+  // 7 combo: LP hits, the special's motion + button rolled at once; the special lands while the defender is still in hitstun (no gap)
   let freed = false;
-  r = run(pi, 0, 80, 140, (f, a, b, g) => { a.lp = f === 0; a.sp = f > 0; }, g => { if (g.f[1].st === ST.IDLE && g.f[1].hp < C.HP && !freed) freed = g.frame; });
+  r = run(pi, 0, 80, 140, (f, a, b, g) => { a.lp = f === 0; if (f > 0 && f < 12) motionAt(a, f, 1 + 4 * Math.floor((f - 1) / 4), P[pi], 'special', 1); }, g => { if (g.f[1].st === ST.IDLE && g.f[1].hp < C.HP && !freed) freed = g.frame; });
   const hs = r.hits.filter(h => h.side === 0);
   const sp = hs.filter(h => h.mv === MV.SPECIAL);
-  ok(hs.length >= 2 && hs[0].mv === MV.LIGHT && sp.length >= 1 && !sp[0].blocked && (!freed || freed > sp[0].f), `${id} combo J>K did not connect: ${JSON.stringify(hs.slice(0, 3))} freed ${freed}`);
+  ok(hs.length >= 2 && hs[0].mv === MV.LIGHT && sp.length >= 1 && !sp[0].blocked && (!freed || freed > sp[0].f), `${id} combo LP > special did not connect: ${JSON.stringify(hs.slice(0, 3))} freed ${freed}`);
 }
-// 9 motion inputs (B1 buttons): down, down-forward, forward + LP = motion special (more damage); twice + HP = motion super; too slow = plain LP
+// 9 motion inputs (leo 12-22: no special button): down, down-forward, forward + the special's button = special; twice + the super's
+// button = super; too slow = a plain normal; the other button family does not fire it
 for (let pi = 0; pi < P.length; pi++) {
   const id = P[pi].id, seq = [[1, 0], [1, 0], [1, 1], [1, 1], [0, 1]];
+  const bs = P[pi].special.btn === 'k' ? 'lk' : 'lp', bo = bs === 'lk' ? 'lp' : 'lk', bu = P[pi].sup.btn === 'k' ? 'hk' : 'hp';
   const motionRun = (gapEach, button, twice, meter) => {
-    let started = -1, motion = -1, mv = -1;
+    let started = -1, mv = -1;
     const steps = twice ? seq.concat(seq) : seq, at = k => k * gapEach;
     const r = run(pi, 0, 300, 20 + steps.length * gapEach, (f, a, b, g) => {
       if (meter && f === 0) g.tiles.fill(0);
       for (let k = 0; k < steps.length; k++) if (f === at(k)) { a.down = !!steps[k][0]; a.right = !!steps[k][1]; }
       if (f === at(steps.length - 1) + 1) a[button] = true;
-      if (g.f[0].st === ST.MOVE && started < 0) { started = f; motion = g.f[0].motion; mv = g.f[0].mv; }
+      if (g.f[0].st === ST.MOVE && started < 0) { started = f; mv = g.f[0].mv; }
     });
-    return motion === 1 ? mv : -mv - 1;
+    return mv;
   };
-  // returns the move started by a motion (or -move-1 for a plain move)
-  ok(motionRun(1, 'lp', false, false) === MV.SPECIAL, `${id} motion special not read`);
-  ok(motionRun(14, 'lp', false, false) === -MV.LIGHT - 1, `${id} slow motion (14 frames a step) still read as motion`);
-  ok(motionRun(1, 'hp', true, true) === MV.SUPER, `${id} motion super not read`);
-  ok(motionRun(1, 'hp', false, true) === MV.SPECIAL, `${id} single motion + HP with a full bar gave the super`);
-  ok(motionRun(1, 'lk', false, false) === -MV.LIGHT - 1, `${id} a kick after the motion fired a special (only punches do)`);
-  let plain = run(pi, 0, 300, 5, (f, a) => { a.sp = f === 0; });
-  ok(plain.g.f[0].st === ST.MOVE && plain.g.f[0].motion === 0, `${id} plain SP special broken`);
+  // returns the move the motion started
+  ok(motionRun(1, bs, false, false) === MV.SPECIAL, `${id} motion special not read`);
+  ok(motionRun(14, bs, false, false) === MV.LIGHT, `${id} slow motion (14 frames a step) still read as motion`);
+  ok(motionRun(1, bu, true, true) === MV.SUPER, `${id} motion super not read`);
+  ok(motionRun(1, bs, false, true) === MV.SPECIAL, `${id} single motion with a full bar gave the super`);
+  ok(motionRun(1, bo, false, false) === MV.LIGHT, `${id} the other button after the motion fired the special (it has its own button)`);
+  ok(!('sp' in S.makeInput()), `${id}: the input still has a special button`);
 }
 // 8 rollback safety: the same inputs give the same bits twice; input bit for down round-trips
 const N = require('../net.js'), inp = S.makeInput(), back = S.makeInput(); inp.down = true; inp.lp = true; N.unpackInput(N.packInput(inp), back);

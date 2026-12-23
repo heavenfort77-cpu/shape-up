@@ -7,7 +7,7 @@ run() { # name, sed expression, command to run, expected text
 }
 run "hp below zero (KO clamp removed)" 's/if (def.hp <= 0) { def.hp = 0; def.st = ST.KO;/if (def.hp <= -999) { def.st = ST.KO;/' "node tools/botpanel.js 1" "INVARIANTS: FAIL"
 run "wall clamp removed" 's/if (a.x < lo) a.x = lo; if (a.x > hi) a.x = hi;/;/' "node tools/botpanel.js 1" "INVARIANTS: FAIL"
-run "special tell under the floor" "s/const startup = Math.max(CONFIG.TELL_MIN, s.startup);/const startup = s.kind === 'melee' ? 8 : s.startup;/" "node tools/botpanel.js 1 | grep -E '\\.special'" " [1-9][0-9]*%"
+run "special tell under the floor" "s/: Math.max(CONFIG.TELL_MIN, s.startup);/: (s.kind === 'melee' ? 8 : s.startup);/" "node tools/botpanel.js 1 | grep -E '\\.special'" " [1-9][0-9]*%"
 # blockstun hits are rare in bot play (B2: 0 events in 24 seeds once bots wash shots), so moves2-check section 9 sets the case up directly
 run "guard dropped in blockstun" "s/  a.blocking = a.st === ST.BLOCKSTUN;/  a.blocking = false;/" "node tools/moves2-check.js" "MOVES2 CHECK: FAIL"
 run "allocation in step()" 's/^  g.frame++;/  g.frame++; const junk = [];/' "node tools/static-check.js" "STATIC CHECK: FAIL"

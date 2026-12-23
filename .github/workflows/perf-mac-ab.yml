@@ -1,0 +1,56 @@
+# Real-GPU A/B on a macOS runner: NEW (this commit) vs OLD (the published build), alternating NEW, OLD, NEW, OLD in the same VM.
+# Per run: perf-controls (control ladder: blank page, canvas, menu, fight art off, fight art on) and longframe4 (60 s heaviest fight,
+# every frame over 30 ms with what happened before it). Results to ci-out runs/<run id>/.
+name: perf-mac-ab
+on:
+  workflow_dispatch:
+    inputs:
+      old: { description: 'published build commit', default: '21037a6' }
+permissions:
+  contents: write
+jobs:
+  perf:
+    runs-on: macos-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix: { rep: [1, 2] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.inputs.old }}", path: old }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1 && npx playwright install chromium
+      - name: run
+        timeout-minutes: 40
+        env: { NODE_PATH: "${{ github.workspace }}/node_modules" }
+        run: |
+          mkdir -p out; O=$PWD/out
+          for d in game old/game; do (cd $d && mkdir -p build && python3 tools/build_single.py > /dev/null); done
+          (cd game && REAL_GPU=1 node tools/gpu-info.js) 2>&1 | tee $O/gpu-info-${{ matrix.rep }}.txt
+          k=0
+          for side in NEW OLD NEW OLD; do
+            k=$((k+1)); if [ $side = NEW ]; then R=$PWD; else R=$PWD/old; fi
+            ( cd $R/game && REAL_GPU=1 SETTLE_MS=6000 TIME_MS=20000 node tools/perf-controls.js ) 2>&1 | sed "s/^/$side$k /" | tee -a $O/ab-${{ matrix.rep }}.txt
+            ( cd $R/game && CHANNEL=chromium node ../tools-ci/longframe4.js . 60 30 ) > $O/lf-${{ matrix.rep }}-$k-$side.txt 2>&1 || true
+            echo "$side$k longframe4 (select -> VS card -> 60 s fight, limit 30 ms): $(grep -m1 '^frames' $O/lf-${{ matrix.rep }}-$k-$side.txt)" | tee -a $O/ab-${{ matrix.rep }}.txt
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "perf-ab-${{ matrix.rep }}", path: out/ }
+  collect:
+    needs: perf
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl, merge-multiple: true }
+      - run: |
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          cp -r dl /tmp/dl
+          git fetch origin ci-out --depth 1 && git checkout -B ci-out origin/ci-out
+          R=runs/${{ github.run_id }}; mkdir -p $R && cp /tmp/dl/*.txt $R/
+          git add runs && git commit -m "perf-mac-ab run ${{ github.run_id }}" -q && for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done

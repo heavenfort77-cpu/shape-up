@@ -10,6 +10,8 @@ const FRAMES = 240;
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 960, height: 540 } });
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto('file://' + page);
+  // leo 12-22 (no special button): the clip's special and super are rolled motions, from the shared test helper
+  await pg.addScriptTag({ content: fs.readFileSync(path.join(__dirname, 'motion-input.js'), 'utf8').replace('module.exports = { SEQ, motionAt };', 'window.motionAt = motionAt;') });
   await pg.waitForFunction(() => typeof MFR !== 'undefined' && MFR.every(fr => fr.every(o => o.img || !o.w)), null, { timeout: 120000 });
   // run the page's own loop in a fight first so the stage decodes and warms (its STG.ready counts the stage layers drawn)
   await pg.evaluate(() => { pick = 0; cpu = 1; S.resetRound(g, pick, cpu); scene = 'fight'; ShapeArcade.steps = () => {}; newRound(); });
@@ -25,9 +27,12 @@ const FRAMES = 240;
   for (let f = 0; f < FRAMES; f++) {
     const url = await pg.evaluate((f) => {
       const c = __cap, i0 = c.i0, i1 = c.i1;
-      // p0: poke (f 4-8), poke into special combo (f 50-54, K 60-64), blocked poke (f 120-124), super with a full meter (f 170-174)
-      i0.lp = (f >= 4 && f <= 8) || (f >= 50 && f <= 54) || (f >= 120 && f <= 124); i0.sp = (f >= 60 && f <= 64) || (f >= 170 && f <= 174); i0.hp = f >= 170 && f <= 174;
+      // p0: poke (f 4-8), poke into special combo (f 50-54, 236 + its button f 57-60), blocked poke (f 120-124), super 236236 with a full meter (f 164-170)
+      i0.lp = (f >= 4 && f <= 8) || (f >= 50 && f <= 54) || (f >= 120 && f <= 124);
       i0.right = f >= 30 && f <= 46;
+      i0.down = i0.left = i0.lk = false;
+      if (f >= 57 && f <= 60) motionAt(i0, f, 57, g.f[0].p, 'special', g.f[0].face);
+      if (f >= 164 && f <= 170) motionAt(i0, f, 164, g.f[0].p, 'sup', g.f[0].face);
       // p1 stands still, then guards (holds away = right, it faces left) from f 100 to 150
       i1.right = f >= 100 && f <= 150;
       if (f === 165) g.tiles.fill(0);

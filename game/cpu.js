@@ -45,7 +45,7 @@ function makeCpu(base, peak, seed) {
 // new round: fresh bot memory (it is keyed on the round's frame count), band kept
 function cpuRound(c, seed) { c.bot = B.makeBot(c.prof, B.rng(seed)); c.seenMs.fill(-1); c.seenBorn.fill(-1); c.actAt = -1; c.aaSeen = -1; c.aaOn = false; c.hpKey = -1; c.lastBlock = 0; }
 // wins: [cpu rounds won, player rounds won]
-// B1: the CPU decides in intents like the bots (bot.js toAct turns them into LP HP LK HK / SP / DEF presses)
+// B1: the CPU decides in intents like the bots (bot.js turns them into LP HP LK HK / DEF presses and motions)
 // a per-level chance list (trainee, newbie, average, expert), read at the CPU's level between them
 function byLevel(c, A) {
   const lv = c.level < -1 ? -1 : c.level > 2 ? 2 : c.level, i = Math.floor(lv + 1), t = lv + 1 - i;

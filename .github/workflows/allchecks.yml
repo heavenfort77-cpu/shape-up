@@ -19,8 +19,8 @@ jobs:
         include:
           - { name: static-check, cmd: "node tools/static-check.js", browser: false }
           - { name: controls-audit, cmd: "node tools/controls-audit.js", browser: true }
-          - { name: audio-check+band, cmd: "node tools/audio-check.js && python3 tools/audio-band.py", browser: true }
-          - { name: frames-check, cmd: "ALL_PAINTED=1 node tools/frames-check.js", browser: true }
+          - { name: audio-check+band, cmd: "SIM2=$PWD KITDIR=$PWD node tools/audio-check.js && python3 tools/audio-band.py", browser: true }
+          - { name: frames-check, cmd: "node tools/frames-check.js", browser: true }
           - { name: title-check, cmd: "node tools/title-check.js", browser: true }
           - { name: flow-check, cmd: "node tools/flow-check.js", browser: true }
           - { name: ladder-check, cmd: "node tools/ladder-check.js", browser: false }
@@ -29,15 +29,19 @@ jobs:
           - { name: spam-check, cmd: "node tools/spam-check.js", browser: false }
           - { name: win-slice-check, cmd: "node tools/win-slice-check.js", browser: true }
           - { name: moves2-check, cmd: "node tools/moves2-check.js", browser: false }
-          - { name: wash-check, cmd: "node tools/wash-check.js && ! MUT=1 node tools/wash-check.js >/dev/null", browser: false }
-          - { name: specials-check, cmd: "node tools/specials-check.js && ! MUT=1 node tools/specials-check.js >/dev/null", browser: false }
-          - { name: moves3-check, cmd: "node tools/moves3-check.js && ! MUT=1 node tools/moves3-check.js >/dev/null", browser: false }
           - { name: lesson-check, cmd: "node tools/lesson-check.js", browser: true }
+          # TEACH1 + EASY1: roll, floor and guard lessons, tile tags, first-fight hints, Easy or Classic choice
+          - { name: lesson-check-easy, cmd: "LESSON_MODE=easy node tools/lesson-check.js", browser: true }
+          - { name: coach-check-easy, cmd: "mkdir -p ../out/coach && node tools/coach-check.js ../out/coach easy", browser: true }
+          - { name: coach-check-classic, cmd: "mkdir -p ../out/coach && node tools/coach-check.js ../out/coach classic", browser: true }
+          # phone fix 12-22: no strip, hint or tag text cut off, overlapping or under the ? button
+          - { name: hint-fit-check, cmd: "node tools/hint-fit-check.js", browser: true }
+          - { name: easy-check, cmd: "node tools/easy-check.js", browser: false }
           - { name: touch-pause-gaps, cmd: "node tools/touch-pause-gaps.js", browser: true }
           - { name: key-pause-check, cmd: "node tools/key-pause-check.js", browser: true }
           - { name: touch-run, cmd: "cd .. && bash fixes/touch/run-touch.sh game", browser: true }
           - { name: touch-check-build, cmd: "node tools/touch-check.js . build/shape-up.html", browser: true }
-          - { name: frames-build, cmd: "ALL_PAINTED=1 node tools/frames-check.js build/shape-up.html", browser: true }
+          - { name: frames-build, cmd: "node tools/frames-check.js build/shape-up.html", browser: true }
           - { name: mutation-test, cmd: "bash tools/mutation-test.sh", browser: false }
           - { name: net-mutation, cmd: "bash tools/net-mutation.sh", browser: false }
           - { name: longframe-real, cmd: "SETTLE=0 node tools/longframe-profile.js swirl,grid,constellation,mosaic,wave,howl,dot 8", browser: true }
@@ -48,6 +52,30 @@ jobs:
           - { name: trace-wave, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js wave 8 && cd /tmp/claude-0/sm && python3 tr.py wave", browser: true }
           - { name: trace-howl, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js howl 8 && cd /tmp/claude-0/sm && python3 tr.py howl", browser: true }
           - { name: trace-dot, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js dot 8 && cd /tmp/claude-0/sm && python3 tr.py dot", browser: true }
+          - { name: moves3-check, cmd: "node tools/moves3-check.js && if MUT=1 node tools/moves3-check.js > ../out/moves3-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: false }
+          - { name: wash-check, cmd: "node tools/wash-check.js && if MUT=1 node tools/wash-check.js > ../out/wash-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: false }
+          - { name: specials-check, cmd: "node tools/specials-check.js && if MUT=1 node tools/specials-check.js > ../out/specials-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: false }
+          - { name: movelist-check, cmd: "node tools/movelist-check.js && if MUT=1 node tools/movelist-check.js > ../out/movelist-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: true }
+          - { name: hud-desktop, cmd: "node tools/hud-check.js . ../out/hud", browser: true }
+          - { name: hud-phone, cmd: "node tools/hud-check.js . ../out/hud-phone phone", browser: true }
+          - { name: paint-check, cmd: "node tools/paint-check.js .", browser: true }
+          - { name: paint-moves, cmd: "node tools/paint-moves.js .", browser: true }
+          - { name: ending-check, cmd: "node tools/ending-check.js", browser: true }
+          - { name: ending-flow-check, cmd: "node tools/ending-flow-check.js", browser: true }
+          - { name: ending-sound-check, cmd: "node tools/ending-sound-check.js", browser: true }
+          - { name: ending-audio-check, cmd: "AUDIO=$PWD/audio.js KITDIR=$PWD NARDIR=$PWD node tools/ending-audio-check.js", browser: true }
+          - { name: opening-check, cmd: "AUDIO=$PWD/audio.js OPDIR=$PWD NARDIR=$PWD node tools/opening-check.js", browser: true }
+          - { name: voices-check, cmd: "AUDIO=$PWD/audio.js VOICES=$PWD node tools/voices-check.js", browser: true }
+          - { name: voices-ship-check, cmd: "EXPECT=swirl,constellation,mosaic,dot,grid,howl,wave AUDIO=$PWD/audio.js VOICES=$PWD node tools/voices-ship-check.js", browser: true }
+          - { name: prep-check, cmd: "AUDIO=$PWD/audio.js KITDIR=$PWD node tools/prep-check.js", browser: true }
+          - { name: fight-band-swirl, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 swirl && python3 tools/fight-band.py /tmp/fc swirl", browser: true }
+          - { name: fight-band-grid, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 grid && python3 tools/fight-band.py /tmp/fc grid", browser: true }
+          - { name: fight-band-constellation, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 constellation && python3 tools/fight-band.py /tmp/fc constellation", browser: true }
+          - { name: fight-band-mosaic, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 mosaic && python3 tools/fight-band.py /tmp/fc mosaic", browser: true }
+          - { name: fight-band-wave, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 wave && python3 tools/fight-band.py /tmp/fc wave", browser: true }
+          - { name: fight-band-howl, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 howl && python3 tools/fight-band.py /tmp/fc howl", browser: true }
+          - { name: fight-band-dot, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 dot && python3 tools/fight-band.py /tmp/fc dot", browser: true }
+          - { name: late-map-check, cmd: "node tools/late-map-check.js . 1500 && node tools/late-map-check.js . 8000", browser: true }
           - { name: stage-perf, cmd: "node tools/stage-perf.js", browser: true }
     steps:
       - uses: actions/checkout@v4
@@ -105,7 +133,7 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 29 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 58 jobs)")
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S

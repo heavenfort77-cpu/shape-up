@@ -2,7 +2,8 @@
 // 1. Builds the card in a browser from the REAL KEYMAP and touch buttons parsed out of index.html.
 // 2. A literal fresh player reads ONLY the card rows and maps each keycap back to a key code; every cap must be a real
 //    binding for that row's action, and every bound action must be on the card.
-// 3. That player then drives sim.js with those keys only: jump, block (hold away), special, super (after the bar is white),
+// 3. That player then drives sim.js with those keys only: jump, block (hold away), special and super read off the painter's command
+//    list (arrows one a frame, rival on the right, then the first key of its pair; leo 12-22 motions only), super after READY,
 //    for all 7 painters. Misreaders (block toward the rival, super before white) must fail, proving the wording matters.
 // 4. Card/strip per-frame draw makes 0 canvases or gradients. Every CTRL_TEXT key is non-empty.
 // 5. B1 (leo 12-22 "allow rebind of key"): the key page rebinds, swaps a clash, refuses reserved keys, saves, survives a reload,
@@ -43,7 +44,7 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     const SC = ShapeControls, out = {};
     out.emptyText = Object.keys(SC.CTRL_TEXT).filter(k => !SC.CTRL_TEXT[k]);
     const kb = SC.createControls({ keymap: KEYMAP }), tc = SC.createControls({ touch: true, touchButtons: TOUCH, keymap: KEYMAP });
-    out.kb = kb.shown; out.tc = tc.shown;
+    out.kb = kb.shown; out.tc = tc.shown; out.easy = SC.createControls({ keymap: KEYMAP, mode: { easy: true, known: true }, easyLess: 20 }).shown;
     // touch '?' button: on screen, >= 44 px, calls onHelp; keyboard build has none
     let helped = 0; const tc2 = SC.createControls({ touch: true, touchButtons: TOUCH, keymap: KEYMAP, onHelp: () => helped++ });
     const hb = tc2.helpBtn, rr = hb && hb.getBoundingClientRect();
@@ -74,7 +75,7 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     out.kesc = k2.key('Escape') === 'close' && !k2.open;
     const k3 = SC.createControls({ keymap: SC.loadKeys() }); k3.show(); k3.t = 1; k3.key('Enter'); k3.t = 1;
     out.kmash = k3.key('Enter') === 'close' && !k3.open;
-    // rebinding on the key page (rows in KEY_ROWS order: left right up down lp hp lk hk df sp throw, then reset, done)
+    // rebinding on the key page (rows in KEY_ROWS order: left right up down lp hp lk hk df throw, then reset, done)
     let told = 0; const live = SC.loadKeys();
     const kc = SC.createControls({ keymap: live, onKeys: () => told++ }); kc.show(); kc.t = 1; kc.key('Enter'); kc.t = 1; kc.key('KeyR');
     const pick = n => { for (let i = 0; i < 20 && kc.sel !== n; i++) kc.key('ArrowDown'); };
@@ -87,7 +88,7 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     pick(4); kc.key('Enter'); kc.key('Escape');
     out.cancel = live.KeyF === 'lp' && kc.open;
     out.saved = localStorage.getItem(SC.CTRL.STORE) || '';
-    out.superText = SC.superText(live); out.throwText = SC.throwText(live);
+    out.superText = SC.superText(live); out.throwText = SC.throwText(live); out.superK = SC.superText(live, false, { sup: { btn: 'k' } });
     let one = new Set(); for (const c in live) one.add(c);
     out.oneAction = one.size === Object.keys(live).length;
     return out;
@@ -96,7 +97,7 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
   await pg.reload();
   const re = await pg.evaluate(() => { const SC = ShapeControls, m = SC.loadKeys(); const r = { F: m.KeyF, J: m.KeyJ, I: m.KeyI };
     const kc = SC.createControls({ keymap: m }); kc.show(); kc.t = 1; kc.key('Enter'); kc.t = 1; kc.key('KeyR');
-    for (let i = 0; i < 20 && kc.sel !== 11; i++) kc.key('ArrowDown'); kc.key('Enter'); r.reset = JSON.stringify(m) === JSON.stringify(SC.DEFAULT_KEYS); r.msg = kc.msg;
+    for (let i = 0; i < 20 && kc.sel !== SC.ACTIONS.length; i++) kc.key('ArrowDown'); kc.key('Enter'); r.reset = JSON.stringify(m) === JSON.stringify(SC.DEFAULT_KEYS); r.msg = kc.msg;
     r.store = localStorage.getItem(SC.CTRL.STORE); return r; });
   await b.close();
   chk(errs.length === 0, 'page errors ' + errs.join('|'));
@@ -114,7 +115,8 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
   chk(res.cancel, 'Esc while waiting for a key did not keep the old key');
   chk(res.oneAction, 'a key ended up on two actions');
   chk(/"KeyF":"lp"/.test(res.saved), 'the rebind was not saved');
-  chk(res.superText === 'O+J' && res.throwText === 'F+I', `prompts do not follow the new keys: super ${res.superText}, throw ${res.throwText}`);
+  const MM = '\u2193\u2198\u2192\u2193\u2198\u2192+';
+  chk(res.superText === MM + 'F/I' && res.superK === MM + 'I' && res.throwText === 'F+I', `prompts do not follow the new keys: super ${res.superText} / ${res.superK}, throw ${res.throwText}`);
   chk(re.F === 'lp' && re.J === 'hp' && re.I === 'lk', 'the rebind did not survive a reload ' + JSON.stringify(re));
   chk(re.reset && /default/.test(re.msg) && re.store && JSON.parse(re.store).KeyU === 'lp', 'reset did not restore and save the default keys');
   chk(res.hintGone, 'hint strip did not fade out after round 1');
@@ -123,22 +125,26 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
   chk(res.help.kbNone, 'keyboard build made a ? button');
   chk(res.tc.some(l => /\?/.test(l) && /again/.test(l)), 'touch card does not say how to reopen it');
 
-  // literal reader: card rows -> key codes
-  const ROWACT = { MOVE: ['left', 'right'], JUMP: ['up'], BLOCK: ['left', 'right'], LP: ['lp'], HP: ['hp'], LK: ['lk'], HK: ['hk'], DF: ['df'], SP: ['sp'], SUPER: ['sp', 'hp'],
-    CROUCH: ['down'], THROW: ['lp', 'lk', 'throw'], BREAK: ['lp', 'lk', 'throw'], LOW: ['down', 'lk'], SWEEP: ['down', 'hk'], COMBO: ['lp', 'hp', 'sp'], AIR: ['up', 'lp'], MOTION: ['down', 'right', 'lp'] };
+  // literal reader: card rows -> key codes; a motion cap (arrows) is not a key, a pair 'U/J' is two keys
+  const ARROW = { '\u2193': ['down'], '\u2198': ['down', 'right'], '\u2192': ['right'], '\u2199': ['down', 'left'], '\u2190': ['left'] };
+  const keyNames = t => t.split('/').filter(n => n && ![...n].every(ch => ARROW[ch]));
+  const ROWACT = { MOVE: ['left', 'right'], JUMP: ['up'], BLOCK: ['left', 'right'], LP: ['lp'], HP: ['hp'], LK: ['lk'], HK: ['hk'], DF: ['df'], SUPER: ['lp', 'lk'],
+    CROUCH: ['down'], THROW: ['lp', 'lk', 'throw'], BREAK: ['lp', 'lk', 'throw'], LOW: ['down', 'lk'], SWEEP: ['down', 'hk'], COMBO: ['lp', 'hp'], AIR: ['up', 'lp'], MOTION: ['down', 'right', 'lp'] };
   const name2codes = {}; for (const c in res.pretty) (name2codes[res.pretty[c]] = name2codes[res.pretty[c]] || []).push(c);
   const read = {};
   for (const line of res.kb) {
     const m = line.match(/^([A-Z]+)#0:(.*)$/); if (!m || !ROWACT[m[1]]) continue;
-    const codes = m[2].split('|').filter(Boolean).flatMap(n => name2codes[n] || ['?' + n]);
+    const codes = m[2].split('|').flatMap(keyNames).flatMap(n => name2codes[n] || ['?' + n]);
     read[m[1]] = codes;
     for (const c of codes) chk(ROWACT[m[1]].includes(KEYMAP[c]), `card row ${m[1]} shows ${c}, bound to ${KEYMAP[c]}`);
   }
-  for (const act of new Set(Object.values(KEYMAP))) chk(Object.values(read).flat().some(c => KEYMAP[c] === act), `bound action ${act} missing from the card`);
+  // EASY1: the Easy button is on the card only when Easy is chosen (Classic does not use it), so it is checked on the Easy card
+  chk(res.easy.includes('SUPER#0:O') && res.easy.includes('COMBO#0:U|I|O') && !res.kb.some(t => /#0:.*\bO\b/.test(t)), 'Easy button: missing on the Easy card, or shown on the Classic card');
+  for (const act of new Set(Object.values(KEYMAP))) if (act !== 'ez') chk(Object.values(read).flat().some(c => KEYMAP[c] === act), `bound action ${act} missing from the card`);
   // touch card: every row's labels are real touch buttons for that action
   for (const line of res.tc) {
     const m = line.match(/^([A-Z]+)#0:(.*)$/); if (!m || !ROWACT[m[1]]) continue;
-    const labels = m[2].split('|').filter(Boolean);
+    const labels = m[2].split('|').flatMap(keyNames);
     chk(labels.length > 0, `touch row ${m[1]} has no button`);
     for (const l of labels) chk(TOUCH.some(t => t.label === l && ROWACT[m[1]].includes(t.k)), `touch row ${m[1]} shows ${l}, not a button for it`);
   }
@@ -153,6 +159,19 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
 
   // the fresh player plays with keys read from the card only
   const keyOf = (row, action) => read[row].find(c => KEYMAP[c] === action);
+  // a command list row read literally: one arrow a frame (rival on the right), then the first key of the pair after '+'
+  require(path.join(G, 'controls.js')); const SCN = globalThis.ShapeControls;
+  const dirCode = d => d === 'down' ? read.CROUCH[0] : keyOf('MOVE', d);
+  function rowSeq(keys) {
+    const seq = [];
+    for (const k of keys) {
+      if (k === '+') continue;
+      if ([...k].every(ch => ARROW[ch])) { for (const ch of k) seq.push(ARROW[ch].map(dirCode)); }
+      else seq.push([(name2codes[k.split('/')[0]] || ['?'])[0]]);
+    }
+    return seq;
+  }
+  function playSeq(g, i0, i1, seq) { for (const c of seq) { press(i0, c); S.step(g, i0, i1); } }
   // the game's own mapping (index.html readPlayer): a throw key = LP + LK
   function press(inp, codes) { for (const k in inp) inp[k] = false; for (const c of codes) { const a = KEYMAP[c]; if (a === 'throw') { inp.lp = true; inp.lk = true; } else inp[a] = true; } }
   const results = [];
@@ -178,19 +197,18 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     r.block = good.blocked > 0 && good.hit === 0; r.blockToward = bad.hit > 0;
     // special
     g = S.makeGame(); S.resetRound(g, pi, (pi + 1) % P.length); i0 = S.makeInput(); i1 = S.makeInput();
-    press(i0, [read.SP[0]]); let sp = false; for (let f = 0; f < 10; f++) { S.step(g, i0, i1); if (g.f[0].mv === MV.SPECIAL) sp = true; }
+    const rows = SCN.commandRows(P[pi], SCN.keyBindings(KEYMAP), false), spSeq = rowSeq(rows[0].keys), supSeq = rowSeq(rows[4].keys);
+    let sp = false; playSeq(g, i0, i1, spSeq); press(i0, []); for (let f = 0; f < 10; f++) { S.step(g, i0, i1); if (g.f[0].mv === MV.SPECIAL) sp = true; }
     r.special = sp;
     // super: press it at once (bar not white: must not fire), then walk in and land lights until the bar is white, then press it
     g = S.makeGame(); S.resetRound(g, pi, (pi + 1) % P.length); i0 = S.makeInput(); i1 = S.makeInput();
-    let early = false; press(i0, read.SUPER); for (let f = 0; f < 10; f++) { S.step(g, i0, i1); if (g.f[0].mv === MV.SUPER) early = true; }
+    let early = false; playSeq(g, i0, i1, supSeq); press(i0, []); for (let f = 0; f < 10; f++) { S.step(g, i0, i1); if (g.f[0].mv === MV.SUPER) early = true; }
     r.superEarlyBlocked = !early;
     let white = -1, sup = false;
     for (let f = 0; f < 60 * 90 && !g.over; f++) {
       if (S.shareOf(g, 0) >= C.SUPER_SHARE && white < 0) white = f;
-      if (white >= 0) press(i0, read.SUPER);
-      else if (g.f[1].x - g.f[0].x > 60) press(i0, [keyOf('MOVE', 'right')]);
-      else press(i0, f % 30 < 2 ? [read.SP[0]] : (f % 10 < 2 ? [read.LP[0]] : []));
-      S.step(g, i0, i1);
+      if (white >= 0 && g.f[0].st === ST.IDLE) { playSeq(g, i0, i1, supSeq); press(i0, []); S.step(g, i0, i1); }
+      else { if (g.f[1].x - g.f[0].x > 60) press(i0, [keyOf('MOVE', 'right')]); else press(i0, f % 10 < 2 ? [read.LP[0]] : []); S.step(g, i0, i1); }
       if (g.f[0].mv === MV.SUPER) { sup = true; break; }
       if (g.f[1].hp <= 0 || g.over) { S.resetRound(g, pi, (pi + 1) % P.length); }
     }

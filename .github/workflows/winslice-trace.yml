@@ -1,0 +1,40 @@
+# win-slice trace: the same runs as game/tools/win-slice-check.js, 20 parallel Linux jobs, every build step printed with its
+# kind (LUT or field), time, scene (load = under the VS card), card time and JS heap change. Results to ci-out runs/<run id>/.
+name: winslice-trace
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { rep: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: trace
+        env: { NODE_PATH: "${{ github.workspace }}/node_modules" }
+        run: mkdir -p out && (node tools-ci/winslice-trace.js game 2>&1 || true) | tee out/trace-${{ matrix.rep }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "trace-${{ matrix.rep }}", path: out/ }
+  collect:
+    needs: trace
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl, merge-multiple: true }
+      - run: |
+          git config user.name "heavenfort77-cpu"
+          git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          cp -r dl /tmp/dl
+          git fetch origin ci-out --depth 1 && git checkout -B ci-out origin/ci-out
+          R=runs/${{ github.run_id }}; mkdir -p $R && cp /tmp/dl/*.txt $R/
+          git add runs && git commit -m "winslice-trace run ${{ github.run_id }}" -q && for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done

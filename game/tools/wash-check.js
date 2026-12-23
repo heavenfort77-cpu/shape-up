@@ -3,7 +3,7 @@
 // plus each painter's soak. Stops highs, lows, air attacks and shots; a throw goes through. Every painter as defender.
 // Prints FAIL lines and one summary. MUT=1 runs it on a sim whose wash costs nothing (must FAIL).
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), { motionAt } = require('./motion-input.js');
 let S;
 if (process.env.MUT === '1') {
   const src = fs.readFileSync(path.join(__dirname, '..', 'sim.js'), 'utf8'), bad = src.replace('else if (owned(g, def.side) >= cost) washTiles(g, def.side, x, cost, -1);', 'else if (owned(g, def.side) >= cost) d = 0;');
@@ -65,7 +65,7 @@ for (let q = 0; q < P.length; q++) {
 // 6 shots: Nocturne's fresh wash sends a shot back as hers; another painter's wash takes it (no health)
 {
   const shooter = P.findIndex(x => x.special.kind === 'proj' && x.id !== 'swirl'), noct = P.findIndex(x => x.id === 'swirl'), other = P.findIndex(x => x.defence.soak === 'stop');
-  const shot = (f, i) => { i.sp = f === 1; };
+  const shot = (f, i) => { motionAt(i, f, 1, P[shooter], 'special', 1); };
   const ref = run(shooter, other, 300, shot, none, 120), hf = ref.hits.length ? ref.hits[0].f : -1;
   ok(hf > 0, 'shot reference hit not found');
   let r = run(shooter, noct, 300, shot, (f, i) => { i.df = f === hf - 4; }, 200);
@@ -76,7 +76,7 @@ for (let q = 0; q < P.length; q++) {
 // 7 a multi-hit move pays once (Pointelle's 6-dot rush)
 {
   const dot = P.findIndex(x => (x.special.multi || 1) > 1), q = (dot + 1) % P.length;
-  const r = run(dot, q, 120, (f, i) => { i.sp = f === 1; }, (f, i) => { i.df = f === 1; }, 90);
+  const r = run(dot, q, 120, (f, i) => { motionAt(i, f, 1, P[dot], 'special', 1); }, (f, i) => { i.df = f === 1; }, 90);
   ok(r.hits.length > 1 && own(r.g, 1) === C.TILES / 2 - W.costHeavy, `multi-hit pays once: hits ${r.hits.length} tiles ${own(r.g, 1)}`);
 }
 console.log(`WASH CHECK: ${fail ? 'FAIL' : 'PASS'} (${pass} of ${pass + fail})`);

@@ -9,6 +9,7 @@ if (process.env.MUT === '1') {
   if (bad === src) { console.log('FAIL mutation target not found'); process.exit(1); }
   const tmp = path.join(__dirname, '..', '.sim_mut3_' + process.pid + '.js'); fs.writeFileSync(tmp, bad); S = require(tmp); fs.unlinkSync(tmp);
 } else S = require('../sim.js');
+const { motionAt } = require('./motion-input.js');
 const C = S.CONFIG, MV = S.MV, ST = S.ST, P = S.PAINTERS;
 let pass = 0, fail = 0;
 function ok(c, msg) { if (c) pass++; else { fail++; console.log('FAIL ' + msg); } }
@@ -44,16 +45,17 @@ for (let p = 0; p < P.length; p++) {
   ok(r.hits.length === 1 && r.hits[0].mv === MV.SWEEP && !r.hits[0].blocked && r.g.f[1].st === ST.DOWN, `${id} sweep knockdown: ${JSON.stringify(r.hits)} st ${r.g.f[1].st}`);
   r = run(p, q, 110, (f, i) => { i.hk = f === 1; i.down = f === 1; }, guardCrouch, 40);
   ok(r.hits.length === 1 && r.hits[0].blocked, `${id} sweep vs crouch guard must be blocked: ${JSON.stringify(r.hits)}`);
-  // 4 chain LP > HP > SP: all three land, damage = light + heavy scaled 0.9 + the combo special's fixed total
+  // 4 chain LP > HP > special (its motion + button rolled as HP hits): all three land, damage = light + heavy scaled 0.9 + the combo special's fixed total
   let seenJ = -1, seenO = -1;
   r = run(p, q, 90, (f, i, g) => {
     const a = g.f[0];
     if (f >= 1 && f <= 2) i.lp = true;
     if (a.mv === MV.LIGHT && a.comboUntil >= g.frame && g.f[1].st === ST.HITSTUN) { if (seenJ < 0) seenJ = f; if (f - seenJ < 3) i.hp = true; }
-    if (a.mv === MV.HEAVY && a.comboUntil >= g.frame && g.f[1].st === ST.HITSTUN) { if (seenO < 0) seenO = f; if (f - seenO < 3) i.sp = true; }
+    if (a.mv === MV.HEAVY && a.comboUntil >= g.frame && g.f[1].st === ST.HITSTUN && seenO < 0) seenO = f;
+    if (seenO >= 0) motionAt(i, f, seenO, P[p], 'special', 1);
   }, none, 200);
   const mvs = r.hits.filter(h => h.side === 0).map(h => h.mv), sum = r.hits.filter(h => h.side === 0 && !h.blocked).reduce((t, h) => t + h.dmg, 0);
-  ok(mvs[0] === MV.LIGHT && mvs[1] === MV.HEAVY && mvs[2] === MV.SPECIAL, `${id} chain LP>HP>SP moves ${JSON.stringify(mvs)}`);
+  ok(mvs[0] === MV.LIGHT && mvs[1] === MV.HEAVY && mvs[2] === MV.SPECIAL, `${id} chain LP>HP>special moves ${JSON.stringify(mvs)}`);
   ok(Math.abs(sum - (C.LIGHT.dmg + C.HEAVY.dmg * C.SCALE_LIGHT[1] + C.COMBO_TOTAL)) < 0.01, `${id} chain damage ${sum.toFixed(2)}`);
   // 5 heavy then a second heavy hit later in the same stun uses the heavy table (0.8)
   r = run(p, q, 100, (f, i, g) => { i.hp = f === 1; }, none, 30);
@@ -62,13 +64,13 @@ for (let p = 0; p < P.length; p++) {
   let hsSeen = -1;
   r = run(p, q, 90, (f, i, g) => { if (f >= 1 && f <= 2) i.lp = true; if (g.f[0].hs > 0 && hsSeen < 0) hsSeen = f; if (hsSeen >= 0 && f === hsSeen + 1) i.hp = true; }, none, 80);
   ok(r.hits.filter(h => h.side === 0).map(h => h.mv).join() === MV.LIGHT + ',' + MV.HEAVY, `${id} HP pressed in hitstop chains: ${JSON.stringify(r.hits)}`);
-  // 7 no attack button fires a special or super, standing or crouching, even with a full bar (leo 12-22); SP does, DEF starts the defence
+  // 7 no attack button alone fires a special or super, standing or crouching, even with a full bar (leo 12-22: motions only); DEF starts the defence
   for (const k of ['lp', 'hp', 'lk', 'hk']) for (const dn of [false, true]) {
     let mv = -1;
     run(p, q, 300, (f, i, g) => { if (f === 0) g.tiles.fill(0); i[k] = f === 1; i.down = dn && f <= 1; if (g.f[0].st === ST.MOVE && mv < 0) mv = g.f[0].mv; }, none, 20);
     ok(mv >= 0 && mv !== MV.SPECIAL && mv !== MV.SUPER && mv !== MV.DEFENCE, `${id} ${dn ? 'down+' : ''}${k} started move ${mv}`);
   }
-  for (const [k, want] of [['sp', MV.SPECIAL], ['df', MV.DEFENCE]]) {
+  for (const [k, want] of [['df', MV.DEFENCE]]) {
     let mv = -1;
     run(p, q, 300, (f, i, g) => { i[k] = f === 1; if (g.f[0].st === ST.MOVE && mv < 0) mv = g.f[0].mv; }, none, 20);
     ok(mv === want, `${id} ${k} started move ${mv}, want ${want}`);
@@ -89,7 +91,7 @@ for (let p = 0; p < P.length; p++) {
 // 9 rollback safety: every action has its own net bit and round-trips
 const N = require('../net.js');
 const seen = {};
-for (const k of ['left', 'right', 'up', 'down', 'lp', 'hp', 'lk', 'hk', 'sp', 'df']) {
+for (const k of ['left', 'right', 'up', 'down', 'lp', 'hp', 'lk', 'hk', 'df']) {
   const i = S.makeInput(); i[k] = true; const b = N.packInput(i), j = S.makeInput(); N.unpackInput(b, j);
   ok(b > 0 && !seen[b] && j[k] && Object.keys(j).filter(x => j[x]).length === 1, `net bit for ${k}: ${b}`); seen[b] = 1;
 }
