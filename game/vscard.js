@@ -180,7 +180,8 @@ function draw(cx, t, bar, text) {
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
   if (O.still() || t >= STILL) {
     if (flatFor !== used) { flatFor = used; scene(fcx, 9); }
-    cx.drawImage(flat, 0, 0);
+    // two halves, never one opaque picture over the whole canvas (see draw() in index.html)
+    cx.drawImage(flat, 0, 0, W / 2, H, 0, 0, W / 2, H); cx.drawImage(flat, W / 2, 0, W / 2, H, W / 2, 0, W / 2, H);
   } else scene(cx, t);
   if (bar >= 0) {
     cx.fillStyle = K.INK; cx.fillRect(0, K.BAR_Y, W, K.BAR_H); cx.fillStyle = K.BAR_COL; cx.fillRect(0, K.BAR_Y + 3, W * bar, K.BAR_H - 3);
@@ -190,7 +191,8 @@ function draw(cx, t, bar, text) {
 // the two canvases, the slash and the letters at t seconds
 function scene(cx, t) {
   const s = Math.round(K.SLIDE * (1 - out(t / K.T_SLIDE))), c = out((t - K.T_SLIDE) / K.T_CLASH), l = out((t - K.T_SLIDE - K.T_CLASH * 0.5) / K.T_LETTERS);
-  cx.fillStyle = K.INK; cx.fillRect(0, 0, W, H);
+  // two fills, never one over the whole canvas (see draw() in index.html)
+  cx.fillStyle = K.INK; cx.fillRect(0, 0, W / 2, H); cx.fillRect(W / 2, 0, W / 2, H);
   cx.drawImage(half[0], -s, 0); cx.drawImage(half[1], W - K.PIC_W + s, 0);
   // the slash is cut from the top down
   if (c > 0) { const y = Math.max(1, Math.round(H * c)); cx.drawImage(clash, 0, 0, CLASH_W, y, W / 2 - CLASH_W / 2, 0, CLASH_W, y); }

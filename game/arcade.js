@@ -66,6 +66,8 @@ const AR_CONFIG = {
   REH_STEPS: 6,
   // rehearsal phases (sim frame from which each look starts): open fight, both supers ready, a KO, round-2 look with the winner colour, fade out
   REH_FIGHT: 60, REH_SUPER0: 120, REH_SUPER1: 180, REH_KO: 200, REH_WIN: 240, REH_WIN_FULL: 300, REH_FADE: 330,
+  // camera lift in pixels for every second rehearsed look with the winner's colour (not a whole number, so the stage edges fall between pixel rows)
+  REH_LIFT: 0.4,
 };
 // every string shown to the player
 const TEXT = {
@@ -466,7 +468,10 @@ function rehearse() {
   bannerT = r < K.REH_FIGHT || (r >= K.REH_WIN && r < K.REH_FADE) ? 60 : 0;
   STG.win = r >= K.REH_WIN ? 0 : -1; STG.winA = r >= K.REH_FADE ? 0.5 : r >= K.REH_WIN_FULL ? 1 : r >= K.REH_WIN ? 0.5 : 0;
   camUpdate(VIEW.DT_MAX); if (VIEW.STAGE_ART && STG.cctx) stageTiles(0);
-  cx.setTransform(1, 0, 0, 1, 0, 0); drawFight(); RH.drawn++;
+  // the winner's colour over a stage that sits between two pixel rows (camera lifted by a jump, or shaken by a hit) needs its own drawing program:
+  // built in play it was one 36 to 49 ms frame about 1.6 s into a round (laptop trace 2026-12-24). Every second look with that colour is drawn that way here
+  const lift = r >= K.REH_WIN && (r / K.REH_STEPS) & 1 ? K.REH_LIFT : 0; camY += lift;
+  cx.setTransform(1, 0, 0, 1, 0, 0); drawFight(); RH.drawn++; camY -= lift;
   if (r < K.REH_FRAMES) return false;
   // restore: the match exactly as saved (checked by checksum), view state and the hit hook (SIM_STEP above skips the sound wrapper)
   NET.loadSnap(RH.L, m, RH.snap); if (NET.checksum(RH.L, m) === RH.sum) RH.ok++; else RH.bad++;
@@ -479,7 +484,7 @@ function drawLoad() {
   const K = AR_CONFIG;
   // VS1 (leo 2026-12-23): two paintings clash instead of words on blue; the bar shows on a slow download only
   if (root.ShapeVs.VS_CONFIG.ON) { root.ShapeVs.draw(cx, LW.t, LW.t >= K.LOAD_BAR_S && FR.busy() ? FR.progress() : -1, TEXT.LOAD_ART); return; }
-  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540); cx.textAlign = 'center';
+  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 480, 540); cx.fillRect(480, 0, 480, 540); cx.textAlign = 'center';
   cx.font = 'bold 48px system-ui'; cx.fillStyle = P[pick].color; cx.fillText(P[pick].name, 480, 210);
   cx.fillStyle = K.COL_HI; cx.font = 'bold 36px system-ui'; cx.fillText(TEXT.LOAD_VS, 480, 275);
   cx.font = 'bold 48px system-ui'; cx.fillStyle = P[cpu].color; cx.fillText(P[cpu].name, 480, 345);
