@@ -1,122 +1,52 @@
 [
 {
-"fighter": "nocturne",
-"poses": "superIn"
-},
-{
-"fighter": "nocturne",
-"poses": "superSwing"
-},
-{
-"fighter": "nocturne",
-"poses": "superFall"
-},
-{
-"fighter": "grid",
-"poses": "riseUp"
-},
-{
-"fighter": "grid",
-"poses": "riseFall"
-},
-{
-"fighter": "grid",
-"poses": "superIn"
-},
-{
-"fighter": "grid",
-"poses": "superSwing"
-},
-{
-"fighter": "grid",
-"poses": "superFall"
-},
-{
-"fighter": "constellation",
-"poses": "riseIn"
-},
-{
-"fighter": "constellation",
-"poses": "riseUp"
-},
-{
-"fighter": "constellation",
-"poses": "riseFall"
-},
-{
-"fighter": "constellation",
-"poses": "superIn"
-},
-{
-"fighter": "constellation",
-"poses": "superSwing"
-},
-{
-"fighter": "constellation",
-"poses": "superFall"
-},
-{
-"fighter": "mosaic",
-"poses": "riseUp"
-},
-{
-"fighter": "mosaic",
-"poses": "superIn"
-},
-{
-"fighter": "mosaic",
-"poses": "superSwing"
-},
-{
-"fighter": "wave",
-"poses": "riseIn"
-},
-{
-"fighter": "wave",
-"poses": "riseUp"
-},
-{
-"fighter": "wave",
-"poses": "riseFall"
-},
-{
-"fighter": "wave",
-"poses": "superIn"
-},
-{
-"fighter": "wave",
-"poses": "superSwing"
-},
-{
-"fighter": "howl",
-"poses": "riseIn"
-},
-{
-"fighter": "howl",
-"poses": "riseUp"
-},
-{
-"fighter": "howl",
-"poses": "riseFall"
-},
-{
-"fighter": "howl",
-"poses": "superSwing"
-},
-{
-"fighter": "howl",
-"poses": "superFall"
+"fighter": "dot",
+"poses": "superWind",
+"up": "0.2"
 },
 {
 "fighter": "dot",
-"poses": "superIn"
+"poses": "throwToss",
+"up": "0.2"
 },
 {
-"fighter": "dot",
-"poses": "superSwing"
+"fighter": "nocturne",
+"poses": "def",
+"up": "0.2"
 },
 {
-"fighter": "dot",
-"poses": "superFall"
+"fighter": "nocturne",
+"poses": "superWind",
+"up": "0.2"
+},
+{
+"fighter": "constellation",
+"poses": "def",
+"up": "0.2"
+},
+{
+"fighter": "constellation",
+"poses": "block",
+"up": "0.2"
+},
+{
+"fighter": "constellation",
+"poses": "throwGrab",
+"up": "0.2"
+},
+{
+"fighter": "constellation",
+"poses": "throwToss",
+"up": "0.2"
+},
+{
+"fighter": "constellation",
+"poses": "washSoak",
+"up": "0.2"
+},
+{
+"fighter": "constellation",
+"poses": "backWind",
+"up": "0.2"
 }
 ]

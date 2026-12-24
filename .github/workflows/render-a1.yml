@@ -31,15 +31,19 @@ jobs:
         with: { python-version: '3.11' }
       - run: pip install -q bpy==5.0.1 numpy pillow "scipy<1.15" "scikit-image<0.25"
       - name: render and record paint
-        env: { F: "${{ matrix.fighter }}", POSES: "${{ matrix.poses }}" }
+        env: { F: "${{ matrix.fighter }}", POSES: "${{ matrix.poses }}", UP: "${{ matrix.up }}" }
         run: |
           cp a1src/tools-ci/paint-a1/*.py a1src/tools-ci/paint-a1/style_poses.json .
           mkdir -p /tmp/claude-0 && ln -sfn "$GITHUB_WORKSPACE" /tmp/claude-0/sw
           t0=$(date +%s)
+          # up = share of the picture height the camera is raised by (same scale), for props the normal picture cuts off at the top; results go to <fighter>_up
+          if [ -n "$UP" ]; then python -c "
+          import json, os; f = 'mv/$F/cam.json'; d = json.load(open(f)); u = float('$UP') * (d['hi'][2] - d['lo'][2]) / .88
+          d['lo'][2] += u; d['hi'][2] += u; json.dump(d, open(f, 'w')); print('camera raised', u)"; fi
           KEEP_CAM=1 bash render_moves.sh $F | tee r.log
           grep -q "FAIL" r.log && exit 1
           python make_moves_paint.py $F $POSES | tail -3
-          o=out/$F; mkdir -p $o/rec $o/expect $o/prev $o/joints
+          o=out/$F${UP:+_up}; mkdir -p $o/rec $o/expect $o/prev $o/joints
           cp mvb/$F/rec/* $o/rec/; cp mvb/$F/expect/* $o/expect/
           for p in $POSES; do
             cp mvb/$F/preview_$p.png $o/prev/

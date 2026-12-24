@@ -1,4 +1,4 @@
-# packs the newest in-between batch (r2_poses.json; paint recordings in ci-out renders-a1/) into one zip for Pigment: ci-out r2/recordings-r2.zip + paint-r2.ps1 + sha256.txt
+# packs the newest in-between batch (jobs.json; paint recordings in ci-out renders-a1/) into one zip for Pigment: ci-out top/recordings-top.zip + paint-top.ps1 + sha256.txt
 name: paint-kit-a1
 on:
   push:
@@ -16,14 +16,14 @@ jobs:
           git clone --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
           python3 - <<'P'
           import json, glob, zipfile, os
-          want = sorted(('nocturne' if s == 'swirl' else s) + '_' + p for s, d in json.load(open('src/tools-ci/paint-a1/r2_poses.json')).items() for p in d)
-          rec = {os.path.basename(f)[:-5]: f for f in glob.glob('co/renders-a1/*/rec/*.json')}; exp = {os.path.basename(f)[:-4]: f for f in glob.glob('co/renders-a1/*/expect/*.txt')}
+          want = sorted(f"{j['fighter']}_{j['poses']}" for j in json.load(open('src/tools-ci/paint-a1/jobs.json')))
+          rec = {os.path.basename(f)[:-5]: f for f in glob.glob('co/renders-a1/*_up/rec/*.json')}; exp = {os.path.basename(f)[:-4]: f for f in glob.glob('co/renders-a1/*_up/expect/*.txt')}
           miss = [w for w in want if w not in rec or w not in exp]; assert not miss, miss
-          os.makedirs('co/r2', exist_ok=True)
-          with zipfile.ZipFile('co/r2/recordings-r2.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-              for w in want: z.write(rec[w], f'rec/{w}.json'); z.write(exp[w], f'expect/{w}.txt')
-          print(len(want), 'jobs', os.path.getsize('co/r2/recordings-r2.zip') // 1024, 'KB')
+          os.makedirs('co/top', exist_ok=True)
+          with zipfile.ZipFile('co/top/recordings-top.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+              for w in want: z.write(rec[w], f'rec/{w}_top.json'); z.write(exp[w], f'expect/{w}_top.txt')
+          print(len(want), 'jobs', os.path.getsize('co/top/recordings-top.zip') // 1024, 'KB')
           P
-          cp src/tools-ci/paint-a1/paint-r2.ps1 co/r2/ && cd co/r2 && sha256sum recordings-r2.zip paint-r2.ps1 | tee sha256.txt
+          cp src/tools-ci/paint-a1/paint-top.ps1 co/top/ && cd co/top && sha256sum recordings-top.zip paint-top.ps1 | tee sha256.txt
           cd .. && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
-          git add r2 && git commit -qm "R2 paint kit (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6; do git pull -q --rebase origin ci-out && git push origin ci-out && exit 0; sleep $((i * 5)); done; exit 1
+          git add top && git commit -qm "Prop tops paint kit (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6; do git pull -q --rebase origin ci-out && git push origin ci-out && exit 0; sleep $((i * 5)); done; exit 1
