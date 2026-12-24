@@ -1,0 +1,11 @@
+allchecks run 51537050627 commit a05912291c4ad741031fb41beac13626f0fdb437 ref claude/project-thread-1t1azp
+PASS vs-check (18 s)
+    PASS real fight 6 against 1: card 6|1|LL, up 1.50 s, not capped
+    PASS the touch pad is back in the fight
+    PASS no page errors 
+    PASS novs: card 3|5|SS, colours 1003/986, fight starts true 
+    PASS hang: card 3|5|SS, colours 1003/986, fight starts true 
+    PASS nocards: card 3|5|CC, colours 80/119, fight starts true 
+    PASS slow download: the progress bar shows
+    VS CHECK: PASS (13 checks)
+ALLCHECKS: 1 PASS, 0 FAIL, 0 MEASURE of 1 jobs (expected 77 jobs)
