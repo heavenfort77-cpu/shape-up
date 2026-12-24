@@ -1,0 +1,73 @@
+sound device: virtual
+=== bc5a055bbcdc2a8b4437e317a6108cf8c19a1c38 keep-ko 1
+ROUNDS full: swirl vs mosaic; 5 round starts, worst frame within 0.4 s of each: 59.5 35.6 21.6 20.1 0 ms; other frames over 20 ms: 185, over 30 ms: 26 (97.3 50.2 39.3 36.3 36 34.8 34.6 34.2)
+   round start at 8.90 s: 59.5 ms at +20
+   round start at 17.78 s: 35.6 ms at +16
+   round start at 25.83 s: 21.6 ms at +18
+   round start at 34.06 s: 20.1 ms at +13
+   round start at 47.28 s: no long frame
+game nolimit trace on: page errors 0; scenes title 0.07, card 3.21, menu 5.64, select 6.42, load 7.20, fight 8.89, end 52.45
+   PIC before round start 8.9: -
+   PIC after round start 8.9: -
+   PIC before round start 17.8: -
+   PIC after round start 17.8: -
+   PIC before round start 25.8: -
+   PIC after round start 25.8: -
+   PIC before round start 34.1: -
+   PIC after round start 34.1: -
+   PIC before round start 47.3: -
+   PIC after round start 47.3: -
+   BUILD IN PLAY round 1 +1700 ms: 4 programs, 2.8 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + TessellateWedgesRenderStep[Convex] + SolidColor SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver 
+   BUILD IN PLAY round 1 +2100 ms: 1 programs, 0.7 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CircularArcRenderStep + SolidColor SrcOver 
+   BUILD IN PLAY round 2 +1660 ms: 5 programs, 3.8 ms: RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor,  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver 
+   BUILD IN PLAY round 2 +1900 ms: 1 programs, 5.2 ms: RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender 
+   BUILD IN PLAY round 3 +1880 ms: 1 programs, 1.2 ms: RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CircularArcRenderStep + SolidColor SrcOver 
+   BUILD IN PLAY round 5 +1780 ms: 1 programs, 0.7 ms: RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, 
+   BUILD IN PLAY round 5 +1880 ms: 1 programs, 1.0 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOve
+   CARD 18 programs built under the VS card: (D24_S8 x4->1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[HWYUVImageNoSwizzle+PreAlpha] Src  || (D24_S8 x4->1).rgba) + TessellateWedgesRenderStep[Winding] + (empty) || (D24_S8 x4->1).rgba) + CoverBoundsRenderStep[InverseCover] + (empty) || (D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor Src  || (D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src  || (D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Winding] + (empty) || (D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[InverseCover] + (empty) || (D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver  || (D24_S8 x4->1).rgba w/ msaa load) + AnalyticRRectRenderStep + SolidColor SrcOver  || (D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver  || (D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor Src  || (D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] HSLCBlender  || (D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender 
+BUILDS full (79 in the whole page): 14 programs built in open play, 0 on the end screen
+GAP 59.5 ms in fight, from fight +29 ms (page 8.92 s); own calls: ROUND 1 starts, newRound 0.9 ms
+GAP 34.2 ms in fight, from fight +4115 ms (page 13.01 s); own calls: -
+GAP 28.5 ms in fight, from fight +4172 ms (page 13.06 s); own calls: -
+GAP 29.8 ms in fight, from fight +4352 ms (page 13.24 s); own calls: -
+GAP 33.6 ms in fight, from fight +6685 ms (page 15.57 s); own calls: -
+GAP 35.6 ms in fight, from fight +8906 ms (page 17.80 s); own calls: ROUND 2 starts, newRound 0.3 ms
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      P createGraphicsPipeline 0 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor SrcOver "}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+GAP 28.9 ms in fight, from fight +10676 ms (page 19.57 s); own calls: -
+      P createGraphicsPipeline 5 ms {"desc":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+    GPU Process / CrGpuMain: busy 5 ms: createGraphicsPipeline 4.9
+GAP 97.3 ms in fight, from fight +10788 ms (page 19.68 s); own calls: -
+GAP 34.1 ms in fight, from fight +13299 ms (page 22.19 s); own calls: -
+GAP 36 ms in fight, from fight +16112 ms (page 25.00 s); own calls: -
+GAP 21.6 ms in fight, from fight +16961 ms (page 25.85 s); own calls: ROUND 3 starts, newRound 0.2 ms
+GAP 28.1 ms in fight, from fight +18765 ms (page 27.66 s); own calls: -
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CircularArcRenderStep + SolidColor SrcOver "}
+GAP 30.5 ms in fight, from fight +18830 ms (page 27.72 s); own calls: -
+GAP 32.9 ms in fight, from fight +18894 ms (page 27.78 s); own calls: -
+GAP 39.3 ms in fight, from fight +21135 ms (page 30.02 s); own calls: -
+GAP 36.3 ms in fight, from fight +24427 ms (page 33.32 s); own calls: -
+GAP 33.3 ms in fight, from fight +24591 ms (page 33.48 s); own calls: -
+GAP 20.1 ms in fight, from fight +25186 ms (page 34.08 s); own calls: ROUND 4 starts, newRound 1.5 ms
+GAP 33.1 ms in fight, from fight +25810 ms (page 34.70 s); own calls: -
+GAP 33 ms in fight, from fight +26238 ms (page 35.13 s); own calls: -
+GAP 31.4 ms in fight, from fight +27049 ms (page 35.94 s); own calls: -
+GAP 32.8 ms in fight, from fight +31894 ms (page 40.78 s); own calls: -
+GAP 32.4 ms in fight, from fight +32625 ms (page 41.51 s); own calls: -
+GAP 28.4 ms in fight, from fight +32763 ms (page 41.65 s); own calls: -
+GAP 31.9 ms in fight, from fight +32858 ms (page 41.75 s); own calls: -
+GAP 32 ms in fight, from fight +33579 ms (page 42.47 s); own calls: -
+GAP 34.8 ms in fight, from fight +33646 ms (page 42.54 s); own calls: -
+GAP 31.3 ms in fight, from fight +33715 ms (page 42.60 s); own calls: -
+GAP 31.5 ms in fight, from fight +33795 ms (page 42.69 s); own calls: -
+GAP 34.6 ms in fight, from fight +40376 ms (page 49.27 s); own calls: -
+GAP 29 ms in fight, from fight +40706 ms (page 49.60 s); own calls: -
+GAP 50.2 ms in fight, from fight +40916 ms (page 49.81 s); own calls: -
+GAP 29.2 ms in fight, from fight +41889 ms (page 50.78 s); own calls: -
+GAP 31.7 ms in end, from end +607 ms (page 53.06 s); own calls: -
+GAP 33.9 ms in end, from end +1534 ms (page 53.99 s); own calls: -
+GAP 34.2 ms in end, from end +1895 ms (page 54.35 s); own calls: -
+GAP 32.3 ms in end, from end +2111 ms (page 54.56 s); own calls: -

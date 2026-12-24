@@ -1,0 +1,167 @@
+sound device: virtual
+=== 8aecca8265989fe579540cdf3b337bd40b1a70c5 both-ko 1
+ROUNDS full: swirl vs wave; 5 round starts, worst frame within 0.4 s of each: 29.5 32.3 51 31 78.8 ms; other frames over 20 ms: 312, over 30 ms: 98 (112.6 80.5 70.5 69.5 69 67.7 65.9 65.5)
+   round start at 9.17 s: 20.4 ms at +-3, 29.5 ms at +17
+   round start at 17.22 s: 32.3 ms at +297
+   round start at 28.99 s: 51 ms at +18
+   round start at 39.81 s: 20.4 ms at +0, 20.8 ms at +20, 31 ms at +332
+   round start at 48.19 s: 78.8 ms at +0, 22.3 ms at +95, 29.4 ms at +358
+game nolimit trace on: page errors 0; scenes title 0.05, card 3.38, menu 5.80, select 6.59, load 7.36, fight 9.15, end 56.29
+   PIC before round start 9.2: -
+   PIC after round start 9.2: -
+   PIC before round start 17.2: -
+   PIC after round start 17.2: -
+   PIC before round start 29.0: -
+   PIC after round start 29.0: -
+   PIC before round start 39.8: -
+   PIC after round start 39.8: -
+   PIC before round start 48.2: -
+   PIC after round start 48.2: -
+   BUILD IN PLAY round 1 +1680 ms: 4 programs, 2.5 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + TessellateWedgesRenderStep[Convex] + SolidColor SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver 
+   BUILD IN PLAY round 1 +2080 ms: 1 programs, 0.8 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CircularArcRenderStep + SolidColor SrcOver 
+   BUILD banner round 2 +0 ms: 1 programs, 3.4 ms: RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender 
+   BUILD END SCREEN round 5 +8100 ms: 1 programs, 4.6 ms: RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender 
+   BUILD END SCREEN round 5 +8520 ms: 1 programs, 5.2 ms: RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] HSLCBlender 
+   CARD 18 programs built under the VS card: (D24_S8 x4->1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[HWYUVImageNoSwizzle+PreAlpha] Src  || (D24_S8 x4->1).rgba) + TessellateWedgesRenderStep[Winding] + (empty) || (D24_S8 x4->1).rgba) + CoverBoundsRenderStep[InverseCover] + (empty) || (D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor Src  || (D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src  || (D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Winding] + (empty) || (D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[InverseCover] + (empty) || (D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver  || (D24_S8 x4->1).rgba w/ msaa load) + AnalyticRRectRenderStep + SolidColor SrcOver  || (D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver  || (D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor Src  || (D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[RegularCover] + SolidColor Src  || (D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] HSLCBlender 
+BUILDS full (73 in the whole page): 5 programs built in open play, 2 on the end screen
+GAP 20.4 ms in fight, from fight +16 ms (page 9.17 s); own calls: ROUND 1 starts, newRound 14.3 ms
+GAP 29.5 ms in fight, from fight +36 ms (page 9.19 s); own calls: ROUND 1 starts, newRound 14.3 ms
+GAP 30.7 ms in fight, from fight +5341 ms (page 14.49 s); own calls: -
+GAP 34 ms in fight, from fight +5372 ms (page 14.53 s); own calls: -
+GAP 28.3 ms in fight, from fight +6741 ms (page 15.89 s); own calls: -
+GAP 31.4 ms in fight, from fight +7010 ms (page 16.16 s); own calls: -
+GAP 31.3 ms in fight, from fight +7158 ms (page 16.31 s); own calls: -
+GAP 32.3 ms in fight, from fight +8365 ms (page 17.52 s); own calls: -
+GAP 29.2 ms in fight, from fight +8832 ms (page 17.99 s); own calls: -
+GAP 28.7 ms in fight, from fight +9095 ms (page 18.25 s); own calls: -
+GAP 32.2 ms in fight, from fight +9506 ms (page 18.66 s); own calls: -
+GAP 35.6 ms in fight, from fight +12131 ms (page 21.28 s); own calls: -
+GAP 65.9 ms in fight, from fight +12228 ms (page 21.38 s); own calls: -
+GAP 38.5 ms in fight, from fight +12492 ms (page 21.65 s); own calls: -
+GAP 35.8 ms in fight, from fight +12593 ms (page 21.75 s); own calls: -
+GAP 43.2 ms in fight, from fight +13096 ms (page 22.25 s); own calls: -
+GAP 31.3 ms in fight, from fight +13592 ms (page 22.75 s); own calls: -
+GAP 35.5 ms in fight, from fight +13756 ms (page 22.91 s); own calls: -
+GAP 32.2 ms in fight, from fight +13923 ms (page 23.08 s); own calls: -
+GAP 69 ms in fight, from fight +15462 ms (page 24.62 s); own calls: -
+GAP 32.1 ms in fight, from fight +15878 ms (page 25.03 s); own calls: -
+GAP 35.4 ms in fight, from fight +16029 ms (page 25.18 s); own calls: -
+GAP 31.3 ms in fight, from fight +16080 ms (page 25.23 s); own calls: -
+GAP 33.3 ms in fight, from fight +16178 ms (page 25.33 s); own calls: -
+GAP 35.5 ms in fight, from fight +16212 ms (page 25.37 s); own calls: -
+GAP 34.6 ms in fight, from fight +16247 ms (page 25.40 s); own calls: -
+GAP 50.2 ms in fight, from fight +16308 ms (page 25.46 s); own calls: -
+GAP 33.3 ms in fight, from fight +16752 ms (page 25.91 s); own calls: -
+GAP 51.6 ms in fight, from fight +16869 ms (page 26.02 s); own calls: -
+GAP 34.6 ms in fight, from fight +17051 ms (page 26.20 s); own calls: -
+GAP 69.5 ms in fight, from fight +17086 ms (page 26.24 s); own calls: -
+GAP 33.6 ms in fight, from fight +17348 ms (page 26.50 s); own calls: -
+GAP 30.9 ms in fight, from fight +17433 ms (page 26.59 s); own calls: -
+GAP 32.9 ms in fight, from fight +17464 ms (page 26.62 s); own calls: -
+GAP 30.5 ms in fight, from fight +17613 ms (page 26.77 s); own calls: -
+GAP 80.5 ms in fight, from fight +17846 ms (page 27.00 s); own calls: -
+GAP 33.9 ms in fight, from fight +19067 ms (page 28.22 s); own calls: -
+GAP 33 ms in fight, from fight +19118 ms (page 28.27 s); own calls: -
+GAP 53.1 ms in fight, from fight +19268 ms (page 28.42 s); own calls: -
+GAP 51 ms in fight, from fight +19852 ms (page 29.01 s); own calls: ROUND 3 starts, newRound 0.2 ms
+GAP 28.6 ms in fight, from fight +20681 ms (page 29.84 s); own calls: -
+GAP 32.9 ms in fight, from fight +20859 ms (page 30.01 s); own calls: -
+GAP 28.9 ms in fight, from fight +21142 ms (page 30.30 s); own calls: -
+GAP 28.9 ms in fight, from fight +25584 ms (page 34.74 s); own calls: -
+GAP 33.3 ms in fight, from fight +26499 ms (page 35.65 s); own calls: -
+GAP 50.3 ms in fight, from fight +26564 ms (page 35.72 s); own calls: -
+GAP 33.2 ms in fight, from fight +26978 ms (page 36.13 s); own calls: -
+GAP 32.4 ms in fight, from fight +27094 ms (page 36.25 s); own calls: -
+GAP 34.4 ms in fight, from fight +27357 ms (page 36.51 s); own calls: -
+GAP 32.7 ms in fight, from fight +27643 ms (page 36.80 s); own calls: -
+GAP 29.3 ms in fight, from fight +27807 ms (page 36.96 s); own calls: -
+GAP 33.3 ms in fight, from fight +28035 ms (page 37.19 s); own calls: -
+GAP 29.9 ms in fight, from fight +28124 ms (page 37.28 s); own calls: -
+GAP 70.5 ms in fight, from fight +28168 ms (page 37.32 s); own calls: -
+GAP 37.9 ms in fight, from fight +28266 ms (page 37.42 s); own calls: -
+GAP 39.8 ms in fight, from fight +28331 ms (page 37.48 s); own calls: -
+GAP 43.4 ms in fight, from fight +28404 ms (page 37.56 s); own calls: -
+GAP 29.7 ms in fight, from fight +29377 ms (page 38.53 s); own calls: -
+GAP 30.9 ms in fight, from fight +29572 ms (page 38.73 s); own calls: -
+GAP 30.2 ms in fight, from fight +29708 ms (page 38.86 s); own calls: -
+GAP 33 ms in fight, from fight +29838 ms (page 38.99 s); own calls: -
+GAP 67.7 ms in fight, from fight +29905 ms (page 39.06 s); own calls: -
+GAP 20.4 ms in fight, from fight +30659 ms (page 39.81 s); own calls: ROUND 4 starts, newRound 0.2 ms
+GAP 20.8 ms in fight, from fight +30680 ms (page 39.83 s); own calls: ROUND 4 starts, newRound 0.2 ms
+GAP 31 ms in fight, from fight +30991 ms (page 40.14 s); own calls: -
+GAP 34.3 ms in fight, from fight +31288 ms (page 40.44 s); own calls: -
+GAP 34.9 ms in fight, from fight +31437 ms (page 40.59 s); own calls: -
+GAP 33.6 ms in fight, from fight +31621 ms (page 40.77 s); own calls: -
+GAP 34.2 ms in fight, from fight +31885 ms (page 41.04 s); own calls: -
+GAP 29.5 ms in fight, from fight +32055 ms (page 41.21 s); own calls: -
+GAP 34.2 ms in fight, from fight +34341 ms (page 43.49 s); own calls: -
+GAP 33.5 ms in fight, from fight +34673 ms (page 43.83 s); own calls: -
+GAP 29.9 ms in fight, from fight +34847 ms (page 44.00 s); own calls: -
+GAP 31 ms in fight, from fight +34957 ms (page 44.11 s); own calls: -
+GAP 30.3 ms in fight, from fight +35054 ms (page 44.21 s); own calls: -
+GAP 49.7 ms in fight, from fight +35333 ms (page 44.49 s); own calls: -
+GAP 47.8 ms in fight, from fight +35586 ms (page 44.74 s); own calls: -
+GAP 33 ms in fight, from fight +35868 ms (page 45.02 s); own calls: -
+GAP 32 ms in fight, from fight +35985 ms (page 45.14 s); own calls: -
+GAP 34.1 ms in fight, from fight +36017 ms (page 45.17 s); own calls: -
+GAP 34.8 ms in fight, from fight +36285 ms (page 45.44 s); own calls: -
+GAP 32.3 ms in fight, from fight +36320 ms (page 45.47 s); own calls: -
+GAP 30 ms in fight, from fight +36383 ms (page 45.54 s); own calls: -
+GAP 34.6 ms in fight, from fight +36498 ms (page 45.65 s); own calls: -
+GAP 31.2 ms in fight, from fight +36597 ms (page 45.75 s); own calls: -
+GAP 32.1 ms in fight, from fight +37842 ms (page 47.00 s); own calls: -
+GAP 51 ms in fight, from fight +37907 ms (page 47.06 s); own calls: -
+GAP 31.8 ms in fight, from fight +37958 ms (page 47.11 s); own calls: -
+GAP 65.5 ms in fight, from fight +38038 ms (page 47.19 s); own calls: -
+GAP 37.1 ms in fight, from fight +38434 ms (page 47.59 s); own calls: -
+GAP 36.9 ms in fight, from fight +38471 ms (page 47.62 s); own calls: -
+GAP 30.3 ms in fight, from fight +38602 ms (page 47.76 s); own calls: -
+GAP 32.3 ms in fight, from fight +38721 ms (page 47.87 s); own calls: -
+GAP 45.2 ms in fight, from fight +38791 ms (page 47.94 s); own calls: -
+GAP 32.5 ms in fight, from fight +38936 ms (page 48.09 s); own calls: -
+GAP 78.8 ms in fight, from fight +39040 ms (page 48.19 s); own calls: ROUND 5 starts, newRound 0.1 ms
+GAP 22.3 ms in fight, from fight +39135 ms (page 48.29 s); own calls: -
+GAP 29.4 ms in fight, from fight +39398 ms (page 48.55 s); own calls: -
+GAP 30 ms in fight, from fight +39533 ms (page 48.69 s); own calls: -
+GAP 29.4 ms in fight, from fight +39647 ms (page 48.80 s); own calls: -
+GAP 29.3 ms in fight, from fight +39798 ms (page 48.95 s); own calls: -
+GAP 28.7 ms in fight, from fight +39930 ms (page 49.08 s); own calls: -
+GAP 33.1 ms in fight, from fight +40090 ms (page 49.24 s); own calls: -
+GAP 29.1 ms in fight, from fight +40238 ms (page 49.39 s); own calls: -
+GAP 29.9 ms in fight, from fight +40352 ms (page 49.51 s); own calls: -
+GAP 29.4 ms in fight, from fight +40486 ms (page 49.64 s); own calls: -
+GAP 28.4 ms in fight, from fight +41129 ms (page 50.28 s); own calls: -
+GAP 38.4 ms in fight, from fight +41241 ms (page 50.39 s); own calls: -
+GAP 40.3 ms in fight, from fight +41405 ms (page 50.56 s); own calls: -
+GAP 62.8 ms in fight, from fight +41574 ms (page 50.73 s); own calls: -
+GAP 34.3 ms in fight, from fight +41670 ms (page 50.82 s); own calls: -
+GAP 30.8 ms in fight, from fight +41904 ms (page 51.06 s); own calls: -
+GAP 32.2 ms in fight, from fight +41986 ms (page 51.14 s); own calls: -
+GAP 33.6 ms in fight, from fight +42584 ms (page 51.74 s); own calls: -
+GAP 62.9 ms in fight, from fight +43098 ms (page 52.25 s); own calls: -
+GAP 30.7 ms in fight, from fight +44589 ms (page 53.74 s); own calls: -
+GAP 38.1 ms in fight, from fight +44686 ms (page 53.84 s); own calls: -
+GAP 34.6 ms in fight, from fight +44799 ms (page 53.95 s); own calls: -
+      P createGraphicsPipeline 5 ms {"desc":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] HSLCBlender "}
+    GPU Process / CrGpuMain: busy 5 ms: createGraphicsPipeline 4.8
+GAP 33.9 ms in fight, from fight +44850 ms (page 54.00 s); own calls: -
+GAP 47.7 ms in end, from end +17 ms (page 56.31 s); own calls: -
+      S -32 fillText 18px system-ui source-over col
+GAP 35.8 ms in end, from end +181 ms (page 56.47 s); own calls: -
+GAP 32.4 ms in end, from end +366 ms (page 56.66 s); own calls: -
+GAP 112.6 ms in end, from end +414 ms (page 56.71 s); own calls: -
+GAP 29.8 ms in end, from end +794 ms (page 57.09 s); own calls: -
+GAP 49.6 ms in end, from end +876 ms (page 57.17 s); own calls: -
+GAP 28.4 ms in end, from end +1078 ms (page 57.37 s); own calls: -
+GAP 28.8 ms in end, from end +1244 ms (page 57.54 s); own calls: -
+GAP 31.1 ms in end, from end +1325 ms (page 57.62 s); own calls: -
+GAP 29.7 ms in end, from end +1406 ms (page 57.70 s); own calls: -
+GAP 29.6 ms in end, from end +1488 ms (page 57.78 s); own calls: -
+GAP 29.4 ms in end, from end +1569 ms (page 57.86 s); own calls: -
+GAP 28.8 ms in end, from end +1670 ms (page 57.96 s); own calls: -
+GAP 49.2 ms in end, from end +1751 ms (page 58.04 s); own calls: -
+GAP 29.4 ms in end, from end +1954 ms (page 58.25 s); own calls: -
+GAP 29.7 ms in end, from end +2036 ms (page 58.33 s); own calls: -
+GAP 31.9 ms in end, from end +2181 ms (page 58.47 s); own calls: -
+GAP 34.1 ms in end, from end +2213 ms (page 58.50 s); own calls: -
+GAP 29.4 ms in end, from end +2449 ms (page 58.74 s); own calls: -
