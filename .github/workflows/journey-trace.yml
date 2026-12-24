@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix: { os: [windows-latest], rep: [1, 2], sound: [virtual], first: [full, nopaint, nobanner, nosound, notiles, plain, traced, traced-long] }
+      matrix: { os: [windows-latest], rep: [1, 2], sound: [virtual], first: [traced, traced-long] }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

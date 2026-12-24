@@ -88,7 +88,9 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     console.log(`FIRSTKEY ${VARIANT}: worst frame after the key ${w[0]} ms, ${Math.round(w[2] + w[0] - key)} ms after it; ${r.m.filter(x => x[0] >= key - 1).slice(0, 14).map(x => x[1]).join(', ')} || before the key, from 0.4 s: worst frame ${r.g.filter(x => x[2] > 400 && x[2] + x[0] <= key).reduce((m, x) => Math.max(m, x[0]), 0)} ms; ${r.m.filter(x => x[0] < key - 1).map(x => x[1]).join(', ')}`); r.g = a; }
   if (ROUNDS) { const f0 = (r.s.find(x => x[1] === 'fight') || [0])[0]; r.g = r.g.filter(x => x[2] >= f0);
     const near = r.r.map(t => r.g.filter(x => x[2] + x[0] > t && x[2] < t + 400).reduce((m, x) => Math.max(m, x[0]), 0)), far = r.g.filter(x => !r.r.some(t => x[2] + x[0] > t && x[2] < t + 400)).map(x => x[0]);
-    console.log(`ROUNDS ${VARIANT}: ${await p.evaluate(() => P[pick].id + ' vs ' + P[cpu].id)}; ${near.length} round starts, worst frame within 0.4 s of each: ${near.join(' ')} ms; other frames over ${LIMIT} ms: ${far.length}${far.length ? ' (' + far.sort((a, z) => z - a).slice(0, 8).join(' ') + ')' : ''}`); }
+    console.log(`ROUNDS ${VARIANT}: ${await p.evaluate(() => P[pick].id + ' vs ' + P[cpu].id)}; ${near.length} round starts, worst frame within 0.4 s of each: ${near.join(' ')} ms; other frames over ${LIMIT} ms: ${far.length}, over 30 ms: ${far.filter(x => x > 30).length}${far.length ? ' (' + far.sort((a, z) => z - a).slice(0, 8).join(' ') + ')' : ''}`);
+    for (const t of r.r) console.log(`   round start at ${(t / 1000).toFixed(2)} s: ${r.g.filter(x => x[2] + x[0] > t && x[2] < t + 400).map(x => x[0] + ' ms at +' + Math.round(x[2] - t)).join(', ') || 'no long frame'}`);
+    r.keep = new Set(r.g.filter(x => x[0] > 28 || r.r.some(t => x[2] + x[0] > t && x[2] < t + 400))); }
   const at = t => { let a = r.s[0]; for (const x of r.s) if (x[0] <= t + 1) a = x; return a ? `${a[1]} +${Math.round(t - a[0])} ms` : ''; };
   console.log(`${path.basename(ROOT)} ${PROFILE} trace ${TRACE ? 'on' : 'off'}: page errors ${errs.length}${errs[0] ? ' ' + errs[0] : ''}; scenes ${r.s.map(x => x[1] + ' ' + (x[0] / 1000).toFixed(2)).join(', ')}`);
   const name = {}, pn = {}; for (const e of ev) if (e.ph === 'M') { if (e.name === 'thread_name') name[e.pid + ':' + e.tid] = e.args.name; if (e.name === 'process_name') pn[e.pid] = e.args.name; }
@@ -96,7 +98,13 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   const gapAll = ev.filter(e => e.name === 'GAP' && e.ph === 'b').sort((a, b2) => a.ts - b2.ts), gaps = gapAll.slice(Math.max(0, gapAll.length - r.g.length)), X = ev.filter(e => e.ph === 'X' && e.dur > 300), by = {};
   for (const e of X) (by[e.pid + ':' + e.tid] = by[e.pid + ':' + e.tid] || []).push(e);
   for (const k in by) by[k].sort((a, b2) => a.ts - b2.ts || b2.dur - a.dur);
+  // picture decodes and uploads in the 0.4 s after each round start, against the 0.4 s just before it
+  if (ROUNDS && TRACE && gaps.length && r.g.length) { const off = gaps[0].ts - r.g[0][2] * 1000;
+    for (const t of r.r) for (const [nm, a, z] of [['before', t - 400, t], ['after', t, t + 400]]) { const c = {};
+      for (const e of ev) { if (e.ph !== 'X' || !/decode|upload|mipmap|CreateTexture|WritePixels|TransferCache|createImage|ImageProvider/i.test(e.name)) continue; const m = (e.ts - off) / 1000; if (m < a || m >= z) continue; const k = (pn[e.pid] || '?') + ' ' + e.name; const q = c[k] = c[k] || [0, 0]; q[0]++; q[1] += (e.dur || 0) / 1000; }
+      console.log(`   PIC ${nm} round start ${(t / 1000).toFixed(1)}: ` + (Object.entries(c).sort((x, y) => y[1][1] - x[1][1]).slice(0, 9).map(x => `${x[0]} x${x[1][0]} ${x[1][1].toFixed(1)} ms`).join('; ') || '-')); } }
   r.g.forEach((g, i) => {
+    if (r.keep && !r.keep.has(g)) return;
     console.log(`GAP ${g[0]} ms in ${g[1]}, from ${at(g[2])} (page ${(g[2] / 1000).toFixed(2)} s); own calls: ${r.m.filter(m => m[0] > g[2] - 40 && m[0] < g[2] + g[0]).map(m => m[1]).join(', ') || '-'}`);
     const q = gaps[i]; if (!q) return; const a = q.ts, z = a + g[0] * 1000;
     const pl = ev.filter(e => /pipeline|CompileShader|ShaderModule|skgpu|Graphite/i.test(e.name) && !/^Graphics.Pipeline|PipelineReporter/.test(e.name) && e.ts + (e.dur || 0) > a && e.ts < z && e.args && Object.keys(e.args).length).map(e => `${e.name} ${((e.dur || 0) / 1000).toFixed(0)} ms ${JSON.stringify(e.args).slice(0, 260)}`);
@@ -108,7 +116,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
         while (st.length && st[st.length - 1].z <= e.ts) st.pop();
         const nm = e.name + (e.args && e.args.data && (e.args.data.functionName || e.args.data.url) ? ':' + String(e.args.data.functionName || e.args.data.url).slice(-30) : e.args && e.args.src_func ? ':' + e.args.src_func : '');
         own[nm] = (own[nm] || 0) + d; if (st.length) own[st[st.length - 1].nm] -= d; else sum += d; st.push({ z: e.ts + e.dur, nm }); }
-      if (sum / 1000 < Math.max(6, g[0] * 0.15)) continue;
+      if (sum / 1000 < Math.max(ROUNDS ? 2 : 6, g[0] * 0.15)) continue;
       console.log(`    ${pn[k.split(':')[0]] || '?'} / ${name[k] || k}: busy ${(sum / 1000).toFixed(0)} ms: ` + Object.entries(own).sort((x, y) => y[1] - x[1]).slice(0, 7).filter(x => x[1] > 800).map(x => `${x[0]} ${(x[1] / 1000).toFixed(1)}`).join(', ')); }
   });
   await b.close(); srv.close(); process.exit(0);
