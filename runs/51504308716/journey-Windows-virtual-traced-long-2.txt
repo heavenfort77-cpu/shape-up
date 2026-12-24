@@ -1,0 +1,71 @@
+sound device: virtual
+=== 88b0dee63c240bba423c0a6787bf27901ef743c4 traced-long 1
+ROUNDS full: swirl vs howl; 2 round starts, worst frame within 0.4 s of each: 0 20.1 ms; other frames over 20 ms: 66, over 30 ms: 1 (34.4 28 25.8 25.5 25.1 24 23.8 23.6)
+   round start at 8.80 s: no long frame
+   round start at 39.20 s: 20.1 ms at +49
+game nolimit trace on: page errors 0; scenes page 0.06, title 0.16, card 3.26, menu 5.69, select 6.48, load 7.25, fight 8.78
+   PIC before round start 8.8: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x95 37.9 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x95 35.9 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x95 8.6 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x95 8.4 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x1706 2.1 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x95 1.6 ms; Renderer DecodeStreamRead x4 0.1 ms
+   PIC after round start 8.8: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x33 3.1 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x33 2.9 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x33 2.9 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x33 2.4 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x671 0.8 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x33 0.3 ms; Renderer DecodeStreamRead x4 0.0 ms
+   PIC before round start 39.2: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x37 5.2 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x37 4.6 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x37 4.6 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x37 4.2 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x745 1.1 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x37 0.5 ms; Renderer DecodeStreamRead x4 0.1 ms
+   PIC after round start 39.2: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x29 5.0 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x29 4.3 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x29 4.3 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x29 4.2 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x830 1.0 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x29 0.3 ms; Renderer DecodeStreamRead x4 0.0 ms
+GAP 34.4 ms in fight, from fight +25454 ms (page 34.24 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    Renderer / CrRendererMain: busy 33 ms: FunctionCall:frame 17.5, Blink.PrePaint.UpdateTime 8.6, v8.callFunction:f 3.9, ProxyMain::BeginMainFrame 2.7
+GAP 20.1 ms in fight, from fight +30466 ms (page 39.25 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / ThreadPoolForegroundWorker: busy 10 ms: Edge_RunTask 10.2
+=== 88b0dee63c240bba423c0a6787bf27901ef743c4 traced-long 2
+ROUNDS full: swirl vs howl; 2 round starts, worst frame within 0.4 s of each: 24.5 20.1 ms; other frames over 20 ms: 63, over 30 ms: 2 (50 33.6 25.8 24.2 23.3 22.6 22.5 22.4)
+   round start at 8.37 s: 24.5 ms at +24
+   round start at 38.77 s: 20.1 ms at +65
+game nolimit trace on: page errors 0; scenes title 0.08, card 2.76, menu 5.21, select 6.00, load 6.77, fight 8.34
+   PIC before round start 8.4: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x89 36.8 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x89 34.6 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x88 7.2 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x88 7.1 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x1543 1.8 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x88 1.3 ms; Renderer DecodeStreamRead x2 0.0 ms
+   PIC after round start 8.4: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x29 3.3 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x29 2.8 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x29 2.7 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x29 2.4 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x606 1.2 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x29 0.3 ms; Renderer DecodeStreamRead x4 0.0 ms
+   PIC before round start 38.8: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x37 4.6 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x37 3.6 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x37 3.6 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x37 3.3 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x773 1.1 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x37 0.4 ms; Renderer DecodeStreamRead x4 0.0 ms
+   PIC after round start 38.8: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x29 4.3 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x29 3.9 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x29 3.9 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x29 3.6 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x842 1.0 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x29 0.4 ms; Renderer DecodeStreamRead x4 0.0 ms
+GAP 24.5 ms in fight, from fight +50 ms (page 8.39 s); own calls: ROUND 1 starts, newRound 1.0 ms
+      P WebMediaPlayerImpl::OnPipelineSeeked 0 ms {"id":0,"target":0}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 14 ms: Queue::Submit 12.0
+    Renderer / ThreadPoolForegroundWorker: busy 9 ms: Edge_RunTask 9.4
+    Renderer / ThreadPoolForegroundWorker: busy 9 ms: Edge_RunTask 8.8
+    Renderer / Media: busy 6 ms: Edge_RunTask 4.3, ThreadControllerImpl::RunTask:Read 1.8
+GAP 33.6 ms in fight, from fight +10685 ms (page 19.03 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+    Renderer / CrRendererMain: busy 33 ms: FunctionCall:frame 25.1, ProxyMain::BeginMainFrame 6.2, RasterImplementation::RasterCHROMIUM 2.0
+GAP 20.1 ms in fight, from fight +30493 ms (page 38.83 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 50 ms in fight, from fight +32296 ms (page 40.64 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 54 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 54 ms {"# tasks":2}
+      P CreatePipelineAsyncEvent::InitializeImpl 51 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      FXC compiles 2: 35 12 ms
+    GPU Process / CrGpuMain: busy 47 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 43.2, Queue::Submit 2.4
+    GPU Process / ThreadPoolForegroundWorker: busy 43 ms: CompileShaderFXC 40.6, tint::hlsl::writer::Generate 1.3
