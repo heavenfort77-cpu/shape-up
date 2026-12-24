@@ -695,7 +695,9 @@ function draw() {
   cx.setTransform(1, 0, 0, 1, 0, 0);
   if (scene === 'opening') { OPN.draw(cx); return; }
   if (cardOpen) { CTL.draw(cx); return; }
-  cx.fillStyle = '#1b1d2e'; cx.fillRect(0, 0, 960, 540);
+  // the VS card covers the whole canvas itself, in two halves: one fill over everything makes the browser throw away what was drawn before it in the
+  // same frame, and that is the fight rehearsal that gets the drawing programs built under the card
+  if (scene !== 'load') { cx.fillStyle = '#1b1d2e'; cx.fillRect(0, 0, 960, 540); }
   if (ShapeArcade.draw()) return;
   if (scene === 'select') { drawSelect(); ShapeArcade.selectOverlay(); return; }
   if (scene === 'error') { cx.fillStyle = '#f66'; cx.font = '20px system-ui'; cx.fillText('Error: ' + banner, 40, 80); return; }
