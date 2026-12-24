@@ -180,7 +180,8 @@ function draw(cx, t, bar, text) {
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
   if (O.still() || t >= STILL) {
     if (flatFor !== used) { flatFor = used; scene(fcx, 9); }
-    cx.drawImage(flat, 0, 0);
+    // two halves, never one opaque picture over the whole canvas (see draw() in index.html)
+    cx.drawImage(flat, 0, 0, W / 2, H, 0, 0, W / 2, H); cx.drawImage(flat, W / 2, 0, W / 2, H, W / 2, 0, W / 2, H);
   } else scene(cx, t);
   if (bar >= 0) {
     cx.fillStyle = K.INK; cx.fillRect(0, K.BAR_Y, W, K.BAR_H); cx.fillStyle = K.BAR_COL; cx.fillRect(0, K.BAR_Y + 3, W * bar, K.BAR_H - 3);
