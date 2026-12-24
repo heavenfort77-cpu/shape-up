@@ -18,6 +18,7 @@
 <body>
 <canvas id="c" width="960" height="540"></canvas>
 <div id="boot">Loading</div>
+<div id="away" style="display:none;position:fixed;left:50%;top:30%;transform:translateX(-50%);padding:12px 24px;background:#0b0a0de6;color:#fff;border:2px solid #f3d98b;font:bold 24px system-ui;text-align:center;pointer-events:none;z-index:9"></div>
 <div id="touch">
   <div><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
   <div><button data-k="lp">LP</button><button data-k="hp">HP</button><button data-k="lk">LK</button><button data-k="hk">HK</button><button data-k="df">DEF</button><button data-k="throw">THROW</button><button data-k="ez">SP</button></div>
@@ -156,6 +157,8 @@ const VIEW = {
   // M3: keyboard pause line; Q leaves any paused fight for the menu (Training included, P and Esc only pause)
   PAUSE_KEYS: 'Paused   P: resume   Q: menu   C: moves and controls',
   PAUSE_TOUCH: 'Paused',
+  // shown over the game while the keyboard is outside its frame
+  AWAY_TEXT: 'Click the game to use your keys',
   // seconds after a fight ends in which Space and J do not confirm on the next screen (Enter always does)
   END_KEY_GRACE: 0.8,
   // select screen: what the shape word on the cards does (sim CONFIG.BEATS); one line for the chosen painter, its place and font
@@ -491,8 +494,17 @@ if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').st
 function releaseAll() { for (const k in keys) keys[k] = false; TP.release(); }
 addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', () => { paused = document.hidden; releaseAll(); SA.pause(document.hidden); });
-// Space and the arrows scroll a page (itch.io shows the game inside one): the game keeps them. Text boxes of the online lobby never get here
-const SCROLL_KEYS = { Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+// the game runs inside a frame on claude.ai and itch.io: once something outside has the keyboard, no key reaches the game and the fighter
+// stands still, which looks like a freeze. Written on the change only; a click or a key in the game takes it away
+const AWAY_EL = document.getElementById('away'); AWAY_EL.textContent = VIEW.AWAY_TEXT; let AWAY = false;
+function setAway(on) { if (on === AWAY) return; AWAY = on; AWAY_EL.style.display = on ? 'block' : 'none'; }
+addEventListener('blur', () => { if (!TOUCH) setAway(true); });
+addEventListener('focus', () => setAway(false));
+addEventListener('pointerdown', () => { window.focus(); setAway(false); }, true);
+addEventListener('keydown', () => setAway(false), true);
+// Space and the arrows scroll a page (itch.io shows the game inside one), and Tab moves the keyboard out of the frame: the game keeps them.
+// Text boxes of the online lobby never get here
+const SCROLL_KEYS = { Tab: 1, Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
 // time of the last running fight frame: Space and J fight and also confirm on menus, so one still being tapped as the fight ends must not skip the next screen
 let playedAt = -1e9;
 addEventListener('keydown', e => {
