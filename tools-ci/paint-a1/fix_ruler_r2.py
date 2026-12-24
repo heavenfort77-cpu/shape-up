@@ -11,6 +11,8 @@ for h in ('200', '120'):
         a = np.array(Image.open(f'{D}/grid_{p}_{h}.png').convert('RGBA')); assert R[p][h]['h'] == a.shape[0], 'already fixed'
         y, x = yel(a); up = sy - y; dx = round(x - sx); c = round(sx); assert 0 < up < 50
         b = np.zeros((a.shape[0] + up, a.shape[1] + w, 4), np.uint8); b[up:, :a.shape[1]] = a
+        z = lambda q: q.astype(int) * (q[..., 3:] > 60); m = round(5 * k)
+        dx = min(range(dx - 3, dx + 4), key=lambda j: np.abs(z(b[up + 1:n, c + j - m:c + j + m + 1]) - z(s[up + 1:n, c - m:c + m + 1])).sum())
         b[:n, c - w + dx:c + w + dx + 1] = s[:n, c - w:c + w + 1]
         im = Image.fromarray(b); l, t, r, bt = im.getchannel('A').getbbox(); im = im.crop((0, 0, r, b.shape[0])); im.save(f'{D}/grid_{p}_{h}.png')
         R[p][h].update(w=im.width, h=im.height, ay=int(R[p][h]['ay'] + up)); print(p, h, 'taller by', up, 'top row', t)
