@@ -35,7 +35,7 @@ jobs:
             if [ "$MODE" = first ]; then :
             elif [ "$MODE" = rounds ]; then V="${{ matrix.first }}"; export LEAN=1 TRACE=1 ROUNDS=40 RF=600 VARIANT=full SEED=${{ matrix.rep }}; case $V in *ko) export KO=300;; esac
               n=1; case $V in warm*) n=2;; both*) n=3;; esac; [ "$sha" = "$(sed -n ${n}p tools-ci/journey/builds.txt | tr -d '\r')" ] || continue
-              for k in 1; do echo "=== $sha $V $k" >> "$F"; LIMIT=20 NODE_OPTIONS=--max-old-space-size=12000 node tools-ci/journey/trace.js $D nolimit >> "$F" 2>&1 || true; done
+              for k in 1 2 3; do grep -q ^BUILDS "$F" && break; echo "=== $sha $V $k" >> "$F"; LIMIT=20 NODE_OPTIONS=--max-old-space-size=12000 timeout 400 node tools-ci/journey/trace.js $D nolimit >> "$F" 2>&1 || true; done
             else for prof in fast20 nolimit; do for tr in 1 0; do for act in 150 700; do echo "=== $sha $prof TRACE=$tr ACT=$act" >> "$F"; TRACE=$tr ACT=$act node tools-ci/journey/trace.js $D $prof >> "$F" 2>&1 || true; done; done; done; fi; done
           if [ "$MODE" = first ]; then
             # cold: Windows' sound services are restarted before every run, as on a machine that has not played a sound for a while
