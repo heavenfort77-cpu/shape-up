@@ -4,6 +4,8 @@
 // Usage: node trace.js <game folder> [profile nolimit|fast20] ; env CHANNEL, HEADED=1, LIMIT=30, ACT=700 (ms between keys), FIGHTS=1, TRACE=0 (frames only, the control), TITLE_WAIT=0
 // FIRST=1: only the first Enter after a load in a fresh browser (WAIT ms after the title). VARIANT takes one thing away:
 //   full | noctx (no AudioContext) | noelem (no keep-alive <audio>) | noaudio (neither) | blank-ctx, blank-elem, blank-none (an empty page that does only that on the key)
+// ROUNDS=60: after the VS card two bots fight that many seconds and rounds end on a short clock (RF sim frames); prints the worst frame after every round start. VARIANT takes one thing away:
+//   full | nopaint (the arena's combined pictures are not rebuilt) | nobanner | nosound | notiles (the floor cache is not cleared) | plain (no arena paint at all)
 'use strict';
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(process.argv[2]), PROFILE = process.argv[3] || 'nolimit', LIMIT = +process.env.LIMIT || 30, ACT = +process.env.ACT || 700, FIGHTS = +process.env.FIGHTS || 1, TRACE = process.env.TRACE !== '0', FIRST = process.env.FIRST === '1', VARIANT = process.env.VARIANT || 'full';
@@ -22,7 +24,11 @@ const BL = { 'blank-ctx': ['', NEWC], 'blank-elem': ['', "new Audio(W).play().ca
   'blank-early': [NEWC, 'window.__a.resume()'] }[VARIANT] || ['', ''];
 const BLANK = `<!DOCTYPE html><canvas id=c width=960 height=540></canvas><script>var scene='opening',cardOpen=false,ShapeArcade={},ShapeAudio={},n=0;const T=performance.now(),W='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';const x=c.getContext('2d');(function f(){requestAnimationFrame(f);x.fillStyle='#123';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.fillRect(n++%900,200,40,40)})();setTimeout(()=>{${BL[0]}},500);addEventListener('keydown',()=>{${BL[1]}},{once:true})</script>`;
 const NET = { nolimit: null, fast20: [20, 20] };
-const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const ROUNDS = +process.env.ROUNDS || 0;
+// one change to one file per variant; a pattern that is not there stops the run
+const CUT = { nopaint: ['paint.js', 'half.fill(0); built = 0;', 'half.fill(0);'], nobanner: ['index.html', 'if (bannerT > 0) { cx.fillStyle', 'if (false) { cx.fillStyle'], nosound: ['index.html', 'SA.play(0, SA.EV.ROUND, 0);', ''],
+  notiles: ['index.html', 'STG.cctx.clearRect(0, 0, STG.cache.width, STG.cache.height);', ''], plain: ['paint.js', '  ON: true,', '  ON: false,'] }[VARIANT];
+const rd = f => { let t = fs.readFileSync(path.join(ROOT, f), 'utf8'); if (ROUNDS && CUT && CUT[0] === f) { if (!t.includes(CUT[1])) { console.log('FAIL variant pattern missing: ' + VARIANT); process.exit(1); } t = t.replace(CUT[1], CUT[2]); } return t; };
 const PAGE = Buffer.from(rd('index.html').replace(/<script src="([\w.]+)"><\/script>/g, (m, f) => '<script>\n' + rd(f) + '\n</script>').replace(/^[ \t]*\/\/.*\n/gm, ''));
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u);
@@ -61,6 +67,9 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     await tr.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: ['toplevel', 'gpu', 'cc', 'viz', 'blink', 'v8', 'devtools.timeline', 'blink.user_timing', 'gpu.angle', 'disabled-by-default-gpu.service', 'disabled-by-default-skia.gpu', 'disabled-by-default-skia.shaders', 'skia', 'gpu.dawn', 'webaudio', 'media', 'ipc,toplevel.flow'].join(',').split(',') } }); }
   const IFR = process.env.IFRAME === '1'; await p.goto(`http://127.0.0.1:${srv.address().port}/${IFR ? 'host' : ''}`); const F = IFR ? p.frames().find(f => f !== p.mainFrame()) : p; await F.waitForFunction(() => typeof ShapeArcade === 'object' && typeof ShapeAudio === 'object', null, { timeout: 60000 });
   if (!FIRST) await p.evaluate(() => { if (window.ShapeVs) { __own(ShapeVs, 'begin', 'vs.begin'); __own(ShapeVs, 'draw', 'vs.draw'); __own(ShapeVs, 'warm', 'vs.warm'); } if (typeof FR === 'object') __own(FR, 'want', 'FR.want'); if (ShapeAudio.preparePainters) __own(ShapeAudio, 'preparePainters', 'preparePainters'); for (const k of ['loadStage', 'warmStep', 'drawSelect', 'drawMenu']) if (typeof window[k] === 'function') __own(window, k, k); });
+  if (ROUNDS) await p.evaluate(() => { let s = 12345; Math.random = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296); ShapeModes.MODES_CONFIG.ROUNDS_TO_WIN = 99; VIEW.ROUNDS_TO_WIN = 99; let pb = null, rn = -1;
+    readPlayer = function (i) { const m = ShapeArcade.A.m; if (m.round !== rn) { rn = m.round; pb = B.makeBot(B.PROFILES.expert, B.rng(rn + 7)); } B.botInput(g, g.f[0], g.f[1], pb, i); };
+    window.__R = []; const n0 = newRound; newRound = function () { const a = performance.now(); n0(); const d = performance.now() - a; __R.push(a); __M.push([a, 'ROUND ' + ShapeArcade.match.round + ' starts, newRound ' + d.toFixed(1) + ' ms']); }; });
   await p.waitForTimeout(+process.env.TITLE_WAIT || ACT);
   const tap = async k => { await p.keyboard.press(k, { delay: 70 }); await p.waitForTimeout(ACT); }, sc = () => p.evaluate(() => cardOpen ? 'card' : scene);
   if (FIRST) { if (IFR) await p.locator('#f').focus(); await p.waitForTimeout(+process.env.WAIT || 2500); await p.keyboard.press('Enter', { delay: 70 }); await p.waitForTimeout(2500); }
@@ -71,16 +80,20 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
       else if (s === 'card') { if (await p.evaluate(() => CTL.page === 4)) await p.keyboard.press('ArrowRight', { delay: 70 }); await tap('Enter'); }
       else await tap('Enter'); }
     if (s !== 'fight') { console.log('FAIL stuck at ' + s); break; }
-    await p.waitForTimeout(3000); if (n + 1 < FIGHTS) await p.evaluate(() => { scene = 'select'; pick = (pick + 1) % P.length; }); }
-  const r = await F.evaluate(() => ({ g: __G, s: __S, m: __M, st: __ST }));
+    if (ROUNDS) await p.evaluate(rf => { S.CONFIG.ROUND_FRAMES = rf; }, +process.env.RF || 600);
+    await p.waitForTimeout(ROUNDS ? ROUNDS * 1000 : 3000); if (n + 1 < FIGHTS) await p.evaluate(() => { scene = 'select'; pick = (pick + 1) % P.length; }); }
+  const r = await F.evaluate(() => ({ g: __G, s: __S, m: __M, st: __ST, r: window.__R || [] }));
   if (tr) { const done = new Promise(k => tr.once('Tracing.tracingComplete', k)); await tr.send('Tracing.end'); await done; }
   if (FIRST) { const key = await F.evaluate(() => window.__KEY || 0), a = r.g.filter(x => x[2] + x[0] > key), w = a.reduce((m, x) => x[0] > m[0] ? x : m, [0, '', key]);
     console.log(`FIRSTKEY ${VARIANT}: worst frame after the key ${w[0]} ms, ${Math.round(w[2] + w[0] - key)} ms after it; ${r.m.filter(x => x[0] >= key - 1).slice(0, 14).map(x => x[1]).join(', ')} || before the key, from 0.4 s: worst frame ${r.g.filter(x => x[2] > 400 && x[2] + x[0] <= key).reduce((m, x) => Math.max(m, x[0]), 0)} ms; ${r.m.filter(x => x[0] < key - 1).map(x => x[1]).join(', ')}`); r.g = a; }
+  if (ROUNDS) { const f0 = (r.s.find(x => x[1] === 'fight') || [0])[0]; r.g = r.g.filter(x => x[2] >= f0);
+    const near = r.r.map(t => r.g.filter(x => x[2] + x[0] > t && x[2] < t + 400).reduce((m, x) => Math.max(m, x[0]), 0)), far = r.g.filter(x => !r.r.some(t => x[2] + x[0] > t && x[2] < t + 400)).map(x => x[0]);
+    console.log(`ROUNDS ${VARIANT}: ${await p.evaluate(() => P[pick].id + ' vs ' + P[cpu].id)}; ${near.length} round starts, worst frame within 0.4 s of each: ${near.join(' ')} ms; other frames over ${LIMIT} ms: ${far.length}${far.length ? ' (' + far.sort((a, z) => z - a).slice(0, 8).join(' ') + ')' : ''}`); }
   const at = t => { let a = r.s[0]; for (const x of r.s) if (x[0] <= t + 1) a = x; return a ? `${a[1]} +${Math.round(t - a[0])} ms` : ''; };
   console.log(`${path.basename(ROOT)} ${PROFILE} trace ${TRACE ? 'on' : 'off'}: page errors ${errs.length}${errs[0] ? ' ' + errs[0] : ''}; scenes ${r.s.map(x => x[1] + ' ' + (x[0] / 1000).toFixed(2)).join(', ')}`);
   const name = {}, pn = {}; for (const e of ev) if (e.ph === 'M') { if (e.name === 'thread_name') name[e.pid + ':' + e.tid] = e.args.name; if (e.name === 'process_name') pn[e.pid] = e.args.name; }
   // user timing marks in page order give the trace's clock
-  const gapAll = ev.filter(e => e.name === 'GAP' && e.ph === 'b').sort((a, b2) => a.ts - b2.ts), gaps = gapAll.slice(gapAll.length - r.g.length), X = ev.filter(e => e.ph === 'X' && e.dur > 300), by = {};
+  const gapAll = ev.filter(e => e.name === 'GAP' && e.ph === 'b').sort((a, b2) => a.ts - b2.ts), gaps = gapAll.slice(Math.max(0, gapAll.length - r.g.length)), X = ev.filter(e => e.ph === 'X' && e.dur > 300), by = {};
   for (const e of X) (by[e.pid + ':' + e.tid] = by[e.pid + ':' + e.tid] || []).push(e);
   for (const k in by) by[k].sort((a, b2) => a.ts - b2.ts || b2.dur - a.dur);
   r.g.forEach((g, i) => {
