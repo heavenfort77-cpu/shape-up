@@ -484,7 +484,7 @@ function drawLoad() {
   const K = AR_CONFIG;
   // VS1 (leo 2026-12-23): two paintings clash instead of words on blue; the bar shows on a slow download only
   if (root.ShapeVs.VS_CONFIG.ON) { root.ShapeVs.draw(cx, LW.t, LW.t >= K.LOAD_BAR_S && FR.busy() ? FR.progress() : -1, TEXT.LOAD_ART); return; }
-  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540); cx.textAlign = 'center';
+  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 480, 540); cx.fillRect(480, 0, 480, 540); cx.textAlign = 'center';
   cx.font = 'bold 48px system-ui'; cx.fillStyle = P[pick].color; cx.fillText(P[pick].name, 480, 210);
   cx.fillStyle = K.COL_HI; cx.font = 'bold 36px system-ui'; cx.fillText(TEXT.LOAD_VS, 480, 275);
   cx.font = 'bold 48px system-ui'; cx.fillStyle = P[cpu].color; cx.fillText(P[cpu].name, 480, 345);

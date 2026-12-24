@@ -190,7 +190,8 @@ function draw(cx, t, bar, text) {
 // the two canvases, the slash and the letters at t seconds
 function scene(cx, t) {
   const s = Math.round(K.SLIDE * (1 - out(t / K.T_SLIDE))), c = out((t - K.T_SLIDE) / K.T_CLASH), l = out((t - K.T_SLIDE - K.T_CLASH * 0.5) / K.T_LETTERS);
-  cx.fillStyle = K.INK; cx.fillRect(0, 0, W, H);
+  // two fills, never one over the whole canvas (see draw() in index.html)
+  cx.fillStyle = K.INK; cx.fillRect(0, 0, W / 2, H); cx.fillRect(W / 2, 0, W / 2, H);
   cx.drawImage(half[0], -s, 0); cx.drawImage(half[1], W - K.PIC_W + s, 0);
   // the slash is cut from the top down
   if (c > 0) { const y = Math.max(1, Math.round(H * c)); cx.drawImage(clash, 0, 0, CLASH_W, y, W / 2 - CLASH_W / 2, 0, CLASH_W, y); }
