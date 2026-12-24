@@ -65,7 +65,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   }, VARIANT);
   let tr = null; const ev = [];
   if (TRACE) { tr = await b.newBrowserCDPSession(); tr.on('Tracing.dataCollected', e => { for (const x of e.value) ev.push(x); });
-    await tr.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: ['toplevel', 'gpu', 'cc', 'viz', 'blink', 'v8', 'devtools.timeline', 'blink.user_timing', 'gpu.angle', 'disabled-by-default-gpu.service', 'disabled-by-default-skia.gpu', 'disabled-by-default-skia.shaders', 'skia', 'gpu.dawn', 'webaudio', 'media', 'ipc,toplevel.flow'].join(',').split(',') } }); }
+    await tr.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: (process.env.LEAN ? ['blink.user_timing', 'skia', 'disabled-by-default-skia.gpu', 'gpu.dawn', 'disabled-by-default-gpu.service'] : ['toplevel', 'gpu', 'cc', 'viz', 'blink', 'v8', 'devtools.timeline', 'blink.user_timing', 'gpu.angle', 'disabled-by-default-gpu.service', 'disabled-by-default-skia.gpu', 'disabled-by-default-skia.shaders', 'skia', 'gpu.dawn', 'webaudio', 'media', 'ipc,toplevel.flow']).join(',').split(',') } }); }
   const IFR = process.env.IFRAME === '1'; await p.goto(`http://127.0.0.1:${srv.address().port}/${IFR ? 'host' : ''}`); const F = IFR ? p.frames().find(f => f !== p.mainFrame()) : p; await F.waitForFunction(() => typeof ShapeArcade === 'object' && typeof ShapeAudio === 'object', null, { timeout: 60000 });
   if (!FIRST) await p.evaluate(() => { if (window.ShapeVs) { __own(ShapeVs, 'begin', 'vs.begin'); __own(ShapeVs, 'draw', 'vs.draw'); __own(ShapeVs, 'warm', 'vs.warm'); } if (typeof FR === 'object') __own(FR, 'want', 'FR.want'); if (ShapeAudio.preparePainters) __own(ShapeAudio, 'preparePainters', 'preparePainters'); for (const k of ['loadStage', 'warmStep', 'drawSelect', 'drawMenu']) if (typeof window[k] === 'function') __own(window, k, k); });
   if (ROUNDS) await p.evaluate(([ko, sd]) => { let s = 12345 + sd; Math.random = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296); ShapeModes.MODES_CONFIG.ROUNDS_TO_WIN = 99; VIEW.ROUNDS_TO_WIN = 99; let pb = null, rn = -1;
@@ -83,7 +83,9 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
       else await tap('Enter'); }
     if (s !== 'fight') { console.log('FAIL stuck at ' + s); break; }
     if (ROUNDS) await p.evaluate(rf => { S.CONFIG.ROUND_FRAMES = rf; }, +process.env.RF || 600);
-    await p.waitForTimeout(ROUNDS ? ROUNDS * 1000 : 3000); if (n + 1 < FIGHTS) await p.evaluate(() => { scene = 'select'; pick = (pick + 1) % P.length; }); }
+    await p.waitForTimeout(ROUNDS ? ROUNDS * 1000 : 3000);
+    // then the match ends for real: the end screen fades to the winner's colour too
+    if (ROUNDS) { await p.evaluate(() => { VIEW.ROUNDS_TO_WIN = ShapeModes.MODES_CONFIG.ROUNDS_TO_WIN = 1; ShapeArcade.A.m.wins[0] = ShapeArcade.A.m.wins[1] = 0; g.f[1].hp = 1; }); await p.waitForFunction(() => scene === 'end' && (window.__END = window.__END || performance.now()) < performance.now() - 2500, null, { timeout: 40000 }).catch(() => console.log('FAIL no end screen')); } if (n + 1 < FIGHTS) await p.evaluate(() => { scene = 'select'; pick = (pick + 1) % P.length; }); }
   const r = await F.evaluate(() => ({ g: __G, s: __S, m: __M, st: __ST, r: window.__R || [], o: (window.__R || {}).open || [] }));
   if (tr) { const done = new Promise(k => tr.once('Tracing.tracingComplete', k)); await tr.send('Tracing.end'); await done; }
   if (FIRST) { const key = await F.evaluate(() => window.__KEY || 0), a = r.g.filter(x => x[2] + x[0] > key), w = a.reduce((m, x) => x[0] > m[0] ? x : m, [0, '', key]);
@@ -108,9 +110,9 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   // every drawing program the browser builds once the fight is on, and when: none should be built in open play (a real graphics chip waits for each)
   const rs = ev.filter(e => e.name === 'RSTART' && e.ph === 'b').sort((a, z) => a.ts - z.ts);
   if (ROUNDS && TRACE && rs.length) { const off = rs[0].ts - r.r[0] * 1000, f0 = r.s.find(x => x[1] === 'fight')[0], B = {};
-    for (const e of ev) { if (e.name !== 'createGraphicsPipeline') continue; const m = (e.ts - off) / 1000; if (m < f0) continue; let k = 0; while (k < r.r.length && r.r[k] <= m) k++; const op = r.o.filter(x => x > (r.r[k - 1] || 0))[0]; const key = `${op && m > op - 20 ? 'IN PLAY' : 'banner'} round ${k} +${Math.round((m - (r.r[k - 1] || f0)) / 20) * 20}`; (B[key] = B[key] || []).push([(e.dur || 0) / 1000, e.args.desc || '']); }
+    for (const e of ev) { if (e.name !== 'createGraphicsPipeline') continue; const m = (e.ts - off) / 1000; if (m < f0) continue; let k = 0; while (k < r.r.length && r.r[k] <= m) k++; const op = r.o.filter(x => x > (r.r[k - 1] || 0))[0]; const key = `${m >= (r.s.find(x => x[1] === 'end') || [1e12])[0] - 20 ? 'END SCREEN' : op && m > op - 20 ? 'IN PLAY' : 'banner'} round ${k} +${Math.round((m - (r.r[k - 1] || f0)) / 20) * 20}`; (B[key] = B[key] || []).push([(e.dur || 0) / 1000, e.args.desc || '']); }
     for (const k in B) { console.log(`   BUILD ${k} ms: ${B[k].length} programs, ${B[k].reduce((a, x) => a + x[0], 0).toFixed(1)} ms: ${B[k].map(x => x[1].slice(0, 170)).join(' || ')}`); }
-    console.log(`BUILDS ${VARIANT}: ${Object.entries(B).filter(([k]) => k.startsWith('IN PLAY')).reduce((a, x) => a + x[1].length, 0)} programs built in open play`); }
+    console.log(`BUILDS ${VARIANT}: ${Object.entries(B).filter(([k]) => k.startsWith('IN PLAY')).reduce((a, x) => a + x[1].length, 0)} programs built in open play, ${Object.entries(B).filter(([k]) => k.startsWith('END')).reduce((a, x) => a + x[1].length, 0)} on the end screen`); }
   r.g.forEach((g, i) => {
     if (r.keep && !r.keep.has(g)) return;
     console.log(`GAP ${g[0]} ms in ${g[1]}, from ${at(g[2])} (page ${(g[2] / 1000).toFixed(2)} s); own calls: ${r.m.filter(m => m[0] > g[2] - 40 && m[0] < g[2] + g[0]).map(m => m[1]).join(', ') || '-'}`);
