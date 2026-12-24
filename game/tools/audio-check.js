@@ -45,6 +45,16 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const errs = [];
   const page = async (scripts) => { const pg = await b.newPage(); pg.on('pageerror', e => errs.push(String(e))); await pg.goto('http://localhost:8776/'); for (const f of scripts) await pg.addScriptTag({ url: '/' + f }); return pg; };
+  // HITCH2: the sound device is woken at page load by the muted keep-alive; the press turns on that same element (one element, never two)
+  { const w = await page(['sim.js', 'bot.js', 'audio.js']);
+    const k = await w.evaluate(async () => {
+      const seen = [], P = HTMLMediaElement.prototype, pl = P.play; P.play = function () { seen.push([this, this.muted]); return pl.call(this); };
+      const AU = ShapeAudio; AU.wakeDevice(); await new Promise(r => setTimeout(r, 300));
+      const m = seen[0] && seen[0][0], before = !!m && !m.paused && m.muted && !AU.ctx; AU.unlock(); await new Promise(r => setTimeout(r, 300));
+      const after = !!m && !m.paused && !m.muted && m.loop; AU.wakeDevice();
+      return { before, after, n: seen.length, one: new Set(seen.map(x => x[0])).size };
+    });
+    say(k.before && k.after && k.n === 2 && k.one === 1, `sound device woken at load (muted ${k.before}), same element on after the press (${k.after}), ${k.n} plays of ${k.one} element`); await w.close(); }
   const pg = await page(['sim.js', 'bot.js', 'audio.js']);
   const r = await pg.evaluate(async () => {
     const AU = ShapeAudio, S = ShapeSim, B = ShapeBot, ST = S.ST, MV = S.MV, ids = AU.PAINTER_IDS, out = { sfx: {} };

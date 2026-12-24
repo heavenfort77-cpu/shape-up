@@ -35,6 +35,8 @@ const AUD_CONFIG = {
   PREVIEW_S: 1.2,
   // F2: the packed sample kit (VSCO 2 CE CC0, MuldjordKit CC BY 4.0), fetched from page load; seconds unlock waits for it before giving up
   KIT_URL: 'audio-kit', KIT_WAIT: 8,
+  // HITCH2: open the sound device in the background at page load (muted silence), so the first press does not wait for it (false = old behaviour)
+  WAKE_DEVICE: true,
   // opening (leo 2026-12-22, "grand and flourish"): the pre-rendered cue (tools/opening_cue.py) and the narrator's lines, fetched from page load
   OPENING_URL: 'audio-opening', NARRATOR_URL: 'audio-narrator',
   // opening cue level, and the music level under a narrator line (the dip), in gain (0.35: speech 10-13 dB over the music, opening-check)
@@ -380,6 +382,19 @@ function setIntensity(v, now) {
   A.lp.frequency.setTargetAtTime(C.LP_LOW * Math.pow(C.LP_HIGH / C.LP_LOW, k), t, tc);
   A.duck.gain.setTargetAtTime(C.MUS_LOW + (C.MUS_HIGH - C.MUS_LOW) * k, t, tc);
 }
+// The silent keep-alive sound: one element, made once.
+// A12: the keep-alive WAV must hold real samples: a 0-sample WAV with loop = true replayed endlessly (2.8 cores, +115 MB per 10 s on leo's laptop). 100 ms of silence, 8 kHz 8-bit.
+function keepAlive() {
+  if (!A.silent) { const s = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); s.loop = true; s.volume = 0.01; A.silent = s; }
+  return A.silent;
+}
+// HITCH2: on a machine that has not played a sound yet, new AudioContext() holds the page 165 to 210 ms while the browser opens the sound device,
+// even on an empty page (runs 51452952615, 51457945354). Called at page load: the keep-alive plays muted, which browsers allow before any press, so the
+// device is opened in the background. unlock() turns the same element's sound on. If the browser refuses, the first press waits as before
+function wakeDevice() {
+  if (!AUD_CONFIG.WAKE_DEVICE || A.ctx) return;
+  try { const s = keepAlive(); s.muted = true; s.play().catch(() => {}); } catch (e) { /* no media element: nothing to wake */ }
+}
 // One-time unlock: call inside the first tap / key. Creates the context, starts the iOS keep-alive, bakes every buffer.
 // useCtx (test hook): an OfflineAudioContext to capture the live mix (tools/fight-capture.js); no keep-alive then
 function unlock(useCtx) {
@@ -388,8 +403,7 @@ function unlock(useCtx) {
   const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null;
   A.ctx = new AC();
   try { if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; } catch (e) { /* older iOS: silent <audio> below */ }
-  // A12: the keep-alive WAV must hold real samples: a 0-sample WAV with loop = true replayed endlessly (2.8 cores, +115 MB per 10 s on leo's laptop). 100 ms of silence, 8 kHz 8-bit.
-  try { const s = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); s.loop = true; s.volume = 0.01; s.play().catch(() => {}); A.silent = s; } catch (e) { /* no media element: Web Audio only */ }
+  try { const s = keepAlive(); s.muted = false; s.play().catch(() => {}); } catch (e) { /* no media element: Web Audio only */ }
   A.ctx.resume().catch(() => {});
   buildChain();
   try { A.mode = +(localStorage.getItem('shapeup.sound') || 0) || 0; } catch (e) { A.mode = 0; }
@@ -1508,7 +1522,7 @@ async function renderHit2(r, sr) {
   return normalise(b, r.peak || 0.85);
 }
 
-root.ShapeAudio = { get voices() { return VO; }, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
+root.ShapeAudio = { get voices() { return VO; }, wakeDevice, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
   renderSfx, renderSet, renderTheme, UI, THEME_CHORDS, THEME_MEL, mtof };

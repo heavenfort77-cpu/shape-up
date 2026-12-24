@@ -13,10 +13,14 @@ const fs = require('fs');
   await pg.waitForFunction(() => typeof FR === 'object'); await pg.evaluate(() => FR.all());
   await pg.waitForFunction(() => MFR.every(fr => fr.every(o => o.img || !o.w)), null, { timeout: 60000 }).catch(() => {});
   r = await pg.evaluate(() => {
+    // R2: which extra pictures each painter has (a lost one must fail, not fall back silently)
+    const R2 = { swirl: 'superIn superSwing superFall', grid: 'riseUp riseFall superIn superSwing superFall', constellation: 'riseIn riseUp riseFall superIn superSwing superFall',
+      mosaic: 'riseUp superIn superSwing', wave: 'riseIn riseUp riseFall superIn superSwing', howl: 'riseIn riseUp riseFall superSwing superFall', dot: 'superIn superSwing superFall' };
     const fails = [], MV = S.MV, ST = S.ST; let loaded = 0;
     for (let p = 0; p < P.length; p++) {
       // all 28 poses are painted (2026-12-22): every frame must decode, there are no stand-ins
-      MFR[p].forEach((o, i) => { if (o.img) loaded++; else if (P[p].id !== 'howl' || MOVE_POSES[i] !== 'backSwing') fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': frame not decoded'); });
+      MFR[p].forEach((o, i) => { if (o.img) loaded++; else if (i < 54 ? P[p].id !== 'howl' || MOVE_POSES[i] !== 'backSwing' : o.w) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': frame not decoded'); });
+      { const has = MOVE_POSES.slice(54).filter((n, i) => MFR[p][54 + i].img).join(' '); if (has !== R2[P[p].id]) fails.push(P[p].id + ': extra rise and super pictures are ' + has); }
       // one costume: at most a quarter of a picture's paint may sit in another colour than the standing picture's (64 colour bins)
       { const hist = o => { const q = o.img.getContext('2d').getImageData(0, 0, o.w, o.h).data, t = new Float64Array(64); let n = 0; for (let j = 0; j < q.length; j += 4) if (q[j + 3] > 200) { t[(q[j] >> 6) * 16 + (q[j + 1] >> 6) * 4 + (q[j + 2] >> 6)]++; n++; } return t.map(v => v / n); };
         const h0 = hist(MFR[p][0]); MFR[p].forEach((o, i) => { if (!o.img) return; const d = hist(o).reduce((t, v, j) => t + Math.abs(v - h0[j]), 0) / 2; if (d > 0.25) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': colours differ from stance ' + d.toFixed(2)); }); }
@@ -75,7 +79,7 @@ const fs = require('fs');
         }
         a.st = ST.IDLE; a.mv = MV.NONE; a.crouch = false; a.mf = 0;
       }
-      if (used.size !== 12) fails.push(P[p].id + ': uses ' + used.size + ' of 12 poses');
+      { let n = 12; for (let i = 57; i < 60; i++) if (MFR[p][i].w) n++; if (used.size !== n) fails.push(P[p].id + ': uses ' + used.size + ' of ' + n + ' poses'); }
       {
         // A1: every strike runs rest, wind-up, swing, strike, recovery, rest, in that order; the wind-up holds at least half of a long startup;
         // each pose is loaded and drawn as itself (never the stance stand-in)
@@ -85,7 +89,9 @@ const fs = require('fs');
         for (const [mv, wind, swing, hit, rec, rest] of all) {
           a.mv = mv; a.crouch = rest === 8; const m = S.moveData(a), su = m[0], ac = m[1], re = m[2], seq = []; let windN = 0;
           for (let f = 0; f <= su + ac + re; f++) { a.mf = f; const i = moveFrame(a); if (i === wind) windN++; if (seq[seq.length - 1] !== i) seq.push(i); draw(); if (LASTFI[0] !== i || !MFR[p][i].img) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': not drawn as itself'); }
-          const want = [rest, wind].concat(swing === wind ? [] : [swing], [hit, rec, rest]);
+          // R2: the rise and the super also pass through the painter's own extra pictures, where painted
+          const x = mv === MV.RISE ? 54 : mv === MV.SUPER ? 57 : 0, own = i => x && MFR[p][x + i].w ? [x + i] : [];
+          const want = [rest].concat(own(0), [wind], swing === wind ? [] : [swing], own(1), [hit], own(2), [rec, rest]);
           if (seq.join() !== want.join()) fails.push(P[p].id + ' ' + MOVE_POSES[hit] + ': order ' + seq.map(i => MOVE_POSES[i]).join(' > '));
           if (su >= 24 && windN < su / 2) fails.push(P[p].id + ' ' + MOVE_POSES[wind] + ': warning only ' + windN + ' of ' + su + ' frames');
         }
