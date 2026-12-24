@@ -137,7 +137,7 @@ function drawName(side, i) {
 }
 // the slash: raw-canvas rim, ink, bristle streaks; then each painter's marks on the rival's side
 function drawClash(i, j) {
-  const k = clash.getContext('2d'), x0 = W / 2 - CLASH_W / 2; k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, CLASH_W, H); k.save(); k.translate(-x0, 0); seed = 7 + i * 31 + j * 7;
+  const k = clash.getContext('2d', CPU_2D), x0 = W / 2 - CLASH_W / 2; k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, CLASH_W, H); k.save(); k.translate(-x0, 0); seed = 7 + i * 31 + j * 7;
   for (let s = 0; s < 2; s++) {
     const id = O.painters[s ? j : i].id, fx = O.fx(id), f = s ? -1 : 1;
     for (let n = 0; n < K.MARKS; n++) {
@@ -152,9 +152,12 @@ function drawClash(i, j) {
   for (let n = 0; n < K.BRISTLES; n++) { const o = R(-K.INK_W, K.INK_W), y = R(-60, H), l = R(40, 200); k.globalAlpha = R(0.12, 0.4); k.strokeStyle = K.RIM; k.lineWidth = R(0.8, 2); k.beginPath(); k.moveTo(seam(y) + o, y); k.lineTo(seam(y + l) + o, y + l); k.stroke(); }
   k.restore();
 }
+// HITCH1 (Windows traces 51385847528): these pictures are painted by the processor, not the graphics chip. Painted on the chip, their gradients
+// and strokes made Edge build drawing programs first (113 to 323 ms, one frozen frame); painted here they need none, only one copy to the chip
+const CPU_2D = { willReadFrequently: true };
 // VS as four brush strokes with bristle cuts: ink body behind, gold paint in front
 function drawLetters() {
-  const h = K.VS_H, w = h * 2, c = canvas(w, h * 1.5), k = c.getContext('2d'), t = canvas(w, h * 1.5), q = t.getContext('2d'); seed = 3;
+  const h = K.VS_H, w = h * 2, c = canvas(w, h * 1.5), k = c.getContext('2d', CPU_2D), t = canvas(w, h * 1.5), q = t.getContext('2d', CPU_2D); seed = 3;
   const path = z => { z.beginPath(); z.moveTo(-0.72 * h, -0.5 * h); z.lineTo(-0.4 * h, 0.46 * h); z.lineTo(-0.06 * h, -0.5 * h); z.moveTo(0.62 * h, -0.34 * h); z.bezierCurveTo(0.44 * h, -0.56 * h, 0.1 * h, -0.5 * h, 0.13 * h, -0.24 * h); z.bezierCurveTo(0.17 * h, 0.04 * h, 0.6 * h, -0.04 * h, 0.56 * h, 0.24 * h); z.bezierCurveTo(0.52 * h, 0.52 * h, 0.16 * h, 0.5 * h, 0.02 * h, 0.3 * h); };
   for (const z of [k, q]) { z.translate(w / 2, h * 0.75); z.transform(1, 0, K.VS_SLANT, 1, 0, 0); z.lineJoin = 'miter'; z.lineCap = 'butt'; }
   k.strokeStyle = K.INK; k.lineWidth = h * 0.2 + K.VS_LINE; k.lineCap = 'square'; path(k); k.stroke();

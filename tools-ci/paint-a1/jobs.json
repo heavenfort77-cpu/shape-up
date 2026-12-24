@@ -1,122 +1,22 @@
 [
 {
-"fighter": "nocturne",
-"poses": "superIn"
-},
-{
-"fighter": "nocturne",
-"poses": "superSwing"
-},
-{
-"fighter": "nocturne",
-"poses": "superFall"
+"fighter": "grid",
+"poses": "lightRec"
 },
 {
 "fighter": "grid",
-"poses": "riseUp"
+"poses": "heavyRec"
 },
 {
 "fighter": "grid",
-"poses": "riseFall"
+"poses": "specRec"
 },
 {
 "fighter": "grid",
-"poses": "superIn"
+"poses": "riseRec"
 },
 {
 "fighter": "grid",
-"poses": "superSwing"
-},
-{
-"fighter": "grid",
-"poses": "superFall"
-},
-{
-"fighter": "constellation",
-"poses": "riseIn"
-},
-{
-"fighter": "constellation",
-"poses": "riseUp"
-},
-{
-"fighter": "constellation",
-"poses": "riseFall"
-},
-{
-"fighter": "constellation",
-"poses": "superIn"
-},
-{
-"fighter": "constellation",
-"poses": "superSwing"
-},
-{
-"fighter": "constellation",
-"poses": "superFall"
-},
-{
-"fighter": "mosaic",
-"poses": "riseUp"
-},
-{
-"fighter": "mosaic",
-"poses": "superIn"
-},
-{
-"fighter": "mosaic",
-"poses": "superSwing"
-},
-{
-"fighter": "wave",
-"poses": "riseIn"
-},
-{
-"fighter": "wave",
-"poses": "riseUp"
-},
-{
-"fighter": "wave",
-"poses": "riseFall"
-},
-{
-"fighter": "wave",
-"poses": "superIn"
-},
-{
-"fighter": "wave",
-"poses": "superSwing"
-},
-{
-"fighter": "howl",
-"poses": "riseIn"
-},
-{
-"fighter": "howl",
-"poses": "riseUp"
-},
-{
-"fighter": "howl",
-"poses": "riseFall"
-},
-{
-"fighter": "howl",
-"poses": "superSwing"
-},
-{
-"fighter": "howl",
-"poses": "superFall"
-},
-{
-"fighter": "dot",
-"poses": "superIn"
-},
-{
-"fighter": "dot",
-"poses": "superSwing"
-},
-{
-"fighter": "dot",
-"poses": "superFall"
+"poses": "backSwing"
 }
 ]

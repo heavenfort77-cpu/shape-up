@@ -295,7 +295,7 @@ const g = S.makeGame(), inp = [S.makeInput(), S.makeInput()];
 // A5 audio (audio thread owns audio.js): attach to the sim; SA.step runs after every logic step through the S.step wrapper below
 const SA = ShapeAudio; SA.attach(g, S, () => camX);
 // F2: start fetching the core sample kit at page load (no gesture needed)
-SA.preloadKit(); SA.preloadOpening();
+SA.wakeDevice(); SA.preloadKit(); SA.preloadOpening();
 // FEEL1: view-only hit feedback (shake, style paint splash, hitstop jolt, KO punch-in); FEEL.FEEL_CONFIG.ON switches it off
 FEEL.attach(g, S);
 const SIM_STEP = S.step;

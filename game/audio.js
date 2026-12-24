@@ -35,6 +35,8 @@ const AUD_CONFIG = {
   PREVIEW_S: 1.2,
   // F2: the packed sample kit (VSCO 2 CE CC0, MuldjordKit CC BY 4.0), fetched from page load; seconds unlock waits for it before giving up
   KIT_URL: 'audio-kit', KIT_WAIT: 8,
+  // HITCH2: open the sound device in the background at page load (muted silence), so the first press does not wait for it (false = old behaviour)
+  WAKE_DEVICE: true,
   // opening (leo 2026-12-22, "grand and flourish"): the pre-rendered cue (tools/opening_cue.py) and the narrator's lines, fetched from page load
   OPENING_URL: 'audio-opening', NARRATOR_URL: 'audio-narrator',
   // opening cue level, and the music level under a narrator line (the dip), in gain (0.35: speech 10-13 dB over the music, opening-check)
@@ -134,12 +136,13 @@ const AUD_CONFIG = {
 // A9: new moves (New-Moves-N1): dash, back-dash, crouch, air attack start/contact/landing, throw reach/grab/break/toss, get-up, combo and motion accents
 const EV = { LIGHT_HIT: 0, SPECIAL_TELL: 1, SPECIAL_HIT: 2, BLOCK: 3, DEFENCE: 4, SUPER_TELL: 5, SUPER_HIT: 6, KO: 7, UI_MOVE: 8, UI_OK: 9, ROUND: 10,
   DASH: 11, BACKDASH: 12, CROUCH: 13, AIR_START: 14, AIR_HIT: 15, LAND: 16, THROW_START: 17, GRAB: 18, BREAK: 19, TOSS: 20, GETUP: 21, COMBO: 22, MOTION: 23,
-  HEAVY_START: 24, HEAVY_HIT: 25, LOW_HIT: 26, SWEEP_START: 27, SWEEP_HIT: 28 };
+  HEAVY_START: 24, HEAVY_HIT: 25, LOW_HIT: 26, SWEEP_START: 27, SWEEP_HIT: 28, SUPER_MARK: 29 };
 // F2 (fight-feel B1 moves, sim MV.HEAVY 7, LOW 8, SWEEP 9): heavy wind-up and hit, low poke, sweep swipe and hit-plus-fall
-const EV_N = 29;
+// B4 supers (fight-feel a46fe34): SUPER_MARK = the placement tell when a set-down super puts its marker on the rival (Nocturne, Quadra, Vektor)
+const EV_N = 30;
 const EV_NAMES = ['lightHit', 'specialTell', 'specialHit', 'block', 'defence', 'superTell', 'superHit', 'ko', 'uiMove', 'uiOk', 'round',
   'dash', 'backDash', 'crouch', 'airStart', 'airHit', 'land', 'throwStart', 'grab', 'break', 'toss', 'getUp', 'combo', 'motion',
-  'heavyStart', 'heavyHit', 'lowHit', 'sweepStart', 'sweepHit'];
+  'heavyStart', 'heavyHit', 'lowHit', 'sweepStart', 'sweepHit', 'superMark'];
 
 // UI sounds are code-made recipes: a list of tonal voices, then its target peak. Voice: [wave, f0 Hz, f1 Hz, dur s, gain, delay s, attack s, vib Hz, vib depth]
 // Tonal only (no noise bursts): filtered noise read as crackle on phone speakers (Briar Prince, 2026-11-09).
@@ -323,7 +326,7 @@ async function renderTheme(sr) {
 const A = { ctx: null, ready: false, mode: 0, volMus: 1, volFx: 1, pv: null, intensity: AUD_CONFIG.INTENSITY, buf: [], theme: null, themeSrc: null, voices: [], vi: 0,
   master: null, sfx: null, music: null, duck: null, lp: null, last: new Int8Array(4), lastMv: new Int8Array(2), lastSt: new Int8Array(2), silent: null, wantTheme: false,
   // A9: previous sim step's crouch / landed / grab flags per fighter (state changes drive the move sounds)
-  lastCr: new Int8Array(2), lastLd: new Int8Array(2), lastGr: new Int8Array(2) };
+  lastCr: new Int8Array(2), lastLd: new Int8Array(2), lastGr: new Int8Array(2), lastMk: new Int8Array(2) };
 function setMode(m) {
   A.mode = m;
   try { localStorage.setItem('shapeup.sound', String(m)); } catch (e) { /* storage blocked: keep the mode for this visit */ }
@@ -379,6 +382,19 @@ function setIntensity(v, now) {
   A.lp.frequency.setTargetAtTime(C.LP_LOW * Math.pow(C.LP_HIGH / C.LP_LOW, k), t, tc);
   A.duck.gain.setTargetAtTime(C.MUS_LOW + (C.MUS_HIGH - C.MUS_LOW) * k, t, tc);
 }
+// The silent keep-alive sound: one element, made once.
+// A12: the keep-alive WAV must hold real samples: a 0-sample WAV with loop = true replayed endlessly (2.8 cores, +115 MB per 10 s on leo's laptop). 100 ms of silence, 8 kHz 8-bit.
+function keepAlive() {
+  if (!A.silent) { const s = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); s.loop = true; s.volume = 0.01; A.silent = s; }
+  return A.silent;
+}
+// HITCH2: on a machine that has not played a sound yet, new AudioContext() holds the page 165 to 210 ms while the browser opens the sound device,
+// even on an empty page (runs 51452952615, 51457945354). Called at page load: the keep-alive plays muted, which browsers allow before any press, so the
+// device is opened in the background. unlock() turns the same element's sound on. If the browser refuses, the first press waits as before
+function wakeDevice() {
+  if (!AUD_CONFIG.WAKE_DEVICE || A.ctx) return;
+  try { const s = keepAlive(); s.muted = true; s.play().catch(() => {}); } catch (e) { /* no media element: nothing to wake */ }
+}
 // One-time unlock: call inside the first tap / key. Creates the context, starts the iOS keep-alive, bakes every buffer.
 // useCtx (test hook): an OfflineAudioContext to capture the live mix (tools/fight-capture.js); no keep-alive then
 function unlock(useCtx) {
@@ -387,8 +403,7 @@ function unlock(useCtx) {
   const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null;
   A.ctx = new AC();
   try { if ('audioSession' in navigator) navigator.audioSession.type = 'playback'; } catch (e) { /* older iOS: silent <audio> below */ }
-  // A12: the keep-alive WAV must hold real samples: a 0-sample WAV with loop = true replayed endlessly (2.8 cores, +115 MB per 10 s on leo's laptop). 100 ms of silence, 8 kHz 8-bit.
-  try { const s = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); s.loop = true; s.volume = 0.01; s.play().catch(() => {}); A.silent = s; } catch (e) { /* no media element: Web Audio only */ }
+  try { const s = keepAlive(); s.muted = false; s.play().catch(() => {}); } catch (e) { /* no media element: Web Audio only */ }
   A.ctx.resume().catch(() => {});
   buildChain();
   try { A.mode = +(localStorage.getItem('shapeup.sound') || 0) || 0; } catch (e) { A.mode = 0; }
@@ -568,14 +583,17 @@ function stepMoves(g) {
     if (st === ST.DASH && ps !== ST.DASH) play(p, a.dashDir > 0 ? EV.DASH : EV.BACKDASH, pan);
     if (cr && !A.lastCr[i]) play(p, EV.CROUCH, pan);
     if (a.landed && !A.lastLd[i]) play(p, EV.LAND, pan);
-    if (a.grab && !A.lastGr[i]) play(p, EV.GRAB, pan);
+    // a grab super (Gilda's Tree of Life) is carried by SUPER_HIT alone, not the normal grab sound
+    if (a.grab && !A.lastGr[i] && a.mv !== MV.SUPER) play(p, EV.GRAB, pan);
+    // the placement tell sounds where the marker lands: on the rival
+    if (a.superMark > 0 && !A.lastMk[i]) play(p, EV.SUPER_MARK, panOf(o.x, CAMX ? CAMX() : o.x));
     // break: the held fighter escapes (GRABBED -> HITSTUN); tech: both throws were live and both are pushed apart (played once, by side 0)
     if (ps === ST.GRABBED && st === ST.HITSTUN) play(p, EV.BREAK, pan);
     else if (i === 0 && st === ST.HITSTUN && o.st === ST.HITSTUN && A.lastMv[0] === MV.THROW && A.lastMv[1] === MV.THROW && ps === ST.MOVE && A.lastSt[1] === ST.MOVE) play(p, EV.BREAK, pan);
     if (ps === ST.DOWN && st === ST.IDLE) play(p, EV.GETUP, pan);
     if (st === ST.KO && ps !== ST.KO) play(painterIndex(o), EV.KO, pan);
   }
-  for (let i = 0; i < 2; i++) { const a = g.f[i]; A.lastSt[i] = a.st; A.lastMv[i] = a.st === ST.MOVE ? a.mv : 0; A.lastCr[i] = a.crouch ? 1 : 0; A.lastLd[i] = a.landed ? 1 : 0; A.lastGr[i] = a.grab ? 1 : 0; }
+  for (let i = 0; i < 2; i++) { const a = g.f[i]; A.lastSt[i] = a.st; A.lastMv[i] = a.st === ST.MOVE ? a.mv : 0; A.lastCr[i] = a.crouch ? 1 : 0; A.lastLd[i] = a.landed ? 1 : 0; A.lastGr[i] = a.grab ? 1 : 0; A.lastMk[i] = a.superMark > 0 ? 1 : 0; }
 }
 function pause(on) { if (!A.ctx) return; if (on) A.ctx.suspend().catch(() => {}); else A.ctx.resume().catch(() => {}); }
 // ---------- opening: one pre-rendered cue (stereo MP3) plus four narrator lines (audio-narrator.mp3/.json in the kit format).
@@ -1442,6 +1460,12 @@ HIT2.dot = hit2Set({ root: 45,
 // to Nocturne's grab level, and Namiko's defence is raised 3 dB (its log drum carries little 1-4 kHz)
 // grabs matched to Nocturne's approved grab level (A-weighted energy, pack-1 renders)
 HIT2.grid.GRAB.peak = 0.17; HIT2.constellation.GRAB.peak = 0.23; HIT2.mosaic.GRAB.peak = 0.2; HIT2.wave.GRAB.peak = 0.36; HIT2.howl.GRAB.peak = 0.23;
+// B4 placement tells (0.4 s before the burst, on the rival's spot), 1-4 kHz layer each. Quadra (Gemini pack 8 APPROVE): two dry claves, a log knock, a muted trumpet dot.
+// Nocturne (pack 9 APPROVE): a dry viola/cello spiccato double-stop snap, a damped piano minor-second knock and a swirling air tick, no bell.
+// Vektor (pack 9 APPROVE): a damped brake-drum and anvil clank with a low staccato horn, no xylophone.
+HIT2.swirl.SUPER_MARK = { max: 0.4, fade: 0.06, peak: 0.22, lp: 3800, s: [['vlaspic', 57, 0.6, 0, 0, 0, 0, 0, 1, 0.09], ['celspic', 50, 0.55, 0, 0, 0, 0, 0, 1, 0.09], ['piano', 57, 0.25, 0.01, 0, 0, 0, 0, 1, 0.1], ['piano', 58, 0.22, 0.01, 0, 0, 0, 0, 1, 0.1]], n: [[0.02, 0.16, 1200, 3500, 1.4, 0.45, 0.03]] };
+HIT2.grid.SUPER_MARK = { max: 0.4, fade: 0.06, peak: 0.22, s: [['claves', -1, 0.7, 0, 0, 0, 0], ['claves', -1, 0.6, 0.075, 0, 0, 1], ['loghi', -1, 0.5, 0.15, 0, 0, 0], ['trp', 81, 0.35, 0.15, 4000, 600, 0, 0, 1, 0.1]] };
+HIT2.constellation.SUPER_MARK = { max: 0.4, fade: 0.06, peak: 0.22, lp: 3800, s: [['brake', -1, 0.8, 0, 3600, 0, 0, 0, 1, 0.14], ['anvil', -1, 0.65, 0.01, 3600, 0, 0, 0, 1, 0.1], ['hrnstac', 62, 0.2, 0.02, 2500, 0, 0]] };
 // pack-1 review: Quadra's special tell about 4 dB quieter than pack 1 (measured 49.3 -> 45.3)
 HIT2.grid.SPECIAL_TELL.peak = 0.125;
 // pack-1 review (optional items): Quadra's hottest wood hits 2 dB down; Vektor's and Gilda's special tells 3 and 2.5 dB down with highs softened; Gilda's defence ring 35 ms shorter
@@ -1498,7 +1522,7 @@ async function renderHit2(r, sr) {
   return normalise(b, r.peak || 0.85);
 }
 
-root.ShapeAudio = { get voices() { return VO; }, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
+root.ShapeAudio = { get voices() { return VO; }, wakeDevice, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
   renderSfx, renderSet, renderTheme, UI, THEME_CHORDS, THEME_MEL, mtof };

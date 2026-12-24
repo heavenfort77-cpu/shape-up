@@ -25,14 +25,16 @@ const KITDIR = process.env.KITDIR; let fails = 0; const say = (ok, m) => { conso
     const r = await pg.evaluate(async (phase) => {
       const AU = ShapeAudio, C = AU.CONFIG, ids = AU.PAINTER_IDS, out = { log: [] };
       await AU.unlock(new OfflineAudioContext(2, 48000 * 600, 48000));
-      const NE = Object.keys(AU.HIT2.swirl).length, evs = Object.keys(AU.HIT2.swirl).map(e => AU.EV[e]);
-      const has = p => evs.filter(e => AU.buffers[p][e]).length;
-      out.before = ids.map((_, p) => has(p));
+      // each painter owns its own fight-sound set (the B4 placement tell SUPER_MARK only for the set-down supers); released painters must hold none of any set
+      const own = p => Object.keys(AU.HIT2[ids[p]]).map(e => AU.EV[e]), all = [...new Set(ids.flatMap((_, p) => own(p)))];
+      const NEp = p => own(p).length, NE = NEp(0);
+      const has = (p, list) => (list || own(p)).filter(e => AU.buffers[p][e]).length;
+      out.before = ids.map((_, p) => has(p, all));
       const frames = () => { let n = 0; for (const id in AU.kit.pk) for (const k in AU.kit.pk[id]) n += AU.kit.pk[id][k].length; return n; };
       if (phase === 'blocked') {
         await AU.preparePainters(['howl', 'swirl']); const p = ids.indexOf('howl');
-        let loud = 0; for (const e of evs) { const d = AU.buffers[p][e] && AU.buffers[p][e].getChannelData(0); let m = 0; if (d) for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > m) m = Math.abs(d[i]); if (m > 0.01) loud++; }
-        out.blockedHas = has(p); out.blockedLoud = loud; out.ne = NE; out.blockedStart = AU.startFight('howl'); AU.stopFight();
+        let loud = 0; for (const e of own(p)) { const d = AU.buffers[p][e] && AU.buffers[p][e].getChannelData(0); let m = 0; if (d) for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > m) m = Math.abs(d[i]); if (m > 0.01) loud++; }
+        out.blockedHas = has(p); out.blockedLoud = loud; out.ne = NEp(p); out.blockedStart = AU.startFight('howl'); AU.stopFight();
         out.swirlOk = has(0) === NE;
         return out;
       }
@@ -48,13 +50,13 @@ const KITDIR = process.env.KITDIR; let fails = 0; const say = (ok, m) => { conso
         const pk = Object.keys(AU.kit.pk).sort().join(','), wpk = [...new Set([a, b])].filter(x => x !== 'swirl').sort().join(',');
         if (pk !== wpk) out.bad.push(`fight ${i}: kits ${pk}, want ${wpk}`);
         for (let p = 0; p < 7; p++) {
-          const on = ids[p] === a || ids[p] === b, n = has(p);
-          if (on ? n !== NE : n !== 0) out.bad.push(`fight ${i}: ${ids[p]} has ${n} of ${NE} fight sounds while ${on ? 'prepared' : 'released'}`);
+          const on = ids[p] === a || ids[p] === b, n = on ? has(p) : has(p, all);
+          if (on ? n !== NEp(p) : n !== 0) out.bad.push(`fight ${i}: ${ids[p]} has ${n} of ${NEp(p)} fight sounds while ${on ? 'prepared' : 'released'}`);
         }
         if (!AU.startFight(a)) out.bad.push(`fight ${i}: startFight(${a}) false`); AU.stopFight();
         mem.push(frames());
       }
-      out.mem = mem; out.ne = NE; return out;
+      out.mem = mem; out.ne = ids.map((_, p) => NEp(p)).join('/'); return out;
     }, phase);
     if (phase === 'main') {
       say(r.earlyStart === false && r.lateOn === true, `startFight before prepare starts the music when prepare finishes (early ${r.earlyStart}, then on ${r.lateOn})`);
