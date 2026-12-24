@@ -139,7 +139,7 @@
     PROMPT_MORE_TOUCH: 'Tap: more moves',
     TWICE: 'x2',
     STRIP_MOVE: 'move', STRIP_JUMP: 'jump', STRIP_BLOCK: 'hold back: block', STRIP_LP: 'LP', STRIP_HP: 'HP', STRIP_LK: 'LK', STRIP_HK: 'HK', STRIP_PUNCH: 'punch', STRIP_KICK: 'kick', STRIP_DF: 'Wash Guard',
-    STRIP_SPECIAL: 'special', STRIP_SUPER: 'super (bar READY)', STRIP_MOTION: '\u2193\u2198\u2192', STRIP_MOTION_L: '\u2193\u2199\u2190',
+    STRIP_SPECIAL: 'special', STRIP_MOTION: '\u2193\u2198\u2192', STRIP_MOTION_L: '\u2193\u2199\u2190',
   };
   // keys that are not game actions but appear on the card (the game handles these in index.html)
   const EXTRA_KEYS = { pause: ['KeyP', 'Escape'], card: ['KeyC'], confirm: ['Enter', 'Space'] };
