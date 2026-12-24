@@ -50,6 +50,9 @@ edit(G + '/tools/frames-check.js', [
     const R2 = { swirl: 'superIn superSwing superFall', grid: 'riseUp riseFall superIn superSwing superFall', constellation: 'riseIn riseUp riseFall superIn superSwing superFall',
       mosaic: 'riseUp superIn superSwing', wave: 'riseIn riseUp riseFall superIn superSwing', howl: 'riseIn riseUp riseFall superSwing superFall', dot: 'superIn superSwing superFall' };
     const fails = [],"""),
+("""      if (used.size !== 12) fails.push(P[p].id + ': uses ' + used.size + ' of 12 poses');
+""", """      { let n = 12; for (let i = 57; i < 60; i++) if (MFR[p][i].w) n++; if (used.size !== n) fails.push(P[p].id + ': uses ' + used.size + ' of ' + n + ' poses'); }
+"""),
 ("""      // one costume: at most a quarter""", """      { const has = MOVE_POSES.slice(54).filter((n, i) => MFR[p][54 + i].img).join(' '); if (has !== R2[P[p].id]) fails.push(P[p].id + ': extra rise and super pictures are ' + has); }
       // one costume: at most a quarter"""),
 ])
