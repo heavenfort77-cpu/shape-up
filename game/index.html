@@ -189,9 +189,6 @@ const VIEW = {
   STAGE_WIN_SWAP: true,
   // fade in/out time of the winner palette in seconds
   STAGE_WIN_FADE: 0.4,
-  // the winner's colour starts to fade out this many frames before the round banner ends, so it is gone when the fight opens: drawn in the same
-  // frame as an attack it makes the browser build new drawing programs, one 36 to 49 ms frame about 1.6 s into a round (0 = fade after the banner, as before)
-  STAGE_WIN_OUT_F: 30,
   // WIN_LUM, WIN_RAMP, WIN_ORDER, WIN_SAT, WIN_ORDER_BY and the painters' fx colours are baked into the winner pictures: after a change run tools/make-win.js
   // winner ramp: stage luminance (0-255) mapped from WIN_LUM[0] (ink) to WIN_LUM[1] (lightest colour); ramp stops of colour 1 and colour 3
   WIN_LUM: [18, 110], WIN_RAMP: [0.35, 0.7],
@@ -405,7 +402,7 @@ function stageTiles(dt) {
   if (VIEW.STAGE_WIN_SWAP) {
     // R4: pictures that arrive after the card are taken into use only while a banner is up (round intro or end), never during active play
     if (STG.winBuilt < 4 && STG.drawn && STG.winReady >= 4 && (scene !== 'fight' || bannerT > 0)) stageBuildStep();
-    const want = STG.win >= 0 && (scene === 'end' || bannerT > VIEW.STAGE_WIN_OUT_F) ? 1 : 0, step = dt / VIEW.STAGE_WIN_FADE;
+    const want = STG.win >= 0 && (scene === 'end' || bannerT > 0) ? 1 : 0, step = dt / VIEW.STAGE_WIN_FADE;
     STG.winA = want > STG.winA ? Math.min(1, STG.winA + step) : Math.max(0, STG.winA - step);
   }
   for (let i = 0; i < C.TILES; i++) {
