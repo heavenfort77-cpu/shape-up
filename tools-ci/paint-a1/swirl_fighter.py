@@ -485,7 +485,10 @@ MOVE_ARM_FIX = {('howl', 'stance'): {'R': (90, 120, 40)}, ('howl', 'lightWind'):
                 ('howl', 'guardIn'): {'R': (75, 60, 40)}, ('wave', 'jumpTop'): {'R': (78, 30, 45)}, ('wave', 'guardIn'): {'R': (70, 50, 40)}, ('mosaic', 'land'): {'R': (45, 80, 40)},
                 ('howl', 'heavySwing'): {'R': (90, 120, 40)}, ('howl', 'heavyRec'): {'R': (70, 130, 40)},
                 ('howl', 'sweepSwing'): {'R': (40, 100, 40)}, ('howl', 'sweepRec'): {'R': (60, 110, 40)}, ('howl', 'riseRec'): {'R': (60, 110, 40)}, ('howl', 'backRec'): {'R': (70, 110, 40)},
-                ('wave', 'heavySwing'): {'R': (70, 60, 40)}, ('wave', 'specSwing'): {'R': (100, 60, 40)}, ('mosaic', 'backRec'): {'L': (75, 55, -10), 'R': (75, 55, -10)}}
+                ('wave', 'heavySwing'): {'R': (70, 60, 40)}, ('wave', 'specSwing'): {'R': (100, 60, 40)}, ('mosaic', 'backRec'): {'L': (75, 55, -10), 'R': (75, 55, -10)},
+                # R2 (2026-12-24, rising attack and super in-betweens): far arm off the face
+                ('nocturne', 'superIn'): {'R': (80, 70, 40)}, ('mosaic', 'riseUp'): {'R': (95, 30, 40)}, ('mosaic', 'superIn'): {'R': (70, 60, 40)}, ('mosaic', 'superSwing'): {'R': (85, 10, 60)},
+                ('wave', 'superIn'): {'R': (100, 40, 40)}, ('wave', 'superSwing'): {'R': (100, 60, 40)}, ('howl', 'superSwing'): {'R': (20, 80, 20)}, ('howl', 'riseIn'): {'R': (40, 90, 20)}}
 def _frame(arm):
     B = arm.data.bones
     U = (B['J_Bip_C_Head'].head_local - B['J_Bip_C_Hips'].head_local).normalized()
