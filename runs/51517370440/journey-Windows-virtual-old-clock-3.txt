@@ -1,0 +1,1187 @@
+sound device: virtual
+=== 88b0dee63c240bba423c0a6787bf27901ef743c4 old-clock 1
+ROUNDS full: swirl vs wave; 3 round starts, worst frame within 0.4 s of each: 22.8 34 102.7 ms; other frames over 20 ms: 561, over 30 ms: 313 (152.9 115.3 95.1 83.2 83.2 82.8 81.5 80.7)
+   round start at 10.04 s: 22.8 ms at +-1, 22.2 ms at +30, 21 ms at +108
+   round start at 23.72 s: 33.7 ms at +14, 27.5 ms at +78, 33.7 ms at +110, 34 ms at +192, 23.5 ms at +240, 31.6 ms at +264, 31.5 ms at +312, 31.2 ms at +360
+   round start at 37.81 s: 32.4 ms at +-14, 102.7 ms at +18, 20.2 ms at +121, 28.4 ms at +151, 31.7 ms at +238, 33 ms at +286, 31.1 ms at +335, 33.8 ms at +384
+game nolimit trace on: page errors 0; scenes title 0.07, card 3.57, menu 6.03, select 6.81, load 7.60, fight 10.02, end 51.56
+   PIC before round start 10.0: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x36 6.3 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x37 5.7 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x37 5.6 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x36 4.9 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x37 1.7 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x804 1.4 ms
+   PIC after round start 10.0: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x41 7.6 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x41 6.3 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x41 6.2 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x41 6.0 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x959 1.7 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x41 0.5 ms
+   PIC before round start 23.7: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x38 6.8 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x38 5.6 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x38 5.6 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x38 5.5 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x850 1.4 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x38 0.5 ms
+   PIC after round start 23.7: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x39 7.3 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x39 5.7 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x39 5.6 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x39 5.5 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x880 1.5 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x39 0.5 ms
+   PIC before round start 37.8: GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x23 3.8 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x23 3.0 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM x23 2.9 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x23 2.8 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x575 0.9 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x23 0.2 ms
+   PIC after round start 37.8: GPU Process RasterDecoderImpl::DoRasterCHROMIUM x23 6.3 ms; GPU Process RasterDecoderImpl::DoRasterCHROMIUM::Deserializing x23 6.0 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM x23 4.8 ms; GPU Process RasterDecoderImpl::DoEndRasterCHROMIUM::Flush x23 3.5 ms; GPU Process bool __cdecl skgpu::graphite::DrawAtlas::recordUploads(DrawContext *, Recorder *) x545 0.9 ms; GPU Process RasterDecoderImpl::DoBeginRasterCHROMIUM x23 0.3 ms
+   BUILD IN PLAY round 1 +1680 ms: 4 programs, 4.3 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + TessellateWedgesRenderStep[Convex] + SolidColor SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver 
+   BUILD IN PLAY round 1 +2060 ms: 1 programs, 0.9 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CircularArcRenderStep + SolidColor SrcOver 
+   BUILD IN PLAY round 1 +13660 ms: 1 programs, 4.5 ms: RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender 
+   BUILD IN PLAY round 2 +1660 ms: 5 programs, 4.8 ms: RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor,  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver 
+   BUILD IN PLAY round 2 +1720 ms: 1 programs, 6.3 ms: RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender 
+   BUILD IN PLAY round 3 +12460 ms: 1 programs, 0.9 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOve
+BUILDS full (77 in the whole page): 13 programs built in open play, 0 on the end screen
+GAP 22.8 ms in fight, from fight +19 ms (page 10.04 s); own calls: ROUND 1 starts, newRound 1.1 ms
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 23 ms: Queue::Submit 21.8
+GAP 22.2 ms in fight, from fight +50 ms (page 10.07 s); own calls: ROUND 1 starts, newRound 1.1 ms
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+GAP 21 ms in fight, from fight +129 ms (page 10.15 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 21 ms: Queue::Submit 20.6
+GAP 80.7 ms in fight, from fight +2493 ms (page 12.51 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      S -28 strokeText bold 22px system-ui source-over col
+GAP 33.7 ms in fight, from fight +3859 ms (page 13.88 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 33 ms: DXGISwapChainImageBacking::Present 26.7, Queue::Submit 3.4, CommandBufferService:PutChanged 1.3, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 1.1
+GAP 35.4 ms in fight, from fight +3925 ms (page 13.95 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 35 ms: DXGISwapChainImageBacking::Present 31.0, Queue::Submit 1.4, CommandBufferService:PutChanged 1.0, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 0.9
+GAP 35.3 ms in fight, from fight +4123 ms (page 14.14 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 1 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 35 ms: DXGISwapChainImageBacking::Present 26.8, Queue::Submit 4.1, CommandBufferService:PutChanged 1.4, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 0.9
+GAP 42.9 ms in fight, from fight +4197 ms (page 14.22 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 42 ms: DXGISwapChainImageBacking::Present 37.7, Queue::Submit 2.1, CommandBufferService:PutChanged 1.4
+    Renderer / Compositor: busy 13 ms: GpuChannelHost::VerifyFlush 13.3
+GAP 38 ms in fight, from fight +4266 ms (page 14.29 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+    GPU Process / CrGpuMain: busy 38 ms: DXGISwapChainImageBacking::Present 32.9, Queue::Submit 2.5, CommandBufferService:PutChanged 1.9
+GAP 28.8 ms in fight, from fight +4375 ms (page 14.40 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 29 ms: Queue::Submit 24.7, DXGISwapChainImageBacking::Present 3.3
+GAP 31.7 ms in fight, from fight +4421 ms (page 14.44 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 1 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 5 ms: CommandBufferService:PutChanged 2.0, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 1.2, Queue::Submit 1.2, Scheduler::RunTask 0.9
+GAP 38.3 ms in fight, from fight +4487 ms (page 14.51 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 13 ms: DXGISwapChainImageBacking::Present 7.8, CommandBufferService:PutChanged 2.1, Queue::Submit 1.8
+GAP 34.2 ms in fight, from fight +4539 ms (page 14.56 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 7 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+    GPU Process / CrGpuMain: busy 26 ms: DXGISwapChainImageBacking::Present 15.2, void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 6.9, CommandBufferService:PutChanged 2.0, Queue::Submit 1.2
+GAP 31.4 ms in fight, from fight +4590 ms (page 14.61 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 7 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 15 ms: Queue::Submit 7.5, DXGISwapChainImageBacking::Present 6.3, CommandBufferService:PutChanged 1.1
+    Renderer / Compositor: busy 8 ms: GpuChannelHost::VerifyFlush 7.6
+GAP 28.4 ms in fight, from fight +5269 ms (page 15.29 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+    GPU Process / CrGpuMain: busy 11 ms: Queue::Submit 9.4, CommandBufferService:PutChanged 1.4
+GAP 45.1 ms in fight, from fight +5318 ms (page 15.34 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 33 ms: Queue::Submit 28.4, CommandBufferService:PutChanged 2.1, Scheduler::RunTask 1.0
+    Renderer / CrRendererMain: busy 12 ms: RasterImplementation::RasterCHROMIUM 12.1
+GAP 30.4 ms in fight, from fight +5433 ms (page 15.45 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 30 ms: DXGISwapChainImageBacking::Present 28.9
+GAP 30.5 ms in fight, from fight +5484 ms (page 15.50 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 30 ms: Queue::Submit 22.7, DXGISwapChainImageBacking::Present 6.8
+    Renderer / Compositor: busy 10 ms: GpuChannelHost::VerifyFlush 10.5
+GAP 34.8 ms in fight, from fight +5533 ms (page 15.55 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 34 ms: Queue::Submit 34.4
+GAP 36.5 ms in fight, from fight +5896 ms (page 15.92 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+    GPU Process / CrGpuMain: busy 23 ms: Queue::Submit 20.9, CommandBufferService:PutChanged 1.3
+GAP 70.5 ms in fight, from fight +6341 ms (page 16.36 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 14 ms: DXGISwapChainImageBacking::Present 7.1, CommandBufferService:PutChanged 3.1, Queue::Submit 2.8, Scheduler::RunTask 0.9
+GAP 37.9 ms in fight, from fight +6526 ms (page 16.55 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 38 ms: DXGISwapChainImageBacking::Present 35.1, CommandBufferService:PutChanged 1.2, Queue::Submit 0.9
+    Renderer / Compositor: busy 15 ms: GpuChannelHost::VerifyFlush 14.7
+GAP 33.6 ms in fight, from fight +6621 ms (page 16.64 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 6 ms: DXGISwapChainImageBacking::Present 2.6, Queue::Submit 1.1, CommandBufferService:PutChanged 1.1
+    Renderer / Compositor: busy 7 ms: GpuChannelHost::VerifyFlush 7.1
+GAP 39.3 ms in fight, from fight +6655 ms (page 16.68 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 32 ms: DXGISwapChainImageBacking::Present 29.9, Queue::Submit 0.9
+    Renderer / Compositor: busy 8 ms: GpuChannelHost::VerifyFlush 7.6
+GAP 31.1 ms in fight, from fight +6694 ms (page 16.71 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 28.0, Queue::Submit 1.3, CommandBufferService:PutChanged 1.1
+GAP 60.3 ms in fight, from fight +6928 ms (page 16.95 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 60 ms: DXGISwapChainImageBacking::Present 56.2, Queue::Submit 1.4, CommandBufferService:PutChanged 1.1
+    Renderer / Compositor: busy 15 ms: GpuChannelHost::VerifyFlush 15.5
+GAP 32.4 ms in fight, from fight +7018 ms (page 17.04 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+    GPU Process / CrGpuMain: busy 32 ms: Queue::Submit 24.0, DXGISwapChainImageBacking::Present 6.4, CommandBufferService:PutChanged 1.0
+GAP 32.3 ms in fight, from fight +7050 ms (page 17.07 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 9 ms: Queue::Submit 5.9, CommandBufferService:PutChanged 1.3, Scheduler::RunTask 1.0
+GAP 37.4 ms in fight, from fight +7116 ms (page 17.14 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 6 ms: DXGISwapChainImageBacking::Present 2.2, Queue::Submit 1.6, CommandBufferService:PutChanged 1.1
+GAP 47.4 ms in fight, from fight +7154 ms (page 17.17 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 47 ms: DXGISwapChainImageBacking::Present 43.5, Queue::Submit 1.3, CommandBufferService:PutChanged 1.1
+GAP 30.1 ms in fight, from fight +7236 ms (page 17.26 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 30 ms: DXGISwapChainImageBacking::Present 28.3
+GAP 40.5 ms in fight, from fight +7288 ms (page 17.31 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 40 ms: DXGISwapChainImageBacking::Present 36.8, Queue::Submit 1.1, CommandBufferService:PutChanged 0.9, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 0.9
+GAP 32.1 ms in fight, from fight +7826 ms (page 17.85 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 32 ms: DXGISwapChainImageBacking::Present 30.1
+GAP 36.8 ms in fight, from fight +7907 ms (page 17.93 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 36 ms: DXGISwapChainImageBacking::Present 32.8, Queue::Submit 1.5, CommandBufferService:PutChanged 1.1
+GAP 29.8 ms in fight, from fight +7957 ms (page 17.98 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 29 ms: DXGISwapChainImageBacking::Present 25.8, Queue::Submit 1.5, CommandBufferService:PutChanged 1.0
+GAP 29.3 ms in fight, from fight +8130 ms (page 18.15 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 29 ms: DXGISwapChainImageBacking::Present 27.7
+    Renderer / Compositor: busy 6 ms: GpuChannelHost::VerifyFlush 6.4
+GAP 31.5 ms in fight, from fight +8178 ms (page 18.20 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.1 ms in fight, from fight +8209 ms (page 18.23 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 42 ms in fight, from fight +8272 ms (page 18.29 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 45.6 ms in fight, from fight +8327 ms (page 18.35 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 56.3 ms in fight, from fight +8404 ms (page 18.42 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 30.5 ms in fight, from fight +8460 ms (page 18.48 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 10 ms: DXGISwapChainImageBacking::Present 6.9, Queue::Submit 1.0
+GAP 29.2 ms in fight, from fight +8491 ms (page 18.51 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 18 ms: DXGISwapChainImageBacking::Present 14.3, Queue::Submit 2.0, CommandBufferService:PutChanged 1.0
+    Renderer / Compositor: busy 6 ms: GpuChannelHost::VerifyFlush 5.6
+GAP 30 ms in fight, from fight +8640 ms (page 18.66 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 30 ms: DXGISwapChainImageBacking::Present 26.2, Queue::Submit 1.4, CommandBufferService:PutChanged 0.8, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 0.8
+    Renderer / Compositor: busy 9 ms: GpuChannelHost::VerifyFlush 8.6
+GAP 46.8 ms in fight, from fight +8770 ms (page 18.79 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 29 ms: Queue::Submit 24.7, CommandBufferService:PutChanged 2.6, Scheduler::RunTask 1.2
+GAP 38.3 ms in fight, from fight +8866 ms (page 18.89 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 38 ms: Queue::Submit 30.8, DXGISwapChainImageBacking::Present 6.2
+GAP 33.7 ms in fight, from fight +8951 ms (page 18.97 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 33 ms: Queue::Submit 33.3
+GAP 33.4 ms in fight, from fight +9245 ms (page 19.27 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 10 ms: DXGISwapChainImageBacking::Present 8.0, Queue::Submit 1.2
+    Renderer / CrRendererMain: busy 21 ms: RasterImplementation::RasterCHROMIUM 21.1
+GAP 32.1 ms in fight, from fight +9278 ms (page 19.30 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 32 ms: DXGISwapChainImageBacking::Present 29.2, Queue::Submit 1.2
+    Renderer / CrRendererMain: busy 7 ms: RasterImplementation::RasterCHROMIUM 7.3
+GAP 37.5 ms in fight, from fight +9381 ms (page 19.40 s); own calls: -
+    GPU Process / CrGpuMain: busy 38 ms: Queue::Submit 37.5
+GAP 37.4 ms in fight, from fight +9571 ms (page 19.59 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / Compositor: busy 16 ms: GpuChannelHost::VerifyFlush 16.3
+GAP 69.5 ms in fight, from fight +11314 ms (page 21.33 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 47 ms: Queue::Submit 44.9, Scheduler::RunTask 1.1, CommandBufferService:PutChanged 0.9
+GAP 39.2 ms in fight, from fight +11530 ms (page 21.55 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 39 ms: DXGISwapChainImageBacking::Present 37.5
+GAP 70.8 ms in fight, from fight +11661 ms (page 21.68 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 70 ms: DXGISwapChainImageBacking::Present 64.4, Queue::Submit 2.2, CommandBufferService:PutChanged 1.8
+GAP 42.5 ms in fight, from fight +11932 ms (page 21.95 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 35.9 ms in fight, from fight +11974 ms (page 21.99 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 10 ms: DXGISwapChainImageBacking::Present 5.2, CommandBufferService:PutChanged 2.5, Queue::Submit 1.7
+GAP 28.7 ms in fight, from fight +12010 ms (page 22.03 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 5 ms: DXGISwapChainImageBacking::Present 1.6, CommandBufferService:PutChanged 1.5, Queue::Submit 1.0
+GAP 34.3 ms in fight, from fight +12039 ms (page 22.06 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 5 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 5 ms {"# tasks":2}
+      P createGraphicsPipeline 4 ms {"desc":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender (rgba, TextureCopy)"}
+      P DeviceBase::APICreateShaderModule 1 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P CreatePipelineAsyncEvent::InitializeImpl 37 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 37 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 37 ms {"# tasks":2}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      FXC compiles 1: 20 ms
+    GPU Process / CrGpuMain: busy 28 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 21.3, DeviceBase::APICreateShaderModule 3.3, CommandBufferService:PutChanged 1.1
+    GPU Process / ThreadPoolForegroundWorker: busy 21 ms: CompileShaderFXC 19.4, tint::hlsl::writer::Generate 1.8
+GAP 32.1 ms in fight, from fight +12140 ms (page 22.16 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    Renderer / CrRendererMain: busy 5 ms: WidgetBase::DidCommitAndDrawCompositorFrame 5.1
+GAP 53.7 ms in fight, from fight +12188 ms (page 22.21 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 48 ms: DXGISwapChainImageBacking::Present 44.7, Queue::Submit 1.5, CommandBufferService:PutChanged 1.1
+GAP 35.5 ms in fight, from fight +12473 ms (page 22.49 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 35 ms: DXGISwapChainImageBacking::Present 33.4, CommandBufferService:PutChanged 1.1
+GAP 28.8 ms in fight, from fight +12508 ms (page 22.53 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 29 ms: DXGISwapChainImageBacking::Present 27.1
+GAP 28.8 ms in fight, from fight +12576 ms (page 22.60 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 29 ms: DXGISwapChainImageBacking::Present 27.1, CommandBufferService:PutChanged 0.8
+    Renderer / CrRendererMain: busy 8 ms: RasterImplementation::RasterCHROMIUM 7.7
+GAP 50.4 ms in fight, from fight +12948 ms (page 22.97 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 50 ms: DXGISwapChainImageBacking::Present 48.8
+GAP 28.7 ms in fight, from fight +13167 ms (page 23.19 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 29 ms: DXGISwapChainImageBacking::Present 27.4
+GAP 33.7 ms in fight, from fight +13711 ms (page 23.73 s); own calls: ROUND 2 starts, newRound 0.1 ms
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 34 ms: DXGISwapChainImageBacking::Present 32.1
+GAP 27.5 ms in fight, from fight +13775 ms (page 23.80 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 27 ms: DXGISwapChainImageBacking::Present 24.3, Queue::Submit 0.9, CommandBufferService:PutChanged 0.9
+GAP 33.7 ms in fight, from fight +13807 ms (page 23.83 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 34 ms: DXGISwapChainImageBacking::Present 32.1
+GAP 34 ms in fight, from fight +13889 ms (page 23.91 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 34 ms: DXGISwapChainImageBacking::Present 32.4
+GAP 23.5 ms in fight, from fight +13937 ms (page 23.96 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 23 ms: DXGISwapChainImageBacking::Present 21.9
+GAP 31.6 ms in fight, from fight +13961 ms (page 23.98 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 29.8
+GAP 31.5 ms in fight, from fight +14009 ms (page 24.03 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 29.9, CommandBufferService:PutChanged 0.9
+GAP 31.2 ms in fight, from fight +14057 ms (page 24.08 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 29.6
+GAP 31.2 ms in fight, from fight +14106 ms (page 24.13 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 29.5
+GAP 31.6 ms in fight, from fight +14154 ms (page 24.17 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 30.0
+GAP 44.7 ms in fight, from fight +14202 ms (page 24.22 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 1 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 44 ms: DXGISwapChainImageBacking::Present 33.2, Queue::Submit 8.6, CommandBufferService:PutChanged 1.1
+GAP 31 ms in fight, from fight +14298 ms (page 24.32 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 1 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 31 ms: Queue::Submit 28.9
+GAP 30.9 ms in fight, from fight +14346 ms (page 24.37 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 5 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 5 ms {"# tasks":2}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender (rgba, TextureCopy)"}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver "}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateWedgesRenderStep[Convex] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateWedgesRenderStep[Convex]"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor SrcOver "}
+      P createGraphicsPipeline 1 ms {"desc":"RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateStrokesRenderStep[Fill] + SolidColor SrcOver "}
+      P DeviceBase::APICreateShaderModule 0 ms {"label":"TessellateStrokesRenderStep[Fill]"}
+    GPU Process / CrGpuMain: busy 16 ms: Queue::Submit 4.0, createGraphicsPipeline 3.3, DXGISwapChainImageBacking::Present 3.1, bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 1.9, CommandBufferService:PutChanged 0.8, SkSL::Compiler::convertProgram 0.8
+    Renderer / Compositor: busy 9 ms: GpuChannelHost::VerifyFlush 9.4
+GAP 30.5 ms in fight, from fight +14394 ms (page 24.41 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 6 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 6 ms {"# tasks":2}
+      P createGraphicsPipeline 6 ms {"desc":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      P DeviceBase::APICreateShaderModule 2 ms {"label":"PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender (rgba, TextureCopy)"}
+      P DeviceBase::APICreateShaderModule 3 ms {"label":"PerEdgeAAQuadRenderStep"}
+      P DeviceBase::APICreateRenderPipelineAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 118 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 118 ms {"# tasks":2}
+      P CreatePipelineAsyncEvent::InitializeImpl 111 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      P CreatePipelineAsyncEvent::InitializeAsync 0 ms {"label":"RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender "}
+      FXC compiles 1: 87 ms
+    GPU Process / CrGpuMain: busy 30 ms: bool __cdecl skgpu::graphite::CommandBuffer::addRenderPass(const RenderPassDesc &, sk_sp<Texture>, sk_sp<Texture>, sk_sp<Texture>, const Texture *, SkIRect, SkIPoint, SkISize, const DrawPassList &) 12.8, DXGISwapChainImageBacking::Present 10.3, DeviceBase::APICreateShaderModule 5.0, createGraphicsPipeline 0.8
+    GPU Process / ThreadPoolForegroundWorker: busy 5 ms: tint::hlsl::writer::Generate 3.1, CompileShaderFXC 2.3
+GAP 33.8 ms in fight, from fight +14441 ms (page 24.46 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 34 ms: DXGISwapChainImageBacking::Present 29.9, Queue::Submit 1.2, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 1.0, CommandBufferService:PutChanged 0.9
+GAP 33.5 ms in fight, from fight +14490 ms (page 24.51 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 33 ms: DXGISwapChainImageBacking::Present 31.6
+GAP 30.9 ms in fight, from fight +14562 ms (page 24.58 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 29.0
+GAP 31 ms in fight, from fight +14609 ms (page 24.63 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 29.3, CommandBufferService:PutChanged 0.9
+GAP 30.9 ms in fight, from fight +14658 ms (page 24.68 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 28.2, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 0.9
+GAP 33.9 ms in fight, from fight +14706 ms (page 24.73 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 34 ms: DXGISwapChainImageBacking::Present 32.3
+GAP 33.3 ms in fight, from fight +14754 ms (page 24.77 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 33 ms: DXGISwapChainImageBacking::Present 30.0, Queue::Submit 1.1
+GAP 31.1 ms in fight, from fight +14826 ms (page 24.85 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 26.9, CommandBufferService:PutChanged 1.9, Queue::Submit 1.5
+    Renderer / Compositor: busy 12 ms: GpuChannelHost::VerifyFlush 11.8
+GAP 32.9 ms in fight, from fight +14872 ms (page 24.89 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 31 ms: Queue::Submit 29.3, CommandBufferService:PutChanged 1.2
+GAP 28.8 ms in fight, from fight +14905 ms (page 24.92 s); own calls: -
+    GPU Process / CrGpuMain: busy 29 ms: Queue::Submit 28.8
+GAP 31 ms in fight, from fight +14969 ms (page 24.99 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 5 ms: Queue::Submit 1.8, CommandBufferService:PutChanged 1.5
+GAP 30.4 ms in fight, from fight +15018 ms (page 25.04 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 5 ms: CommandBufferService:PutChanged 2.1, Queue::Submit 1.8
+    Renderer / Compositor: busy 5 ms: GpuChannelHost::VerifyFlush 5.0
+GAP 31.1 ms in fight, from fight +15065 ms (page 25.09 s); own calls: -
+    GPU Process / CrGpuMain: busy 31 ms: Queue::Submit 31.1
+GAP 31.4 ms in fight, from fight +15114 ms (page 25.13 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 31 ms: Queue::Submit 31.0
+GAP 31.7 ms in fight, from fight +15162 ms (page 25.18 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    Renderer / CrRendererMain: busy 10 ms: RasterImplementation::RasterCHROMIUM 9.5
+GAP 34.6 ms in fight, from fight +15210 ms (page 25.23 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 34 ms: DXGISwapChainImageBacking::Present 29.2, Queue::Submit 2.2, CommandBufferService:PutChanged 1.7
+GAP 68.6 ms in fight, from fight +15245 ms (page 25.26 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 68 ms: Queue::Submit 64.3, DXGISwapChainImageBacking::Present 3.0
+    Renderer / Compositor: busy 11 ms: GpuChannelHost::VerifyFlush 11.1
+GAP 152.9 ms in fight, from fight +15412 ms (page 25.43 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":8}
+    GPU Process / CrGpuMain: busy 135 ms: DXGISwapChainImageBacking::Present 123.4, Queue::Submit 4.6, CommandBufferService:PutChanged 3.9, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 1.5, Scheduler::RunTask 1.2
+GAP 30 ms in fight, from fight +15664 ms (page 25.68 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 30 ms: DXGISwapChainImageBacking::Present 28.0
+GAP 33.6 ms in fight, from fight +15694 ms (page 25.71 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 20 ms: DXGISwapChainImageBacking::Present 15.1, CommandBufferService:PutChanged 2.4, Queue::Submit 1.5
+GAP 30.5 ms in fight, from fight +15727 ms (page 25.75 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+    GPU Process / CrGpuMain: busy 30 ms: Queue::Submit 25.7, DXGISwapChainImageBacking::Present 2.9, CommandBufferService:PutChanged 1.3
+GAP 33.5 ms in fight, from fight +15758 ms (page 25.78 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 32 ms: Queue::Submit 31.5
+GAP 33 ms in fight, from fight +15791 ms (page 25.81 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 28 ms: Queue::Submit 25.9, CommandBufferService:PutChanged 1.0, Scheduler::RunTask 1.0
+GAP 39.1 ms in fight, from fight +15824 ms (page 25.84 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 39 ms: DXGISwapChainImageBacking::Present 35.4, CommandBufferService:PutChanged 1.4, Queue::Submit 1.2
+    Renderer / Compositor: busy 7 ms: GpuChannelHost::VerifyFlush 6.6
+    Renderer / CrRendererMain: busy 6 ms: RasterImplementation::RasterCHROMIUM 6.2
+GAP 60 ms in fight, from fight +16130 ms (page 26.15 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 1 ms {"# tasks":6}
+    GPU Process / CrGpuMain: busy 20 ms: Queue::Submit 8.0, DXGISwapChainImageBacking::Present 5.4, CommandBufferService:PutChanged 2.9, Scheduler::RunTask 1.7
+GAP 41.7 ms in fight, from fight +16212 ms (page 26.23 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 41 ms: Queue::Submit 41.2
+GAP 75.1 ms in fight, from fight +17127 ms (page 27.15 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+    GPU Process / CrGpuMain: busy 68 ms: DXGISwapChainImageBacking::Present 36.1, Queue::Submit 27.6, CommandBufferService:PutChanged 2.6, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 0.9
+GAP 58.7 ms in fight, from fight +17291 ms (page 27.31 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 58 ms: Queue::Submit 58.3
+    Renderer / Compositor: busy 9 ms: GpuChannelHost::VerifyFlush 9.4
+GAP 33.7 ms in fight, from fight +17401 ms (page 27.42 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 23.3, GPUTracer::ProcessTraces 4.8, Queue::Submit 1.1, CommandBufferService:PutChanged 0.9
+    Renderer / Compositor: busy 9 ms: GpuChannelHost::VerifyFlush 9.3
+GAP 83.2 ms in fight, from fight +17683 ms (page 27.70 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+    GPU Process / CrGpuMain: busy 69 ms: DXGISwapChainImageBacking::Present 60.5, CommandBufferService:PutChanged 3.5, Queue::Submit 2.8, Scheduler::RunTask 0.8
+GAP 39.8 ms in fight, from fight +17832 ms (page 27.85 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 25 ms: DXGISwapChainImageBacking::Present 19.6, CommandBufferService:PutChanged 2.7, Queue::Submit 2.0
+GAP 29.7 ms in fight, from fight +17916 ms (page 27.94 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+    GPU Process / CrGpuMain: busy 30 ms: DXGISwapChainImageBacking::Present 26.9, Queue::Submit 0.9
+GAP 32.8 ms in fight, from fight +17946 ms (page 27.97 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+    GPU Process / CrGpuMain: busy 32 ms: DXGISwapChainImageBacking::Present 30.2
+GAP 115.3 ms in fight, from fight +18044 ms (page 28.06 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 114 ms: DXGISwapChainImageBacking::Present 104.4, Queue::Submit 3.4, CommandBufferService:PutChanged 3.1, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 1.5
+GAP 32.2 ms in fight, from fight +18460 ms (page 28.48 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 32 ms: DXGISwapChainImageBacking::Present 30.4
+GAP 79.3 ms in fight, from fight +18509 ms (page 28.53 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":6}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":5}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+    GPU Process / CrGpuMain: busy 78 ms: DXGISwapChainImageBacking::Present 52.3, Queue::Submit 21.0, CommandBufferService:PutChanged 2.6, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 1.0
+    Renderer / Compositor: busy 15 ms: GpuChannelHost::VerifyFlush 15.1
+GAP 36.2 ms in fight, from fight +18672 ms (page 28.69 s); own calls: -
+    GPU Process / CrGpuMain: busy 36 ms: Queue::Submit 36.2
+GAP 65 ms in fight, from fight +18775 ms (page 28.80 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 64 ms: DXGISwapChainImageBacking::Present 58.0, Queue::Submit 2.3, CommandBufferService:PutChanged 1.8, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 1.0
+GAP 30.9 ms in fight, from fight +18955 ms (page 28.98 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 31 ms: DXGISwapChainImageBacking::Present 29.2
+    Renderer / Compositor: busy 10 ms: GpuChannelHost::VerifyFlush 10.3
+GAP 65.3 ms in fight, from fight +19004 ms (page 29.02 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 62 ms: DXGISwapChainImageBacking::Present 55.9, CommandBufferService:PutChanged 2.5, Queue::Submit 1.7
+GAP 29.6 ms in fight, from fight +19188 ms (page 29.21 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 29 ms: DXGISwapChainImageBacking::Present 26.4, CommandBufferService:PutChanged 1.1, Queue::Submit 1.0
+GAP 46.7 ms in fight, from fight +19236 ms (page 29.26 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 46 ms: DXGISwapChainImageBacking::Present 40.4, Queue::Submit 2.4, CommandBufferService:PutChanged 1.4
+GAP 48.2 ms in fight, from fight +19370 ms (page 29.39 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 48 ms: DXGISwapChainImageBacking::Present 43.3, Queue::Submit 1.6, RasterDecoderImpl::DoRasterCHROMIUM::Deserializing 1.1, CommandBufferService:PutChanged 1.1
+    Renderer / Compositor: busy 8 ms: GpuChannelHost::VerifyFlush 8.3
+GAP 47.3 ms in fight, from fight +19525 ms (page 29.54 s); own calls: -
+    GPU Process / CrGpuMain: busy 47 ms: Queue::Submit 47.3
+GAP 36.6 ms in fight, from fight +19682 ms (page 29.70 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+    Renderer / Compositor: busy 9 ms: GpuChannelHost::VerifyFlush 9.3
+GAP 30.9 ms in fight, from fight +19718 ms (page 29.74 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+GAP 37.6 ms in fight, from fight +19763 ms (page 29.78 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 37 ms: Queue::Submit 36.0
+GAP 34.3 ms in fight, from fight +19850 ms (page 29.87 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::DrawContext::flush(Recorder *) 0 ms {"# uploads":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+    GPU Process / CrGpuMain: busy 34 ms: Queue::Submit 33.1
+GAP 32.2 ms in fight, from fight +19913 ms (page 29.93 s); own calls: -
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+    GPU Process / CrGpuMain: busy 25 ms: DXGISwapChainImageBacking::Present 21.5, CommandBufferService:PutChanged 1.3, Queue::Submit 1.2
+    Renderer / CrRendererMain: busy 7 ms: RasterImplementation::RasterCHROMIUM 7.0
+GAP 34.4 ms in fight, from fight +19962 ms (page 29.98 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 34 ms: DXGISwapChainImageBacking::Present 31.4, Queue::Submit 1.1, CommandBufferService:PutChanged 1.1
+    Renderer / Compositor: busy 10 ms: GpuChannelHost::VerifyFlush 10.2
+GAP 49.6 ms in fight, from fight +20026 ms (page 30.05 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 49 ms: DXGISwapChainImageBacking::Present 41.6, Queue::Submit 3.3, CommandBufferService:PutChanged 2.5
+GAP 36.7 ms in fight, from fight +20371 ms (page 30.39 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 36 ms: DXGISwapChainImageBacking::Present 34.8
+GAP 34.6 ms in fight, from fight +20469 ms (page 30.49 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 34 ms: DXGISwapChainImageBacking::Present 32.6
+GAP 34.8 ms in fight, from fight +20583 ms (page 30.60 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":8}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":2}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":4}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":3}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":7}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":3}
+    GPU Process / CrGpuMain: busy 35 ms: DXGISwapChainImageBacking::Present 29.3, Queue::Submit 1.8, CommandBufferService:PutChanged 1.5
+GAP 32 ms in fight, from fight +20683 ms (page 30.70 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 32 ms: DXGISwapChainImageBacking::Present 30.0, CommandBufferService:PutChanged 0.9
+GAP 31.3 ms in fight, from fight +21308 ms (page 31.33 s); own calls: -
+      P void __cdecl skgpu::graphite::QueueManager::checkForFinishedWork(SyncToCpu) 0 ms {"sync":false}
+      P Status __cdecl skgpu::graphite::TaskList::prepareResources(ResourceProvider *, ScratchResourceManager *, sk_sp<const RuntimeEffectDictionary>) 0 ms {"# tasks":1}
+      P Status __cdecl skgpu::graphite::TaskList::addCommands(Context *, CommandBuffer *, Task::ReplayTargetData) 0 ms {"# tasks":1}
+    GPU Process / CrGpuMain: busy 25 ms: DXGISwapChainImageBacking::Present 23.2
+GAP 37.8 ms in fight, from fight +21768 ms (page 31.79 s); own calls: -
