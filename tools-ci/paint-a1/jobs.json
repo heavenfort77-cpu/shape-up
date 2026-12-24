@@ -1,22 +1,22 @@
 [
-{
-"fighter": "grid",
-"poses": "lightRec"
-},
-{
-"fighter": "grid",
-"poses": "heavyRec"
-},
-{
-"fighter": "grid",
-"poses": "specRec"
-},
-{
-"fighter": "grid",
-"poses": "riseRec"
-},
-{
-"fighter": "grid",
-"poses": "backSwing"
-}
+ {
+  "fighter": "grid",
+  "poses": "lightRec"
+ },
+ {
+  "fighter": "grid",
+  "poses": "heavyRec"
+ },
+ {
+  "fighter": "grid",
+  "poses": "specRec"
+ },
+ {
+  "fighter": "grid",
+  "poses": "riseRec"
+ },
+ {
+  "fighter": "grid",
+  "poses": "backSwing"
+ }
 ]
