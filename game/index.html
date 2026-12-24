@@ -98,6 +98,9 @@ const VIEW = {
   FRAME_SWING_N: 3, FRAME_SWING_SHARE: 0.2,
   // A1: share of recovery at which the recovery pose ends and the rest pose returns
   FRAME_REC_TO: 0.88,
+  // R2 rising attack and super only (leo 2026-12-24): frames the way into the wind-up shows before it (the wind-up itself starts as before),
+  // last startup frames of the rise that show the second swing picture, share of recovery at which the way out of the strike ends
+  FRAME_IN_N: 4, FRAME_UP_N: 2, FRAME_FALL_TO: 0.64,
   // A2 (play feedback 2026-12-23 "a bit blocky, more frames"): idle breath period in frames (half of it on the second picture)
   IDLE_BREATH_F: 84,
   // A2: jump speed (px/s) under which the top-of-jump picture shows
@@ -307,7 +310,8 @@ const MOVE_POSES = ['stance', 'lightWind', 'lightHit', 'specWind', 'specHit', 'd
   'heavyWind', 'heavyHit', 'lowHit', 'sweepWind', 'sweepHit',
   'washSoak', 'riseWind', 'riseHit', 'backWind', 'backHit',
   'lightRec', 'heavySwing', 'heavyRec', 'sweepSwing', 'sweepRec', 'specSwing', 'specRec', 'riseSwing', 'riseRec', 'backSwing', 'backRec', 'superRec',
-  'walk4', 'walk5', 'walk6', 'walk7', 'idle1', 'jumpTop', 'land', 'hitRec', 'guardIn'];
+  'walk4', 'walk5', 'walk6', 'walk7', 'idle1', 'jumpTop', 'land', 'hitRec', 'guardIn',
+  'riseIn', 'riseUp', 'riseFall', 'superIn', 'superSwing', 'superFall'];
 // A1: painted walk order over one stride (the new halves sit between walk0-3)
 const WALK_SEQ = [15, 45, 16, 46, 17, 47, 18, 48];
 const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
@@ -1104,6 +1108,12 @@ function strikeFrame(f, su, ac, re, rest, wind, swing, hit, rec) {
   if (f <= su) return f < su * VIEW.FRAME_WIND_AT ? rest : f > su - Math.min(VIEW.FRAME_SWING_N, Math.floor(su * VIEW.FRAME_SWING_SHARE)) ? swing : wind;
   return f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? hit : f <= su + ac + re * VIEW.FRAME_REC_TO ? rec : rest;
 }
+// R2: the extra in-betweens of the rising attack (54-56) and the super (57-59); not every painter needs each one, so a missing one keeps the picture beside it
+function bigFrame(fr, i, f, su, ac, re, into, up, upN, fall) {
+  const w = su * VIEW.FRAME_WIND_AT, e = su + ac + re * VIEW.FRAME_HIT_HOLD;
+  const j = f < w && f >= w - VIEW.FRAME_IN_N ? into : f <= su && f > su - upN ? up : f > e && f <= su + ac + re * VIEW.FRAME_FALL_TO ? fall : i;
+  return fr[j].w ? j : i;
+}
 function moveFrame(a) {
   if (a.st !== S.ST.MOVE) return 0;
   const md = S.moveData(a), su = md[0], ac = md[1], re = md[2], f = a.mf, MV = S.MV;
@@ -1114,7 +1124,8 @@ function moveFrame(a) {
   if (a.mv === MV.HEAVY) return strikeFrame(f, su, ac, re, 0, 23, 34, 24, 35);
   if (a.mv === MV.LOW) return f > su && f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 25 : 8;
   if (a.mv === MV.DEFENCE && a.washMs !== -1 && f <= C.WASH.startup + C.WASH.fresh + VIEW.WASH_SOAK_F) return 28;
-  if (a.mv === MV.RISE) return strikeFrame(f, su, ac, re, 0, 29, 40, 30, 41);
+  const fr = MFR[a.side ? cpu : pick];
+  if (a.mv === MV.RISE) return bigFrame(fr, strikeFrame(f, su, ac, re, 0, 29, 40, 30, 41), f, su, ac, re, 54, 55, VIEW.FRAME_UP_N, 56);
   if (a.mv === MV.BACK) {
     // the counter stance answers at once: held until it catches, then the strike; both end through the recovery pose
     if (a.p.back.kind === 'counter') return f <= su + ac && !a.hitDone ? 31 : a.hitDone && f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 32 : f <= su + ac + re * VIEW.FRAME_REC_TO ? 43 : 0;
@@ -1123,7 +1134,7 @@ function moveFrame(a) {
   if (a.mv === MV.SWEEP) return strikeFrame(f, su, ac, re, 8, 26, 36, 27, 37);
   if (a.mv === MV.LIGHT) return strikeFrame(f, su, ac, re, 0, 1, 1, 2, 33);
   if (a.mv === MV.SPECIAL) return strikeFrame(f, su, ac, re, 0, 3, 38, 4, 39);
-  if (a.mv === MV.SUPER) return strikeFrame(f, su, ac, re, 0, 6, 6, 7, 44);
+  if (a.mv === MV.SUPER) return bigFrame(fr, strikeFrame(f, su, ac, re, 0, 6, 6, 7, 44), f, su, ac, re, 57, 58, VIEW.FRAME_SWING_N, 59);
   return strikeFrame(f, su, ac, re, 0, 5, 5, 5, 0);
 }
 // N1: frame index for any state: downed, held, dash, moves, crouch
