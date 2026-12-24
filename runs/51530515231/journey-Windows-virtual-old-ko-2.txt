@@ -1,0 +1,38 @@
+sound device: virtual
+=== 88b0dee63c240bba423c0a6787bf27901ef743c4 old-ko 1
+ROUNDS full: swirl vs mosaic; 5 round starts, worst frame within 0.4 s of each: 0 0 0 20.2 0 ms; other frames over 20 ms: 31, over 30 ms: 8 (58.9 47.6 46.9 41 35.9 33.3 32.1 31.2)
+   round start at 8.81 s: no long frame
+   round start at 17.68 s: no long frame
+   round start at 25.68 s: no long frame
+   round start at 33.90 s: 20.2 ms at +16
+   round start at 47.14 s: no long frame
+game nolimit trace on: page errors 0; scenes title 0.04, card 3.29, menu 5.73, select 6.52, load 7.29, fight 8.79, end 52.31
+   PIC before round start 8.8: -
+   PIC after round start 8.8: -
+   PIC before round start 17.7: -
+   PIC after round start 17.7: -
+   PIC before round start 25.7: -
+   PIC after round start 25.7: -
+   PIC before round start 33.9: -
+   PIC after round start 33.9: -
+   PIC before round start 47.1: -
+   PIC after round start 47.1: -
+   BUILD IN PLAY round 1 +1680 ms: 4 programs, 2.1 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + TessellateWedgesRenderStep[Convex] + SolidColor SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver 
+   BUILD IN PLAY round 1 +2080 ms: 1 programs, 0.7 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CircularArcRenderStep + SolidColor SrcOver 
+   BUILD IN PLAY round 2 +1660 ms: 5 programs, 2.6 ms: RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor,  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + PerEdgeAAQuadRenderStep + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor SrcOver  || RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor SrcOver 
+   BUILD IN PLAY round 2 +1840 ms: 1 programs, 4.2 ms: RP((RGBA8+D16 x1).rgba) + PerEdgeAAQuadRenderStep + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender 
+   BUILD IN PLAY round 3 +1840 ms: 1 programs, 0.7 ms: RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CircularArcRenderStep + SolidColor SrcOver 
+   BUILD IN PLAY round 5 +1740 ms: 1 programs, 0.6 ms: RP((RGBA8+D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, 
+   BUILD IN PLAY round 5 +1880 ms: 1 programs, 0.7 ms: RP((RGBA8+D24_S8 x4->1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] SrcOve
+   CARD 18 programs built under the VS card: (D24_S8 x4->1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[HWYUVImageNoSwizzle+PreAlpha] Src  || (D24_S8 x4->1).rgba) + TessellateWedgesRenderStep[Winding] + (empty) || (D24_S8 x4->1).rgba) + CoverBoundsRenderStep[InverseCover] + (empty) || (D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor Src  || (D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Convex] + SolidColor Src  || (D24_S8 x4->1).rgba w/ msaa load) + TessellateWedgesRenderStep[Winding] + (empty) || (D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[InverseCover] + (empty) || (D24_S8 x4->1).rgba w/ msaa load) + CoverBoundsRenderStep[NonAAFill] + SolidColor SrcOver  || (D24_S8 x4->1).rgba w/ msaa load) + AnalyticRRectRenderStep + SolidColor SrcOver  || (D24_S8 x4->1).rgba w/ msaa load) + BitmapTextRenderStep[Mask] + SolidColor SrcOver  || (D24_S8 x4->1).rgba w/ msaa load) + TessellateStrokesRenderStep[Fill] + SolidColor Src  || (D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha] HSLCBlender  || (D16 x1).rgba) + CoverBoundsRenderStep[NonAAFill] + BlendCompose[LocalMatrix[CoordNormalize[HardwareImage(0)]+PreAlpha], AlphaOnlyPaintColor, SrcIn] HSLCBlender 
+BUILDS full (79 in the whole page): 14 programs built in open play, 0 on the end screen
+GAP 35.9 ms in fight, from fight +10730 ms (page 19.52 s); own calls: -
+GAP 20.2 ms in fight, from fight +25124 ms (page 33.92 s); own calls: ROUND 4 starts, newRound 0.2 ms
+GAP 33.3 ms in fight, from fight +27177 ms (page 35.97 s); own calls: -
+GAP 58.9 ms in fight, from fight +27228 ms (page 36.02 s); own calls: -
+GAP 31.2 ms in fight, from fight +27366 ms (page 36.16 s); own calls: warmStep 4.3 ms
+GAP 47.6 ms in fight, from fight +27553 ms (page 36.35 s); own calls: -
+GAP 46.9 ms in fight, from fight +27627 ms (page 36.42 s); own calls: -
+GAP 32.1 ms in fight, from fight +27674 ms (page 36.47 s); own calls: -
+GAP 41 ms in fight, from fight +27722 ms (page 36.52 s); own calls: -
+GAP 29.9 ms in fight, from fight +27763 ms (page 36.56 s); own calls: -
