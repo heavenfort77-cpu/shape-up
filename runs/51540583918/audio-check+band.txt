@@ -1,0 +1,234 @@
+PASS static: 13 per-event functions clean
+PASS static: inline WAV #1 100 ms of samples, looped
+PASS static: 1 inline WAV(s) checked
+PASS sound device woken at load (muted true), same element on after the press (true), 2 plays of 1 element
+PASS core kit loaded
+PASS render: all 7 painters have all their fight sounds (swirl 27, dot 26)
+PASS render: 188 buffers finite (7 painters + UI)
+PASS render: peaks <= 0.89 (max 0.88)
+PASS theme not baked by unlock alone (A18)
+PASS render: theme 30.00 s stereo, peak 0.60
+PASS B4 supers: marker tell plays once 1/0 (Quadra's SUPER_MARK true, Nocturne's 1 true), super burst plays SUPER_HIT true, grab super adds no grab sound 0 (throw grab 1)
+PASS every move with a start sound plays it on frame 1
+PASS every move id (11) makes a hit sound, blocked or not
+PASS live: every move event the bots make happened (the rising special is checked scripted above) {"mark":8,"hit":1309,"acc":293,"tell":872,"dash":13,"crouch":1758,"land":90,"grab":6,"brk":4,"getup":20,"ko":28,"toss":2,"air":16,"heavy":208,"low":252,"sweep":31,"rise":0,"back":8,"counter":2,"hv":6}
+PASS live: 4401 sources for 4401 events (exact)
+PASS live: 0 other nodes built during the fights
+PASS hooks before unlock and during the bake: 7392 onHit calls over 41 bake ticks, 0 errors
+PASS theme gate (fight starts during graph): held true, still held true, resumed and done true, 1 theme render
+PASS theme gate (fight starts during render): held true, still held true, resumed and done true, 1 theme render
+PASS page errors: 0
+AUDIO CHECK: PASS
+PASS band swirl_lightHit: 1-4 kHz -9.2 dB of total
+PASS band swirl_specialTell: 1-4 kHz -3.7 dB of total
+PASS band swirl_specialHit: 1-4 kHz -13.4 dB of total
+PASS band swirl_block: 1-4 kHz -8.2 dB of total
+PASS band swirl_defence: 1-4 kHz -8.7 dB of total
+PASS band swirl_superTell: 1-4 kHz -3.9 dB of total
+PASS band swirl_superHit: 1-4 kHz -13.6 dB of total
+PASS band swirl_ko: 1-4 kHz -18.6 dB of total
+PASS band grid_lightHit: 1-4 kHz -9.1 dB of total
+PASS band grid_specialTell: 1-4 kHz -12.8 dB of total
+PASS band grid_specialHit: 1-4 kHz -15.5 dB of total
+PASS band grid_block: 1-4 kHz -5.3 dB of total
+PASS band grid_defence: 1-4 kHz -6.2 dB of total
+PASS band grid_superTell: 1-4 kHz -13.0 dB of total
+PASS band grid_superHit: 1-4 kHz -11.0 dB of total
+PASS band grid_ko: 1-4 kHz -16.4 dB of total
+PASS band constellation_lightHit: 1-4 kHz -6.2 dB of total
+PASS band constellation_specialTell: 1-4 kHz -7.3 dB of total
+PASS band constellation_specialHit: 1-4 kHz -10.9 dB of total
+PASS band constellation_block: 1-4 kHz -2.9 dB of total
+PASS band constellation_defence: 1-4 kHz -1.7 dB of total
+PASS band constellation_superTell: 1-4 kHz -5.0 dB of total
+PASS band constellation_superHit: 1-4 kHz -9.8 dB of total
+PASS band constellation_ko: 1-4 kHz -15.7 dB of total
+PASS band mosaic_lightHit: 1-4 kHz -8.6 dB of total
+PASS band mosaic_specialTell: 1-4 kHz -12.6 dB of total
+PASS band mosaic_specialHit: 1-4 kHz -12.2 dB of total
+PASS band mosaic_block: 1-4 kHz -10.0 dB of total
+PASS band mosaic_defence: 1-4 kHz -14.7 dB of total
+PASS band mosaic_superTell: 1-4 kHz -14.0 dB of total
+PASS band mosaic_superHit: 1-4 kHz -11.7 dB of total
+PASS band mosaic_ko: 1-4 kHz -13.8 dB of total
+PASS band wave_lightHit: 1-4 kHz -10.9 dB of total
+PASS band wave_specialTell: 1-4 kHz -8.5 dB of total
+PASS band wave_specialHit: 1-4 kHz -12.8 dB of total
+PASS band wave_block: 1-4 kHz -15.4 dB of total
+PASS band wave_defence: 1-4 kHz -19.8 dB of total
+PASS band wave_superTell: 1-4 kHz -6.8 dB of total
+PASS band wave_superHit: 1-4 kHz -11.9 dB of total
+PASS band wave_ko: 1-4 kHz -17.0 dB of total
+PASS band howl_lightHit: 1-4 kHz -9.3 dB of total
+PASS band howl_specialTell: 1-4 kHz -11.9 dB of total
+PASS band howl_specialHit: 1-4 kHz -14.5 dB of total
+PASS band howl_block: 1-4 kHz -5.6 dB of total
+PASS band howl_defence: 1-4 kHz -14.1 dB of total
+PASS band howl_superTell: 1-4 kHz -3.0 dB of total
+PASS band howl_superHit: 1-4 kHz -11.5 dB of total
+PASS band howl_ko: 1-4 kHz -14.6 dB of total
+PASS band dot_lightHit: 1-4 kHz -5.0 dB of total
+PASS band dot_specialTell: 1-4 kHz -13.3 dB of total
+PASS band dot_specialHit: 1-4 kHz -8.8 dB of total
+PASS band dot_block: 1-4 kHz -7.3 dB of total
+PASS band dot_defence: 1-4 kHz -3.3 dB of total
+PASS band dot_superTell: 1-4 kHz -13.8 dB of total
+PASS band dot_superHit: 1-4 kHz -9.1 dB of total
+PASS band dot_ko: 1-4 kHz -12.6 dB of total
+PASS swirl hit vs block: centroid light 1457 Hz vs block 4180 Hz (2.87x)
+PASS grid hit vs block: centroid light 1213 Hz vs block 3641 Hz (3.00x)
+PASS constellation hit vs block: centroid light 1506 Hz vs block 2925 Hz (1.94x)
+PASS mosaic hit vs block: centroid light 1482 Hz vs block 5046 Hz (3.40x)
+PASS wave hit vs block: centroid light 1309 Hz vs block 899 Hz (1.46x)
+PASS howl hit vs block: centroid light 1453 Hz vs block 953 Hz (1.53x)
+PASS dot hit vs block: centroid light 1015 Hz vs block 2701 Hz (2.66x)
+PASS band swirl_dash: 1-4 kHz -2.8 dB of total
+PASS band swirl_backDash: 1-4 kHz -1.5 dB of total
+PASS band swirl_crouch: 1-4 kHz -2.2 dB of total
+PASS band swirl_airStart: 1-4 kHz -1.9 dB of total
+PASS band swirl_airHit: 1-4 kHz -11.8 dB of total
+PASS band swirl_land: 1-4 kHz -19.4 dB of total
+PASS band swirl_throwStart: 1-4 kHz -1.4 dB of total
+PASS band swirl_grab: 1-4 kHz -10.0 dB of total
+PASS band swirl_break: 1-4 kHz -8.4 dB of total
+PASS band swirl_toss: 1-4 kHz -16.3 dB of total
+PASS band swirl_getUp: 1-4 kHz -8.3 dB of total
+PASS band swirl_combo: 1-4 kHz -0.5 dB of total
+PASS band swirl_motion: 1-4 kHz -0.4 dB of total
+PASS band swirl_heavyStart: 1-4 kHz -13.2 dB of total
+PASS band swirl_heavyHit: 1-4 kHz -12.2 dB of total
+PASS band swirl_lowHit: 1-4 kHz -12.0 dB of total
+PASS band swirl_sweepStart: 1-4 kHz -13.4 dB of total
+PASS band swirl_sweepHit: 1-4 kHz -16.5 dB of total
+PASS band grid_dash: 1-4 kHz -2.8 dB of total
+PASS band grid_backDash: 1-4 kHz -1.5 dB of total
+PASS band grid_crouch: 1-4 kHz -2.2 dB of total
+PASS band grid_airStart: 1-4 kHz -1.9 dB of total
+PASS band grid_airHit: 1-4 kHz -10.9 dB of total
+PASS band grid_land: 1-4 kHz -19.4 dB of total
+PASS band grid_throwStart: 1-4 kHz -1.4 dB of total
+PASS band grid_grab: 1-4 kHz -13.9 dB of total
+PASS band grid_break: 1-4 kHz -9.0 dB of total
+PASS band grid_toss: 1-4 kHz -16.3 dB of total
+PASS band grid_getUp: 1-4 kHz -8.3 dB of total
+PASS band grid_combo: 1-4 kHz -0.5 dB of total
+PASS band grid_motion: 1-4 kHz -0.4 dB of total
+PASS band grid_heavyStart: 1-4 kHz -11.6 dB of total
+PASS band grid_heavyHit: 1-4 kHz -13.2 dB of total
+PASS band grid_lowHit: 1-4 kHz -10.8 dB of total
+PASS band grid_sweepStart: 1-4 kHz -6.9 dB of total
+PASS band grid_sweepHit: 1-4 kHz -16.7 dB of total
+PASS band constellation_dash: 1-4 kHz -2.8 dB of total
+PASS band constellation_backDash: 1-4 kHz -1.5 dB of total
+PASS band constellation_crouch: 1-4 kHz -2.2 dB of total
+PASS band constellation_airStart: 1-4 kHz -1.9 dB of total
+PASS band constellation_airHit: 1-4 kHz -9.1 dB of total
+PASS band constellation_land: 1-4 kHz -19.4 dB of total
+PASS band constellation_throwStart: 1-4 kHz -1.4 dB of total
+PASS band constellation_grab: 1-4 kHz -5.7 dB of total
+PASS band constellation_break: 1-4 kHz -2.4 dB of total
+PASS band constellation_toss: 1-4 kHz -11.9 dB of total
+PASS band constellation_getUp: 1-4 kHz -8.3 dB of total
+PASS band constellation_combo: 1-4 kHz -0.5 dB of total
+PASS band constellation_motion: 1-4 kHz -0.4 dB of total
+PASS band constellation_heavyStart: 1-4 kHz -5.4 dB of total
+PASS band constellation_heavyHit: 1-4 kHz -9.1 dB of total
+PASS band constellation_lowHit: 1-4 kHz -8.4 dB of total
+PASS band constellation_sweepStart: 1-4 kHz -5.9 dB of total
+PASS band constellation_sweepHit: 1-4 kHz -11.3 dB of total
+PASS band mosaic_dash: 1-4 kHz -2.8 dB of total
+PASS band mosaic_backDash: 1-4 kHz -1.5 dB of total
+PASS band mosaic_crouch: 1-4 kHz -2.2 dB of total
+PASS band mosaic_airStart: 1-4 kHz -1.9 dB of total
+PASS band mosaic_airHit: 1-4 kHz -11.8 dB of total
+PASS band mosaic_land: 1-4 kHz -19.4 dB of total
+PASS band mosaic_throwStart: 1-4 kHz -1.4 dB of total
+PASS band mosaic_grab: 1-4 kHz -17.1 dB of total
+PASS band mosaic_break: 1-4 kHz -13.4 dB of total
+PASS band mosaic_toss: 1-4 kHz -16.2 dB of total
+PASS band mosaic_getUp: 1-4 kHz -8.3 dB of total
+PASS band mosaic_combo: 1-4 kHz -0.5 dB of total
+PASS band mosaic_motion: 1-4 kHz -0.4 dB of total
+PASS band mosaic_heavyStart: 1-4 kHz -8.4 dB of total
+PASS band mosaic_heavyHit: 1-4 kHz -11.4 dB of total
+PASS band mosaic_lowHit: 1-4 kHz -12.7 dB of total
+PASS band mosaic_sweepStart: 1-4 kHz -7.3 dB of total
+PASS band mosaic_sweepHit: 1-4 kHz -16.7 dB of total
+PASS band wave_dash: 1-4 kHz -2.8 dB of total
+PASS band wave_backDash: 1-4 kHz -1.5 dB of total
+PASS band wave_crouch: 1-4 kHz -2.2 dB of total
+PASS band wave_airStart: 1-4 kHz -1.9 dB of total
+PASS band wave_airHit: 1-4 kHz -13.1 dB of total
+PASS band wave_land: 1-4 kHz -19.4 dB of total
+PASS band wave_throwStart: 1-4 kHz -1.4 dB of total
+PASS band wave_grab: 1-4 kHz -17.6 dB of total
+PASS band wave_break: 1-4 kHz -18.4 dB of total
+PASS band wave_toss: 1-4 kHz -14.9 dB of total
+PASS band wave_getUp: 1-4 kHz -8.3 dB of total
+PASS band wave_combo: 1-4 kHz -0.5 dB of total
+PASS band wave_motion: 1-4 kHz -0.4 dB of total
+PASS band wave_heavyStart: 1-4 kHz -7.1 dB of total
+PASS band wave_heavyHit: 1-4 kHz -14.2 dB of total
+PASS band wave_lowHit: 1-4 kHz -14.1 dB of total
+PASS band wave_sweepStart: 1-4 kHz -6.5 dB of total
+PASS band wave_sweepHit: 1-4 kHz -14.9 dB of total
+PASS band howl_dash: 1-4 kHz -2.8 dB of total
+PASS band howl_backDash: 1-4 kHz -1.5 dB of total
+PASS band howl_crouch: 1-4 kHz -2.2 dB of total
+PASS band howl_airStart: 1-4 kHz -1.9 dB of total
+PASS band howl_airHit: 1-4 kHz -12.0 dB of total
+PASS band howl_land: 1-4 kHz -19.4 dB of total
+PASS band howl_throwStart: 1-4 kHz -1.4 dB of total
+PASS band howl_grab: 1-4 kHz -16.6 dB of total
+PASS band howl_break: 1-4 kHz -14.6 dB of total
+PASS band howl_toss: 1-4 kHz -16.9 dB of total
+PASS band howl_getUp: 1-4 kHz -8.3 dB of total
+PASS band howl_combo: 1-4 kHz -0.5 dB of total
+PASS band howl_motion: 1-4 kHz -0.4 dB of total
+PASS band howl_heavyStart: 1-4 kHz -7.7 dB of total
+PASS band howl_heavyHit: 1-4 kHz -14.3 dB of total
+PASS band howl_lowHit: 1-4 kHz -11.7 dB of total
+PASS band howl_sweepStart: 1-4 kHz -5.5 dB of total
+PASS band howl_sweepHit: 1-4 kHz -17.3 dB of total
+PASS band dot_dash: 1-4 kHz -2.8 dB of total
+PASS band dot_backDash: 1-4 kHz -1.5 dB of total
+PASS band dot_crouch: 1-4 kHz -2.2 dB of total
+PASS band dot_airStart: 1-4 kHz -1.9 dB of total
+PASS band dot_airHit: 1-4 kHz -8.9 dB of total
+PASS band dot_land: 1-4 kHz -19.4 dB of total
+PASS band dot_throwStart: 1-4 kHz -1.4 dB of total
+PASS band dot_grab: 1-4 kHz -17.3 dB of total
+PASS band dot_break: 1-4 kHz -0.4 dB of total
+PASS band dot_toss: 1-4 kHz -17.7 dB of total
+PASS band dot_getUp: 1-4 kHz -8.3 dB of total
+PASS band dot_combo: 1-4 kHz -0.5 dB of total
+PASS band dot_motion: 1-4 kHz -0.4 dB of total
+PASS band dot_heavyStart: 1-4 kHz -10.7 dB of total
+PASS band dot_heavyHit: 1-4 kHz -8.6 dB of total
+PASS band dot_lowHit: 1-4 kHz -11.3 dB of total
+PASS band dot_sweepStart: 1-4 kHz -8.9 dB of total
+PASS band dot_sweepHit: 1-4 kHz -11.3 dB of total
+PASS swirl toss vs super (hp500): -2.3 dB
+PASS swirl toss vs super (A): -3.1 dB
+PASS grid toss vs super (hp500): -2.3 dB
+PASS grid toss vs super (A): -2.7 dB
+PASS constellation toss vs super (hp500): -2.3 dB
+PASS constellation toss vs super (A): -2.3 dB
+PASS mosaic toss vs super (hp500): -2.3 dB
+PASS mosaic toss vs super (A): -2.5 dB
+PASS wave toss vs super (hp500): -2.7 dB
+PASS wave toss vs super (A): -2.3 dB
+PASS howl toss vs super (hp500): -2.3 dB
+PASS howl toss vs super (A): -2.7 dB
+PASS dot toss vs super (hp500): -2.3 dB
+PASS dot toss vs super (A): -2.9 dB
+PASS loop seam ch0: 0.0002 vs 0.0426
+PASS loop seam ch1: 0.0004 vs 0.0273
+INFO theme RMS -24.6 dBFS
+AUDIO BAND: PASS
+JOB SECONDS 29
+5ca1ab53945d5baef662981b0b6a7fad  index.html
+91cec7b213ba8ae62167e13ce3955d3c  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+6fccfb7a5a48f00483dfcec45949ebf6  arcade.js
+743a90fa05b1df2e174bb795436499f8  build/shape-up.html
