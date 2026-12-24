@@ -172,12 +172,13 @@ function onKey(e) {
   }
   // the panel is up: no key reaches the game behind it
   e.stopImmediatePropagation();
-  if (e.ctrlKey || e.metaKey || e.altKey || e.code === 'Tab') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   const L = st.ui.list, c = e.code; let n = L.indexOf(document.activeElement); if (n < 0) n = 0;
   const r = st.ui.rows[n], num = r && typeof V[r.ch] === 'number';
   e.preventDefault();
-  if (c === 'ArrowUp' || c === 'KeyW') L[(n + L.length - 1) % L.length].focus();
-  else if (c === 'ArrowDown' || c === 'KeyS') L[(n + 1) % L.length].focus();
+  // Tab goes round the panel: past its last line it would leave the game's frame, and the keys with it
+  if (c === 'ArrowUp' || c === 'KeyW' || (c === 'Tab' && e.shiftKey)) L[(n + L.length - 1) % L.length].focus();
+  else if (c === 'ArrowDown' || c === 'KeyS' || c === 'Tab') L[(n + 1) % L.length].focus();
   else if (c === 'ArrowLeft' || c === 'KeyA' || c === 'ArrowRight' || c === 'KeyD') {
     const d = c === 'ArrowLeft' || c === 'KeyA' ? -1 : 1;
     if (num) setTo(r.ch, Math.max(0, Math.min(100, V[r.ch] + d * CFG.STEP))); else if (r) setTo(r.ch, d > 0);

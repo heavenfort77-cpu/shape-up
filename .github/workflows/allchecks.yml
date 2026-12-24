@@ -53,6 +53,8 @@ jobs:
           - { name: cpu-level-check, cmd: "mkdir -p ../out/cpu-level && node tools/cpu-level-check.js ../out/cpu-level", browser: true }
           - { name: touch-pause-gaps, cmd: "node tools/touch-pause-gaps.js", browser: true }
           - { name: key-pause-check, cmd: "node tools/key-pause-check.js", browser: true }
+          # FOCUS1: the keyboard stays in the game when it runs inside a frame
+          - { name: focus-check, cmd: "node tools/focus-check.js", browser: true }
           - { name: touch-run, cmd: "cd .. && bash fixes/touch/run-touch.sh game", browser: true }
           - { name: touch-check-build, cmd: "node tools/touch-check.js . build/shape-up.html", browser: true }
           - { name: frames-build, cmd: "node tools/frames-check.js build/shape-up.html", browser: true }
