@@ -1,4 +1,4 @@
-# packs the A1 paint recordings (ci-out renders-a1/) into one zip for the Pigment batch: ci-out a1/recordings-a1.zip + paint-a1.ps1 + sha256.txt
+# packs the newest in-between batch (r2_poses.json; paint recordings in ci-out renders-a1/) into one zip for Pigment: ci-out r2/recordings-r2.zip + paint-r2.ps1 + sha256.txt
 name: paint-kit-a1
 on:
   push:
@@ -16,14 +16,14 @@ jobs:
           git clone --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
           python3 - <<'P'
           import json, glob, zipfile, os
-          want = sorted(('nocturne' if s == 'swirl' else s) + '_' + p for s, d in json.load(open('src/tools-ci/paint-a1/a1_poses.json')).items() for p in d)
+          want = sorted(('nocturne' if s == 'swirl' else s) + '_' + p for s, d in json.load(open('src/tools-ci/paint-a1/r2_poses.json')).items() for p in d)
           rec = {os.path.basename(f)[:-5]: f for f in glob.glob('co/renders-a1/*/rec/*.json')}; exp = {os.path.basename(f)[:-4]: f for f in glob.glob('co/renders-a1/*/expect/*.txt')}
           miss = [w for w in want if w not in rec or w not in exp]; assert not miss, miss
-          os.makedirs('co/a1', exist_ok=True)
-          with zipfile.ZipFile('co/a1/recordings-a1.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+          os.makedirs('co/r2', exist_ok=True)
+          with zipfile.ZipFile('co/r2/recordings-r2.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
               for w in want: z.write(rec[w], f'rec/{w}.json'); z.write(exp[w], f'expect/{w}.txt')
-          print(len(want), 'jobs', os.path.getsize('co/a1/recordings-a1.zip') // 1024, 'KB')
+          print(len(want), 'jobs', os.path.getsize('co/r2/recordings-r2.zip') // 1024, 'KB')
           P
-          cp src/tools-ci/paint-a1/paint-a1.ps1 co/a1/ && cd co/a1 && sha256sum recordings-a1.zip paint-a1.ps1 | tee sha256.txt
+          cp src/tools-ci/paint-a1/paint-r2.ps1 co/r2/ && cd co/r2 && sha256sum recordings-r2.zip paint-r2.ps1 | tee sha256.txt
           cd .. && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
-          git add a1 && git commit -qm "A1 paint kit (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6; do git pull -q --rebase origin ci-out && git push origin ci-out && exit 0; sleep $((i * 5)); done; exit 1
+          git add r2 && git commit -qm "R2 paint kit (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6; do git pull -q --rebase origin ci-out && git push origin ci-out && exit 0; sleep $((i * 5)); done; exit 1
