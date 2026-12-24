@@ -1,0 +1,12 @@
+PASS startFight before prepare starts the music when prepare finishes (early false, then on true)
+PASS before any prepare: no painter holds fight sounds (0,0,0,0,0,0,0)
+PASS 14 fights: only the two fighters prepared, their kits only, all 27/27/27/26/26/26/26 fight sounds while prepared and none after release
+PASS memory flat: painter-kit frames after fight 7 = 3092138, after fight 14 = 3092138 (same pair)
+PASS failed painter kit: 26 of 26 sounds from the core kit (26 audible), music not started true, the other fighter still prepared true
+PREP CHECK: PASS
+JOB SECONDS 4
+0c5d2eb1c4c4335d6947d19de938fa3c  index.html
+91cec7b213ba8ae62167e13ce3955d3c  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+6fccfb7a5a48f00483dfcec45949ebf6  arcade.js
+ddb794ce6a5b90e2ce0ba52c4ce55b12  build/shape-up.html
