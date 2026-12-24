@@ -1,0 +1,13 @@
+wave: 481 frames, p50 16.7 p95 16.7 worst 33 ms, long 2, max draw() JS 1.6 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 344x300 OffscreenCanvas 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 272x204 HTMLCanvasElement 0.6ms | first draw 618x540 HTMLCanvasElement 0.0ms | first draw 618x540 HTMLCanvasElement 0.1ms | first draw 1431x654 HTMLImageElement 0.0ms
+  long 33 ms (draw JS 0.1 ms) before: first draw 960x86 HTMLCanvasElement 0.6ms | first draw 1431x654 HTMLCanvasElement 0.1ms | first draw 1745x654 HTMLCanvasElement 2.5ms | first draw 3200x224 HTMLCanvasElement 0.2ms | side1 move 1 | first draw 3200x224 HTMLCanvasElement 0.2ms
+wave rAF events 968 gaps>30ms 3
+  gap 60.0 ms: CrRendererMain:RunTask 42.9, CrRendererMain:Commit 40.6, CrRendererMain:Decode LazyPixelRef 33.3, CrRendererMain:Decode Image 33.2, ThreadPoolForegroundWorker:ImageDecodeTask 33.1, ThreadPoolForegroundWorker:Decode LazyPixelRef 33.0, ThreadPoolForegroundWorker:Decode Image 33.0, Chrome_ChildIOThread:RunTask 2.6
+  gap 35.1 ms: OfflineAudioRender thread:RunTask 458.2, CrRendererMain:RunTask 35.7
+  gap 38.9 ms: OfflineAudioRender thread:RunTask 458.2, CrRendererMain:RunTask 40.2
+JOB SECONDS 10
+d18a9773d311f6060a3414fcdeaa68bb  index.html
+91cec7b213ba8ae62167e13ce3955d3c  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+7833d5615c4cea89e9b6d3626f759957  build/shape-up.html

@@ -1,0 +1,8 @@
+TILES CHECK: PASS (58 of 58)
+SELF-TEST PASS: planted fault failed as it must
+JOB SECONDS 1
+d18a9773d311f6060a3414fcdeaa68bb  index.html
+91cec7b213ba8ae62167e13ce3955d3c  audio.js
+6306ee1cb62de9894757e54f8834d284  sim.js
+a0ae2ace7f41869e81535bdb2e0a7cfd  arcade.js
+7833d5615c4cea89e9b6d3626f759957  build/shape-up.html
