@@ -110,7 +110,10 @@ def orbit(arm):
     parts.append(bar(at(s,-.42,-.14,.01),at(s,-.05,.30,.01),.006,34))
     # ring on the lower back wedge, and the small group in front of the front knee
     parts+=ringed(at(s,-.18,-.165,.015),.036,((1,34),(.84,33),(.40,31)))
-    k=P['J_Bip_L_LowerLeg'].head.copy()+trail('knee')*(.9 if PHASE[0]!='walk' else .75); k=at(k,.155,.0)
+    k=P['J_Bip_L_LowerLeg'].head.copy()
+    if PHASE[0]=='walk': h=P['J_Bip_C_Hips'].head; k=h+R_*.27+U_*(k.dot(U_)-h.dot(U_))*.6-U_*.12+trail('back')*1.5      # walking: they float ahead of the hips, so no leg passes through them
+    else: k+=trail('knee')*.9
+    k=at(k,.185,.0,.05)
     parts+=[tri(at(k,-.045,.0),at(k,.055,.065),at(k,.050,-.060),30),tri(at(k,-.066,.0,-.012),at(k,.067,.086,-.012),at(k,.062,-.081,-.012),34)]+ringed(at(k,.125,.004,.0),.052,((1,34),(.86,33),(.42,31)))+ringed(at(k,.045,-.115),.026,((1,34),(.8,31)))
     return solid('Orbit',parts)
 def scalp(ob,arm,lims):

@@ -2,6 +2,8 @@
 # python3.11 gvclip.py sim ID CLIP I[,I..] OUT    one cloth run through two loops, guide pictures of the given pictures to OUT/<clip><i>/ps
 import bpy,sys,math,os,json,time
 mode,fid,clip=sys.argv[1:4]
+# trousers in motion: cloth time per picture time, how strongly they follow the leg (the free cloth of the still picture tears at the knee)
+TROUSER_TIME,TROUSER_PIN=2,.55
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import gv_body,garment,gv_garment as gg,gv_motion as mo,swirl_fighter as sf,gv_props
 from props import R_,U_,D_
@@ -24,7 +26,21 @@ else:
     I=[int(k) for k in sys.argv[4].split(',')]; out=sys.argv[5]; sc.render.fps=mo.SIM_FPS; F=mo.key(arm,P,clip,garment.SIM_POSE+20,40); garment.SIM_END=F[max(I)]
     for o in objs:
         if 'cloth' in o.modifiers: o.modifiers['cloth'].point_cache.frame_end=garment.SIM_END
-    t=time.time(); gg.simulate(sc,fid); print('SIM s',round(time.time()-t)); base=os.path.abspath(f'{out}/{clip}.blend'); os.makedirs(out,exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=base)
+    # at real speed the bending knee tears through free trousers
+    o_=bpy.data.objects['Trousers']; q=o_.modifiers['cloth'].settings; q.quality=9; gi=o_.vertex_groups['PIN']
+    for v_ in o_.data.vertices:
+        w_=gi.weight(v_.index); w_<TROUSER_PIN and gi.add([v_.index],TROUSER_PIN,'REPLACE')
+    t0=garment.SIM_POSE+20+40
+    for f,v in((1,1),(t0-12,1),(t0,TROUSER_TIME)): q.time_scale=v; q.keyframe_insert('time_scale',frame=f)
+    base=os.path.abspath(f'{out}/{clip}.blend'); os.makedirs(out,exist_ok=True)
+    # REUSE=1 keeps the cloth run already saved
+    if not(os.environ.get('REUSE') and os.path.exists(base)): t=time.time(); gg.simulate(sc,fid); print('SIM s',round(time.time()-t)); bpy.ops.wm.save_as_mainfile(filepath=base)
+    if mode=='cloth':
+        # quick look at the clothes in motion, plain 3D
+        for i in I:
+            bpy.ops.wm.open_mainfile(filepath=base); sc=bpy.context.scene; sc.frame_set(F[i]); gv_props.LAG=mo.lag(fid,clip,tr,i); gv_props.PHASE=(clip,mo.times(fid,clip)[i]); gv_props.finish(fid); cam=sc.camera; sc.cycles.samples=6; sc.cycles.use_denoising=True
+            cam.rotation_euler=(math.radians(90),0,-a); cam.data.ortho_scale=2.1; cam.location=R_*0+U_*.93+D_*6; sc.render.resolution_x=sc.render.resolution_y=420; sc.render.filepath=os.path.abspath(f'lk_{fid}/{clip}{i}.png'); bpy.ops.render.render(write_still=True)
+        sys.exit()
     import passes; W,H,cx,cz={'grid':(1800,1780,.0,.90),'constellation':(2100,1860,.0,.955)}[fid]
     for i in I:
         bpy.ops.wm.open_mainfile(filepath=base); sc=bpy.context.scene; sc.frame_set(F[i]); gv_props.LAG=mo.lag(fid,clip,tr,i); gv_props.PHASE=(clip,mo.times(fid,clip)[i]); gv_props.finish(fid)

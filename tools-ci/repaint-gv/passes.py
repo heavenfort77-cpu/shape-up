@@ -1,6 +1,8 @@
 """Guide passes for the painter: light, fill, rim, class, rest position, normal, depth. 16:16 float EXR, one camera for every pose."""
 import bpy, os, sys, math, mathutils
 CLS_BODY=0
+# light samples: key, rim, sky
+N_=(14,12,12)
 def attr_mat(kind):
     m=bpy.data.materials.new('p_'+kind); m.use_nodes=True; N=m.node_tree.nodes; L=m.node_tree.links; N.clear(); o=N.new('ShaderNodeOutputMaterial'); e=N.new('ShaderNodeEmission'); L.new(e.outputs[0],o.inputs[0])
     if kind in('rest','cls'):
@@ -34,9 +36,9 @@ def run(out,W,H,scale,cx,cz,crop=None):
     bg['Strength'].default_value=0
     for k in('rest','cls','normal','depth'): shoot(k,attr_mat(k),1,.01)
     d=diffuse()
-    k=sun('key',R_*.75+U_*.80+D_*.55,3.1,6); shoot('key',d,32,1.5,True); bpy.data.objects.remove(k)
-    k=sun('rim',-R_*.85+U_*.45-D_*.60,3.1,8); shoot('rim',d,24,1.5,True); bpy.data.objects.remove(k)
-    bg['Color'].default_value=(1,1,1,1); bg['Strength'].default_value=1; shoot('sky',d,32,1.5,True)
+    k=sun('key',R_*.75+U_*.80+D_*.55,3.1,6); shoot('key',d,N_[0],1.5,True); bpy.data.objects.remove(k)
+    k=sun('rim',-R_*.85+U_*.45-D_*.60,3.1,8); shoot('rim',d,N_[1],1.5,True); bpy.data.objects.remove(k)
+    bg['Color'].default_value=(1,1,1,1); bg['Strength'].default_value=1; shoot('sky',d,N_[2],1.5,True)
 if __name__=='__main__':
     bpy.ops.wm.open_mainfile(filepath=os.path.abspath(sys.argv[1])); sc=bpy.context.scene; sc.frame_set(sc.frame_current)
     import props,fix; O=bpy.data.objects; fix.fist(O['Arm']); fix.smooth(); fix.trim_shirt(); props.hair(O['Body'],O['Arm']); props.scarf(O['Arm']); props.brush(O['Arm'])
