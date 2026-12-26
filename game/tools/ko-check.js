@@ -83,6 +83,15 @@ const { chromium } = require('playwright'), MUT = process.env.MUT || '';
       const want = gone ? [1, 1431, 1745, 1, 0, 1, 0, 1] : [2, 2862, 3490, 1, 0, 1, 0, 1]; ok(t.join() === want.join(), 'a start on the sharp canvas' + (gone ? ' without the double-size arena' : '') + ': ' + t.join() + ', not ' + want.join());
       await q.context().close();
     }
+    // double-size fighters: fetched in the menus after the normal files, used from the next fight on, same size on screen; a missing file keeps the normal one
+    { const q = await open(() => { window.SHARP_TEST = true; }, { width: 1536, height: 864 }, 1.25); await q.route(/grid_400_/, x => x.abort());
+      const start = async k => { await q.evaluate(k => { scene = 'menu'; ShapeArcade.A.mode = 'cpu'; pick = k; ShapeArcade.startMatch(); }, k); await q.waitForFunction(() => scene === 'fight', null, { timeout: 60000 }); };
+      const size = () => q.evaluate(() => [pick, cpu].map(i => ({ id: P[i].id, sharp: FR.state[i].sharp, px: MFR[i][0].img.height, tall: MFR[i][0].h * MFR[i][0].k, foot: MFR[i][24].ay * MFR[i][24].k, ax: MFR[i][24].ax * MFR[i][24].k, all: MFR[i].filter(e => e.w && !e.img).length })));
+      await start(0); const first = await size(); ok(first.every(f => !f.sharp && f.px === 200 && f.all === 0), 'the first fight did not start with the normal files: ' + JSON.stringify(first));
+      const n0 = await q.evaluate(() => FR.state.filter(s => s.hd && s.hd.buf).length); await q.waitForTimeout(700); ok(await q.evaluate(() => FR.state.filter(s => s.hd && s.hd.buf).length) <= n0 + 1, 'double-size files were fetched during a fight');
+      await q.evaluate(() => { scene = 'menu'; }); await q.waitForFunction(() => FR.state.filter(s => s.hd && s.hd.buf).length === 6, null, { timeout: 60000 }).catch(() => ok(false, 'the double-size files did not all arrive'));
+      for (const k of [0, 1]) { await start(k); for (const f of await size()) { const want = f.id !== 'grid'; ok(f.sharp === want && f.px === (want ? 400 : 200) && f.all === 0 && Math.abs(f.tall - 110) < 0.01, 'second fight: ' + JSON.stringify(f)); const o = first.find(x => x.id === f.id); if (o) ok(Math.abs(o.foot - f.foot) < 0.01 && Math.abs(o.ax - f.ax) < 0.01, f.id + ': anchor moved with the double-size file'); } }
+      await q.context().close(); }
     // the taps and clicks still land where the picture shows them
     const q = await open(() => { window.SHARP_TEST = true; }, { width: 1536, height: 864 }, 1.25); await q.evaluate(() => { scene = 'menu'; }); await q.waitForTimeout(50); await q.mouse.click(480 * 1.6, (196 + 62 + 25) * 1.6); await q.waitForTimeout(50);
     ok(await q.evaluate(() => ShapeArcade.A.menuMode()) === 'training', 'a click on the second menu row did not pick it on the sharp canvas');
