@@ -6,7 +6,7 @@ S,SOLE=.1442,22
 # lying pictures rest on their lowest row
 LOW=('knockdown','koFloor')
 IDLE={'idle0':'stance','idle1':'idle2','idle2':'idle3','idle3':'idle1','idle4':'idle4','idle5':'idle5'}; WALK=dict(zip([f'walk{i}' for i in range(8)],('walk0','walk4','walk1','walk5','walk2','walk6','walk3','walk7')))
-COPY={'superHit2':'superHit'}
+COPY={}
 def small(im,w,h):
     a=np.asarray(im).astype('f4'); a[...,:3]*=a[...,3:]/255; c=np.stack([np.asarray(Image.fromarray(a[...,k]).resize((w,h),Image.LANCZOS)) for k in range(4)],-1); A=np.clip(c[...,3:],0,255); return Image.fromarray(np.dstack([np.clip(c[...,:3]*255/np.maximum(A,1),0,255),A]).round().astype('u1'),'RGBA')
 if __name__=='__main__':

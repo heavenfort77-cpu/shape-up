@@ -124,7 +124,7 @@ def lines(J):
     # double-angle vector of the direction of least change, with strength
     a,b,c=J; t=np.sqrt((a-b)**2+4*c*c)+1e-12; return -(a-b)/t-1j*(2*c)/t, t/(a+b+1e-9)
 
-FB=json.load(open('marks_'+fid+'.json')); CAM=json.load(open(P+'/cam.json')); R3,U3,D3=[np.array(CAM[k]) for k in 'RUD']; HM=np.array(CAM['head']); HI=np.linalg.inv(HM); SKIN=mat==mats.index('skin')
+FB=json.load(open(os.environ.get('MARKS') or 'marks_'+fid+'.json')); CAM=json.load(open(P+'/cam.json')); R3,U3,D3=[np.array(CAM[k]) for k in 'RUD']; HM=np.array(CAM['head']); HI=np.linalg.inv(HM); SKIN=mat==mats.index('skin')
 def unproj(x,y,d): return R3*((x-W/2)/CAM['K']+CAM['cx'])[:,None]+U3*((H/2-y)/CAM['K']+CAM['cz'])[:,None]+D3*(6-d)[:,None]
 def project(p):
     # head marks into this picture; None where hair or a hand is in front
