@@ -1,0 +1,20 @@
+GATE constellation crouch joints PASS  | tip shapes 59 at 74
+GATE constellation lowHit joints PASS  | tip knee shapes 83 at 17 want 89
+SIM f 20 13
+SIM f 40 27
+SIM f 60 43
+SIM f 80 60
+SIM f 100 77
+SIM f 120 98
+01:40.543  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/low.blend"
+01:41.966  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/lowHit/ps/rest.exr'
+01:42.790  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/lowHit/ps/cls.exr'
+01:43.641  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/lowHit/ps/normal.exr'
+01:44.434  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/lowHit/ps/depth.exr'
+01:59.734  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/lowHit/ps/key.exr'
+02:13.593  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/lowHit/ps/rim.exr'
+02:26.818  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/lowHit/ps/sky.exr'
+SIM s 100
+Info: Saved as "low.blend"
+GATE fist tip to palm cm 2.4
+GATE frame lowHit 1800 1440

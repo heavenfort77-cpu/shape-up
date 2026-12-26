@@ -1,0 +1,21 @@
+GATE grid crouch joints PASS R heel +16 | tip staff 42 at 89
+GATE grid lowHit joints PASS R heel +17 | tip staff 93 at 35 want 89
+SIM f 20 17
+SIM f 40 37
+SIM f 60 60
+SIM f 80 87
+SIM f 100 113
+SIM f 120 148
+02:31.379  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/low.blend"
+02:33.574  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/lowHit/ps/rest.exr'
+02:34.705  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/lowHit/ps/cls.exr'
+02:35.860  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/lowHit/ps/normal.exr'
+02:37.055  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/lowHit/ps/depth.exr'
+02:54.685  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/lowHit/ps/key.exr'
+03:11.555  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/lowHit/ps/rim.exr'
+03:27.591  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/lowHit/ps/sky.exr'
+SIM s 150
+Info: Saved as "low.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame lowHit 1680 1260

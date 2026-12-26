@@ -1,0 +1,59 @@
+GATE grid crouch joints PASS R heel +16 | tip staff 42 at 89
+GATE grid jumpUp joints PASS  | tip staff 34 at 168
+GATE grid jumpTop joints PASS  | tip staff 42 at 136
+GATE grid jumpDown joints PASS  | tip staff 40 at 147
+GATE grid land joints PASS R heel +19 | tip staff 47 at 82
+SIM f 20 16
+SIM f 40 33
+SIM f 60 54
+SIM f 80 79
+SIM f 100 104
+SIM f 120 136
+SIM f 140 170
+SIM f 160 197
+03:26.923  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/jump.blend"
+03:28.882  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpUp/ps/rest.exr'
+03:29.834  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpUp/ps/cls.exr'
+03:30.771  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpUp/ps/normal.exr'
+03:31.724  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpUp/ps/depth.exr'
+03:53.055  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpUp/ps/key.exr'
+04:12.904  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpUp/ps/rim.exr'
+04:32.143  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpUp/ps/sky.exr'
+04:32.149  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/jump.blend"
+04:34.013  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpTop/ps/rest.exr'
+04:34.908  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpTop/ps/cls.exr'
+04:35.807  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpTop/ps/normal.exr'
+04:36.694  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpTop/ps/depth.exr'
+04:53.813  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpTop/ps/key.exr'
+05:09.600  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpTop/ps/rim.exr'
+05:24.828  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpTop/ps/sky.exr'
+05:24.835  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/jump.blend"
+05:26.677  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpDown/ps/rest.exr'
+05:27.635  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpDown/ps/cls.exr'
+05:28.569  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpDown/ps/normal.exr'
+05:29.493  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpDown/ps/depth.exr'
+05:51.534  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpDown/ps/key.exr'
+06:12.108  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpDown/ps/rim.exr'
+06:32.102  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/jumpDown/ps/sky.exr'
+06:32.109  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/jump.blend"
+06:33.905  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/land/ps/rest.exr'
+06:34.795  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/land/ps/cls.exr'
+06:35.685  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/land/ps/normal.exr'
+06:36.552  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/land/ps/depth.exr'
+06:53.462  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/land/ps/key.exr'
+07:09.076  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/land/ps/rim.exr'
+07:24.076  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/land/ps/sky.exr'
+SIM s 206
+Info: Saved as "jump.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame jumpUp 820 2220
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame jumpTop 900 1560
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame jumpDown 1000 1900
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame land 1080 1280

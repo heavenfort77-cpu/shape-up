@@ -1,0 +1,53 @@
+GATE constellation sup1Wind joints PASS R heel +17 | tip shapes 43 at 106
+GATE constellation sup1Swing joints PASS  | tip wand 62 at 84
+GATE constellation sup1Hit joints PASS back foot 14cm in | tip wand 103 at 68
+GATE constellation sup1Rec joints PASS hips 7cm lower|back foot 6cm in | tip knee shapes 69 at 35
+SIM f 20 17
+SIM f 40 35
+SIM f 60 56
+SIM f 80 78
+SIM f 100 100
+SIM f 120 123
+SIM f 140 152
+02:49.583  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/sup1.blend"
+02:51.430  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Wind/ps/rest.exr'
+02:52.458  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Wind/ps/cls.exr'
+02:53.487  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Wind/ps/normal.exr'
+02:54.521  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Wind/ps/depth.exr'
+03:21.184  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Wind/ps/key.exr'
+03:46.310  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Wind/ps/rim.exr'
+04:10.609  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Wind/ps/sky.exr'
+04:10.616  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/sup1.blend"
+04:12.442  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Swing/ps/rest.exr'
+04:13.492  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Swing/ps/cls.exr'
+04:14.549  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Swing/ps/normal.exr'
+04:15.609  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Swing/ps/depth.exr'
+04:45.016  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Swing/ps/key.exr'
+05:12.522  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Swing/ps/rim.exr'
+05:39.174  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Swing/ps/sky.exr'
+05:39.181  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/sup1.blend"
+05:40.978  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Hit/ps/rest.exr'
+05:42.031  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Hit/ps/cls.exr'
+05:43.091  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Hit/ps/normal.exr'
+05:44.170  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Hit/ps/depth.exr'
+06:13.778  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Hit/ps/key.exr'
+06:41.624  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Hit/ps/rim.exr'
+07:08.544  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Hit/ps/sky.exr'
+07:08.551  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/sup1.blend"
+07:10.347  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Rec/ps/rest.exr'
+07:11.387  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Rec/ps/cls.exr'
+07:12.436  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Rec/ps/normal.exr'
+07:13.451  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Rec/ps/depth.exr'
+07:41.754  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Rec/ps/key.exr'
+08:08.419  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Rec/ps/rim.exr'
+08:34.232  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sup1Rec/ps/sky.exr'
+SIM s 168
+Info: Saved as "sup1.blend"
+GATE fist tip to palm cm 2.4
+GATE frame sup1Wind 1380 1680
+GATE fist tip to palm cm 2.4
+GATE frame sup1Swing 1540 1640
+GATE fist tip to palm cm 2.4
+GATE frame sup1Hit 1820 1420
+GATE fist tip to palm cm 2.4
+GATE frame sup1Rec 1600 1540

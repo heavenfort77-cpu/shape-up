@@ -1,0 +1,57 @@
+GATE grid back2Wind joints PASS  | tip staff 64 at 118
+GATE grid back2Swing joints PASS back hand 4cm off the staff | tip staff 89 at 78
+GATE grid back2Hit joints PASS  | tip staff 93 at 37
+GATE grid back2Rec joints PASS  | tip staff 76 at 88
+SIM f 20 15
+SIM f 40 31
+SIM f 60 51
+SIM f 80 75
+SIM f 100 99
+SIM f 120 126
+SIM f 140 160
+03:01.269  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/back2.blend"
+03:03.169  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Wind/ps/rest.exr'
+03:04.176  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Wind/ps/cls.exr'
+03:05.160  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Wind/ps/normal.exr'
+03:06.136  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Wind/ps/depth.exr'
+03:31.020  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Wind/ps/key.exr'
+03:54.528  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Wind/ps/rim.exr'
+04:17.454  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Wind/ps/sky.exr'
+04:17.461  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/back2.blend"
+04:19.328  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Swing/ps/rest.exr'
+04:20.337  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Swing/ps/cls.exr'
+04:21.360  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Swing/ps/normal.exr'
+04:22.373  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Swing/ps/depth.exr'
+04:50.528  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Swing/ps/key.exr'
+05:17.224  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Swing/ps/rim.exr'
+05:43.303  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Swing/ps/sky.exr'
+05:43.310  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/back2.blend"
+05:45.107  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Hit/ps/rest.exr'
+05:46.049  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Hit/ps/cls.exr'
+05:46.997  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Hit/ps/normal.exr'
+05:47.926  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Hit/ps/depth.exr'
+06:12.518  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Hit/ps/key.exr'
+06:35.884  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Hit/ps/rim.exr'
+06:58.582  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Hit/ps/sky.exr'
+06:58.589  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/back2.blend"
+07:00.380  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Rec/ps/rest.exr'
+07:01.353  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Rec/ps/cls.exr'
+07:02.341  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Rec/ps/normal.exr'
+07:03.306  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Rec/ps/depth.exr'
+07:28.634  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Rec/ps/key.exr'
+07:52.682  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Rec/ps/rim.exr'
+08:16.011  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/back2Rec/ps/sky.exr'
+SIM s 180
+Info: Saved as "back2.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame back2Wind 1360 1660
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame back2Swing 1720 1500
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame back2Hit 1760 1280
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame back2Rec 1580 1440

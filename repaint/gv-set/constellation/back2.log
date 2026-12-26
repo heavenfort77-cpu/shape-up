@@ -1,0 +1,53 @@
+GATE constellation back2Wind joints PASS  | tip knee shapes 39 at 37
+GATE constellation back2Swing joints PASS  | tip shapes 65 at 125
+GATE constellation back2Hit joints PASS hips 4cm lower|back foot 6cm in | tip shapes 83 at 55
+GATE constellation back2Rec joints PASS  | tip shapes 74 at 91
+SIM f 20 14
+SIM f 40 29
+SIM f 60 46
+SIM f 80 65
+SIM f 100 83
+SIM f 120 102
+SIM f 140 124
+02:17.957  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/back2.blend"
+02:19.558  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Wind/ps/rest.exr'
+02:20.466  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Wind/ps/cls.exr'
+02:21.365  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Wind/ps/normal.exr'
+02:22.251  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Wind/ps/depth.exr'
+02:40.686  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Wind/ps/key.exr'
+02:57.791  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Wind/ps/rim.exr'
+03:14.037  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Wind/ps/sky.exr'
+03:14.043  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/back2.blend"
+03:15.631  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Swing/ps/rest.exr'
+03:16.577  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Swing/ps/cls.exr'
+03:17.521  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Swing/ps/normal.exr'
+03:18.444  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Swing/ps/depth.exr'
+03:37.954  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Swing/ps/key.exr'
+03:56.138  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Swing/ps/rim.exr'
+04:13.783  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Swing/ps/sky.exr'
+04:13.789  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/back2.blend"
+04:15.384  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Hit/ps/rest.exr'
+04:16.326  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Hit/ps/cls.exr'
+04:17.273  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Hit/ps/normal.exr'
+04:18.235  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Hit/ps/depth.exr'
+04:36.287  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Hit/ps/key.exr'
+04:53.073  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Hit/ps/rim.exr'
+05:08.563  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Hit/ps/sky.exr'
+05:08.568  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/back2.blend"
+05:10.118  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Rec/ps/rest.exr'
+05:11.032  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Rec/ps/cls.exr'
+05:11.952  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Rec/ps/normal.exr'
+05:12.856  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Rec/ps/depth.exr'
+05:31.324  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Rec/ps/key.exr'
+05:48.445  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Rec/ps/rim.exr'
+06:04.847  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/back2Rec/ps/sky.exr'
+SIM s 137
+Info: Saved as "back2.blend"
+GATE fist tip to palm cm 2.4
+GATE frame back2Wind 1480 2060
+GATE fist tip to palm cm 2.4
+GATE frame back2Swing 1680 1940
+GATE fist tip to palm cm 2.4
+GATE frame back2Hit 1800 1580
+GATE fist tip to palm cm 2.4
+GATE frame back2Rec 1840 1660

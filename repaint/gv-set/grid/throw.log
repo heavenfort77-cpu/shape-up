@@ -1,0 +1,32 @@
+GATE grid throwGrab joints PASS  | tip staff 55 at 108
+GATE grid throwToss joints PASS  | tip staff 28 at 120
+SIM f 20 17
+SIM f 40 35
+SIM f 60 58
+SIM f 80 87
+SIM f 100 115
+SIM f 120 147
+02:43.796  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/throw.blend"
+02:45.865  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwGrab/ps/rest.exr'
+02:46.923  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwGrab/ps/cls.exr'
+02:48.015  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwGrab/ps/normal.exr'
+02:49.101  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwGrab/ps/depth.exr'
+03:14.720  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwGrab/ps/key.exr'
+03:38.447  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwGrab/ps/rim.exr'
+04:01.382  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwGrab/ps/sky.exr'
+04:01.390  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/throw.blend"
+04:03.357  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwToss/ps/rest.exr'
+04:04.387  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwToss/ps/cls.exr'
+04:05.455  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwToss/ps/normal.exr'
+04:06.500  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwToss/ps/depth.exr'
+04:30.695  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwToss/ps/key.exr'
+04:53.056  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwToss/ps/rim.exr'
+05:15.038  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/throwToss/ps/sky.exr'
+SIM s 162
+Info: Saved as "throw.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame throwGrab 1320 1520
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame throwToss 1120 1680

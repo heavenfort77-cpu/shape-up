@@ -1,0 +1,57 @@
+GATE grid specWind joints PASS back hand 4cm off the staff | tip staff 41 at 73
+GATE grid specSwing joints PASS R heel +15 | tip staff 85 at 69
+GATE grid specHit joints PASS back foot 6cm in | tip staff 127 at 57
+GATE grid specRec joints PASS hips 5cm lower|back foot 4cm in | tip staff 85 at 93
+SIM f 20 19
+SIM f 40 40
+SIM f 60 65
+SIM f 80 94
+SIM f 100 123
+SIM f 120 160
+SIM f 140 196
+03:36.505  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/spec.blend"
+03:38.896  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specWind/ps/rest.exr'
+03:40.099  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specWind/ps/cls.exr'
+03:41.288  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specWind/ps/normal.exr'
+03:42.461  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specWind/ps/depth.exr'
+04:06.586  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specWind/ps/key.exr'
+04:29.184  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specWind/ps/rim.exr'
+04:50.907  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specWind/ps/sky.exr'
+04:50.916  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/spec.blend"
+04:53.296  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specSwing/ps/rest.exr'
+04:54.524  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specSwing/ps/cls.exr'
+04:55.758  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specSwing/ps/normal.exr'
+04:57.000  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specSwing/ps/depth.exr'
+05:28.656  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specSwing/ps/key.exr'
+05:58.526  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specSwing/ps/rim.exr'
+06:27.800  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specSwing/ps/sky.exr'
+06:27.808  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/spec.blend"
+06:30.172  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specHit/ps/rest.exr'
+06:31.463  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specHit/ps/cls.exr'
+06:32.748  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specHit/ps/normal.exr'
+06:34.010  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specHit/ps/depth.exr'
+07:09.147  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specHit/ps/key.exr'
+07:42.804  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specHit/ps/rim.exr'
+08:15.479  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specHit/ps/sky.exr'
+08:15.487  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/spec.blend"
+08:17.816  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specRec/ps/rest.exr'
+08:19.057  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specRec/ps/cls.exr'
+08:20.311  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specRec/ps/normal.exr'
+08:21.567  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specRec/ps/depth.exr'
+08:52.880  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specRec/ps/key.exr'
+09:22.546  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specRec/ps/rim.exr'
+09:51.339  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/specRec/ps/sky.exr'
+SIM s 215
+Info: Saved as "spec.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame specWind 1200 1500
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame specSwing 1660 1480
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame specHit 2120 1300
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame specRec 1700 1400

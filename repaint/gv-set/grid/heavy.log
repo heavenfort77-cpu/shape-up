@@ -1,0 +1,57 @@
+GATE grid heavyWind joints PASS  | tip staff -11 at 86
+GATE grid heavySwing joints PASS back hand 4cm off the staff | tip staff 68 at 135
+GATE grid heavyHit joints PASS hips 4cm lower|R heel +14|back foot 6cm in|back hand 4cm off the staff | tip staff 107 at 54 want 105
+GATE grid heavyRec joints PASS  | tip staff 79 at 93
+SIM f 20 18
+SIM f 40 37
+SIM f 60 59
+SIM f 80 87
+SIM f 100 114
+SIM f 120 145
+SIM f 140 189
+03:35.717  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/heavy.blend"
+03:38.051  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyWind/ps/rest.exr'
+03:39.191  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyWind/ps/cls.exr'
+03:40.320  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyWind/ps/normal.exr'
+03:41.468  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyWind/ps/depth.exr'
+03:58.013  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyWind/ps/key.exr'
+04:13.331  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyWind/ps/rim.exr'
+04:28.069  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyWind/ps/sky.exr'
+04:28.077  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/heavy.blend"
+04:30.426  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavySwing/ps/rest.exr'
+04:31.679  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavySwing/ps/cls.exr'
+04:32.935  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavySwing/ps/normal.exr'
+04:34.167  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavySwing/ps/depth.exr'
+04:56.317  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavySwing/ps/key.exr'
+05:16.910  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavySwing/ps/rim.exr'
+05:36.969  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavySwing/ps/sky.exr'
+05:36.978  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/heavy.blend"
+05:39.257  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyHit/ps/rest.exr'
+05:40.482  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyHit/ps/cls.exr'
+05:41.697  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyHit/ps/normal.exr'
+05:42.873  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyHit/ps/depth.exr'
+06:02.891  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyHit/ps/key.exr'
+06:21.352  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyHit/ps/rim.exr'
+06:39.338  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyHit/ps/sky.exr'
+06:39.346  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/heavy.blend"
+06:41.606  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyRec/ps/rest.exr'
+06:42.783  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyRec/ps/cls.exr'
+06:43.957  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyRec/ps/normal.exr'
+06:45.116  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyRec/ps/depth.exr'
+07:04.917  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyRec/ps/key.exr'
+07:23.034  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyRec/ps/rim.exr'
+07:40.609  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/heavyRec/ps/sky.exr'
+SIM s 214
+Info: Saved as "heavy.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame heavyWind 920 2180
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame heavySwing 1480 1880
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame heavyHit 1900 1320
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame heavyRec 1620 1460

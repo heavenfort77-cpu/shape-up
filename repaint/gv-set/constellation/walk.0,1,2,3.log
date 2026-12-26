@@ -1,0 +1,53 @@
+BALL 0 [(0.335, 0.026), (-0.343, 0.026)]
+BALL 1 [(0.165, 0.026), (-0.353, 0.098)]
+BALL 2 [(-0.004, 0.026), (-0.112, 0.141)]
+BALL 3 [(-0.174, 0.026), (0.159, 0.103)]
+BALL 4 [(-0.343, 0.026), (0.335, 0.026)]
+BALL 5 [(-0.353, 0.098), (0.165, 0.026)]
+BALL 6 [(-0.112, 0.141), (-0.004, 0.026)]
+BALL 7 [(0.159, 0.103), (-0.174, 0.026)]
+SIM f 20 14
+SIM f 40 29
+SIM f 60 46
+SIM f 80 65
+SIM f 100 82
+SIM f 120 101
+SIM f 140 122
+02:07.807  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/walk.blend"
+02:09.359  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk0/ps/rest.exr'
+02:10.303  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk0/ps/cls.exr'
+02:11.234  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk0/ps/normal.exr'
+02:12.174  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk0/ps/depth.exr'
+02:33.951  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk0/ps/key.exr'
+02:54.477  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk0/ps/rim.exr'
+03:14.129  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk0/ps/sky.exr'
+03:14.134  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/walk.blend"
+03:15.680  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk1/ps/rest.exr'
+03:16.640  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk1/ps/cls.exr'
+03:17.593  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk1/ps/normal.exr'
+03:18.511  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk1/ps/depth.exr'
+03:40.360  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk1/ps/key.exr'
+04:01.036  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk1/ps/rim.exr'
+04:20.873  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk1/ps/sky.exr'
+04:20.878  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/walk.blend"
+04:22.321  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/rest.exr'
+04:23.251  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/cls.exr'
+04:24.186  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/normal.exr'
+04:25.104  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/depth.exr'
+04:46.878  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/key.exr'
+05:07.478  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/rim.exr'
+05:27.234  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/sky.exr'
+05:27.240  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/walk.blend"
+05:28.699  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/rest.exr'
+05:29.650  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/cls.exr'
+05:30.594  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/normal.exr'
+05:31.514  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/depth.exr'
+05:53.101  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/key.exr'
+06:13.072  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/rim.exr'
+06:32.516  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/sky.exr'
+SIM s 127
+Info: Saved as "walk.blend"
+GATE fist tip to palm cm 2.4
+GATE fist tip to palm cm 2.4
+GATE fist tip to palm cm 2.4
+GATE fist tip to palm cm 2.4

@@ -1,0 +1,76 @@
+GATE constellation superIn joints PASS  | tip shapes 51 at 116
+GATE constellation superWind joints PASS  | tip knee shapes 37 at 37
+GATE constellation superSwing joints PASS  | tip shapes 62 at 117
+GATE constellation superHit joints PASS  | tip wand 87 at 80
+GATE constellation superFall joints PASS hips 7cm lower|back foot 6cm in | tip shapes 76 at 78
+GATE constellation superRec joints PASS  | tip shapes 69 at 94
+SIM f 20 20
+SIM f 40 42
+SIM f 60 68
+SIM f 80 95
+SIM f 100 121
+SIM f 120 149
+SIM f 140 180
+SIM f 160 212
+03:56.423  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/super.blend"
+03:58.918  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superIn/ps/rest.exr'
+04:00.332  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superIn/ps/cls.exr'
+04:01.753  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superIn/ps/normal.exr'
+04:03.155  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superIn/ps/depth.exr'
+04:42.621  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superIn/ps/key.exr'
+05:19.892  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superIn/ps/rim.exr'
+05:56.039  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superIn/ps/sky.exr'
+05:56.047  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/super.blend"
+05:58.471  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superWind/ps/rest.exr'
+05:59.891  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superWind/ps/cls.exr'
+06:01.307  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superWind/ps/normal.exr'
+06:02.717  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superWind/ps/depth.exr'
+06:43.559  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superWind/ps/key.exr'
+07:22.313  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superWind/ps/rim.exr'
+07:59.945  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superWind/ps/sky.exr'
+07:59.954  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/super.blend"
+08:02.345  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superSwing/ps/rest.exr'
+08:03.761  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superSwing/ps/cls.exr'
+08:05.188  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superSwing/ps/normal.exr'
+08:06.575  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superSwing/ps/depth.exr'
+08:45.155  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superSwing/ps/key.exr'
+09:21.352  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superSwing/ps/rim.exr'
+09:56.548  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superSwing/ps/sky.exr'
+09:56.556  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/super.blend"
+09:58.924  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superHit/ps/rest.exr'
+10:00.286  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superHit/ps/cls.exr'
+10:01.629  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superHit/ps/normal.exr'
+10:02.970  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superHit/ps/depth.exr'
+10:37.672  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superHit/ps/key.exr'
+11:10.291  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superHit/ps/rim.exr'
+11:41.744  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superHit/ps/sky.exr'
+11:41.752  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/super.blend"
+11:44.065  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superFall/ps/rest.exr'
+11:45.393  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superFall/ps/cls.exr'
+11:46.738  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superFall/ps/normal.exr'
+11:48.054  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superFall/ps/depth.exr'
+12:23.254  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superFall/ps/key.exr'
+12:56.027  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superFall/ps/rim.exr'
+13:27.547  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superFall/ps/sky.exr'
+13:27.558  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/super.blend"
+13:29.862  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superRec/ps/rest.exr'
+13:31.184  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superRec/ps/cls.exr'
+13:32.518  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superRec/ps/normal.exr'
+13:33.839  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superRec/ps/depth.exr'
+14:10.114  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superRec/ps/key.exr'
+14:43.990  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superRec/ps/rim.exr'
+15:16.919  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/superRec/ps/sky.exr'
+SIM s 235
+Info: Saved as "super.blend"
+GATE fist tip to palm cm 2.4
+GATE frame superIn 1700 1760
+GATE fist tip to palm cm 2.4
+GATE frame superWind 1600 1960
+GATE fist tip to palm cm 2.4
+GATE frame superSwing 1420 2040
+GATE fist tip to palm cm 2.4
+GATE frame superHit 1720 1500
+GATE fist tip to palm cm 2.4
+GATE frame superFall 1680 1540
+GATE fist tip to palm cm 2.4
+GATE frame superRec 1620 1660

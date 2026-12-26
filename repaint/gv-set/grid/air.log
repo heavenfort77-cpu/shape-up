@@ -1,0 +1,34 @@
+GATE grid jumpTop joints PASS  | tip staff 42 at 136
+GATE grid airWind joints PASS  | tip staff 16 at 136
+GATE grid airHit joints PASS  | tip staff 52 at 129
+SIM f 20 19
+SIM f 40 41
+SIM f 60 66
+SIM f 80 95
+SIM f 100 124
+SIM f 120 160
+SIM f 140 204
+03:25.680  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/air.blend"
+03:27.948  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airWind/ps/rest.exr'
+03:29.273  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airWind/ps/cls.exr'
+03:30.601  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airWind/ps/normal.exr'
+03:31.681  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airWind/ps/depth.exr'
+03:49.123  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airWind/ps/key.exr'
+04:05.272  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airWind/ps/rim.exr'
+04:20.751  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airWind/ps/sky.exr'
+04:20.759  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/air.blend"
+04:23.025  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airHit/ps/rest.exr'
+04:24.236  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airHit/ps/cls.exr'
+04:25.457  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airHit/ps/normal.exr'
+04:26.662  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airHit/ps/depth.exr'
+04:53.301  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airHit/ps/key.exr'
+05:17.797  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airHit/ps/rim.exr'
+05:41.703  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/airHit/ps/sky.exr'
+SIM s 204
+Info: Saved as "air.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame airWind 760 1580
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame airHit 1220 1600

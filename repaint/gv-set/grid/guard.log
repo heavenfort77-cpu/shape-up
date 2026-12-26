@@ -1,0 +1,32 @@
+GATE grid guardIn joints PASS  | tip staff 34 at 117
+GATE grid block joints PASS R heel +13 | tip staff 17 at 117
+SIM f 20 15
+SIM f 40 31
+SIM f 60 51
+SIM f 80 74
+SIM f 100 97
+SIM f 120 124
+02:17.545  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/guard.blend"
+02:19.363  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/guardIn/ps/rest.exr'
+02:20.289  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/guardIn/ps/cls.exr'
+02:21.205  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/guardIn/ps/normal.exr'
+02:22.119  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/guardIn/ps/depth.exr'
+02:41.808  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/guardIn/ps/key.exr'
+03:00.267  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/guardIn/ps/rim.exr'
+03:18.087  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/guardIn/ps/sky.exr'
+03:18.094  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/guard.blend"
+03:19.856  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/block/ps/rest.exr'
+03:20.743  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/block/ps/cls.exr'
+03:21.646  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/block/ps/normal.exr'
+03:22.523  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/block/ps/depth.exr'
+03:40.789  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/block/ps/key.exr'
+03:57.951  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/block/ps/rim.exr'
+04:14.469  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/block/ps/sky.exr'
+SIM s 136
+Info: Saved as "guard.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame guardIn 1040 1640
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame block 960 1640

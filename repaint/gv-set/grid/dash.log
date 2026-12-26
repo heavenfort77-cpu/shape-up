@@ -1,0 +1,19 @@
+GATE grid dash joints PASS hips 9cm lower|back foot 6cm in | tip staff 72 at 95
+SIM f 20 14
+SIM f 40 30
+SIM f 60 50
+SIM f 80 73
+SIM f 100 97
+01:59.940  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/dash.blend"
+02:01.902  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/dash/ps/rest.exr'
+02:02.940  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/dash/ps/cls.exr'
+02:03.960  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/dash/ps/normal.exr'
+02:04.982  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/dash/ps/depth.exr'
+02:20.733  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/dash/ps/key.exr'
+02:35.019  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/dash/ps/rim.exr'
+02:48.714  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/dash/ps/sky.exr'
+SIM s 119
+Info: Saved as "dash.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame dash 1560 1360

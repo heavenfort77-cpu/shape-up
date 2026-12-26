@@ -1,0 +1,42 @@
+GATE constellation hitRec joints PASS  | tip shapes 45 at 92
+GATE constellation hit joints PASS  | tip shapes 35 at 117
+GATE constellation knockdown joints PASS  | tip knee shapes 45 at 56
+SIM f 20 17
+SIM f 40 37
+SIM f 60 59
+SIM f 80 82
+SIM f 100 105
+SIM f 120 129
+SIM f 140 156
+02:51.722  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/hurt.blend"
+02:53.586  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hitRec/ps/rest.exr'
+02:54.609  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hitRec/ps/cls.exr'
+02:55.620  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hitRec/ps/normal.exr'
+02:56.635  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hitRec/ps/depth.exr'
+03:16.443  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hitRec/ps/key.exr'
+03:34.641  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hitRec/ps/rim.exr'
+03:52.011  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hitRec/ps/sky.exr'
+03:52.018  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/hurt.blend"
+03:53.816  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hit/ps/rest.exr'
+03:54.844  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hit/ps/cls.exr'
+03:55.854  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hit/ps/normal.exr'
+03:56.843  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hit/ps/depth.exr'
+04:18.003  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hit/ps/key.exr'
+04:37.616  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hit/ps/rim.exr'
+04:56.989  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/hit/ps/sky.exr'
+04:56.996  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/hurt.blend"
+04:58.790  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/knockdown/ps/rest.exr'
+04:59.825  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/knockdown/ps/cls.exr'
+05:00.859  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/knockdown/ps/normal.exr'
+05:01.880  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/knockdown/ps/depth.exr'
+05:23.126  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/knockdown/ps/key.exr'
+05:42.911  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/knockdown/ps/rim.exr'
+06:02.130  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/knockdown/ps/sky.exr'
+SIM s 171
+Info: Saved as "hurt.blend"
+GATE fist tip to palm cm 2.4
+GATE frame hitRec 1600 1740
+GATE fist tip to palm cm 2.4
+GATE frame hit 1780 1700
+GATE fist tip to palm cm 2.4
+GATE frame knockdown 1920 1580

@@ -1,0 +1,18 @@
+GATE constellation dash joints PASS hips 9cm lower|back foot 6cm in | tip shapes 78 at 74
+SIM f 20 12
+SIM f 40 25
+SIM f 60 40
+SIM f 80 56
+SIM f 100 71
+01:27.297  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/dash.blend"
+01:28.683  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/dash/ps/rest.exr'
+01:29.474  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/dash/ps/cls.exr'
+01:30.260  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/dash/ps/normal.exr'
+01:31.044  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/dash/ps/depth.exr'
+01:45.814  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/dash/ps/key.exr'
+01:59.379  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/dash/ps/rim.exr'
+02:12.427  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/dash/ps/sky.exr'
+SIM s 86
+Info: Saved as "dash.blend"
+GATE fist tip to palm cm 2.4
+GATE frame dash 1780 1520

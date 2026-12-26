@@ -1,0 +1,32 @@
+GATE constellation jumpTop joints PASS  | tip shapes 62 at 117
+GATE constellation airWind joints PASS  | tip knee shapes 56 at 70
+GATE constellation airHit joints PASS  | tip shapes 72 at 91
+SIM f 20 20
+SIM f 40 42
+SIM f 60 68
+SIM f 80 94
+SIM f 100 121
+SIM f 120 154
+SIM f 140 194
+03:15.395  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/air.blend"
+03:17.790  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airWind/ps/rest.exr'
+03:19.157  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airWind/ps/cls.exr'
+03:20.558  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airWind/ps/normal.exr'
+03:21.890  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airWind/ps/depth.exr'
+03:58.582  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airWind/ps/key.exr'
+04:32.914  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airWind/ps/rim.exr'
+05:06.287  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airWind/ps/sky.exr'
+05:06.296  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/air.blend"
+05:08.607  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airHit/ps/rest.exr'
+05:10.033  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airHit/ps/cls.exr'
+05:11.462  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airHit/ps/normal.exr'
+05:12.821  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airHit/ps/depth.exr'
+05:53.619  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airHit/ps/key.exr'
+06:32.367  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airHit/ps/rim.exr'
+07:09.825  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/airHit/ps/sky.exr'
+SIM s 194
+Info: Saved as "air.blend"
+GATE fist tip to palm cm 2.4
+GATE frame airWind 1640 1680
+GATE fist tip to palm cm 2.4
+GATE frame airHit 1800 1720

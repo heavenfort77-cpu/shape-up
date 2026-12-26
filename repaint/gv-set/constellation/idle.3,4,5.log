@@ -1,0 +1,47 @@
+BALL 0 [(0.33, 0.026), (-0.37, 0.026)]
+BALL 1 [(0.33, 0.026), (-0.37, 0.026)]
+BALL 2 [(0.33, 0.026), (-0.37, 0.026)]
+BALL 3 [(0.33, 0.026), (-0.37, 0.026)]
+BALL 4 [(0.33, 0.026), (-0.37, 0.026)]
+BALL 5 [(0.33, 0.026), (-0.37, 0.026)]
+SIM f 20 14
+SIM f 40 28
+SIM f 60 43
+SIM f 80 59
+SIM f 100 74
+SIM f 120 90
+SIM f 140 108
+SIM f 160 126
+SIM f 180 144
+SIM f 200 162
+SIM f 220 180
+SIM f 240 198
+03:32.432  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/idle.blend"
+03:34.089  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle3/ps/rest.exr'
+03:35.045  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle3/ps/cls.exr'
+03:35.996  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle3/ps/normal.exr'
+03:36.926  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle3/ps/depth.exr'
+03:58.650  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle3/ps/key.exr'
+04:19.049  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle3/ps/rim.exr'
+04:38.715  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle3/ps/sky.exr'
+04:38.721  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/idle.blend"
+04:40.326  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle4/ps/rest.exr'
+04:41.270  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle4/ps/cls.exr'
+04:42.209  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle4/ps/normal.exr'
+04:43.144  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle4/ps/depth.exr'
+05:04.965  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle4/ps/key.exr'
+05:24.708  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle4/ps/rim.exr'
+05:43.576  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle4/ps/sky.exr'
+05:43.582  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/idle.blend"
+05:45.085  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle5/ps/rest.exr'
+05:45.972  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle5/ps/cls.exr'
+05:46.862  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle5/ps/normal.exr'
+05:47.754  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle5/ps/depth.exr'
+06:08.376  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle5/ps/key.exr'
+06:27.639  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle5/ps/rim.exr'
+06:46.337  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/idle5/ps/sky.exr'
+SIM s 211
+Info: Saved as "idle.blend"
+GATE fist tip to palm cm 2.4
+GATE fist tip to palm cm 2.4
+GATE fist tip to palm cm 2.4

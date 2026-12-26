@@ -1,0 +1,32 @@
+GATE grid def joints PASS back hand 5cm off the staff | tip staff 29 at 123
+GATE grid washSoak joints PASS R heel +18 | tip staff 17 at 119
+SIM f 20 20
+SIM f 40 41
+SIM f 60 68
+SIM f 80 101
+SIM f 100 134
+SIM f 120 172
+03:14.358  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/def.blend"
+03:16.836  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/def/ps/rest.exr'
+03:18.093  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/def/ps/cls.exr'
+03:19.340  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/def/ps/normal.exr'
+03:20.558  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/def/ps/depth.exr'
+03:37.436  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/def/ps/key.exr'
+03:52.538  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/def/ps/rim.exr'
+04:06.960  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/def/ps/sky.exr'
+04:06.969  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/def.blend"
+04:09.354  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/washSoak/ps/rest.exr'
+04:10.575  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/washSoak/ps/cls.exr'
+04:11.804  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/washSoak/ps/normal.exr'
+04:13.011  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/washSoak/ps/depth.exr'
+04:30.099  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/washSoak/ps/key.exr'
+04:45.498  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/washSoak/ps/rim.exr'
+05:00.183  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/washSoak/ps/sky.exr'
+SIM s 193
+Info: Saved as "def.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame def 980 1700
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame washSoak 1040 1660

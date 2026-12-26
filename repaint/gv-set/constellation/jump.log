@@ -1,0 +1,55 @@
+GATE constellation crouch joints PASS  | tip shapes 59 at 74
+GATE constellation jumpUp joints PASS  | tip knee shapes 58 at 64
+GATE constellation jumpTop joints PASS  | tip shapes 62 at 117
+GATE constellation jumpDown joints PASS  | tip shapes 58 at 131
+GATE constellation land joints PASS  | tip shapes 67 at 58
+SIM f 20 18
+SIM f 40 39
+SIM f 60 63
+SIM f 80 88
+SIM f 100 113
+SIM f 120 145
+SIM f 140 179
+SIM f 160 211
+03:41.527  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/jump.blend"
+03:43.790  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpUp/ps/rest.exr'
+03:45.102  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpUp/ps/cls.exr'
+03:46.415  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpUp/ps/normal.exr'
+03:47.697  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpUp/ps/depth.exr'
+04:26.273  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpUp/ps/key.exr'
+05:01.825  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpUp/ps/rim.exr'
+05:36.423  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpUp/ps/sky.exr'
+05:36.431  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/jump.blend"
+05:38.509  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpTop/ps/rest.exr'
+05:39.719  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpTop/ps/cls.exr'
+05:40.934  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpTop/ps/normal.exr'
+05:42.153  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpTop/ps/depth.exr'
+06:16.382  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpTop/ps/key.exr'
+06:48.751  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpTop/ps/rim.exr'
+07:19.761  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpTop/ps/sky.exr'
+07:19.769  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/jump.blend"
+07:21.838  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpDown/ps/rest.exr'
+07:23.076  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpDown/ps/cls.exr'
+07:24.340  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpDown/ps/normal.exr'
+07:25.607  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpDown/ps/depth.exr'
+08:06.815  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpDown/ps/key.exr'
+08:45.537  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpDown/ps/rim.exr'
+09:22.440  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/jumpDown/ps/sky.exr'
+09:22.447  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/jump.blend"
+09:24.326  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/land/ps/rest.exr'
+09:25.472  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/land/ps/cls.exr'
+09:26.596  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/land/ps/normal.exr'
+09:27.717  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/land/ps/depth.exr'
+09:59.010  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/land/ps/key.exr'
+10:28.468  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/land/ps/rim.exr'
+10:57.439  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/land/ps/sky.exr'
+SIM s 220
+Info: Saved as "jump.blend"
+GATE fist tip to palm cm 2.4
+GATE frame jumpUp 1560 1880
+GATE fist tip to palm cm 2.4
+GATE frame jumpTop 1640 1640
+GATE fist tip to palm cm 2.4
+GATE frame jumpDown 1820 1840
+GATE fist tip to palm cm 2.4
+GATE frame land 1780 1420

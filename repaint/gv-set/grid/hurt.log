@@ -1,0 +1,45 @@
+GATE grid hitRec joints PASS  | tip staff 42 at 105
+GATE grid hit joints PASS  | tip staff 34 at 109
+GATE grid knockdown joints PASS  | tip staff -10 at 59
+SIM f 20 15
+SIM f 40 31
+SIM f 60 51
+SIM f 80 74
+SIM f 100 97
+SIM f 120 123
+SIM f 140 151
+02:44.795  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/hurt.blend"
+02:46.636  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hitRec/ps/rest.exr'
+02:47.592  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hitRec/ps/cls.exr'
+02:48.520  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hitRec/ps/normal.exr'
+02:49.444  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hitRec/ps/depth.exr'
+03:10.297  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hitRec/ps/key.exr'
+03:29.882  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hitRec/ps/rim.exr'
+03:48.863  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hitRec/ps/sky.exr'
+03:48.870  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/hurt.blend"
+03:50.688  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hit/ps/rest.exr'
+03:51.656  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hit/ps/cls.exr'
+03:52.601  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hit/ps/normal.exr'
+03:53.523  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hit/ps/depth.exr'
+04:13.448  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hit/ps/key.exr'
+04:32.013  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hit/ps/rim.exr'
+04:49.862  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/hit/ps/sky.exr'
+04:49.869  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/hurt.blend"
+04:51.716  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/knockdown/ps/rest.exr'
+04:52.721  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/knockdown/ps/cls.exr'
+04:53.734  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/knockdown/ps/normal.exr'
+04:54.745  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/knockdown/ps/depth.exr'
+05:20.626  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/knockdown/ps/key.exr'
+05:45.195  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/knockdown/ps/rim.exr'
+06:09.027  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/knockdown/ps/sky.exr'
+SIM s 164
+Info: Saved as "hurt.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame hitRec 1160 1540
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame hit 1060 1560
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame knockdown 1660 1380

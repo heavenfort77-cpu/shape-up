@@ -1,0 +1,58 @@
+BALL 0 [(0.335, 0.025), (-0.343, 0.025)]
+BALL 1 [(0.165, 0.025), (-0.378, 0.132)]
+GATE grid walk 2 joints ['R knee knee_twist 31 (limit 30)'] | leg short cm 0
+BALL 2 [(-0.004, 0.025), (0.006, 0.185)]
+BALL 3 [(-0.174, 0.025), (0.327, 0.185)]
+BALL 4 [(-0.343, 0.025), (0.335, 0.025)]
+BALL 5 [(-0.378, 0.132), (0.165, 0.025)]
+BALL 6 [(0.006, 0.185), (-0.004, 0.025)]
+BALL 7 [(0.327, 0.185), (-0.174, 0.025)]
+SIM f 20 19
+SIM f 40 39
+SIM f 60 63
+SIM f 80 93
+SIM f 100 124
+SIM f 120 160
+SIM f 140 198
+03:52.985  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/walk.blend"
+03:55.526  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk4/ps/rest.exr'
+03:56.917  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk4/ps/cls.exr'
+03:58.267  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk4/ps/normal.exr'
+03:59.626  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk4/ps/depth.exr'
+04:39.736  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk4/ps/key.exr'
+05:18.189  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk4/ps/rim.exr'
+05:55.793  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk4/ps/sky.exr'
+05:55.801  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/walk.blend"
+05:58.120  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk5/ps/rest.exr'
+05:59.465  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk5/ps/cls.exr'
+06:00.839  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk5/ps/normal.exr'
+06:02.212  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk5/ps/depth.exr'
+06:42.466  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk5/ps/key.exr'
+07:21.121  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk5/ps/rim.exr'
+07:58.893  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk5/ps/sky.exr'
+07:58.901  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/walk.blend"
+08:01.219  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/rest.exr'
+08:02.564  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/cls.exr'
+08:03.940  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/normal.exr'
+08:05.295  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/depth.exr'
+08:45.287  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/key.exr'
+09:23.799  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/rim.exr'
+10:01.601  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/sky.exr'
+10:01.611  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/walk.blend"
+10:03.911  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/rest.exr'
+10:05.279  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/cls.exr'
+10:06.669  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/normal.exr'
+10:07.994  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/depth.exr'
+10:48.558  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/key.exr'
+11:27.631  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/rim.exr'
+12:05.512  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/sky.exr'
+SIM s 231
+Info: Saved as "walk.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3

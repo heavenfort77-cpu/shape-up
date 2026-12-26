@@ -1,0 +1,30 @@
+GATE constellation guardIn joints PASS  | tip knee shapes 45 at 36
+GATE constellation block joints PASS  | tip knee shapes 43 at 36
+SIM f 20 20
+SIM f 40 42
+SIM f 60 67
+SIM f 80 94
+SIM f 100 120
+SIM f 120 147
+02:40.854  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/guard.blend"
+02:43.147  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/guardIn/ps/rest.exr'
+02:44.407  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/guardIn/ps/cls.exr'
+02:45.660  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/guardIn/ps/normal.exr'
+02:46.906  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/guardIn/ps/depth.exr'
+03:08.629  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/guardIn/ps/key.exr'
+03:28.169  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/guardIn/ps/rim.exr'
+03:46.624  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/guardIn/ps/sky.exr'
+03:46.633  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/guard.blend"
+03:48.774  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/block/ps/rest.exr'
+03:49.995  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/block/ps/cls.exr'
+03:51.235  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/block/ps/normal.exr'
+03:52.462  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/block/ps/depth.exr'
+04:12.825  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/block/ps/key.exr'
+04:31.057  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/block/ps/rim.exr'
+04:48.278  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/block/ps/sky.exr'
+SIM s 159
+Info: Saved as "guard.blend"
+GATE fist tip to palm cm 2.4
+GATE frame guardIn 1280 1740
+GATE fist tip to palm cm 2.4
+GATE frame block 1200 1700

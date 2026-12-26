@@ -1,0 +1,30 @@
+GATE constellation throwGrab joints PASS hips 6cm lower | tip shapes 77 at 90
+GATE constellation throwToss joints PASS  | tip knee shapes 38 at 35
+SIM f 20 21
+SIM f 40 44
+SIM f 60 70
+SIM f 80 97
+SIM f 100 124
+SIM f 120 154
+02:51.941  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/throw.blend"
+02:54.350  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwGrab/ps/rest.exr'
+02:55.708  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwGrab/ps/cls.exr'
+02:57.087  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwGrab/ps/normal.exr'
+02:58.556  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwGrab/ps/depth.exr'
+03:34.163  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwGrab/ps/key.exr'
+04:07.347  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwGrab/ps/rim.exr'
+04:39.290  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwGrab/ps/sky.exr'
+04:39.298  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/throw.blend"
+04:41.676  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwToss/ps/rest.exr'
+04:43.116  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwToss/ps/cls.exr'
+04:44.557  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwToss/ps/normal.exr'
+04:45.983  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwToss/ps/depth.exr'
+05:29.148  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwToss/ps/key.exr'
+06:10.070  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwToss/ps/rim.exr'
+06:49.874  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/throwToss/ps/sky.exr'
+SIM s 170
+Info: Saved as "throw.blend"
+GATE fist tip to palm cm 2.4
+GATE frame throwGrab 1600 1620
+GATE fist tip to palm cm 2.4
+GATE frame throwToss 1640 2020

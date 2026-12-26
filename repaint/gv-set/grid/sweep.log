@@ -1,0 +1,70 @@
+GATE grid crouch joints PASS R heel +16 | tip staff 42 at 89
+GATE grid sweepWind joints PASS R heel +15 | tip staff 38 at 29
+GATE grid sweepSwing joints PASS R heel +17 | tip staff 75 at 25
+GATE grid sweepHit joints PASS R heel +15 | tip staff 110 at 22 want 109
+GATE grid sweepRec joints PASS R heel +17 | tip staff 78 at 75
+SIM f 20 19
+SIM f 40 40
+SIM f 60 64
+SIM f 80 93
+SIM f 100 122
+SIM f 120 159
+SIM f 140 214
+SIM f 160 253
+04:26.440  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/sweep.blend"
+04:28.991  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/crouch/ps/rest.exr'
+04:30.344  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/crouch/ps/cls.exr'
+04:31.467  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/crouch/ps/normal.exr'
+04:32.615  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/crouch/ps/depth.exr'
+04:51.506  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/crouch/ps/key.exr'
+05:09.793  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/crouch/ps/rim.exr'
+05:27.164  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/crouch/ps/sky.exr'
+05:27.173  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/sweep.blend"
+05:29.844  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepWind/ps/rest.exr'
+05:31.019  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepWind/ps/cls.exr'
+05:32.262  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepWind/ps/normal.exr'
+05:33.436  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepWind/ps/depth.exr'
+05:53.455  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepWind/ps/key.exr'
+06:11.985  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepWind/ps/rim.exr'
+06:29.743  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepWind/ps/sky.exr'
+06:29.752  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/sweep.blend"
+06:32.094  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepSwing/ps/rest.exr'
+06:33.284  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepSwing/ps/cls.exr'
+06:34.496  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepSwing/ps/normal.exr'
+06:35.687  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepSwing/ps/depth.exr'
+06:59.243  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepSwing/ps/key.exr'
+07:21.349  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepSwing/ps/rim.exr'
+07:42.867  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepSwing/ps/sky.exr'
+07:42.876  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/sweep.blend"
+07:45.289  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepHit/ps/rest.exr'
+07:46.569  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepHit/ps/cls.exr'
+07:47.837  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepHit/ps/normal.exr'
+07:49.091  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepHit/ps/depth.exr'
+08:19.082  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepHit/ps/key.exr'
+08:47.611  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepHit/ps/rim.exr'
+09:15.215  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepHit/ps/sky.exr'
+09:15.224  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/sweep.blend"
+09:17.560  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepRec/ps/rest.exr'
+09:18.757  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepRec/ps/cls.exr'
+09:19.961  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepRec/ps/normal.exr'
+09:21.145  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepRec/ps/depth.exr'
+09:46.317  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepRec/ps/key.exr'
+10:09.754  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepRec/ps/rim.exr'
+10:32.502  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sweepRec/ps/sky.exr'
+SIM s 265
+Info: Saved as "sweep.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame crouch 1000 1300
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame sweepWind 1100 1260
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame sweepSwing 1420 1240
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame sweepHit 1940 1200
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE frame sweepRec 1460 1260
