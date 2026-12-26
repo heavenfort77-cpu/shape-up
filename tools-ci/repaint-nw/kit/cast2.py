@@ -158,6 +158,8 @@ def stand_in(M,names=('Coat','Trousers')):
 TUCK=(.70,.79)
 # how far skirt and sash come towards the camera so the trousers never show in front of them (m)
 FRONT=.28
+# how much the skirt hangs straight from the hips (1) or lies on the thighs (0)
+HANG=0
 # how far the hands come towards the camera so a sleeve never hides them (m)
 HANDS=.20
 def over(m,t,ob):
@@ -181,8 +183,11 @@ def over(m,t,ob):
     r=g3(m.attributes['rest'].data,'vector'); P=g3(m.vertices,'co').astype(float); K=np.where((r[:,2]<.97)&(np.abs(r[:,0])<.32))[0]; A,N=on(r,K); gap=.020+.020*np.clip((.90-r[K,2])/.15,0,1)
     for _ in range(2): z=((P[K]-A)*N).sum(1); P[K]+=N*np.maximum(0,gap-z)[:,None]; P=even(m,P,K[r[K,2]<.92],3,.5)
     m.vertices.foreach_set('co',P.ravel()); m.update(); print('SKIRT lifted at most cm',round(100*float((gap-z).max()),1))
+    if HANG:
+        # the skirt hangs straight down from the waist in its own shape instead of riding on the raised thighs, so the hem looks the same in every step
+        b_=bpy.data.objects['Arm'].pose.bones['J_Bip_C_Hips']; M_=np.array(b_.matrix@b_.bone.matrix_local.inverted()); rm=(b_.matrix@b_.bone.matrix_local.inverted()).to_3x3(); ax_=rm@mathutils.Vector((1,0,0)); ya=math.atan2(ax_.y,ax_.x); Z_=np.array(mathutils.Matrix.Rotation(ya,3,'Z')); w0=np.array((0,-.03,.93)); H_=(r-w0)@Z_.T+(M_[:3,:3]@w0+M_[:3,3]); w=HANG*(np.clip((.94-r[:,2])/.05,0,1)*(np.abs(r[:,0])<.32))[:,None]; P=P*(1-w)+H_*w; P=even(m,P,np.where(w[:,0]>0)[0],2,.5)
     # a raised thigh crumples the trousers up over the hem. The camera has no perspective: the near side of the skirt, and the sash, move towards it and are drawn on top while their outline stays the same
-    import props; D=np.array(props.D_); NM=g3(m.vertices,'normal'); f=np.clip((NM@D+.35)/.45,0,1)*np.clip((.905-r[:,2])/.05,0,1)*(np.abs(r[:,0])<.32); f=even(m,np.repeat(f[:,None],3,1),np.arange(len(f)),4,.5); m.vertices.foreach_set('co',(P+D[None,:]*f*FRONT).ravel()); m.update()
+    import props; D=np.array(props.D_); NM=g3(m.vertices,'normal'); f=np.clip((NM@D+.35)/.45,0,1) if not HANG else np.clip(((P-(M_[:3,:3]@w0+M_[:3,3]))@D+.06)/.05,0,1); f=f*np.clip((.905-r[:,2])/.05,0,1)*(np.abs(r[:,0])<.32); f=even(m,np.repeat(f[:,None],3,1),np.arange(len(f)),4,.5); m.vertices.foreach_set('co',(P+D[None,:]*f*FRONT).ravel()); m.update()
     s=bpy.data.objects['Sash']; sm=bpy.data.meshes.new_from_object(s.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg); so=bpy.data.objects.new('S_Sash',sm); so.location=D*.20; bpy.context.scene.collection.objects.link(so); s.hide_render=True
     # the hands come towards the camera in the same way, so a wide sleeve that slid over them never hides them
     if 'cls' not in ob.data.attributes:

@@ -60,6 +60,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 if WHO=='howl': body.HEAD_SCALE=1.06
 import io,contextlib
 if WHO=='wave': cast2.SKIRT,cast2.SLEEVE=(.97,.14)
+if WHO=='wave' and CLIP=='walk': cast2.HANG,cast2.FRONT=.85,.36
 # her long steps push the leg deeper through the front of the coat than an attack does
 if WHO=='howl' and CLIP=='walk': cast2.BEHIND=.17
 with contextlib.redirect_stdout(io.StringIO()): ob,sh,arm=body.build(WHO); objs=cast2.dress(WHO,ob,sh,arm)
