@@ -1,0 +1,11 @@
+ZIP 57179874 bytes, 284 files, md5 5012c379cea615775fde00e348a40f10
+game commit 2696a00fdbc94461538e1a2b78e4057f90ff565e
+INFO left out 35 old pictures, 28922519 bytes (left-out.txt)
+PASS index.html at the zip root
+PASS the page loads no outside script
+PASS every picture the page names is in the zip or on the left-out list
+INFO frames, cards, vs, fx: 119 files, 71.8 MB; repainted: swirl, grid, constellation, mosaic, wave, howl, dot
+FILES CHECK: PASS (2102 checks)
+PASS files-check of the build
+PASS itch limits: 284 files, 59613826 bytes unzipped, largest 3544878
+PASS no private mail address or key in the package
