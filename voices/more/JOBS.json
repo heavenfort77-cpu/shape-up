@@ -1,0 +1,496 @@
+{
+"n": 12,
+"prev": [],
+"jobs": [
+{
+"f": "swirl",
+"src": "qwen_ref0",
+"slot": "su1",
+"arg": "su1",
+"first": 0
+},
+{
+"f": "swirl",
+"src": "qwen_ref0",
+"slot": "su1",
+"arg": "su1=CRESCENT STROKE!",
+"first": 100
+},
+{
+"f": "swirl",
+"src": "qwen_ref0",
+"slot": "su3",
+"arg": "su3",
+"first": 0
+},
+{
+"f": "swirl",
+"src": "qwen_ref0",
+"slot": "su3",
+"arg": "su3=ENDLESS NIGHT!",
+"first": 100
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "su1",
+"arg": "su1",
+"first": 0
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "su1",
+"arg": "su1=THREE PANELS!",
+"first": 100
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "su3",
+"arg": "su3",
+"first": 0
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "su3",
+"arg": "su3=FULL GRID!",
+"first": 100
+},
+{
+"f": "constellation",
+"src": "qwen_ref2",
+"slot": "su1",
+"arg": "su1",
+"first": 0
+},
+{
+"f": "constellation",
+"src": "qwen_ref2",
+"slot": "su1",
+"arg": "su1=TANGENT LINE!",
+"first": 100
+},
+{
+"f": "constellation",
+"src": "qwen_ref2",
+"slot": "su3",
+"arg": "su3",
+"first": 0
+},
+{
+"f": "constellation",
+"src": "qwen_ref2",
+"slot": "su3",
+"arg": "su3=POINT OF ORIGIN!",
+"first": 100
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "su1",
+"arg": "su1",
+"first": 0
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "su1",
+"arg": "su1=TILE FALL!",
+"first": 100
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "su3",
+"arg": "su3",
+"first": 0
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "su3",
+"arg": "su3=GOLDEN AGE!",
+"first": 100
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "su1",
+"arg": "su1",
+"first": 0
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "su1",
+"arg": "su1=TWIN CREST!",
+"first": 100
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "su3",
+"arg": "su3",
+"first": 0
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "su3",
+"arg": "su3=MOUNTAIN OF WATER!",
+"first": 100
+},
+{
+"f": "howl",
+"src": "a2s0",
+"slot": "su1",
+"arg": "su1",
+"first": 0
+},
+{
+"f": "howl",
+"src": "a2s0",
+"slot": "su1",
+"arg": "su1=SILENT SCREAM!",
+"first": 100
+},
+{
+"f": "howl",
+"src": "a2s0",
+"slot": "su3",
+"arg": "su3",
+"first": 0
+},
+{
+"f": "howl",
+"src": "a2s0",
+"slot": "su3",
+"arg": "su3=BLOOD RED SKY!",
+"first": 100
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "su1",
+"arg": "su1",
+"first": 0
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "su1",
+"arg": "su1=COLOUR SPRAY!",
+"first": 100
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "su3",
+"arg": "su3",
+"first": 0
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "su3",
+"arg": "su3=EVERY DOT AT ONCE!",
+"first": 100
+},
+{
+"f": "swirl",
+"src": "qwen_ref0",
+"slot": "sp4",
+"arg": "sp4",
+"first": 0
+},
+{
+"f": "swirl",
+"src": "qwen_ref0",
+"slot": "sp4",
+"arg": "sp4=FALLING MOON!",
+"first": 100
+},
+{
+"f": "swirl",
+"src": "qwen_ref0",
+"slot": "sp5",
+"arg": "sp5",
+"first": 0
+},
+{
+"f": "swirl",
+"src": "qwen_ref0",
+"slot": "sp5",
+"arg": "sp5=CYPRESS FLAME!",
+"first": 100
+},
+{
+"f": "swirl",
+"src": "qwen_ref0",
+"slot": "sp6",
+"arg": "sp6",
+"first": 0
+},
+{
+"f": "swirl",
+"src": "qwen_ref0",
+"slot": "sp6",
+"arg": "sp6=WHIRL AWAY!",
+"first": 100
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "sp4",
+"arg": "sp4",
+"first": 0
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "sp4",
+"arg": "sp4=BLACK LINE!",
+"first": 100
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "sp5",
+"arg": "sp5",
+"first": 0
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "sp5",
+"arg": "sp5=YELLOW SQUARE!",
+"first": 100
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "sp6",
+"arg": "sp6",
+"first": 0
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "sp6",
+"arg": "sp6=BLUE BLOCK!",
+"first": 100
+},
+{
+"f": "constellation",
+"src": "qwen_ref2",
+"slot": "sp4",
+"arg": "sp4",
+"first": 0
+},
+{
+"f": "constellation",
+"src": "qwen_ref2",
+"slot": "sp4",
+"arg": "sp4=CIRCLE RETURN!",
+"first": 100
+},
+{
+"f": "constellation",
+"src": "qwen_ref2",
+"slot": "sp5",
+"arg": "sp5",
+"first": 0
+},
+{
+"f": "constellation",
+"src": "qwen_ref2",
+"slot": "sp5",
+"arg": "sp5=ACUTE ANGLE!",
+"first": 100
+},
+{
+"f": "constellation",
+"src": "qwen_ref2",
+"slot": "sp6",
+"arg": "sp6",
+"first": 0
+},
+{
+"f": "constellation",
+"src": "qwen_ref2",
+"slot": "sp6",
+"arg": "sp6=FALLING WEDGE!",
+"first": 100
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "sp4",
+"arg": "sp4",
+"first": 0
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "sp4",
+"arg": "sp4=MOSAIC MARCH!",
+"first": 100
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "sp5",
+"arg": "sp5",
+"first": 0
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "sp5",
+"arg": "sp5=GILDED SNATCH!",
+"first": 100
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "sp6",
+"arg": "sp6",
+"first": 0
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "sp6",
+"arg": "sp6=GOLD LEAF!",
+"first": 100
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "sp4",
+"arg": "sp4",
+"first": 0
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "sp4",
+"arg": "sp4=BREAKER KICK!",
+"first": 100
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "sp5",
+"arg": "sp5",
+"first": 0
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "sp5",
+"arg": "sp5=FOAM BURST!",
+"first": 100
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "sp6",
+"arg": "sp6",
+"first": 0
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "sp6",
+"arg": "sp6=RIP CURRENT!",
+"first": 100
+},
+{
+"f": "howl",
+"src": "a2s0",
+"slot": "sp4",
+"arg": "sp4",
+"first": 0
+},
+{
+"f": "howl",
+"src": "a2s0",
+"slot": "sp4",
+"arg": "sp4=BRIDGE KICK!",
+"first": 100
+},
+{
+"f": "howl",
+"src": "a2s0",
+"slot": "sp5",
+"arg": "sp5",
+"first": 0
+},
+{
+"f": "howl",
+"src": "a2s0",
+"slot": "sp5",
+"arg": "sp5=HOLLOW CRY!",
+"first": 100
+},
+{
+"f": "howl",
+"src": "a2s0",
+"slot": "sp6",
+"arg": "sp6",
+"first": 0
+},
+{
+"f": "howl",
+"src": "a2s0",
+"slot": "sp6",
+"arg": "sp6=SWALLOWED ECHO!",
+"first": 100
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp4",
+"arg": "sp4",
+"first": 0
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp4",
+"arg": "sp4=SCATTER STEP!",
+"first": 100
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp5",
+"arg": "sp5",
+"first": 0
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp5",
+"arg": "sp5=PARASOL DROP!",
+"first": 100
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp6",
+"arg": "sp6",
+"first": 0
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp6",
+"arg": "sp6=DOT DECOY!",
+"first": 100
+}
+]
+}

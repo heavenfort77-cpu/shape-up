@@ -1,0 +1,85 @@
+name: voices-more
+# shouts of the new moves. voices/more/JOBS.json: {"n": takes per job, "prev": [earlier run ids whose takes also count], "jobs": [{f, src, slot, arg, first}]}
+on:
+  push:
+    branches: [claude/project-thread-cue2np]
+    paths: ['voices/more/JOBS.json']
+permissions:
+  contents: write
+  actions: read
+env:
+  HF_HUB_DISABLE_XET: '1'
+  UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+  UV_INDEX_STRATEGY: unsafe-best-match
+  KDEPS: faster-whisper librosa soundfile torch==2.6.0+cpu torchvision==0.21.0+cpu transformers<5
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: '${{ steps.p.outputs.m }}', s: '${{ steps.p.outputs.s }}', n: '${{ steps.p.outputs.n }}', prev: '${{ steps.p.outputs.prev }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          J=voices/more/JOBS.json
+          { echo "m=$(jq -c .jobs $J)"; echo "s=$(jq -c '[.jobs[]|{f,slot}]|unique' $J)"; echo "n=$(jq -r .n $J)"; echo "prev=$(jq -r '.prev|join(" ")' $J)"; } >> $GITHUB_OUTPUT
+  shout:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { j: '${{ fromJSON(needs.plan.outputs.m) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p o && cp voices/refs/${{ matrix.j.f }}_*.wav o/
+          pip install -q uv
+          uv venv -q --python 3.11 c && uv pip install -q --python c/bin/python chatterbox-tts==0.1.7 soundfile 'setuptools<80' torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python $KDEPS
+      - env: { ARG: '${{ matrix.j.arg }}' }
+        run: |
+          set -o pipefail
+          c/bin/python voices/tools/gen_cb.py o ${{ matrix.j.f }} ${{ needs.plan.outputs.n }} ${{ matrix.j.src }} "$ARG" ${{ matrix.j.first }} > log 2>&1 || { tail -20 log; exit 1; }
+          k/bin/python voices/tools/judge.py o 2>&1 | tail -3
+          D=s/${{ github.run_id }}-${{ strategy.job-index }}; mkdir -p $D; mv o/judge.json o/${{ matrix.j.f }}_*_s*.wav $D/
+      - uses: actions/upload-artifact@v4
+        with: { name: 'm-${{ matrix.j.f }}-${{ matrix.j.slot }}-${{ strategy.job-index }}', path: s, retention-days: 7 }
+  pick:
+    needs: [plan, shout]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { j: '${{ fromJSON(needs.plan.outputs.s) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'm-${{ matrix.j.f }}-${{ matrix.j.slot }}-*', path: s, merge-multiple: true }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for r in ${{ needs.plan.outputs.prev }}; do gh run download $r -p 'm-${{ matrix.j.f }}-${{ matrix.j.slot }}-*' -D s/p$r || true; done
+          pip install -q uv; uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python $KDEPS
+          k/bin/python voices/tools/more.py pick s p ${{ matrix.j.f }} ${{ matrix.j.slot }} 2>&1 | grep -v Warning | tail -45
+      - uses: actions/upload-artifact@v4
+        with: { name: 'p-${{ matrix.j.f }}-${{ matrix.j.slot }}', path: p, retention-days: 7 }
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q uv; uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python $KDEPS
+          k/bin/python voices/tools/more.py baseline p 2>&1 | tail -30
+      - uses: actions/upload-artifact@v4
+        with: { name: 'p-baseline', path: p, retention-days: 7 }
+  collect:
+    needs: [pick, baseline]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: ci-out, path: out }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'p-*', path: s, merge-multiple: true }
+      - run: |
+          D=out/runs/voices-${{ github.run_id }}; mkdir -p $D
+          (cd s && zip -qr - .) > $D/picks.zip; ls -la $D
+          cd out; git config user.name heavenfort77-cpu; git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add runs/voices-${{ github.run_id }}; git commit -qm "voices run ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done
