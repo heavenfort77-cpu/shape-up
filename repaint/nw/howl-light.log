@@ -1,0 +1,49 @@
+02:30.543  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightWind/rest.exr'
+02:31.678  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightWind/cls.exr'
+02:32.813  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightWind/normal.exr'
+02:33.946  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightWind/depth.exr'
+02:50.225  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightWind/key.exr'
+03:04.343  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightWind/rim.exr'
+03:18.754  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightWind/sky.exr'
+POSE howl stance PASS
+POSE howl lightWind PASS
+POSE howl lightSwing PASS
+POSE howl lightHit PASS
+POSE howl lightRec PASS
+POSE howl lightEnd PASS
+GATE howl light bad 0
+FLOOR 0.032
+SHOT howl lightWind 1290 1560 132
+03:23.753  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightSwing/rest.exr'
+03:24.924  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightSwing/cls.exr'
+03:26.093  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightSwing/normal.exr'
+03:27.253  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightSwing/depth.exr'
+03:45.089  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightSwing/key.exr'
+04:00.461  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightSwing/rim.exr'
+04:16.134  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightSwing/sky.exr'
+SHOT howl lightSwing 1410 1540 190
+04:21.124  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightHit/rest.exr'
+04:22.347  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightHit/cls.exr'
+04:23.574  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightHit/normal.exr'
+04:24.793  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightHit/depth.exr'
+04:44.738  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightHit/key.exr'
+05:02.090  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightHit/rim.exr'
+05:19.761  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightHit/sky.exr'
+SHOT howl lightHit 1630 1570 253
+05:29.360  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightRec/rest.exr'
+05:30.553  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightRec/cls.exr'
+05:31.727  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightRec/normal.exr'
+05:32.888  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightRec/depth.exr'
+05:50.959  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightRec/key.exr'
+06:06.403  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightRec/rim.exr'
+06:22.228  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightRec/sky.exr'
+SHOT howl lightRec 1430 1550 316
+06:30.568  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightEnd/rest.exr'
+06:31.723  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightEnd/cls.exr'
+06:32.865  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightEnd/normal.exr'
+06:34.010  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightEnd/depth.exr'
+06:50.012  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightEnd/key.exr'
+07:03.813  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightEnd/rim.exr'
+07:17.919  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lightEnd/sky.exr'
+SHOT howl lightEnd 1260 1550 371
+DONE howl light 371
