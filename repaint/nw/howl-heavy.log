@@ -1,39 +1,40 @@
-02:21.507  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/rest.exr'
-02:22.641  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/cls.exr'
-02:23.792  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/normal.exr'
-02:24.914  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/depth.exr'
-02:49.923  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/key.exr'
-03:12.512  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/rim.exr'
-03:35.135  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/sky.exr'
+02:25.896  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/rest.exr'
+02:27.035  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/cls.exr'
+02:28.170  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/normal.exr'
+02:29.298  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/depth.exr'
+02:54.748  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/key.exr'
+03:17.741  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/rim.exr'
+03:40.671  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyWind/sky.exr'
 POSE howl stance PASS
 POSE howl heavyWind PASS
 POSE howl heavySwing PASS
 POSE howl heavyHit ['R hip hip_flex -32 (limit (-30, 125))']
 POSE howl heavyRec PASS
 GATE howl heavy bad 1
-SHOT howl heavyWind 1290 1560 156
-03:39.905  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/rest.exr'
-03:41.047  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/cls.exr'
-03:42.196  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/normal.exr'
-03:43.330  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/depth.exr'
-04:08.590  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/key.exr'
-04:31.442  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/rim.exr'
-04:54.489  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/sky.exr'
-SHOT howl heavySwing 1330 1550 235
-05:00.444  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/rest.exr'
-05:01.610  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/cls.exr'
-05:02.768  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/normal.exr'
-05:03.916  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/depth.exr'
-05:31.081  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/key.exr'
-05:55.809  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/rim.exr'
-06:20.631  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/sky.exr'
-SHOT howl heavyHit 1480 1540 321
-06:35.200  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/rest.exr'
-06:36.330  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/cls.exr'
-06:37.460  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/normal.exr'
-06:38.579  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/depth.exr'
-07:01.791  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/key.exr'
-07:22.673  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/rim.exr'
-07:43.679  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/sky.exr'
-SHOT howl heavyRec 1230 1530 404
-DONE howl heavy 404
+FLOOR 0.032
+SHOT howl heavyWind 1290 1560 159
+03:45.524  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/rest.exr'
+03:46.740  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/cls.exr'
+03:47.877  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/normal.exr'
+03:49.010  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/depth.exr'
+04:14.459  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/key.exr'
+04:37.572  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/rim.exr'
+05:00.747  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavySwing/sky.exr'
+SHOT howl heavySwing 1330 1550 240
+05:06.826  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/rest.exr'
+05:07.991  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/cls.exr'
+05:09.153  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/normal.exr'
+05:10.297  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/depth.exr'
+05:37.727  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/key.exr'
+06:02.702  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/rim.exr'
+06:27.769  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyHit/sky.exr'
+SHOT howl heavyHit 1480 1540 327
+06:42.940  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/rest.exr'
+06:44.089  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/cls.exr'
+06:45.243  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/normal.exr'
+06:46.386  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/depth.exr'
+07:09.798  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/key.exr'
+07:30.857  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/rim.exr'
+07:52.018  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/heavyRec/sky.exr'
+SHOT howl heavyRec 1230 1530 411
+DONE howl heavy 411
