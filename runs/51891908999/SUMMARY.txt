@@ -1,0 +1,215 @@
+allchecks run 51891908999 commit aae535a69c6b72481be423a0300d8bbcb23a0ca2 ref claude/project-thread-k6e9np
+PASS art-load-check (40 s)
+    PASS slow download (6 s): the card waits past its 4 s cap, both painted at 7.7 s
+    PASS 14 quick changes of fighters: the last two are complete (57/57, 59/59), the others let go (0 left over), page errors 0 
+    PASS both players on the same fighter: loaded once
+    PASS 7 fighter files came in the background; 6 fights and rematches asked for 0 more
+    PASS never more than 2 painted fighters in memory; the same pair costs the same 13 MB on its first and last fight
+    PASS rehearsal restored every match, page errors 0
+    ART LOAD CHECK: PASS
+    SELF-TEST PASS: planted fault failed as it must
+FAIL audio-check+band (? s)
+    PASS live: every move event the bots make happened (the rising special is checked scripted above) {"mark":8,"hit":1309,"acc":293,"tell":2120,"dash":13,"crouch":1758,"land
+    FAIL live: 4401 sources for 5649 events (exact)
+    PASS live: 0 other nodes built during the fights
+    PASS hooks before unlock and during the bake: 8064 onHit calls over 45 bake ticks, 0 errors
+    PASS theme gate (fight starts during graph): held true, still held true, resumed and done true, 1 theme render
+    PASS theme gate (fight starts during render): held true, still held true, resumed and done true, 1 theme render
+    PASS page errors: 0
+    AUDIO CHECK: FAIL 2
+PASS blockout-check (2 s)
+    BLOCKOUT CHECK: PASS (1364 poses, 7 painters x 4 moves, 56 key poses in joint range, walk frames 161, max planted-foot slip 0.00 px/frame)
+PASS choice-stuck-a (181 s)
+    CHOICE STUCK CHECK (cpu x1): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+PASS coach-check-classic (44 s)
+    COACH CHECK: PASS (29 of 29)
+PASS coach-check-easy (40 s)
+    COACH CHECK: PASS (26 of 26)
+PASS comfort-check-pad (6 s)
+    COMFORT CHECK pad: PASS (8 of 8)
+PASS comfort-check-phone (13 s)
+    COMFORT CHECK phone: PASS (43 of 43)
+PASS controls-audit (1 s)
+    CONTROLS AUDIT: PASS, 166 of 166 checks
+PASS cpu-level-check (15 s)
+    PASS the rival in the fight is the one that learns
+    PASS new player picks Classic controls: CPU normal
+    PASS returning player with Easy controls who never set a level: CPU easy
+    PASS returning player with Easy controls who set Hard: CPU hard
+    PASS phone: CPU button is 45 px high (>= 44)
+    PASS phone: taps step the CPU level: hard, easy, normal
+    PASS no page errors 
+    CPU LEVEL CHECK: PASS (11 of 11)
+PASS dummy-ui-check (54 s)
+    DUMMY UI CHECK: PASS 98 of 98
+PASS ending-flow-check (91 s)
+    PASS grid: ladder won -> grid's ending runs true, Enter skips true, Enter -> menu true
+    PASS constellation: ladder won -> constellation's ending runs true, Enter skips true, Enter -> menu true
+    PASS mosaic: ladder won -> mosaic's ending runs true, Enter skips true, Enter -> menu true
+    PASS wave: ladder won -> wave's ending runs true, Enter skips true, Enter -> menu true
+    PASS howl: ladder won -> howl's ending runs true, Enter skips true, Enter -> menu true
+    PASS dot: ladder won -> dot's ending runs true, Enter skips true, Enter -> menu true
+    PASS page errors 0
+    ENDING FLOW: PASS (8 of 8)
+PASS flow-check (59 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 602/603, 21 checksums compared, 0 differ, desyncs 0, rollbacks 0/0, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (24 of 24)
+PASS focus-check (5 s)
+    PASS focus-check 12 of 12
+PASS frames-build (4 s)
+    FRAMES CHECK: PASS (407 frames decoded, 7 painters x 62 poses, no stand-ins)
+PASS hint-fit-check (41 s)
+    HINT FIT CHECK: PASS (12089 of 12089; 224 of 224 screens, 4488 text pieces)
+PASS hud-phone (3 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS key-pause-check (14 s)
+    KEY PAUSE CHECK: PASS (26 of 26)
+PASS ko-check (30 s)
+    KO CHECK: PASS (585 of 585)
+    SELF-TEST PASS (4 planted faults caught)
+PASS ladder-check (35 s)
+    PASS hard: human final 54% (<= 60, a real step up)
+    PASS normal: first-timer fight 1 100% (>= 60)
+    PASS easy: first-timer final 54% (>= 50)
+    PASS hard: human final 54% (>= 20)
+    PASS normal ladder runs, human-like: cleared 28/28, 7.5 fights per run (6 = no losses)
+    PASS normal: CPU visibly defends (defence moves 1.5 + blocks 7.0 per min, moves >= 1, total >= 3) and jumps 11.5/min (>= 2)
+    PASS every fight ended (stuck 0)
+    LADDER CHECK: PASS (12 of 12)
+PASS late-map-check (101 s)
+    PASS constellation: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    PASS howl: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    LATE MAP (1500 ms): PASS
+    PASS swirl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS grid: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS constellation: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS howl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    LATE MAP (8000 ms): PASS
+PASS lesson-check-easy (62 s)
+    LESSON CHECK: PASS (10 lessons, real key presses, build/shape-up.html)
+PASS lesson-check (57 s)
+    LESSON CHECK: PASS (9 lessons, real key presses, build/shape-up.html)
+PASS load-check (35 s)
+    PASS fast20: title 0.41 s after 1.21 MB (8 files); fight at 8.6 s, 10.62 MB; VS card 2.0 s; frames at fight start 57/57,57/57; long tasks after title 0, worst 0 ms; page 
+    LOAD CHECK: PASS
+    PASS phone: title 3.09 s after 1.18 MB (7 files); fight at 25.5 s, 5.74 MB; VS card 16.2 s; frames at fight start 57/57,59/59; long tasks after title 0, worst 0 ms; page 
+    LOAD CHECK: PASS
+MEASURE longframe-real (94 s)
+    swirl: 477 frames, p50 16.7 p95 16.8 worst 50 ms, long 4, max draw() JS 2.0 ms
+    grid: 478 frames, p50 16.7 p95 16.8 worst 50 ms, long 2, max draw() JS 1.9 ms
+    constellation: 476 frames, p50 16.7 p95 16.8 worst 50 ms, long 4, max draw() JS 1.8 ms
+    mosaic: 479 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 1.6 ms
+    wave: 477 frames, p50 16.7 p95 16.8 worst 33 ms, long 4, max draw() JS 2.1 ms
+    howl: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 3, max draw() JS 1.8 ms
+    dot: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 4, max draw() JS 1.7 ms
+PASS moves2-check (0 s)
+    MOVES2 CHECK: PASS (163 of 163)
+PASS mutation-test (7 s)
+    MUTATION TEST: PASS
+PASS net-check (3 s)
+    PASS city 40ms          desyncs 0 replay-mismatch 0 compared 64 stalls 0.0% (max 3%) rollbacks/s 3.6 max depth 2 waits 17 rounds 6
+    PASS country 100ms      desyncs 0 replay-mismatch 0 compared 2 stalls 0.0% (max 6%) rollbacks/s 7.1 max depth 4 waits 25 rounds 6
+    PASS far 160ms          desyncs 0 replay-mismatch 0 compared 17 stalls 0.0% (max 15%) rollbacks/s 6.8 max depth 7 waits 109 rounds 6
+    PASS bad wifi 15% loss  desyncs 0 replay-mismatch 0 compared 10 stalls 0.0% (max 20%) rollbacks/s 6.6 max depth 7 waits 129 rounds 6
+    PASS determinism (4000 random-input frames twice)
+    PASS rollback across a round win (win at frame 3461; snapshot 10 frames before it, replayed)
+    PASS worst tick (save + 9 frames replayed) 0.032 ms in node (budget 2 ms)
+    NET CHECK: PASS (8 of 8)
+PASS net-mutation (7 s)
+    PASS rollback off: caught
+    PASS snapshot misses wins: caught
+    PASS snapshot misses tiles: caught
+    PASS prediction not stored: caught
+    NET MUTATION: PASS
+PASS newplayer-easy (42 s)
+    PASS easy: a player who does nothing never wins a fight (40 tries each)
+    PASS easy: mashing lp wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS easy: mashing hp wins the last fight 19% (<= 35), 15 first-try wins in fights 3-6
+    PASS easy: mashing lk wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS easy: versus CPU, attacker wins 95% of 42
+    PASS easy: versus CPU, lost wins 83% of 42
+    NEW PLAYER CHECK: PASS (14 of 14)
+    SELF-TEST PASS: the old fixed CPU fails this check
+PASS newplayer-normal (35 s)
+    PASS normal: a player who does nothing never wins a fight (40 tries each)
+    PASS normal: mashing lp wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS normal: mashing hp wins the last fight 30% (<= 35), 16 first-try wins in fights 3-6
+    PASS normal: mashing lk wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS normal: versus CPU, attacker wins 86% of 42
+    PASS normal: versus CPU, lost wins 76% of 42
+    NEW PLAYER CHECK: PASS (14 of 14)
+    SELF-TEST PASS: the old fixed CPU fails this check
+FAIL paint-moves (? s)
+    FAIL Nocturne  hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 80 real hits, 80 took floo
+    FAIL Quadra    hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 68 real hits, 68 took floo
+    FAIL Vektor    hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 88 real hits, 88 took floo
+    FAIL Gilda     hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 106 real hits, 106 took fl
+    FAIL Namiko    hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 78 real hits, 78 took floo
+    FAIL Wail      hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 82 real hits, 82 took floo
+    FAIL Pointelle hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 221 real hits, 88 took flo
+    PAINT-MOVES: FAIL 7
+PASS prep-check (5 s)
+    PASS startFight before prepare starts the music when prepare finishes (early false, then on true)
+    PASS before any prepare: no painter holds fight sounds (0,0,0,0,0,0,0)
+    PASS 14 fights: only the two fighters prepared, their kits only, all 27/27/27/26/26/26/26 fight sounds while prepared and none after release
+    PASS memory flat: painter-kit frames after fight 7 = 3092138, after fight 14 = 3092138 (same pair)
+    PASS failed painter kit: 26 of 26 sounds from the core kit (26 audible), music not started true, the other fighter still prepared true
+    PREP CHECK: PASS
+PASS shot-check (18 s)
+    PASS Vektor    against human   : 10.0 shots a minute, 21% of attacks, one every 4.6 s
+    PASS Gilda     against human   : 10.9 shots a minute, 21% of attacks, one every 4.2 s
+    PASS Wail      against human   : 11.1 shots a minute, 22% of attacks, one every 4.0 s
+    PASS mashing hp on Hard, fight 1: wins 33% of 360 (at most 35%)
+    PASS mashing hp on Hard, fight 6: wins 19% of 360 (at most 35%)
+    PASS mashing hk on Hard, fight 1: wins 33% of 360 (at most 35%)
+    PASS mashing hk on Hard, fight 6: wins 19% of 360 (at most 35%)
+    SHOT CHECK: PASS (16 of 16; at most 14 a minute, 26%, gap at least 3.3 s)
+PASS spam-check (148 s)
+      Nocturne    33  26   0   1   0   0   0   0   0   0   0   0  27   0   0   0   4   0   0  25  25  25   0   4   2  11   1   0   0   0   3  PASS
+      Quadra      20  27   0   0   0   0   0   0   0   0   0   0  17   0   0   0   4   0   0  21  21  21   0   4   2  11   1   0   0   0   7  PASS
+      Vektor      26  26   0   0   0   0   0   0   0   0   0   0  29   0   0   0   3   0   0  25  25  25   0   3   1  11   1   0   1   0  13  PASS
+      Gilda       15  31   7   0  27  19   0   0   0   0   0   0  22   0   0   0   4   0   0  26  26  26   0   4   2  11   0   0   1   2   2  PASS
+      Namiko       5   7   0   0   0   0   0   0   0   0   0   0   2   0   0   0   4   0   0  25  25  25   0   4   2  11   0   0   0   0   1  PASS
+      Wail        18  30  21   1   1   1   0   0   0   0   0   0  27   0   0   0   4   0   0  21  21  21   0   4   2  11   3   0   0   8   4  PASS
+      Pointelle    4  19   0   0   0   7   0   0   0   0   0   0   4   0   0   0   3   0   0  25  25  25   0   3   1  11   0   0   0   0   0  PASS
+    SPAM CHECK: PASS, 434 of 434 cells pass (pattern win <= 35%)
+PASS specials-check (2 s)
+    SPECIALS CHECK: PASS (207 of 207)
+    SELF-TEST PASS: planted fault failed as it must
+PASS stage-perf (368 s)
+    STAGE PERF: PASS (7 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (157 per-frame functions)
+PASS title-check (2 s)
+    opening check: PASS (14 checks, frames 1236, first draw 8.1 ms, max later draw 33.10 ms, software GPU, allocs 0) slow 2.82:33,14.80:33
+PASS touch-check-build (82 s)
+    touch-check: 974 of 974  PASS
+PASS touch-pause-gaps (44 s)
+    TOUCH PAUSE CHECK+GAPS: PASS (50 of 50)
+PASS touch-run (620 s)
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+    TOUCH CHECKS: 11 of 11 PASS
+PASS vs-check (21 s)
+    PASS real fight 6 against 1: card 6|1|LL, up 1.80 s, not capped
+    PASS the touch pad is back in the fight
+    PASS no page errors 
+    PASS novs: card 3|5|SS, colours 1003/986, fight starts true 
+    PASS hang: card 3|5|SS, colours 1003/986, fight starts true 
+    PASS nocards: card 3|5|CC, colours 80/119, fight starts true 
+    PASS slow download: the progress bar shows
+    VS CHECK: PASS (13 checks)
+PASS win-slice-check (119 s)
+    WIN SLICE: PASS (7 stages x 2 sizes)
+ALLCHECKS: 41 PASS, 2 FAIL, 1 MEASURE of 44 jobs (expected 79 jobs)

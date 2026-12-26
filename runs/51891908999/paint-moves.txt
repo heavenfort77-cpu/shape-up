@@ -1,0 +1,8 @@
+FAIL Nocturne  hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 80 real hits, 80 took floor tiles: special 45, light 7, heavy 15, low 7, super 2, sweep 4
+FAIL Quadra    hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 68 real hits, 68 took floor tiles: special 28, low 11, heavy 17, light 6, back 1, super 2, sweep 3
+FAIL Vektor    hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 88 real hits, 88 took floor tiles: low 13, heavy 19, special 37, sweep 4, light 10, super 4, back 1
+FAIL Gilda     hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 106 real hits, 106 took floor tiles: low 20, special 33, heavy 26, light 23, air 2, sweep 1, super 1
+FAIL Namiko    hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 78 real hits, 78 took floor tiles: light 9, heavy 21, special 28, air 1, low 11, sweep 4, throw 3, super 1
+FAIL Wail      hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 82 real hits, 82 took floor tiles: light 9, heavy 19, special 29, low 17, super 2, throw 1, air 3, back 2
+FAIL Pointelle hit changes at least 0.0% of the view on their own arena, 0.0% on another; floor tile 0 px; rounds with unpainted damage 0 of 6; 221 real hits, 88 took floor tiles: special 166, low 13, heavy 23, light 13, back 2, sweep 1, air 2, super 1
+PAINT-MOVES: FAIL 7

@@ -1,0 +1,21 @@
+PASS static: 13 per-event functions clean
+PASS static: inline WAV #1 100 ms of samples, looped
+PASS static: 1 inline WAV(s) checked
+PASS sound device woken at load (muted true), same element on after the press (true), 2 plays of 1 element
+PASS core kit loaded
+PASS render: all 7 painters have all their fight sounds (swirl 27, dot 26)
+PASS render: 188 buffers finite (7 painters + UI)
+PASS render: peaks <= 0.89 (max 0.88)
+PASS theme not baked by unlock alone (A18)
+PASS render: theme 30.00 s stereo, peak 0.60
+PASS B4 supers: marker tell plays once 1/0 (Quadra's SUPER_MARK true, Nocturne's 1 true), super burst plays SUPER_HIT true, grab super adds no grab sound 0 (throw grab 1)
+FAIL every move with a start sound plays it on frame 1: silent RISE, BACK, SUPER, DEFENCE, AIR, THROW, HEAVY, SWEEP
+PASS every move id (11) makes a hit sound, blocked or not
+PASS live: every move event the bots make happened (the rising special is checked scripted above) {"mark":8,"hit":1309,"acc":293,"tell":2120,"dash":13,"crouch":1758,"land":90,"grab":6,"brk":4,"getup":20,"ko":28,"toss":2,"air":16,"heavy":208,"low":252,"sweep":31,"rise":0,"back":8,"counter":2,"hv":6}
+FAIL live: 4401 sources for 5649 events (exact)
+PASS live: 0 other nodes built during the fights
+PASS hooks before unlock and during the bake: 8064 onHit calls over 45 bake ticks, 0 errors
+PASS theme gate (fight starts during graph): held true, still held true, resumed and done true, 1 theme render
+PASS theme gate (fight starts during render): held true, still held true, resumed and done true, 1 theme render
+PASS page errors: 0
+AUDIO CHECK: FAIL 2

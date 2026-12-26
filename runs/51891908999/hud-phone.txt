@@ -1,0 +1,29 @@
+pass swirl colour           health edge 4.2 (100% ok) fill 10.1 | power edge 4.3 (100% ok) fill 4.9
+pass grid colour            health edge 7.2 (100% ok) fill 10.1 | power edge 7.0 (100% ok) fill 4.9
+pass constellation colour   health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 6.0
+pass mosaic colour          health edge 4.2 (100% ok) fill 10.1 | power edge 4.3 (100% ok) fill 7.3
+pass wave colour            health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 6.3
+pass howl colour            health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 6.3
+pass dot colour             health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 5.4
+pass #ffffff                health edge 19.3 (100% ok) fill 10.1 | power edge 19.3 (100% ok) fill 5.4
+pass #000000                health edge 19.4 (100% ok) fill 10.1 | power edge 19.4 (100% ok) fill 5.4
+pass #808080                health edge 4.9 (100% ok) fill 10.1 | power edge 4.9 (100% ok) fill 5.4
+pass #767676                health edge 4.2 (100% ok) fill 10.1 | power edge 4.2 (100% ok) fill 5.4
+pass #ffd800                health edge 13.8 (100% ok) fill 10.1 | power edge 13.8 (100% ok) fill 5.4
+pass #f0231a                health edge 4.6 (100% ok) fill 10.1 | power edge 4.6 (100% ok) fill 5.4
+pass #2f7bff                health edge 5.0 (100% ok) fill 10.1 | power edge 5.0 (100% ok) fill 5.4
+pass #2fa36b                health edge 6.0 (100% ok) fill 10.1 | power edge 6.0 (100% ok) fill 5.4
+pass #ff6a1a                health edge 6.7 (100% ok) fill 10.1 | power edge 6.7 (100% ok) fill 5.4
+pass still fight: 10 part redraws in 600 frames (clock only)
+pass phone 360x740: '?' button is 1 css px clear of the bars
+pass phone 412x839: '?' button is 6 css px clear of the bars
+pass phone 740x360: '?' button is 120 css px clear of the bars
+pass phone 915x412: '?' button is 207 css px clear of the bars
+pass ready prompt after rebinds: READY: PRESS ↓↘→↓↘→+LK|READY: PRESS ↓↘→↓↘→+J|READY: 236236 + P|READY
+HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+JOB SECONDS 3
+aaf6d36b5415625a8c6e38d4ab7e728c  index.html
+ad15258a8a16a24e9f0e0fcfadb38e15  audio.js
+7b351c98ee30afb542378dee70575541  sim.js
+c6edd255a4be47a6aa9eb0cb751d3141  arcade.js
+c81a3e8b5826d176eb1148d2c0c65a90  build/shape-up.html

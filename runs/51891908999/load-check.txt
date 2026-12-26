@@ -1,0 +1,10 @@
+PASS fast20: title 0.41 s after 1.21 MB (8 files); fight at 8.6 s, 10.62 MB; VS card 2.0 s; frames at fight start 57/57,57/57; long tasks after title 0, worst 0 ms; page errors 0 
+LOAD CHECK: PASS
+PASS phone: title 3.09 s after 1.18 MB (7 files); fight at 25.5 s, 5.74 MB; VS card 16.2 s; frames at fight start 57/57,59/59; long tasks after title 0, worst 0 ms; page errors 0 
+LOAD CHECK: PASS
+JOB SECONDS 35
+aaf6d36b5415625a8c6e38d4ab7e728c  index.html
+ad15258a8a16a24e9f0e0fcfadb38e15  audio.js
+7b351c98ee30afb542378dee70575541  sim.js
+c6edd255a4be47a6aa9eb0cb751d3141  arcade.js
+c81a3e8b5826d176eb1148d2c0c65a90  build/shape-up.html
