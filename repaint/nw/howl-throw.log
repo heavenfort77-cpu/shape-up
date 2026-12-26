@@ -1,21 +1,22 @@
-02:03.426  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/rest.exr'
-02:04.604  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/cls.exr'
-02:05.785  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/normal.exr'
-02:06.950  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/depth.exr'
-02:35.673  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/key.exr'
-03:02.007  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/rim.exr'
-03:28.406  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/sky.exr'
+02:03.342  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/rest.exr'
+02:04.512  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/cls.exr'
+02:05.689  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/normal.exr'
+02:06.857  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/depth.exr'
+02:35.550  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/key.exr'
+03:01.799  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/rim.exr'
+03:28.216  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/sky.exr'
 POSE howl stance PASS
 POSE howl throwGrab ['R hip hip_flex -30 (limit (-30, 125))']
 POSE howl throwToss PASS
 GATE howl throw bad 1
+FLOOR 0.032
 SHOT howl throwGrab 1550 1570 168
-03:39.280  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/rest.exr'
-03:40.479  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/cls.exr'
-03:41.615  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/normal.exr'
-03:42.751  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/depth.exr'
-04:09.632  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/key.exr'
-04:34.308  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/rim.exr'
-04:58.906  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/sky.exr'
+03:39.035  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/rest.exr'
+03:40.211  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/cls.exr'
+03:41.360  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/normal.exr'
+03:42.495  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/depth.exr'
+04:09.328  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/key.exr'
+04:33.980  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/rim.exr'
+04:58.524  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/sky.exr'
 SHOT howl throwToss 1320 1670 259
 DONE howl throw 259
