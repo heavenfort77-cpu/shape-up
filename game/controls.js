@@ -25,8 +25,8 @@
     CAP: 30, STRIP_CAP: 20,
     // card rows start here and step this far (px)
     ROW_Y0: 132, ROW_STEP: 40,
-    // command list: first row, row step, name and note fonts (phone size: the 960 px card shrinks to about 0.75)
-    CMD_Y0: 136, CMD_STEP: 70, CMD_NAME_FONT: 'bold 24px system-ui, sans-serif', CMD_NOTE_FONT: '17px system-ui, sans-serif',
+    // command list: first row and row step of its two pages (specials, supers), name and note fonts (phone size: the 960 px card shrinks to about 0.75)
+    CMD_Y0: [126, 140], CMD_STEP: [57, 80], CMD_NAME_FONT: 'bold 24px system-ui, sans-serif', CMD_NOTE_FONT: '17px system-ui, sans-serif',
     CMD_LABEL_FONT: 'bold 15px system-ui, sans-serif',
     // page 2 (more moves) row step, and the key page's first row and step (px)
     ROW_STEP2: 34, KEY_Y0: 110, KEY_STEP: 28,
@@ -67,7 +67,7 @@
     HEAD_METER: 'The Masterstroke bar',
     METER_1: 'Land hits to repaint the stage in your style.',
     METER_2: 'The bar under your health fills as you own the stage.',
-    METER_3: 'When it says READY, press {super} for your super.',
+    METER_3: 'When it says READY, press {super} for your super. Each painter has a smaller and a bigger one too.',
     // one-line version for the two-player card
     METER_SHORT: 'Masterstroke bar: land hits to repaint the stage. When the bar under your health says READY, do your super.',
     PAUSE: 'Pause: {pause}.  See this card again: pause, then {card}.',
@@ -105,21 +105,28 @@
     CMDS: 'Specials and super: each painter has their own. Pause in a fight, then {card}: command list',
     // command list page (opens from pause, for the painter being played): rows, notes from the move data, prompts
     CMD_TITLE: 'COMMAND LIST',
-    CMD_SPECIAL: 'Special', CMD_RISE: 'Rising special', CMD_BACK: 'Third special', CMD_DEF: 'Defence', CMD_SUPER: 'Super (bar READY)',
+    CMD_SPECIAL: 'Special', CMD_RISE: 'Rising special', CMD_BACK: 'Third special', CMD_DEF: 'Defence',
+    // MORE1: the three supers with their price in stage tiles; the two pages of the list; Easy rows that are rolled only
+    CMD_SUPER1: 'Super 1: {n} tiles', CMD_SUPER: 'Super 2: {n} tiles, bar READY', CMD_SUPER3: 'Super 3: {n} tiles, bar READY 3',
+    CMD_PART: ['SPECIALS', 'SUPERS AND DEFENCE'], CMD_ROLL: 'roll',
     CMD_WASH: 'Wash Guard',
     SIDE_R: 'right', SIDE_L: 'left',
     CMD_FACING: 'Arrows: directions with your rival on the {side}, as now. Light: quicker. Heavy: slower, further, harder.',
     CMD_FACING_TOUCH: 'Arrows: roll your thumb on the D-pad, rival on the {side}. LP / LK quicker, HP / HK further and harder.',
     NOTE_proj: 'a shot', NOTE_mine: 'a mine set down ahead: it waits, then bursts', NOTE_field: 'a floor field that bites again and again',
     NOTE_grab: 'a grab: a guard cannot stop it', NOTE_counter: 'a stance: after its wind-up it catches a strike (not shots)',
+    NOTE_step: 'a slide through shots and past your rival', NOTE_step_back: 'a slide away from the rival', NOTE_paint: 'paints the stage under you, hits nobody',
+    NOTE_AIRGRAB: 'a grab in the air: catches a jumping rival', NOTE_SHOTS: 'a stance: swallows a shot and sends it back along the floor',
+    NOTE_HOP: 'hops over low attacks', NOTE_PULL: 'pulls the rival in', NOTE_ARMOR: 'walks through a light punch', NOTE_KD: 'knocks down', NOTE_AROUND: 'hits on both sides',
+    NOTE_LOB: 'thrown in an arc', NOTE_TURN: 'flies back again', NOTE_WALL: 'stops shots',
     NOTE_melee: 'a strike', NOTE_LOW: 'hits low: block it crouching', NOTE_OVER: 'overhead: block it standing', NOTE_MULTI: '{n} hits',
     NOTE_LUNGE: 'lunges in', NOTE_RISEUP: 'rises: catches a jump-in', NOTE_ONFOE: 'lands where the rival stands', NOTE_FALL: 'falls from the sky',
     NOTE_WASH: 'costs stage tiles, not health; well timed, it steals tiles and',
     SOAK_reflect: 'sends a shot back', SOAK_stop: 'freezes the striker', SOAK_glance: 'knocks the striker off',
     SOAK_gild: 'gilds more tiles (but recovers slower)', SOAK_carry: 'sweeps the striker far back', SOAK_wrap: 'wraps and stuns the striker',
     SOAK_scatter: 'scatters dots onto your tiles',
-    PROMPT_CMD_KEYS: 'Enter: how to fight    Esc: back',
-    PROMPT_CMD_TOUCH: 'Tap: how to fight',
+    PROMPT_CMD_KEYS: ['Enter: supers    Esc: back', 'Enter: how to fight    Esc: back'],
+    PROMPT_CMD_TOUCH: ['Tap: supers', 'Tap: how to fight'],
     PROMPT_MORE_KEYS: 'Enter: more moves',
     PROMPT_KEYS_PAGE: 'Enter: play    R: change keys',
     // key page (keyboard only)
@@ -230,12 +237,17 @@
   // command list rows for painter p (sim painter data), b = binding set (action -> labels). Pure: the check calls it for every painter.
   // keys: the motion (arrows), then the move's button family with the player's light / heavy keys (U/I punch, J/K kick; touch LP/HP, LK/HK)
   const MOTIONS = { special: ['\u2193', '\u2198', '\u2192'], rise: ['\u2192', '\u2193', '\u2198'], back: ['\u2193', '\u2199', '\u2190'], sup: ['\u2193', '\u2198', '\u2192', '\u2193', '\u2198', '\u2192'] };
+  MOTIONS.special2 = MOTIONS.special; MOTIONS.rise2 = MOTIONS.rise; MOTIONS.back2 = MOTIONS.back; MOTIONS.sup1 = MOTIONS.sup; MOTIONS.sup3 = MOTIONS.back.concat(MOTIONS.back);
   function moveNote(s) {
-    const T = CTRL_TEXT, parts = [T['NOTE_' + s.kind] || T.NOTE_melee];
+    const T = CTRL_TEXT, parts = [s.kind === 'step' && s.dist < 0 ? T.NOTE_step_back : s.kind === 'grab' && s.air ? T.NOTE_AIRGRAB : s.kind === 'counter' && s.shots ? T.NOTE_SHOTS : T['NOTE_' + s.kind] || T.NOTE_melee];
+    if (s.grav) parts.push(T.NOTE_LOB); if (s.turn) parts.push(T.NOTE_TURN);
+    if (s.kind === 'mine' && s.life > 60) parts.push(T.NOTE_WALL);
+    if (s.around) parts.push(T.NOTE_AROUND); if (s.armor) parts.push(T.NOTE_ARMOR);
+    if (s.hop) parts.push(T.NOTE_HOP); if (s.pull) parts.push(T.NOTE_PULL); if (s.kd) parts.push(T.NOTE_KD);
     if (s.multi) parts.push(fill(T.NOTE_MULTI, { n: String(s.multi) }));
     if (s.onFoe) parts.push(s.fall ? T.NOTE_FALL : T.NOTE_ONFOE);
     if (s.hl === 1) parts.push(T.NOTE_LOW); else if (s.hl === 2) parts.push(T.NOTE_OVER);
-    if (s.lunge) parts.push(T.NOTE_LUNGE);
+    if (s.lunge > 0) parts.push(T.NOTE_LUNGE);
     return parts.join(', ');
   }
   // easy: the Easy button's keys come first, then the roll (the full-damage way)
@@ -246,14 +258,20 @@
   // face: 1 (or left out) = the rival is on the right, -1 = on the left
   function commandRows(p, b, touch, easy, face) {
     const T = CTRL_TEXT, MO = face < 0 ? MOTIONS_L : MOTIONS, pk = [(b.lp[0] || 'LP') + '/' + (b.hp[0] || 'HP')], kk = [(b.lk[0] || 'LK') + '/' + (b.hk[0] || 'HK')];
-    const row = (slot, label, s, note) => ({ slot, label, name: s.name, keys: (easy ? easyKeys(slot, b, face).concat('~') : []).concat(MO[slot], '+', s.btn === 'k' ? kk : pk), note });
-    const sup = p.sup && p.sup.kind ? p.sup : p.special;
+    // Easy: the Easy button does the first skill of each motion and the supers from level 2 up; the others are rolled
+    const row = (slot, label, s, note) => ({ slot, label, name: s.name, keys: (!easy ? [] : /[12]$/.test(slot) ? ['^'] : easyKeys(slot, b, face).concat('~')).concat(MO[slot], '+', s.btn === 'k' ? kk : pk), note });
+    const C = root.ShapeSim ? root.ShapeSim.CONFIG : null, up = ', ' + T.NOTE_RISEUP, cost = (t, share) => fill(t, { n: C ? String(Math.ceil(C.TILES * share)) : '?' });
     return [
       row('special', T.CMD_SPECIAL, p.special, moveNote(p.special)),
-      row('rise', T.CMD_RISE, p.rise, moveNote(p.rise) + ', ' + T.NOTE_RISEUP),
+      row('special2', T.CMD_SPECIAL, p.special2, moveNote(p.special2)),
+      row('rise', T.CMD_RISE, p.rise, moveNote(p.rise) + up),
+      row('rise2', T.CMD_RISE, p.rise2, moveNote(p.rise2) + (p.rise2.kind === 'melee' && !p.rise2.hop && p.rise2.y > 100 ? up : '')),
       row('back', T.CMD_BACK, p.back, moveNote(p.back)),
+      row('back2', T.CMD_BACK, p.back2, moveNote(p.back2)),
+      row('sup1', cost(T.CMD_SUPER1, C ? C.SUPER1_SHARE : 0), p.sup1, moveNote(p.sup1)),
+      row('sup', cost(T.CMD_SUPER, C ? C.SUPER_SHARE : 0), p.sup, moveNote(p.sup)),
+      row('sup3', cost(T.CMD_SUPER3, C ? C.SUPER3_SHARE : 0), p.sup3, moveNote(p.sup3)),
       { slot: 'def', label: T.CMD_DEF, name: T.CMD_WASH, keys: b.df.slice(0, 1), note: T.NOTE_WASH + ' ' + T['SOAK_' + p.defence.soak] },
-      row('sup', T.CMD_SUPER, p.sup, moveNote(sup)),
     ];
   }
 
@@ -295,9 +313,10 @@
   }
   // the super, said with the player's own keys: the motion twice + painter p's light button of its family (keyboard 'U', touch 'LP');
   // with no painter (pages 1-2) both families, 'U/J'
-  function superText(keymap, touch, p, easy) {
+  // which = 'sup3': the biggest super (its motion is the third special's, twice)
+  function superText(keymap, touch, p, easy, which) {
     if (easy) { if (touch) return 'SP'; const z = codesFor(keymap || loadKeys(), 'ez')[0]; return z ? keyName(z) : '?'; }
-    const mo = CTRL_TEXT.STRIP_MOTION + CTRL_TEXT.STRIP_MOTION + '+', fam = p && p.sup ? [p.sup.btn === 'k' ? 'lk' : 'lp'] : ['lp', 'lk'];
+    const big = which === 'sup3', one = big ? CTRL_TEXT.STRIP_MOTION_L : CTRL_TEXT.STRIP_MOTION, mo = one + one + '+', sp = p && (big ? p.sup3 : p.sup), fam = sp ? [sp.btn === 'k' ? 'lk' : 'lp'] : ['lp', 'lk'];
     const m = touch ? null : keymap || loadKeys();
     return mo + fam.map(a => { const c = m && codesFor(m, a)[0]; return c ? keyName(c) : a.toUpperCase(); }).join('/');
   }
@@ -329,7 +348,7 @@
     // every string the card shows, kept for the instruction audit
     const shown = [];
     const st = { open: false, t: 0, hintA: 0, page: 0, card, card2, card3, strip, shown, sets: null, helpBtn: null,
-      prompt: '', promptMore: '', sel: 0, wait: false, msg: '', face: 1, keysPage: !opts.touch, cmdFor: null, shownCmd: [] };
+      prompt: '', promptMore: '', sel: 0, wait: false, msg: '', face: 1, keysPage: !opts.touch, cmdFor: null, part: 0, shownCmd: [] };
     // draws pages 1-2 and the hint strip from the current bindings (at start and after a rebind; never per frame)
     function build() {
       shown.length = 0;
@@ -505,28 +524,30 @@
     }
     st.pick = 0; st.back = 0;
     build();
+    // MORE1: two parts, the six specials (part 0) and the three supers with the defence (part 1)
     // ---- page 3: command list of painter p, drawn into card4 when it opens (an event, never per frame) ----
     function buildCmd(p) {
       st.cmdFor = p; st.shownCmd.length = 0;
-      const k = card4.getContext('2d'), easy = !!(opts.mode && opts.mode.easy), rows = commandRows(p, st.sets[0].b, !!opts.touch, easy, st.face), sh = st.shownCmd;
+      const k = card4.getContext('2d'), easy = !!(opts.mode && opts.mode.easy), rows = commandRows(p, st.sets[0].b, !!opts.touch, easy, st.face).filter(r => /^(sup|def)/.test(r.slot) === (st.part === 1)), sh = st.shownCmd;
       k.clearRect(0, 0, W, H); k.fillStyle = CTRL.BG; k.fillRect(0, 0, W, H);
       k.strokeStyle = CTRL.EDGE; k.lineWidth = 3; k.strokeRect(14, 14, W - 28, H - 28);
       k.fillStyle = CTRL.TEXT; k.font = CTRL.TITLE_FONT; k.textAlign = 'center'; k.fillText(CTRL_TEXT.CMD_TITLE, W / 2, 62);
-      k.fillStyle = CTRL.GOLD; k.font = CTRL.HEAD_FONT; k.fillText(p.name, W / 2, 92); k.textAlign = 'left';
-      sh.push(CTRL_TEXT.CMD_TITLE, p.name);
+      k.fillStyle = CTRL.GOLD; k.font = CTRL.HEAD_FONT; k.fillText(p.name + '  ' + (st.part + 1) + '/2  ' + CTRL_TEXT.CMD_PART[st.part], W / 2, 92); k.textAlign = 'left';
+      sh.push(CTRL_TEXT.CMD_TITLE, p.name, CTRL_TEXT.CMD_PART[st.part]);
       rows.forEach((r, i) => {
-        const y = CTRL.CMD_Y0 + i * CTRL.CMD_STEP;
-        k.fillStyle = CTRL.DIM; k.font = CTRL.CMD_LABEL_FONT; k.fillText(r.label, 40, y - 12);
-        k.fillStyle = CTRL.GOLD; k.font = CTRL.CMD_NAME_FONT; k.fillText(r.name, 40, y + 14);
+        const y = CTRL.CMD_Y0[st.part] + i * CTRL.CMD_STEP[st.part], up = st.part ? 14 : 7;
+        // the specials need no label: their arrows say which is which
+        if (st.part) { k.fillStyle = CTRL.DIM; k.font = CTRL.CMD_LABEL_FONT; k.fillText(r.label, 40, y - 12); }
+        k.fillStyle = CTRL.GOLD; k.font = CTRL.CMD_NAME_FONT; k.fillText(r.name, 40, y + up);
         const x0 = 330; let x = x0;
-        for (const l of r.keys) { if (l === '~') { k.fillStyle = CTRL.DIM; k.font = CTRL.SMALL_FONT; k.textBaseline = 'middle'; k.fillText(CTRL_TEXT.CMD_OR, 440, y); k.textBaseline = 'alphabetic'; x = 500; } else if (l === '+') { k.fillStyle = CTRL.DIM; k.font = CTRL.HEAD_FONT; k.textBaseline = 'middle'; k.fillText('+', x + 2, y); k.textBaseline = 'alphabetic'; x += 18; } else x += cap(k, x, y, CTRL.CAP, l, CTRL.CAP_FONT) + 4; }
-        k.fillStyle = CTRL.TEXT; k.font = CTRL.CMD_NOTE_FONT; k.fillText(r.note, 40, y + 37);
+        for (const l of r.keys) { if (l === '^') { k.fillStyle = CTRL.DIM; k.font = CTRL.SMALL_FONT; k.textBaseline = 'middle'; k.fillText(CTRL_TEXT.CMD_ROLL, 440, y); k.textBaseline = 'alphabetic'; x = 500; } else if (l === '~') { k.fillStyle = CTRL.DIM; k.font = CTRL.SMALL_FONT; k.textBaseline = 'middle'; k.fillText(CTRL_TEXT.CMD_OR, 440, y); k.textBaseline = 'alphabetic'; x = 500; } else if (l === '+') { k.fillStyle = CTRL.DIM; k.font = CTRL.HEAD_FONT; k.textBaseline = 'middle'; k.fillText('+', x + 2, y); k.textBaseline = 'alphabetic'; x += 18; } else x += cap(k, x, y, CTRL.CAP, l, CTRL.CAP_FONT) + 4; }
+        k.fillStyle = CTRL.TEXT; k.font = CTRL.CMD_NOTE_FONT; k.fillText(r.note, 40, y + up + 23);
         sh.push(r.label, r.name, r.slot + ':' + r.keys.join('|'), r.note);
       });
       if (opts.mode) modeLine(k);
       const foot = easy ? pct(CTRL_TEXT.CMD_EASY) : fill(opts.touch ? CTRL_TEXT.CMD_FACING_TOUCH : CTRL_TEXT.CMD_FACING, { side: st.face < 0 ? CTRL_TEXT.SIDE_L : CTRL_TEXT.SIDE_R });
       k.fillStyle = CTRL.DIM; k.font = CTRL.SMALL_FONT; k.fillText(foot, 40, H - (opts.mode ? 64 : 54)); sh.push(foot);
-      st.promptCmd = opts.touch ? CTRL_TEXT.PROMPT_CMD_TOUCH : CTRL_TEXT.PROMPT_CMD_KEYS; sh.push(st.promptCmd);
+      st.promptCmd = (opts.touch ? CTRL_TEXT.PROMPT_CMD_TOUCH : CTRL_TEXT.PROMPT_CMD_KEYS)[st.part]; sh.push(st.promptCmd);
     }
     // touch: a '?' button (pauses and opens this card), since phones have no pause key. Made once; the game passes onHelp.
     if (opts.touch && typeof document !== 'undefined') {
@@ -539,7 +560,7 @@
       st.helpBtn = h;
     }
     // p (a painter, when a fight is on): open on that painter's command list; without one, on how to fight
-    st.show = function (p, ask) { st.open = true; st.t = 0; st.page = p ? 3 : 0; st.wait = false; st.msg = ''; if (p) buildCmd(p); if (ask) openChoice(ask === 'menu' ? -1 : 0); };
+    st.show = function (p, ask) { st.open = true; st.t = 0; st.page = p ? 3 : 0; st.wait = false; st.msg = ''; st.part = 0; if (p) buildCmd(p); if (ask) openChoice(ask === 'menu' ? -1 : 0); };
     st.step = function (dt) { if (st.open) st.t += dt; };
     // a tap (touch, mouse): page 1 -> page 2 -> close. Returns 'close', 'page' or '' (ignored)
     // x, y: where on the 960x540 card (choice page and the controls line need it)
@@ -551,7 +572,7 @@
         return '';
       }
       if (opts.mode && st.page !== 2 && inB(CTRL.MODE_BOX)) return openChoice(st.page);
-      if (st.page === 3) { st.page = 0; st.t = 0; return 'page'; }
+      if (st.page === 3) { st.t = 0; if (st.part === 0) { st.part = 1; buildCmd(st.cmdFor); } else st.page = 0; return 'page'; }
       if (st.page === 0) { st.page = 1; st.t = 0; return 'page'; }
       st.open = false; return 'close';
     };
@@ -630,7 +651,7 @@
       // the key page opens only on its own key, so a returning player mashing Enter goes straight to play (flow-check 12-22)
       if (st.page === 1 && st.keysPage && code === 'KeyR') { st.page = 2; st.t = 0; st.sel = 0; st.wait = false; st.msg = ''; buildKeys(); return 'page'; }
       if (code !== 'Enter' && code !== 'Space') return '';
-      if (st.page === 3) { st.page = 0; st.t = 0; return 'page'; }
+      if (st.page === 3) { st.t = 0; if (st.part === 0) { st.part = 1; buildCmd(st.cmdFor); } else st.page = 0; return 'page'; }
       if (st.page === 0) { st.page = 1; st.t = 0; return 'page'; }
       st.open = false; return 'close';
     };

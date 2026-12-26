@@ -467,11 +467,12 @@ function painterIndex(a) { return a.p.aud; }
 // attach(g, sim, camRef): chain the sim's onHit. camRef() returns the camera x (view only).
 let SIM = null, CAMX = null;
 // the rising (RISE) and third (BACK) specials sound like the special; a heavy-version special (a.hv, ended on HP or HK) adds the motion accent
-function isSpecial(mv) { return mv === SIM.MV.SPECIAL || mv === SIM.MV.RISE || mv === SIM.MV.BACK; }
+// MORE1: the second special of each motion too
+function isSpecial(mv) { return SIM.isSpec(mv) && !SIM.isSuper(mv); }
 function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
   const p = painterIndex(att), pan = panOf(def.x, CAMX ? CAMX() : def.x), MV = SIM.MV;
   if (blocked) play(p, EV.BLOCK, pan);
-  else if (mv === MV.SUPER) play(p, EV.SUPER_HIT, pan);
+  else if (SIM.isSuper(mv)) play(p, EV.SUPER_HIT, pan);
   else if (isSpecial(mv)) play(p, EV.SPECIAL_HIT, pan);
   else if (mv === MV.AIR) play(p, EV.AIR_HIT, pan);
   else if (mv === MV.THROW) play(p, EV.TOSS, pan);
@@ -482,12 +483,12 @@ function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
   // accents layered on a landed combo follow-up and on a heavy-version special (sims before a.hv: the motion special or super)
   if (!blocked) {
     if (att.combo) play(p, EV.COMBO, pan);
-    if (att.hv !== undefined ? att.hv && isSpecial(mv) : att.motion && (isSpecial(mv) || mv === MV.SUPER)) play(p, EV.MOTION, pan);
+    if (att.hv !== undefined ? att.hv && isSpecial(mv) : att.motion && (isSpecial(mv) || SIM.isSuper(mv))) play(p, EV.MOTION, pan);
   }
   // KO plays from stepMoves() on the change to ST.KO: the toss and armour paths call onHit before the damage lands
   // the music dips under every big hit, blocked too (B2 sim: a blocked super sat 0.5 dB over Pointelle's music); light hits dip only where a track sets duck;
   // every hit and block also dips the music's low band (FIGHT_LOWDIP)
-  const big = isSpecial(mv) || mv === MV.SUPER || mv === MV.THROW || mv === MV.HEAVY || mv === MV.SWEEP;
+  const big = isSpecial(mv) || SIM.isSuper(mv) || mv === MV.THROW || mv === MV.HEAVY || mv === MV.SWEEP;
   if (FM.on) fightDuck(big, big || !blocked);
 }
 function attach(g, sim, camRef) {
@@ -532,6 +533,7 @@ function shout(i, slot, p, pan, mirror) {
   if (FM.on) { const d = FM.fduck.gain; d.cancelScheduledValues(t); d.setTargetAtTime(C.VOICE_DUCK, t, 0.02); d.setTargetAtTime(1, t + s.buffer.duration * 0.7, C.FIGHT_DUCK_S / 3); }
 }
 function resetShouts() { if (!A.ready) return; for (let i = 0; i < 2; i++) { stopShout(i, AUD_CONFIG.VOICE_CUT); VO.cool[i] = 0; VO.done[i] = 0; } }
+// MORE1: the second specials and the other two supers have no shout yet, so they stay silent (slot -1).
 // once per sim step. The name starts on the move's first frame; a counter (Wail's Scream Counter) shouts when it catches a strike
 function stepShouts(g) {
   if (g.over) { stopShout(0, AUD_CONFIG.VOICE_HIT_CUT); stopShout(1, AUD_CONFIG.VOICE_HIT_CUT); return; }
@@ -560,9 +562,12 @@ function step(g) {
     if (a.st === SIM.ST.MOVE && a.mf === 1) {
       const p = painterIndex(a), pan = panOf(a.x, CAMX ? CAMX() : a.x);
       // a counter stance (Wail's Scream Counter) is a guard: it sounds like defence, and its catch plays the special hit
-      if (a.mv === MV.BACK && a.p.back.kind === 'counter') play(p, EV.DEFENCE, pan);
-      else if (isSpecial(a.mv)) play(p, EV.SPECIAL_TELL, pan);
-      else if (a.mv === MV.SUPER) play(p, EV.SUPER_TELL, pan);
+      // a step (Whirl Away, Scatter Step) sounds like a dash
+      const kind = isSpecial(a.mv) ? SIM.specOf(a, a.mv).kind : '';
+      if (kind === 'counter') play(p, EV.DEFENCE, pan);
+      else if (kind === 'step') play(p, EV.DASH, pan);
+      else if (kind) play(p, EV.SPECIAL_TELL, pan);
+      else if (SIM.isSuper(a.mv)) play(p, EV.SUPER_TELL, pan);
       else if (a.mv === MV.DEFENCE) play(p, EV.DEFENCE, pan);
       else if (a.mv === MV.AIR) play(p, EV.AIR_START, pan);
       else if (a.mv === MV.THROW) play(p, EV.THROW_START, pan);
@@ -585,7 +590,7 @@ function stepMoves(g) {
     if (cr && !A.lastCr[i]) play(p, EV.CROUCH, pan);
     if (a.landed && !A.lastLd[i]) play(p, EV.LAND, pan);
     // a grab super (Gilda's Tree of Life) is carried by SUPER_HIT alone, not the normal grab sound
-    if (a.grab && !A.lastGr[i] && a.mv !== MV.SUPER) play(p, EV.GRAB, pan);
+    if (a.grab && !A.lastGr[i] && !SIM.isSuper(a.mv)) play(p, EV.GRAB, pan);
     // the placement tell sounds where the marker lands: on the rival
     if (a.superMark > 0 && !A.lastMk[i]) play(p, EV.SUPER_MARK, panOf(o.x, CAMX ? CAMX() : o.x));
     // break: the held fighter escapes (GRABBED -> HITSTUN); tech: both throws were live and both are pushed apart (played once, by side 0)
@@ -1238,7 +1243,7 @@ function fightIntensity(g) {
   if (sm < 0.95) FM.ripArm = true; else if (FM.ripArm && !g.over) { FM.ripArm = false; FM.ripAt = 0; }
   let I = C.FIGHT_I0 + C.FIGHT_I_HP * (1 - hp) + C.FIGHT_I_SUPER * (sm > 1 ? 1 : sm);
   if (SIM.CONFIG.ROUND_FRAMES - g.frame < C.FIGHT_I_CLOCK_F) I += C.FIGHT_I_CLOCK;
-  if ((a.st === SIM.ST.MOVE && a.mv === SIM.MV.SUPER) || (b.st === SIM.ST.MOVE && b.mv === SIM.MV.SUPER)) I = 1;
+  if ((a.st === SIM.ST.MOVE && SIM.isSuper(a.mv)) || (b.st === SIM.ST.MOVE && SIM.isSuper(b.mv))) I = 1;
   if (g.over) I = 0;
   return I;
 }

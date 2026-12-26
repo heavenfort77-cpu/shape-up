@@ -205,6 +205,10 @@ const VIEW = {
   },
   // opacity of an attack shape before it is active and while active (before COLOR1: 0.35 and 0.9)
   COLOR_TELL: 0.6, COLOR_ACTIVE: 1,
+  // MORE1 step moves: half length and half height of the paint smear, its height over the floor (px), frames it stays after the step
+  SMEAR_W: 80, SMEAR_H: 22, SMEAR_Y: 34, SMEAR_F: 6,
+  // height of the grab that catches a rival in the air (px over the feet)
+  AIR_GRAB_Y: 120,
   // batch S4 (leo 2026-12-21 "have the background swap to palette of winner"): after a round win (during the Round banner)
   // and on the end screen the stage shows in the winner's palette (STYLE fx colours 1-3, stage value kept so fighters still read)
   STAGE_WIN_SWAP: true,
@@ -591,7 +595,7 @@ const LES = { ids: [], easy: null, i: 0, tick: 0, head: [], text: [], all: '', l
 // 'spec' / 'spech' = player 1's 236 motion + the light / heavy button of its family (punch or kick, leo 12-22 motions only)
 function keyLabel(a) {
   const p = myPainter();
-  if (a === 'sup') return ShapeControls.superText(KEYMAP, TOUCH, p, CTLMODE.easy);
+  if (a === 'sup' || a === 'sup3') return ShapeControls.superText(KEYMAP, TOUCH, p, CTLMODE.easy, a);
   if (a === 'spec' && CTLMODE.easy) return ShapeControls.superText(KEYMAP, TOUCH, p, true);
   if (a === 'spec' || a === 'spech') { const k = p && p.special.btn === 'k'; return '\u2193\u2198\u2192+' + keyLabel(a === 'spec' ? (k ? 'lk' : 'lp') : (k ? 'hk' : 'hp')); }
   if (a === 'throw') return ShapeControls.throwText(KEYMAP, TOUCH);
@@ -614,24 +618,24 @@ function relabel() {
   TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', keyLabel('throw'));
 }
 // after a rebind on the controls card: lessons, the break tell and the Masterstroke ready prompt follow the new keys
-function keysChanged() { relabel(); TP.setEasy(CTLMODE.easy); if (typeof HUD !== 'undefined') HUD.setPrompt('PRESS ' + keyLabel('sup')); }
+function keysChanged() { relabel(); TP.setEasy(CTLMODE.easy); if (typeof HUD !== 'undefined') HUD.setPrompt('PRESS ' + keyLabel('sup'), 'PRESS ' + keyLabel('sup3')); }
 {
   const kn = keyLabel, fill = lessonFill;
   relabel();
   TP.setEasy(CTLMODE.easy);
-  HUD.init(TOUCH); HUD.setPrompt('PRESS ' + kn('sup'));
+  HUD.init(TOUCH); HUD.setPrompt('PRESS ' + kn('sup'), 'PRESS ' + kn('sup3'));
   LES.all = fill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
 }
 // is lesson i done this frame (player 1's own state)
 function lessonDone(i) {
   const a = g.f[0], ST = S.ST, MV = S.MV, id = LES.ids[i];
   if (COACH.LESSONS.includes(id)) return COACH.step(g, S, keys, id);
-  if (id === 'combo') return a.st === ST.MOVE && a.mv === MV.SPECIAL && a.combo === 1;
+  if (id === 'combo') return a.st === ST.MOVE && (a.mv === MV.SPECIAL || a.mv === MV.SPECIAL2) && a.combo === 1;
   if (id === 'crouch') return a.crouch;
   if (id === 'dash') return a.st === ST.DASH;
   if (id === 'air') return a.st === ST.MOVE && a.mv === MV.AIR;
   if (id === 'throw') return g.f[1].st === ST.GRABBED;
-  if (id === 'heavy') return a.st === ST.MOVE && a.mv === MV.SPECIAL && a.hv === 1;
+  if (id === 'heavy') return a.st === ST.MOVE && (a.mv === MV.SPECIAL || a.mv === MV.SPECIAL2) && a.hv === 1;
   return false;
 }
 function lessonStep(dt) {
@@ -797,7 +801,7 @@ function camUpdate(dt) {
 }
 // KO1: how dark the arena is behind a super (0 = not at all), from the fighter's own state, so both online players see the same
 function superDark(a) {
-  if (a.st !== S.ST.MOVE || a.mv !== S.MV.SUPER || a.mf < 1) return 0;
+  if (a.st !== S.ST.MOVE || !S.isSuper(a.mv) || a.mf < 1) return 0;
   const fz = S.superStop(a), su = S.moveData(a)[0];
   if (fz > 0) return VIEW.SUPER_DARK * Math.min(1, (C.SUPER_FREEZE - fz + 1) / VIEW.SUPER_DARK_IN);
   return a.mf <= su ? VIEW.SUPER_DARK_TELL : Math.max(0, VIEW.SUPER_DARK_TELL * (1 - (a.mf - su) / VIEW.SUPER_DARK_OUT));
@@ -844,7 +848,7 @@ function drawFight() {
   cx.setTransform(1, 0, 0, 1, 0, 0);
   if (VIEW.SUPER_CUTIN) {
     const f0 = S.superStop(g.f[0]), f1 = S.superStop(g.f[1]), n = C.SUPER_FREEZE;
-    if (f0 > 0) ShapeVs.cutIn(cx, 0, 1 - f0 / n, f1 > 0); if (f1 > 0) ShapeVs.cutIn(cx, 1, 1 - f1 / n, f0 > 0);
+    if (f0 > 0) ShapeVs.cutIn(cx, 0, 1 - f0 / n, f1 > 0, g.f[0].mv); if (f1 > 0) ShapeVs.cutIn(cx, 1, 1 - f1 / n, f0 > 0, g.f[1].mv);
   }
   drawHud();
   FEEL.drawFlash(cx);
@@ -868,7 +872,7 @@ function drawFighter(a) {
     cx.fillStyle = a.p.accent; cx.fillRect(x + a.face * 12 - 4, top + 18, 8, 8);
   }
   // N1 tells: the break key over a held fighter (0.4 s window), COMBO over a combo follow-up special
-  if (a.st === S.ST.GRABBED || (a.st === S.ST.MOVE && a.mv === S.MV.SPECIAL && a.combo)) {
+  if (a.st === S.ST.GRABBED || (a.st === S.ST.MOVE && (a.mv === S.MV.SPECIAL || a.mv === S.MV.SPECIAL2) && a.combo)) {
     cx.font = VIEW.TELL_FONT; cx.textAlign = 'center'; cx.fillStyle = KPS[a.side ? cpu : pick].fx[a.combo ? 1 : 2];
     cx.fillText(a.st === S.ST.GRABBED ? TELL_BREAK : VIEW.TELL_COMBO, a.x, top - 16); cx.textAlign = 'left';
   }
@@ -883,7 +887,15 @@ function drawFighter(a) {
   const s = S.isSpec(a.mv) ? S.specOf(a, a.mv) : a.p.special, melee = a.mv === S.MV.LIGHT || a.mv === S.MV.AIR || (a.mv >= S.MV.HEAVY && a.mv <= S.MV.SWEEP) || s.kind === 'melee';
   if (s.kind === 'grab' || s.kind === 'counter') {
     const on = a.mf > su && a.mf <= su + ac, gr = s.kind === 'grab', r = gr ? (C.BODY_W + s.reach) * (on ? 0.45 : 1 - 0.45 * Math.min(1, a.mf / su)) : 70;
-    if (K.style && a.mf <= su + ac) fxDefence(K, a.p.defence.kind, x + (gr ? a.face * s.reach * 0.6 : 0), sy(a.y + 55), r, a.face, on);
+    if (K.style && a.mf <= su + ac) fxDefence(K, a.p.defence.kind, x + (gr ? a.face * s.reach * 0.6 : 0), sy(a.y + (s.air ? VIEW.AIR_GRAB_Y : 55)), r, a.face, on);
+    return;
+  }
+  // MORE1: a step leaves a wide low smear of the painter's paint where the body was; Gold Leaf lays its paint along the floor under him
+  if (s.kind === 'step' || s.kind === 'paint') {
+    if (!K.style || a.mf > su + ac + VIEW.SMEAR_F) return;
+    const on = a.mf > su, st = s.kind === 'step', dir = st && s.dist < 0 ? -a.face : a.face;
+    const hw = st ? VIEW.SMEAR_W * (on ? 1 : a.mf / su) : (s.tiles + 1) * C.ARENA_W / C.TILES / 2, hh = st ? VIEW.SMEAR_H : 7;
+    cx.globalAlpha = on ? VIEW.COLOR_ACTIVE : VIEW.COLOR_TELL; fxBox(K, st ? x - dir * hw * 0.7 : x, sy(st ? VIEW.SMEAR_Y : 7), hw, hh, 0, dir, on); cx.globalAlpha = 1;
     return;
   }
   if (!melee) {
@@ -933,6 +945,14 @@ function fxBox(K, x, y, hw, hh, circ, f, on) {
   } else if (circ && st === 'dot') {
     const r = Math.min(hw, hh);
     for (let j = 0; j < 4; j++) for (let i = 0; i < 12; i++) { const a = 3.1416 + i * 0.2856, rr = r * (0.3 + 0.23 * j); cx.fillStyle = F[1 + ((i + j) % 3)]; cx.beginPath(); cx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8 + r * 0.25, on ? 4 : 2.5, 0, 6.2832); cx.fill(); }
+  } else if (circ && st === 'howl') {
+    // a cry in every direction (Wail): wavy rings, one inside the other, the outer one on the hitbox edge
+    const r = Math.min(hw, hh);
+    for (let i = 0; i < 4; i++) {
+      const rr = r * (1 - i * 0.23); cx.strokeStyle = F[1 + (i % 3)]; cx.lineWidth = on ? 9 - i : 3; cx.beginPath();
+      for (let j = 0; j <= 40; j++) { const a = j * 0.15708, q = rr * (0.96 + 0.05 * Math.sin(a * 6 + g.frame * 0.25 + i)); if (j) cx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); else cx.moveTo(x + q, y + Math.sin(a) * q); }
+      cx.stroke();
+    }
   } else if (circ) {
     // wave curl (Namiko): a thick crest arc turning over, foam ring inside, claw tips hanging off the crest
     const r = Math.min(hw, hh);
@@ -942,12 +962,29 @@ function fxBox(K, x, y, hw, hh, circ, f, on) {
     cx.fillStyle = F[2];
     for (let i = 0; i < 4; i++) { const a = -1.9 + f * 0.5 * i, px = x + f * Math.abs(Math.cos(a)) * r, py = y + Math.sin(a) * r; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(px + f * 10, py + 4); cx.lineTo(px + f * 2, py + 10); cx.fill(); }
     cx.strokeStyle = F[0]; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.stroke();
+  } else if (st === 'wave' && hh >= 60) {
+    // a mountain of water (Namiko): one flank rises from behind, the crest breaks over at the front, foam claws along the lip, streaks up the face
+    const w = 2 * hw, h = 2 * hh;
+    cx.beginPath(); cx.moveTo(x - f * hw, y1); cx.quadraticCurveTo(x - f * hw * 0.3, y1 - h * 0.2, x + f * hw * 0.2, y0); cx.quadraticCurveTo(x + f * hw * 0.95, y0, tip, y0 + h * 0.42);
+    cx.quadraticCurveTo(x + f * hw * 0.55, y0 + h * 0.3, x + f * hw * 0.5, y0 + h * 0.6); cx.quadraticCurveTo(x + f * hw * 0.55, y1 - h * 0.1, tip, y1); cx.closePath();
+    cx.fillStyle = F[1]; if (on) cx.fill(); cx.strokeStyle = on ? F[0] : F[2]; cx.lineWidth = 3; cx.stroke();
+    cx.strokeStyle = F[3]; cx.lineWidth = 3;
+    for (let i = 0; i < 4; i++) { const q = i * 0.09; cx.beginPath(); cx.moveTo(x - f * hw * (0.62 - q * 2.4), y1 - 4); cx.quadraticCurveTo(x - f * hw * (0.1 - q * 1.6), y1 - h * 0.25, x + f * hw * (0.2 + q), y0 + h * (0.12 + q)); cx.stroke(); }
+    cx.fillStyle = F[2]; cx.beginPath(); cx.moveTo(x + f * hw * 0.1, y0 + h * 0.06); cx.quadraticCurveTo(x + f * hw * 0.95, y0 - 4, tip, y0 + h * 0.42);
+    for (let i = 0; i < 6; i++) { const u = 0.97 - i * 0.075, v = 0.6 + i * 0.045; cx.lineTo(x - f * hw + f * w * (u - 0.02), y1 - h * (v - 0.09)); cx.lineTo(x - f * hw + f * w * (u - 0.04), y1 - h * (v + 0.03)); }
+    cx.closePath(); if (on) cx.fill(); cx.stroke();
   } else if (st === 'wave') {
     // wave band (Namiko light): Prussian body, foam crest rolling along the top, claw tips at the front
     cx.fillStyle = F[1]; if (on) cx.fillRect(x0, y0, 2 * hw, 2 * hh);
     band(x0, x1, y0 + 3, 3, g.frame * 0.3, 5, F[2]);
     cx.fillStyle = F[2]; for (let i = 0; i < 3; i++) { const py = y0 + i * hh * 0.7; cx.beginPath(); cx.moveTo(tip - f * 10, py); cx.lineTo(tip + f * 4, py + 4); cx.lineTo(tip - f * 4, py + 9); cx.fill(); }
     cx.strokeStyle = F[0]; cx.lineWidth = 2; cx.strokeRect(x0, y0, 2 * hw, 2 * hh);
+  } else if (st === 'grid' && hw >= 50 && hh >= 30) {
+    // a whole painting of cells (Quadra's big supers): paper cells between the primaries, thick black lines
+    const nx = hh < 50 ? 3 : Math.round(2 * hw / 46), ny = hh < 50 ? 1 : Math.round(2 * hh / 46), cw = 2 * hw / nx, ch = 2 * hh / ny;
+    if (on) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = (i * 2 + j * 3) % 7; cx.fillStyle = c === 0 ? F[1] : c === 2 ? F[2] : c === 4 ? F[3] : '#f2f0e8'; cx.fillRect(x0 + i * cw, y0 + j * ch, cw, ch); }
+    cx.strokeStyle = on ? F[0] : '#f2f0e8'; cx.lineWidth = on ? 5 : 3; cx.strokeRect(x0, y0, 2 * hw, 2 * hh);
+    cx.beginPath(); for (let i = 1; i < nx; i++) { cx.moveTo(x0 + i * cw, y0); cx.lineTo(x0 + i * cw, y1); } for (let j = 1; j < ny; j++) { cx.moveTo(x0, y0 + j * ch); cx.lineTo(x1, y0 + j * ch); } cx.stroke();
   } else if (st === 'grid') {
     // flat primary cells with black lines, a cell about every 2.2 box heights
     const n = Math.max(2, Math.round(hw / (hh * 1.1))), cw = 2 * hw / n;
@@ -969,6 +1006,11 @@ function fxBox(K, x, y, hw, hh, circ, f, on) {
     cx.beginPath(); cx.moveTo(tip, y); cx.lineTo(x - f * hw, y0); cx.lineTo(x - f * hw, y1); cx.closePath(); if (on) cx.fill(); cx.stroke();
     cx.beginPath(); cx.moveTo(x - f * hw, y); cx.lineTo(tip + f * 6, y); cx.stroke();
     cx.strokeStyle = F[2]; cx.beginPath(); cx.arc(x - f * hw, y, hh, 0, 6.2832); cx.stroke();
+  } else if (st === 'mosaic' && hh >= 40 && hh <= 70) {
+    // a wall of small gold tiles (Gilda's march and Tile Fall), here and there a coloured one
+    const nx = Math.round(2 * hw / 15), ny = Math.round(2 * hh / 15), cw = 2 * hw / nx, ch = 2 * hh / ny;
+    cx.fillStyle = F[0]; if (on) cx.fillRect(x0, y0, 2 * hw, 2 * hh);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = (i * 5 + j * 3) % 11; cx.fillStyle = F[c === 0 ? 3 : 1 + (c & 1)]; cx.fillRect(x0 + i * cw + 1.5, y0 + j * ch + 1.5, cw - 3, ch - 3); }
   } else if (st === 'mosaic') {
     // a row of gold tiles with dark gaps, an eye spiral at the end
     const t = Math.max(5, hh * 0.9), n = Math.floor(2 * hw / t);
@@ -1000,6 +1042,12 @@ function fxProj(K, shape, x, y, s, f, on) {
     cx.strokeStyle = F[0]; cx.lineWidth = 3; cx.stroke(); spiral(x, y, s * 0.45, 2.5, 0, f);
     cx.fillStyle = F[2]; for (let i = 0; i < 8; i++) { const a = i * 0.785 + g.frame * 0.05; cx.fillRect(x + Math.cos(a) * s * 0.75 - 3, y + Math.sin(a) * s * 0.75 - 3, 6, 6); }
     if (on) { cx.fillStyle = F[3]; for (let i = 1; i <= 3; i++) cx.fillRect(x - f * (s + i * 11) - 3, y - 3 + (i & 1) * 6, 6, 6); }
+  } else if (st === 'constellation' && shape === 'circle') {
+    // a compass disc: ring, coloured half, guide line and centre point, turning as it flies
+    const a = g.frame * 0.12 * f;
+    cx.fillStyle = F[1]; cx.beginPath(); cx.arc(x, y, s, a, a + 3.1416); cx.fill(); cx.strokeStyle = F[2]; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, s, 0, 6.2832); cx.stroke();
+    cx.strokeStyle = F[3]; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x - Math.cos(a) * s * 1.3, y - Math.sin(a) * s * 1.3); cx.lineTo(x + Math.cos(a) * s * 1.3, y + Math.sin(a) * s * 1.3); cx.stroke();
+    cx.fillStyle = F[2]; cx.beginPath(); cx.arc(x, y, Math.max(2, s * 0.16), 0, 6.2832); cx.fill();
   } else if (st === 'constellation') {
     // shard: filled triangle, ochre edge, plum guide line behind
     cx.fillStyle = F[1]; cx.strokeStyle = F[2]; cx.lineWidth = 2;
@@ -1134,12 +1182,12 @@ function posePuppet(a, out, vs) {
   if (a.st === ST.BLOCKSTUN) { poseCopy(out, KP.block); return; }
   if (a.st === ST.MOVE) {
     if (a.mv === MV.LIGHT) poseMove(out, a, K, K.lightWind, K.lightHit);
-    else if (a.mv === MV.SUPER) poseMove(out, a, K, K.superWind, K.superHit);
-    else if (a.mv === MV.SPECIAL) poseMove(out, a, K, K.specWind, K.specHit);
+    else if (S.isSuper(a.mv)) poseMove(out, a, K, K.superWind, K.superHit);
+    else if (a.mv === MV.SPECIAL || (a.mv >= MV.SPECIAL2 && a.mv <= MV.BACK2)) poseMove(out, a, K, K.specWind, K.specHit);
     else if (a.mv === MV.AIR) poseMove(out, a, K, K.lightWind, K.lightHit);
     else if (a.mv === MV.THROW) poseMove(out, a, K, K.specWind, K.specHit);
     else poseMove(out, a, K, K.def, K.def);
-    if (K.stipple && (a.mv === MV.SPECIAL || a.mv === MV.SUPER)) {
+    if (K.stipple && (a.mv === MV.SPECIAL || S.isSuper(a.mv))) {
       // dot burst: the brush arm stabs once every 2 frames through the active frames (one stab per hit of the multi-hit)
       const md = S.moveData(a), r = a.mf - md[0];
       if (r > 0 && r <= md[1]) { out[PZ_NE] += K.stipple * (r & 1); out[PZ_LEAN] += 0.25 * K.stipple * (r & 1); }
@@ -1186,6 +1234,8 @@ function bigFrame(fr, i, f, su, ac, re, into, up, upN, fall) {
   const j = f < w && f >= w - VIEW.FRAME_IN_N ? into : f <= su && f > su - upN ? up : f > e && f <= su + ac + re * VIEW.FRAME_FALL_TO ? fall : i;
   return fr[j].w ? j : i;
 }
+// the counter stance answers at once: held until it catches, then the strike; both end through the recovery pose
+function counterFrame(a, f, su, ac, re) { return f <= su + ac && !a.hitDone ? 31 : a.hitDone && f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 32 : f <= su + ac + re * VIEW.FRAME_REC_TO ? 43 : 0; }
 function moveFrame(a) {
   if (a.st !== S.ST.MOVE) return 0;
   const md = S.moveData(a), su = md[0], ac = md[1], re = md[2], f = a.mf, MV = S.MV;
@@ -1197,16 +1247,22 @@ function moveFrame(a) {
   if (a.mv === MV.LOW) return f > su && f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 25 : 8;
   if (a.mv === MV.DEFENCE && a.washMs !== -1 && f <= C.WASH.startup + C.WASH.fresh + VIEW.WASH_SOAK_F) return 28;
   const fr = MFR[a.side ? cpu : pick];
-  if (a.mv === MV.RISE) return bigFrame(fr, strikeFrame(f, su, ac, re, 0, 29, 40, 30, 41), f, su, ac, re, 54, 55, VIEW.FRAME_UP_N, 56);
-  if (a.mv === MV.BACK) {
-    // the counter stance answers at once: held until it catches, then the strike; both end through the recovery pose
-    if (a.p.back.kind === 'counter') return f <= su + ac && !a.hitDone ? 31 : a.hitDone && f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 32 : f <= su + ac + re * VIEW.FRAME_REC_TO ? 43 : 0;
+  // MORE1: the second specials and the other supers borrow the pictures of the same motion until they have their own; a step shows the dash,
+  // a hop its air kick, Gold Leaf the guard, a stance (a counter super too) the counter
+  const X = a.mv >= MV.SPECIAL2 ? S.specOf(a, a.mv) : null;
+  if (X && X.kind === 'step') return f <= su + ac ? 9 : 0;
+  if (X && X.kind === 'paint') return strikeFrame(f, su, ac, re, 0, 5, 5, 5, 0);
+  if (X && X.hop && f > su && f <= su + ac) return 11;
+  if (X && X.kind === 'counter') return counterFrame(a, f, su, ac, re);
+  if (a.mv === MV.RISE || a.mv === MV.RISE2) return bigFrame(fr, strikeFrame(f, su, ac, re, 0, 29, 40, 30, 41), f, su, ac, re, 54, 55, VIEW.FRAME_UP_N, 56);
+  if (a.mv === MV.BACK || a.mv === MV.BACK2) {
+    if (a.mv === MV.BACK && a.p.back.kind === 'counter') return counterFrame(a, f, su, ac, re);
     return strikeFrame(f, su, ac, re, 0, 31, 42, 32, 43);
   }
   if (a.mv === MV.SWEEP) return strikeFrame(f, su, ac, re, 8, 26, 36, 27, 37);
   if (a.mv === MV.LIGHT) return strikeFrame(f, su, ac, re, 0, 1, 1, 2, 33);
-  if (a.mv === MV.SPECIAL) return strikeFrame(f, su, ac, re, 0, 3, 38, 4, 39);
-  if (a.mv === MV.SUPER) return bigFrame(fr, strikeFrame(f, su, ac, re, 0, 6, 6, 7, 44), f, su, ac, re, 57, 58, VIEW.FRAME_SWING_N, 59);
+  if (a.mv === MV.SPECIAL || a.mv === MV.SPECIAL2) return strikeFrame(f, su, ac, re, 0, 3, 38, 4, 39);
+  if (S.isSuper(a.mv)) return bigFrame(fr, strikeFrame(f, su, ac, re, 0, 6, 6, 7, 44), f, su, ac, re, 57, 58, VIEW.FRAME_SWING_N, 59);
   return strikeFrame(f, su, ac, re, 0, 5, 5, 5, 0);
 }
 // N1: frame index for any state: downed, held, dash, moves, crouch

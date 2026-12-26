@@ -75,8 +75,8 @@ const FEEL_CONFIG = {
 const K = FEEL_CONFIG;
 const PIECES = [];
 for (let i = 0; i < K.POOL; i++) PIECES.push({ on: false, x: 0, y: 0, vx: 0, vy: 0, t: 0, life: 1, s: 4, rot: 0, vr: 0, col: '#fff', kind: 0 });
-// hit-kind names in sim MV order (0 none, 1 light, 2 special, 3 defence, 4 super, 5 air, 6 throw, 7 heavy, 8 low, 9 sweep)
-const MVK = ['special', 'light', 'special', 'special', 'super', 'air', 'throw', 'heavy', 'low', 'sweep'];
+// hit-kind names in sim MV order (0 none, 1 light, 2 special, 3 defence, 4 super, 5 air, 6 throw, 7 heavy, 8 low, 9 sweep, 10-14 rising, third and second specials, 15 and 16 the other supers)
+const MVK = ['special', 'light', 'special', 'special', 'super', 'air', 'throw', 'heavy', 'low', 'sweep', 'special', 'special', 'special', 'special', 'special', 'super', 'super'];
 // one paint mark per fighter (index = the side that wears it); fixed, never allocated in play
 const MARKS = [0, 1].map(() => ({ on: false, t: 0, col: '#fff', kind: 0, dx: 0, oy: 62, rot: 0 }));
 const F = { shake: 0, sx: 0, sy: 0, next: 0, koT: 0, koSeen: false, zoom: 1, flash: 0, S: null, g: null,

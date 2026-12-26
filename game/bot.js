@@ -79,7 +79,7 @@ function botIntent(g, me, opp, bot, inp) {
   const close = want === 'special' && me.st === ST.IDLE && Math.abs(opp.x - me.x) < C.HEAVY.reach + C.BODY_W + 20 && g.frame - bot.oppAtkAt < 20;
   if (close) { inp.special = false; inp.light = true; if (opp.crouch) inp.down = true; }
   else if (want && me.y === 0 && (me.st === ST.IDLE || (want === 'special' && me.st === ST.MOVE)) && (NEED[want] ? S.shareOf(g, me.side) >= C[NEED[want]] : me.cd === 0)) {
-    bot.mbtn = want; bot.mseq = 1;
+    bot.mbtn = want === 'special' && me.st === ST.IDLE ? mixed(g, me, opp, bot) : want; bot.mseq = 1;
     return botIntent(g, me, opp, bot, inp);
   }
   if (want) inp.special = inp.sup = inp.rise = inp.back = false; inp.x = '';
@@ -106,6 +106,8 @@ const MORE_RATE = 0.08, SUPER1_RATE = 0.012, SUPER3_RATE = 0.05;
 // a long strike is used near its tip, not in the rival's face (share of its reach a bot keeps)
 const NEAR_K = 0.7;
 const PICK = ['special2', 'rise2', 'back2'];
+// MORE1: share of the shots Wail's bot answers with Swallowed Echo; share of a bot's 236 skills that turn into another one, and the ones it picks from
+const ECHO_RATE = 0.3, MIX_RATE = 0.45, MIX = ['special2', 'rise2', 'back2', 'back'];
 // would this skill reach a rival d px away (up = the rival is in the air)?
 function fits(me, slot, d, opp, g, f, bot) {
   const s = me.p[slot], up = opp.y > 0;
@@ -117,6 +119,13 @@ function fits(me, slot, d, opp, g, f, bot) {
   if (s.kind === 'paint') return d > 250;
   if (s.kind === 'counter') { if (!s.shots) return d < C.HEAVY.reach + C.BODY_W + 40 && f - bot.oppAtkAt < 40; for (let i = 0; i < g.proj.length; i++) { const p = g.proj[i]; if (p.on && p.owner !== me.side && p.life < 0) { const t = (me.x - p.x) * Math.sign(p.vx) / Math.max(1, Math.abs(p.vx)) * 60; if (t > 16 && t < 38) return true; } } return false; }
   return false;
+}
+// MORE1: a rival that knows its whole list: a share of its 236 skills becomes another skill whose range fits (tried from a random one on)
+function mixed(g, me, opp, bot) {
+  if (!C.MORE_MOVES || !bot.prof.b214 || bot.R() >= MIX_RATE) return 'special';
+  const n = MIX.length, k0 = Math.floor(bot.R() * n), d = Math.abs(opp.x - me.x);
+  for (let i = 0; i < n; i++) if (fits(me, MIX[(k0 + i) % n], d, opp, g, g.frame, bot)) return MIX[(k0 + i) % n];
+  return 'special';
 }
 function makeIntent() { return { left: false, right: false, up: false, down: false, light: false, special: false, defence: false, sup: false, heavy: false, rise: false, back: false, x: '' }; }
 function toAct(g, me, it, o, mp) {
@@ -221,6 +230,8 @@ function botCore(g, me, opp, bot, inp) {
     const dist = (me.x - p.x) * Math.sign(p.vx), t = dist / Math.max(1, Math.abs(p.vx)) * 60;
     if (dist < -30) { bot.tracked.splice(i, 1); continue; }
     if (p.ground && n.plan < .6 && t < 14 && t > 4) { bot.jumpAt = f; continue; }
+    // MORE1 Swallowed Echo: a shot seen early enough is taken into the stance and sent back
+    if (C.MORE_MOVES && me.p.back2.shots && pr.b214 && n.plan < ECHO_RATE && me.cd === 0 && me.st === ST.IDLE && me.y === 0 && t < 30 && t > C.STEP_MIN + 5) { bot.echoAt = f; continue; }
     // B2: every painter's wash takes a shot (Nocturne's fresh wash sends it back)
     // a wash with too few tiles is thin (chip), so then it blocks and keeps walking in between shots instead
     if (n.plan >= .4 && t < 22 && t > C.WASH.startup + 1 && S.shareOf(g, me.side) * C.TILES >= C.WASH.costHeavy) { bot.defAt = f; continue; }
@@ -230,6 +241,7 @@ function botCore(g, me, opp, bot, inp) {
   const fwd = () => { if (me.face === 1) inp.right = true; else inp.left = true; };
   if (bot.jumpAt === f) { inp.up = true; return; }
   if (bot.defAt === f) { inp.defence = true; return; }
+  if (bot.echoAt === f) { inp.x = 'back2'; return; }
   // B2 anti-air: a rival jumping in is met with the 623 (decided once per jump, after the reaction time; it is 0.4 s slow, so early)
   if (opp.y > 0 && opp.airT >= pr.react && bot.aaJump !== f - opp.airT) {
     bot.aaJump = f - opp.airT;

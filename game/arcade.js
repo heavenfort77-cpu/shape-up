@@ -117,6 +117,8 @@ const DASH = [8, 6], NO_DASH = [];
 function ensureMatch() { if (!A.m) { A.m = MO.makeMatch(S, g); MO.MODES_CONFIG.ROUNDS_TO_WIN = VIEW.ROUNDS_TO_WIN; wins = A.m.wins; } return A.m; }
 // round length of a normal fight, kept to restore after training
 const ROUND_F0 = root.ShapeSim.CONFIG.ROUND_FRAMES;
+// MORE1: the rehearsal under the VS card draws the name picture of every super once
+const RH_SUPERS = [root.ShapeSim.MV.SUPER1, root.ShapeSim.MV.SUPER, root.ShapeSim.MV.SUPER3];
 function startFight(p0, p1, stageOf) {
   const m = ensureMatch();
   root.ShapeSim.CONFIG.ROUND_FRAMES = A.mode === 'training' ? AR_CONFIG.TRAIN_ROUND_FRAMES : ROUND_F0;
@@ -481,7 +483,7 @@ function rehearse() {
   const lift = r >= K.REH_WIN && (r / K.REH_STEPS) & 1 ? K.REH_LIFT : 0; camY += lift;
   cx.setTransform(1, 0, 0, 1, 0, 0); drawFight(); RH.drawn++; camY -= lift;
   // KO1: both super pictures, whether or not a bot used its super
-  if (VIEW.SUPER_CUTIN && r >= K.REH_SUPER0 && r < K.REH_KO) { root.ShapeVs.cutIn(cx, 0, 0.5, true); root.ShapeVs.cutIn(cx, 1, 0.5, true); }
+  if (VIEW.SUPER_CUTIN && r >= K.REH_SUPER0 && r < K.REH_KO) { for (const mv of RH_SUPERS) { root.ShapeVs.cutIn(cx, 0, 0.5, true, mv); root.ShapeVs.cutIn(cx, 1, 0.5, true, mv); } }
   if (r < K.REH_FRAMES) return false;
   // restore: the match exactly as saved (checked by checksum), view state and the hit hook (SIM_STEP above skips the sound wrapper)
   NET.loadSnap(RH.L, m, RH.snap); if (NET.checksum(RH.L, m) === RH.sum) RH.ok++; else RH.bad++;

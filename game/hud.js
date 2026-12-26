@@ -9,6 +9,10 @@ const HUD_CFG = {
   GAUGE_NAME: 'MASTERSTROKE',
   // word on the bar when the super can be used; the local player also sees the prompt given to HUD.setPrompt after it
   READY: 'READY', SEP: ': ',
+  // MORE1 three supers: mark on the bar once the small super is paid for, and the word when the biggest is (the bar is full at the middle one)
+  LV1: '1', READY3: 'READY 3',
+  // height of the dark line that runs along a full bar towards the biggest super (px)
+  LV3_H: 2,
   // strip size on the 960x540 canvas (px); must stay above VIEW.HEAD_TOP (86)
   W: 960, H: 86,
   // slab behind everything, ring round the slab, empty part of a bar
@@ -53,7 +57,7 @@ const HUD_PHONE = {
 const Hc = HUD_CFG;
 // brush-stroke end of a bar: how far each bristle row runs past or short of the edge (px)
 const BRISTLE = new Int8Array([0, 3, 1, 4, 2, 5, 1, 3]);
-let strip = null, q = null, prompt = '', promptL = '', dirty = 0;
+let strip = null, q = null, prompt = '', promptL = '', prompt3 = '', prompt3L = '', dirty = 0;
 // what each side shows now: health, trail (x10), tiles owned, pulse phase, wins, local player
 const N = 6, shown = [new Int32Array(N).fill(-1), new Int32Array(N).fill(-1)], want = new Int32Array(N);
 const label = ['', ''], ids = ['', ''], pows = [null, null], trail = new Float64Array(2), hold = new Int32Array(2), lastHp = new Float64Array(2);
@@ -62,7 +66,9 @@ let lastFrame = 0, clock = -2, clockNet = false;
 // how to do the super right now, e.g. 'PRESS I' or 'TAP SP'; the controls code calls this at load and after every rebind. '' = just READY
 // the arrows in it are for a rival on the right; promptL is the same line for a rival on the left
 const FLIP = { '\u2192': '\u2190', '\u2190': '\u2192', '\u2198': '\u2199', '\u2199': '\u2198' };
-function setPrompt(t) { if (t === prompt) return; prompt = t; promptL = t.replace(/[\u2190\u2192\u2198\u2199]/g, c => FLIP[c]); refresh(); }
+// t3 = the same for the biggest super
+const flip = t => t.replace(/[\u2190\u2192\u2198\u2199]/g, c => FLIP[c]);
+function setPrompt(t, t3) { t3 = t3 || t; if (t === prompt && t3 === prompt3) return; prompt = t; promptL = flip(t); prompt3 = t3; prompt3L = flip(t3); refresh(); }
 // draw both sides again at the next frame (a setting or the prompt changed)
 function refresh() { shown[0][0] = shown[1][0] = -1; }
 function init(touch) {
@@ -116,14 +122,18 @@ function redrawSide(i, a, s, need) {
   paintBar(x0, Hc.HP_Y, Hc.HP_W, Hc.HP_H, d, s[1] / 10 / C.HP, Hc.TRAIL, false);
   paintBar(x0, Hc.HP_Y, Hc.HP_W, Hc.HP_H, d, hk, hk <= Hc.LOW_AT ? (cb ? Hc.HP_LOW_CB : Hc.HP_LOW) : cb ? Hc.HP_CB : Hc.HP, true);
   // power bar: the painter's own colour, one mark per quarter
-  const ready = s[2] >= need;
+  const ready = s[2] >= need, top = C.SUPER3_SHARE * C.TILES, lv3 = s[2] >= top, lv1 = !ready && s[2] >= C.SUPER1_SHARE * C.TILES;
   frame(x0, Hc.GA_Y, Hc.GA_W, Hc.GA_H, d);
-  paintBar(x0, Hc.GA_Y, Hc.GA_W, Hc.GA_H, d, s[2] / need, ready ? (s[3] ? Hc.PULSE : c2) : c1, !ready);
+  paintBar(x0, Hc.GA_Y, Hc.GA_W, Hc.GA_H, d, Math.min(1, s[2] / need), ready ? (s[3] ? Hc.PULSE : c2) : c1, !ready);
   if (COMFORT.striped(i) && !ready) stripes(x0, Hc.GA_Y, Hc.GA_W, Hc.GA_H, d, s[2] / need);
+  // the bar is full at the middle super; from there a dark line grows along its foot until the biggest one is paid for
+  if (ready && !lv3 && s[2] > need) { const l = Hc.GA_W * (s[2] - need) / (top - need); q.fillStyle = Hc.SLAB; q.fillRect(d > 0 ? x0 : x0 - l, Hc.GA_Y + Hc.GA_H - Hc.LV3_H, l, Hc.LV3_H); }
   q.textBaseline = 'middle';
+  if (lv1) { q.font = Hc.F_READY; q.fillStyle = Hc.TEXT_ON; q.textAlign = 'center'; q.fillText(Hc.LV1, x0 + d * Hc.GA_W * 0.375, Hc.GA_Y + Hc.GA_H / 2 + 1); }
   if (ready) {
     q.font = Hc.F_READY; q.fillStyle = Hc.TEXT_ON; q.textAlign = 'center';
-    q.fillText(s[5] && prompt ? Hc.READY + Hc.SEP + (s[5] === 2 ? promptL : prompt) : Hc.READY, x0 + d * Hc.GA_W / 2, Hc.GA_Y + Hc.GA_H / 2 + 1, Hc.GA_W - 12);
+    const w = lv3 ? Hc.READY3 : Hc.READY;
+    q.fillText(s[5] && prompt ? w + Hc.SEP + (s[5] === 2 ? (lv3 ? prompt3L : promptL) : lv3 ? prompt3 : prompt) : w, x0 + d * Hc.GA_W / 2, Hc.GA_Y + Hc.GA_H / 2 + 1, Hc.GA_W - 12);
   } else { q.fillStyle = Hc.SLAB; for (let k = 1; k < 4; k++) q.fillRect(x0 + d * Hc.GA_W * k / 4 - 1, Hc.GA_Y, 2, Hc.GA_H); }
   // bottom row: painter name on the outside, power bar name beside its bar, round pips under the health bar's inner end
   q.font = Hc.F_NAME; q.textAlign = i ? 'right' : 'left';
@@ -162,7 +172,7 @@ function syncSide(i, frames, pulse) {
   else if (hold[i] > 0) hold[i] -= frames;
   else trail[i] = Math.max(a.hp, trail[i] - Hc.TRAIL_RATE * frames);
   let n = 0; for (let t = 0; t < C.TILES; t++) if (g.tiles[t] === i) n++;
-  want[0] = Math.ceil(a.hp); want[1] = Math.round(trail[i] * 10); want[2] = Math.min(n, need); want[3] = n >= need ? pulse : 0; want[4] = wins[i];
+  want[0] = Math.ceil(a.hp); want[1] = Math.round(trail[i] * 10); want[2] = Math.min(n, C.SUPER3_SHARE * C.TILES); want[3] = n >= need ? pulse : 0; want[4] = wins[i];
   // 1 = the local player, 2 = the local player with the rival on the left (the prompt's arrows turn round)
   want[5] = i !== (ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0) ? 0 : a.face < 0 ? 2 : 1;
   const pw = COMFORT.clash(a.p.id, g.f[1 - i].p.id) ? Hc.POWER_CLASH : Hc.POWER[a.p.id];
@@ -181,5 +191,5 @@ function draw() {
   cx.drawImage(strip, 0, 0, Hc.W, Hc.H);
 }
 // redraws: read-only counter for the check (parts redrawn so far)
-root.HUD = { HUD_CFG, init, sharp, setPrompt, refresh, get prompt() { return prompt; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
+root.HUD = { HUD_CFG, init, sharp, setPrompt, refresh, get prompt() { return prompt; }, get prompt3() { return prompt3; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
 })(window);

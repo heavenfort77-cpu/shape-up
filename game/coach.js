@@ -71,7 +71,7 @@ const COACH_TEXT = {
   FLOOR_T2: 'Your tiles fill your Masterstroke bar. Paint over theirs to empty it.',
   FLOOR_T3: 'Bar full: press {ez} alone for your super.', FLOOR_T3_ROLL: 'Bar full: do the whole roll twice (let go of {fw} between), then {sat}.',
   FLOOR_ROLL: ['Roll twice, then {s1}', 'Good, once more', 'Now press {s1}'],
-  FLOOR_DONE: 'The super used {wipe} of your tiles. Paint more for the next one.',
+  FLOOR_DONE: 'A super is paid with your tiles. Paint more for the next one.',
   // guard lesson (one name everywhere: Wash Guard, as on the C card)
   HEAD_GUARD: 'LESSON {n} of {total}: the Wash Guard',
   GUARD: ['Press {df} when the white line is in the green.',
@@ -161,7 +161,7 @@ function label(isTouch, key, p, ids, less, C, isEasy) {
   easy = isEasy; df = key('df'); chipSig = -1;
   const W = C.WASH, sk = p.sup.btn === 'k'; s1 = key(sk ? 'lk' : 'lp'); need = C.TILES * C.SUPER_SHARE;
   const me = { n: ids.indexOf('easy') + 1, total, less, ez, df, s1, sat: s1 + T.OR + key(sk ? 'hk' : 'hp'), fw: fw[0], need, all: C.TILES, hit: C.PAINT_HIT, block: C.PAINT_BLOCK,
-    wipe: Math.round(C.TILES * C.SUPER_WIPE), cost: W.costHeavy, steal: p.defence.soak === 'gild' ? W.gild : W.steal }, fe = t => t.replace(/\{(\w+)\}/g, (m, k) => me[k]);
+    cost: W.costHeavy, steal: p.defence.soak === 'gild' ? W.gild : W.steal }, fe = t => t.replace(/\{(\w+)\}/g, (m, k) => me[k]);
   headE = fe(T.HEAD_EASY); tipE = fe(T.EASY_TIP); waitE = fe(T.EASY_WAIT); doneE = fe(T.EASY_DONE);
   floorB = [fe(T.FLOOR_1), fe(T.FLOOR_2), fe(T.FLOOR_3)]; floorT = [fe(T.FLOOR_T1), fe(T.FLOOR_T2), fe(easy ? T.FLOOR_T3 : T.FLOOR_T3_ROLL)]; floorRoll = T.FLOOR_ROLL.map(fe); floorDone = fe(T.FLOOR_DONE);
   guardT = T.GUARD.map(fe); guardDone = fe(T.GUARD_DONE); chipG = fe(T.CHIP_GUARD); chipW = fe(T.CHIP_WARN); chipS = fe(easy ? T.CHIP_SUPER : T.CHIP_SUPER_ROLL);
@@ -191,7 +191,7 @@ function step(g, S, k, lesson) {
   if (id === 'floor') {
     if (!setup) { setup = true; g.tiles.fill(-1); give(g, 1, g.f[1].x, Q.RIVAL_TILES); sync(g); }
     const n = mine(g, 0); if (n > 0) got |= 1; if (n >= need) got |= 2;
-    if (a.st === ST.MOVE && a.mv === MV.SUPER) { got = 7; won = true; }
+    if (a.st === ST.MOVE && S.isSuper(a.mv)) { got = 7; won = true; }
     return won;
   }
   // the guard lesson is judged per sim tick, in tick()
@@ -216,7 +216,7 @@ function step(g, S, k, lesson) {
   const btn = (k.lp ? 1 : 0) | (k.hp ? 2 : 0) | (k.lk ? 4 : 0) | (k.hk ? 8 : 0), fresh = btn & ~btnWas; btnWas = btn;
   if (fresh && pressF < 0 && (a.st === ST.IDLE || (a.st === ST.MOVE && a.mf <= Q.JUDGE_F))) { why = coachMiss(a, k, fresh, f); pressF = f; }
   if (pressF >= 0 && f - pressF >= Q.JUDGE_F) {
-    if (a.st === ST.MOVE && S.isSpec(a.mv)) why = 9;
+    if (a.st === ST.MOVE && S.isSpec(a.mv)) why = a.mv === MV.SPECIAL2 ? 7 : 9;
     if (why) msg = why;
     pressF = -1; lostF = -999;
   }
@@ -287,14 +287,14 @@ function view(dt, g, S, lessons, k) {
   const a = g.f[0], b = g.f[1], MV = S.MV, ST = S.ST, mv = a.st === ST.MOVE ? a.mv : -1, hurt = a.st === ST.HITSTUN;
   if (mv !== wasMv) {
     wasMv = mv;
-    if (!lessons && mv === MV.SPECIAL && !TAUGHT.special) { TAUGHT.special = 1; save(); }
-    if (!lessons && mv === MV.SUPER && !TAUGHT.sup) { TAUGHT.sup = 1; save(); }
+    if (!lessons && (mv === MV.SPECIAL || mv === MV.SPECIAL2) && !TAUGHT.special) { TAUGHT.special = 1; save(); }
+    if (!lessons && S.isSuper(mv) && !TAUGHT.sup) { TAUGHT.sup = 1; save(); }
   }
   for (let i = 0; i < TAGS.length; i++) if (TAGS[i].t > 0) TAGS[i].t = Math.max(0, TAGS[i].t - dt);
   if (g.frame < prevF) { sync(g); hpWas = a.hp; guardF = lateF = -999; dfWas = !!k.df; wasSt = a.st; rSuper = false; return; }
   prevF = g.frame;
   let gain = 0, took = 0, gone = 0, taken = 0, theirs = 0, spent = 0, gx = 0, lx = 0, rx = 0, sx = 0;
-  const tw = 960 / prev.length, bs = b.st === ST.MOVE && b.mv === MV.SUPER;
+  const tw = 960 / prev.length, bs = b.st === ST.MOVE && S.isSuper(b.mv);
   for (let i = 0; i < prev.length; i++) {
     const p = prev[i], n = g.tiles[i]; if (p === n) continue;
     if (n === 0) { gain++; gx += i; if (p === 1) took++; } else if (p === 0) { gone++; lx += i; if (n === 1) taken++; }
@@ -302,7 +302,7 @@ function view(dt, g, S, lessons, k) {
     prev[i] = n;
   }
   if (gain) add(mv === MV.DEFENCE ? 3 : took === gain ? 1 : 0, gain, (gx / gain + 0.5) * tw, lessons);
-  if (gone > taken) add(mv === MV.SUPER ? 2 : 4, gone - taken, (lx / gone + 0.5) * tw, lessons);
+  if (gone > taken) add(S.isSuper(mv) ? 2 : 4, gone - taken, (lx / gone + 0.5) * tw, lessons);
   if (theirs) add(taken === theirs ? 5 : 6, theirs, (rx / theirs + 0.5) * tw, lessons);
   if (spent && bs) add(7, spent, (sx / spent + 0.5) * tw, lessons);
   if (bs && !rSuper && !lessons && TAUGHT.warn < Q.WARN_TIMES) { TAUGHT.warn++; save(); }

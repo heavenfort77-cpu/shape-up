@@ -25,7 +25,8 @@ const NET_CONFIG = {
   // EASY1 2026-12-22: bit 512 = the Easy button, so VERSION is 3
   // 2026-12-23: skills paint at most 3 tiles and Quadra's super is shorter (sim.js), so an old build would drift apart: VERSION is 4
   // KO1 2026-12-26: supers open with a freeze and the pause after a KO is longer, so VERSION is 5
-  VERSION: 5,
+  // MORE1 2026-12-26: second specials and three super levels (new fields and rules in sim.js), so VERSION is 6
+  VERSION: 6,
 };
 
 // ---------- input bits ----------

@@ -50,7 +50,7 @@ const VS_CONFIG = {
 const K = VS_CONFIG, W = 960, H = 540;
 // width of the slash layer (px), centred on the screen
 const CLASH_W = 480;
-let O = null, bands = null, half = null, clash = null, letters = null, flat = null, fcx = null, flatFor = '', used = '', started = false;
+let O = null, bands = null, names = null, half = null, clash = null, letters = null, flat = null, fcx = null, flatFor = '', used = '', started = false;
 const PIC = [];
 
 // fixed random, so a pairing always looks the same
@@ -58,6 +58,8 @@ let seed = 1; function rnd() { seed = (seed * 16807) % 2147483647; return seed /
 function R(lo, hi) { return lo + (hi - lo) * rnd(); }
 // LOOK1: every picture here has root.LOOK.s times the pixels on a sharp screen; base() starts a painting in screen units
 const X = root.LOOK ? root.LOOK.s : 1;
+// MORE1: the picture that holds one super's name: its widest text and the ink round it
+const NAME_W = K.CUT_NAME_W + 2 * K.CUT_LINE;
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w * X; c.height = h * X; return c; }
 function base(k) { k.setTransform(X, 0, 0, X, 0, 0); }
 function seam(y) { return W / 2 + K.LEAN * (1 - 2 * y / H); }
@@ -69,7 +71,7 @@ function init(o) {
 // the canvases and the letters, made once (in the menu, so the first fight does not wait for them)
 function ensure() {
   if (half) return;
-  half = [canvas(K.PIC_W, H), canvas(K.PIC_W, H)]; bands = [canvas(W, K.CUT_H), canvas(W, K.CUT_H)]; clash = canvas(CLASH_W, H); letters = drawLetters();
+  half = [canvas(K.PIC_W, H), canvas(K.PIC_W, H)]; bands = [canvas(W, K.CUT_H), canvas(W, K.CUT_H)]; names = [0, 1].map(() => [0, 1, 2].map(() => canvas(NAME_W, K.CUT_H))); clash = canvas(CLASH_W, H); letters = drawLetters();
   // the finished card as one opaque picture: from the moment all is still, a frame is one drawImage
   flat = canvas(W, H); fcx = flat.getContext('2d', { alpha: false });
 }
@@ -184,7 +186,7 @@ function begin(i, j) {
   const key = i + '|' + j + '|' + srcOf(i) + srcOf(j); if (key === used) return; used = key;
   flatFor = ''; drawHalf(0, i); drawHalf(1, j); drawName(0, i); drawName(1, j); drawClash(i, j); drawBand(0, i); drawBand(1, j);
 }
-// KO1: the band that slides in while a super freezes the fight: ink, the painter's marks, his VS picture and the move's name. Side 1 is its mirror image
+// KO1: the band that slides in while a super freezes the fight: ink, the painter's marks, and his VS picture. Side 1 is its mirror image
 function drawBand(side, i) {
   const k = bands[side].getContext('2d', CPU_2D), p = O.painters[i], fx = O.fx(p.id), im = PIC[i].im || O.card(i), h = K.CUT_H, e = K.CUT_LEAN, r = K.CUT_RIM;
   base(k); k.globalAlpha = 1; k.clearRect(0, 0, W, h); k.save(); if (side) { k.translate(W, 0); k.scale(-1, 1); }
@@ -202,16 +204,22 @@ function drawBand(side, i) {
   }
   for (let j = 0; j < 5; j++) { k.save(); k.translate(K.CUT_PIC + 6 + R(-14, 26), h * (j + 0.5) / 5); mark(k, p.id, fx, R(12, 22), 1); k.restore(); }
   k.restore();
-  // the name is never mirrored
-  const name = p.sup.name, x = side ? K.CUT_NAME_X : W - K.CUT_NAME_X; let px = K.CUT_PX; k.font = px + 'px ' + root.LOOK.FONT; const w0 = k.measureText(name).width;
+  cutName(side, 0, p.sup1.name); cutName(side, 1, p.sup.name); cutName(side, 2, p.sup3.name);
+}
+// the name lies over the band in a picture of its own, one per super (never mirrored)
+function cutName(side, n, name) {
+  const k = names[side][n].getContext('2d', CPU_2D), x = side ? K.CUT_LINE : NAME_W - K.CUT_LINE;
+  base(k); k.clearRect(0, 0, NAME_W, K.CUT_H); let px = K.CUT_PX; k.font = px + 'px ' + root.LOOK.FONT; const w0 = k.measureText(name).width;
   if (w0 > K.CUT_NAME_W) { px = px * K.CUT_NAME_W / w0; k.font = px + 'px ' + root.LOOK.FONT; }
   k.textAlign = side ? 'left' : 'right'; k.lineJoin = 'round'; k.lineWidth = K.CUT_LINE; k.strokeStyle = K.INK; k.strokeText(name, x, K.CUT_NAME_Y); k.fillStyle = '#fff'; k.fillText(name, x, K.CUT_NAME_Y);
 }
-// per frame while a super freezes the fight: u = share of the freeze gone, both = the rival's super started in the same moment
-function cutIn(cx, side, u, both) {
+// per frame while a super freezes the fight: mv = the super's move number (sim MV), u = share of the freeze gone, both = the rival's super started in the same moment
+function cutIn(cx, side, u, both, mv) {
   if (!bands) return;
   const s = O.still() ? 0 : u < K.CUT_IN ? 1 - out(u / K.CUT_IN) : u > 1 - K.CUT_OUT ? (u - 1 + K.CUT_OUT) / K.CUT_OUT : 0;
-  cx.drawImage(bands[side], (side ? 1 : -1) * W * s * s, both ? K.CUT_Y2[side] : K.CUT_Y, W, K.CUT_H);
+  const x = (side ? 1 : -1) * W * s * s, y = both ? K.CUT_Y2[side] : K.CUT_Y;
+  cx.drawImage(bands[side], x, y, W, K.CUT_H);
+  cx.drawImage(names[side][mv === root.ShapeSim.MV.SUPER1 ? 0 : mv === root.ShapeSim.MV.SUPER3 ? 2 : 1], x + (side ? K.CUT_NAME_X - K.CUT_LINE : W - K.CUT_NAME_X + K.CUT_LINE - NAME_W), y, NAME_W, K.CUT_H);
 }
 function srcOf(i) { const c = O.card(i); return PIC[i].im ? 'L' : c && c.width ? 'S' : 'C'; }
 function out(t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) * (1 - t) * (1 - t); }
