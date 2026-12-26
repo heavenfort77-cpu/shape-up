@@ -285,7 +285,7 @@ const PAINTERS = [
     back: { name: 'Undertow', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 10, recovery: 24, reach: 80, h: 26, y: 13, dmg: 11, lunge: 150, hl: 1, cd: 75, blockRecover: 16 },
     // B4 super Great Wave: one tall curl crosses the whole screen (too tall to jump: wash or guard it)
     // startup 34 -> 30, recovery 30 -> 26, speed 420 -> 480 (B4 tuning: Namiko 44 with the slower wave)
-    sup: { name: 'Great Wave', btn: 'k', kind: 'proj', shape: 'circle', startup: 30, recovery: 26, speed: 480, size: 65, y: 70, dmg: 30 },
+    sup: { name: 'Great Wave', btn: 'k', kind: 'proj', shape: 'circle', startup: 30, recovery: 26, speed: 480, size: 56, y: 56, dmg: 30 },
     // MORE1 236 K: she rides a breaker over and down (overhead: stand to block). 623 P: foam bursts upward (3 hits). 214 P: a hooked current drags the rival to her
     special2: { name: 'Breaker Kick', btn: 'k', kind: 'melee', shape: 'circle', startup: 26, active: 8, recovery: 18, reach: 76, h: 90, y: 30, dmg: 10, lunge: 140, hop: 560, hl: 2, cd: 50, blockRecover: 13 },
     rise2: { name: 'Foam Burst', kind: 'melee', shape: 'circle', startup: 24, active: 10, recovery: 26, reach: 70, h: 150, y: 115, dmg: 3.4, multi: 3, cd: 50 },
