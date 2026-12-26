@@ -1,5 +1,5 @@
 name: repaint-gp
-# Gilda and Pointelle in the new look: one job per picture (guide pictures, strokes, Pigment paint). Starts when the picture list changes
+# Gilda and Pointelle in the new look: one job per small group of pictures (guide pictures, strokes, Pigment paint). Starts when the picture list changes
 on:
   push:
     paths: ['tools-ci/repaint-gp/jobs.json']
@@ -25,50 +25,33 @@ jobs:
         run: bash tools-ci/repaint-gp/build_pigment.sh "$GITHUB_WORKSPACE/pig"
       - uses: actions/upload-artifact@v4
         with: { name: pigment-tool, path: pig, retention-days: 1 }
-  guides:
-    needs: list
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix: { pic: "${{ fromJson(needs.list.outputs.m) }}" }
-    env: { P: "${{ matrix.pic }}" }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
-      - run: |
-          pip install -q bpy==5.0.1 "numpy<2.3" pillow scipy scikit-image opencv-python-headless
-          cd tools-ci/repaint-gp; read F M K <<< "${P//_/ }"; O=$GITHUB_WORKSPACE/o/$P; mkdir -p $O
-          python pasf.py $F $M $K ps > log 2>&1 || { tail -20 log; exit 1; }
-          FACEPTS=face_points_$F.npz python gpaint.py $F $O ps | grep -E "strokes|Error"
-          test -s $O/rec.json
-      - uses: actions/upload-artifact@v4
-        with: { name: "g-${{ matrix.pic }}", path: o, retention-days: 2 }
   paint:
-    needs: [list, pigment, guides]
-    if: always() && needs.pigment.result == 'success'
+    needs: [list, pigment]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { pic: "${{ fromJson(needs.list.outputs.m) }}" }
-    env: { P: "${{ matrix.pic }}" }
+      matrix: { pics: "${{ fromJson(needs.list.outputs.m) }}" }
+    env: { PICS: "${{ matrix.pics }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - uses: actions/download-artifact@v4
         with: { name: pigment-tool, path: pig }
-      - uses: actions/download-artifact@v4
-        with: { name: "g-${{ matrix.pic }}", path: o }
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 > /dev/null
-          pip install -q numpy pillow scipy; chmod +x pig/*
-          pig/pig.sh --render o/$P/rec.json --out "o/$P/p_{mode}.png" --mode color,transparent,albedo | tail -2
-          python tools-ci/repaint-gp/cut.py o/$P; mkdir -p r/$P; cp o/$P/fig.png o/$P/crop.json r/$P/; ls -la r/$P
+          (sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 > /dev/null) & pip install -q bpy==5.0.1 "numpy<2.3" pillow scipy scikit-image opencv-python-headless; wait; chmod +x pig/*
+          cd tools-ci/repaint-gp; bad=0
+          for P in $PICS; do
+            read F M K <<< "${P//_/ }"; O=$GITHUB_WORKSPACE/o/$P; R=$GITHUB_WORKSPACE/r/$P; mkdir -p $O $R
+            { python pasf.py $F $M $K ps > log 2>&1 || { tail -20 log; false; }; } && FACEPTS=face_points_$F.npz python gpaint.py $F $O ps | grep -E "strokes|Error" \
+              && $GITHUB_WORKSPACE/pig/pig.sh --render $O/rec.json --out "$O/p_{mode}.png" --mode color,transparent,albedo | tail -1 && python cut.py $O && cp $O/fig.png $O/crop.json $R/ || { echo "FAILED $P"; bad=1; }
+            rm -rf ps
+          done
+          exit $bad
       - uses: actions/upload-artifact@v4
-        with: { name: "p-${{ matrix.pic }}", path: r, retention-days: 3 }
+        if: always()
+        with: { name: "p-${{ strategy.job-index }}", path: r, retention-days: 3 }
   collect:
     needs: [list, paint]
     if: always()
