@@ -191,6 +191,8 @@ const VIEW = {
   STAGE_CAM_MIN: 264,
   // phone layer scale (fighters 120 px)
   STAGE_PHONE_SCALE: 0.6,
+  // LOOK1: double-size stage layers (_2x) for the sharp canvas; false = the normal ones everywhere
+  STAGE_2X: true,
   // repaint tile: texture variants per painter, tile size in strip px, and the wipe-in time in seconds
   TILE_VARIANTS: 4, TILE_PX_W: 56, TILE_PX_H: 47, TILE_WIPE: 0.25,
   // COLOR1 (leo 2026-12-22 "color is lacking", approved 04:31): arenas use the full-colour files <id>_c_*; the grey files and grey path were removed (leo 05:04 "remove all dead and unused or rejected code")
@@ -349,7 +351,7 @@ const CARD_IMG = P.map(p => { const im = new Image(), src = FRAME_META.cards[p.i
 ShapeVs.init({ painters: P, fx: id => VIEW.COLOR_FX[id], card: i => CARD_IMG[i].complete && CARD_IMG[i].naturalWidth ? CARD_IMG[i] : null, busy: () => FR.busy() || scene === 'load' || scene === 'fight', warm: warmPush, still: () => !FEEL.FEEL_CONFIG.SHAKE_ON });
 // ---------- painted stage (batch S3): loaded per match, drawn as 3 images per frame ----------
 // stage layers of the picked painter; floor cache = one canvas of all owned tiles, redrawn only where an owner changed
-const STG = { id: '', far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
+const STG = { id: '', bigFail: false, far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
   prev: new Int8Array(C.TILES), wipe: new Float32Array(C.TILES),
   // winner palette copies [side*2 + layer(0 far, 1 near)], built once per match one per frame; win = last round's winner
   winC: [null, null, null, null], winBuilt: 0, win: -1, winA: 0, pid: ['', ''], drawn: false,
@@ -367,11 +369,13 @@ function winPic(k, arena, painter) {
 Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background()).then(() => ShapeVs.warm());
 function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
-  const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, suf = small ? '_p' : '';
+  const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, big = !small && VIEW.STAGE_2X && LOOK.s === 2 && !STG.bigFail, suf = small ? '_p' : big ? '_2x' : '';
   if (STG.id !== pid + suf) {
     const art = pid + '_c';
-    STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : 1;
+    STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : big ? 2 : 1;
     STG.far = stageImg(VIEW.STAGE_DIR + art + '_far' + suf + '.webp'); STG.near = stageImg(VIEW.STAGE_DIR + art + '_near' + suf + '.webp');
+    // a double-size file that does not arrive: the normal pair, for the rest of the visit
+    if (big) STG.far.onerror = STG.near.onerror = () => { if (STG.id !== pid + suf || STG.bigFail) return; STG.bigFail = true; loadStage(pid, p0, p1); };
   }
   STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
   STG.winReady = 0; STG.winFail = false;

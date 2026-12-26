@@ -75,6 +75,14 @@ const { chromium } = require('playwright'), MUT = process.env.MUT || '';
       }
       await q.context().close();
     }
+    // a whole start on the sharp canvas: double-size arena, the rehearsal restores the match, hits paint the arena; and the same with those files missing
+    for (const gone of [false, true]) {
+      const q = await open(() => { window.SHARP_TEST = true; }, { width: 1536, height: 864 }, 1.25); if (gone) await q.route(/_2x\.webp/, x => x.abort());
+      await q.evaluate(() => { ShapeArcade.A.mode = 'cpu'; pick = 0; ShapeArcade.startMatch(); }); await q.waitForFunction(() => scene === 'fight', null, { timeout: 60000 });
+      const t = await q.evaluate(() => { window.requestAnimationFrame = () => 0; g.f[1].hp -= 30; for (let i = 0; i < 90; i++) { g.frame++; PAINT.step(1 / 60, g.f[0].hp, g.f[1].hp, C.HP, g.frame, 400, 560); } draw(); return [STG.sc, STG.far.naturalWidth, STG.near.naturalWidth, ShapeArcade.RH.ok, ShapeArcade.RH.bad, PAINT.stamps() > 0 ? 1 : 0, FEEL.F.koSeen ? 1 : 0, bannerT > 0 || scene === 'fight' ? 1 : 0]; });
+      const want = gone ? [1, 1431, 1745, 1, 0, 1, 0, 1] : [2, 2862, 3490, 1, 0, 1, 0, 1]; ok(t.join() === want.join(), 'a start on the sharp canvas' + (gone ? ' without the double-size arena' : '') + ': ' + t.join() + ', not ' + want.join());
+      await q.context().close();
+    }
     // the taps and clicks still land where the picture shows them
     const q = await open(() => { window.SHARP_TEST = true; }, { width: 1536, height: 864 }, 1.25); await q.evaluate(() => { scene = 'menu'; }); await q.waitForTimeout(50); await q.mouse.click(480 * 1.6, (196 + 62 + 25) * 1.6); await q.waitForTimeout(50);
     ok(await q.evaluate(() => ShapeArcade.A.menuMode()) === 'training', 'a click on the second menu row did not pick it on the sharp canvas');

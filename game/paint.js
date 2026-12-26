@@ -149,7 +149,8 @@ function build() {
     if (!c) { c = layer[built] = canvas(im.width, im.height); lctx[built] = c.getContext('2d'); }
     if (c.width !== im.width || c.height !== im.height) { c.width = im.width; c.height = im.height; }
     const q = lctx[built]; q.globalCompositeOperation = 'copy'; q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-over';
-    if (!tmp) { tmp = canvas(K.W, K.H); tctx = tmp.getContext('2d'); }
+    // as large as the largest patch on these layers (LOOK1: double-size layers)
+    const m = Math.max(1, S.sc); if (!tmp) { tmp = canvas(K.W * m, K.H * m); tctx = tmp.getContext('2d'); } else if (tmp.width !== K.W * m) { tmp.width = K.W * m; tmp.height = K.H * m; }
   } else { const o = (built - 2) >> 1, id = S.pid[o], A = art(id, brushes(o)); if (built & 1 && !A.edge) A.edge = edge(A.mask, id, brushes(o)); }
   return ++built >= 6;
 }
