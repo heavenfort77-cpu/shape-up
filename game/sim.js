@@ -94,6 +94,8 @@ const CONFIG = {
   // ---- N1 2026-12-21 (leo: "dash and crouch, an air attack and a throw (to beat blocking), simple combos (light into special)") ----
   // crouch: hurtbox height px while crouching (standing pokes, 56-84 px up, pass over it); crouch guard blocks all but air attacks
   CROUCH_H: 54,
+  // FIT1: true = a strike made to pass over a crouch still does: its fitted hit area ends at CROUCH_H even where its paint hangs lower; false = it hits what its paint touches
+  DUCK: true,
   // dash: frames allowed between the two taps (press to press). leo 2026-12-21 (fresh-player FP1 M4): 10 (0.17 s) was too tight for new players, 16 = 0.27 s
   DASH_TAP: 16,
   // dash: the first tap must be let go within this many frames (8 = 0.13 s); a longer hold is a walk and never dashes
@@ -223,7 +225,7 @@ const PAINTERS = [
   // leo 2026-12-20 "Quadra spams K and wins": bar reach 380 -> 320 (380 covered the whole camera view), -4 on block (blockRecover 14 vs BLOCKSTUN 10), cooldown 85; dmg stays 10 (12 won 70% once the CPU counters blocked hits)
   // B2 623 Vertical Line: a black bar shoots straight up. 214 Red Panel: a hop, then a red panel stamps down (overhead: stand to block)
   { id: 'grid', name: 'Quadra', cls: 'line', color: '#e03128', accent: '#f5d10e',
-    special: { name: 'Ruler Rush', kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 320, h: 18, dmg: 10, y: 70, cd: 85, blockRecover: 14 },
+    special: { name: 'Ruler Rush', kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 320, h: 18, dmg: 10, y: 66, cd: 85, blockRecover: 14 },
     rise: { name: 'Vertical Line', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 28, reach: 60, h: 220, y: 130, dmg: 11, cd: 60 },
     back: { name: 'Red Panel', kind: 'melee', shape: 'rect', startup: 30, active: 6, recovery: 24, reach: 70, h: 80, y: 60, dmg: 12, lunge: 60, hl: 2, cd: 75, blockRecover: 16 },
     // B4 super Composition: grid lines close on the rival's spot (at most SUPER_RANGE away) for 0.47 s after its 0.57 s wind-up (fuse 40 -> 28 in B4 tuning; a back dash still gets out), then the cells fill red, yellow, blue
@@ -332,7 +334,7 @@ const PAINTERS = [
     back2: { name: 'Dot Decoy', btn: 'k', kind: 'mine', shape: 'circle', startup: 24, recovery: 18, at: 120, size: 44, dmg: 8, y: 55, fuse: 14, life: 10, lunge: -100, cd: 130 },
     // level 1: one wide spray of the brush. level 3: the whole picture comes together in front of her
     sup1: { name: 'Colour Spray', kind: 'melee', shape: 'rect', startup: 26, active: 8, recovery: 32, reach: 120, h: 100, y: 60, dmg: 14, lunge: 40 },
-    sup3: { name: 'Every Dot At Once', btn: 'k', kind: 'melee', shape: 'rect', startup: 40, active: 12, recovery: 38, reach: 240, h: 136, y: 68, dmg: 36 },
+    sup3: { name: 'Every Dot At Once', btn: 'k', kind: 'melee', shape: 'circle', startup: 40, active: 12, recovery: 38, reach: 240, h: 136, y: 68, dmg: 36 },
     defence: { kind: 'reflect', soak: 'scatter' },
     air: { shape: 'rect', dx: 43, dy: 6, w: 54, h: 54 }, dash: 'stipple' },
 ];
@@ -372,6 +374,21 @@ function superWipe(mv) { return mv === MV.SUPER ? CONFIG.SUPER_WIPE : superNeed(
 function superStop(a) { return a.st === ST.MOVE && isSuper(a.mv) && a.mf === 1 ? a.hs : 0; }
 function isSpec(mv) { return !!SLOT[mv]; }
 const MOVE_NAMES = ['none', 'light', 'special', 'defence', 'super', 'air', 'throw', 'heavy', 'low', 'sweep', 'rise', 'back', 'special2', 'rise2', 'back2', 'super1', 'super3'];
+
+// FIT1 (leo 2026-12-27 "redraw everyone hit box"): the hit area of every attack, fitted to its solid paint by game/tools/hitfit.js (do not edit by hand).
+// 3 numbers = a circle [middle x, middle y, radius], 4 = a box [middle x, middle y, half width, half height], as shares of the box the painting is drawn over
+// FIT-START
+const FIT = {
+  swirl: { light: [-0.005, 0.214, 1.038, 0.976], heavy: [0.271, -0.611, 0.754, 0.981], rise2: [0.007, -0.228, 1.058, 1.264], super1: [0.087, -0.015, 1.087] },
+  grid: { light: [0.086, 0, 0.946, 1.095], heavy: [0.196, -0.333, 0.838, 1.111], low: [0.005, 1, 1.026, 1.111], special2: [0.056, 0, 1.071, 1], rise2: [0.048, -0.038, 1.286, 0.876], back2: [0.005, -0.086, 1.005, 0.952], super1: [0.043, -0.148, 0.982, 0.843], super3: [0.098, -0.02, 1.038, 0.725] },
+  constellation: { light: [0.177, 0.56, 0.769, 0.798], special: [-0.071, -0.024, 1.095], heavy: [0.154, -0.685, 0.804, 0.796], low: [-0.104, -0.014, 0.99, 0.792], sweep: [-0.107, -0.014, 0.988, 0.792], rise: [-0.056, -0.019, 1.185], rise2: [0.243, -0.039, 0.786, 0.976], back2: [0, 0.392, 0.912] },
+  mosaic: { light: [0.183, 0, 0.839, 1.024], heavy: [0.142, 0, 0.875, 1.037], special2: [0.044, 0.011, 1.144, 1.033], super1: [0.01, -0.013, 1.137, 0.977] },
+  wave: { light: [0.269, -0.286, 0.839, 0.976], special: [0.072, 0.05, 1.022], super: [0.042, -0.161, 1.262, 0.929], heavy: [0.238, 0.009, 0.879, 0.972], low: [0.109, 0, 1.016, 0.972], sweep: [0.111, 0, 1.016, 0.972], rise: [0.067, 0.05, 1.017], back: [0.108, 0, 1.017, 0.974], special2: [0.061, 0, 1.079], back2: [0.053, 0.008, 1.003, 0.858], super1: [0.03, -0.055, 1.036], super3: [0.149, -0.272, 0.917, 0.654] },
+  howl: { light: [0.151, -0.012, 0.86, 1.083], special: [-0.039, -0.088, 0.941, 0.931], super: [0, -0.005, 1.045], air: [0.075, -0.019, 0.942, 1.086], heavy: [0.138, -0.019, 0.879, 1.093], low: [0.073, -0.014, 0.938, 1.069], sweep: [0.075, -0.028, 0.933, 1.083], rise: [-0.006, -0.006, 1.073], special2: [0.112, 0.056, 1.088, 0.967], rise2: [0.04, 0.008, 1.01, 0.964], super3: [0.172, 0.007, 1.101, 1.027] },
+  dot: { light: [0.097, -0.012, 0.914, 0.964], special: [0.045, 0.007, 0.985, 0.963], super: [0.043, 0.01, 0.987, 0.961], heavy: [0.083, -0.009, 0.933, 0.954], rise2: [-0.01, 0.01, 1.095], super1: [0.161, -0.077, 0.989, 0.837] },
+};
+// FIT-END
+for (const p of PAINTERS) { const F = FIT[p.id] || {}; p.fit = MOVE_NAMES.map(n => F[n] || null); }
 
 // dash position tables (share of the distance done after frame i), one per motion style; plain arithmetic only, so every browser gets the same bits (rollback)
 function easeAt(name, t) {
@@ -515,7 +532,14 @@ function hurtCircle(b, cx, cy, r) {
   const qy = Math.max(b.y, Math.min(cy, b.y + bodyH(b)));
   const dx = cx - qx, dy = cy - qy; return dx * dx + dy * dy < r * r;
 }
-function projHits(pr, b) {
+function projHits(pr, b, fit) {
+  // FIT1: the shot's painting (see hitBox); a set-down shot is always painted facing right
+  const F = fit && fit[pr.mv];
+  if (F) {
+    const box = pr.shape === 'rect' || pr.shape === 'field', w = box ? pr.size / 2 : pr.size, h = pr.shape === 'field' ? 8 : w;
+    const x = pr.x + (pr.life < 0 && pr.vx < 0 ? -1 : 1) * F[0] * w, y = (pr.shape === 'field' ? 8 : pr.shape === 'rect' ? pr.y + w : pr.y) + F[1] * h;
+    return F.length === 3 ? hurtCircle(b, x, y, F[2] * w) : hurtOverlap(b, x, y, F[2] * w, F[3] * h);
+  }
   // triangles use their inscribed circle (half the size): the drawn shape is never smaller than the hitbox
   if (pr.shape === 'rect') return hurtOverlap(b, pr.x, pr.y + pr.size / 2, pr.size / 2, pr.size / 2);
   // B2 Dot Field: a flat patch on the floor, size px wide
@@ -556,6 +580,16 @@ function meleeBox(a) {
   }
   _box[4] = s.shape === 'circle' ? 1 : 0;
   return _box;
+}
+
+// FIT1: where a strike really hits: the box above moved and resized onto its painting (FIT, all shares of the box's half sizes)
+function hitBox(a) {
+  const bx = meleeBox(a), F = a.p.fit[a.mv]; if (!F) return bx;
+  const r = Math.min(bx[2], bx[3]), hw = bx[4] ? r : bx[2], hh = bx[4] ? r : bx[3], over = CONFIG.DUCK && bx[1] - hh - a.y >= CONFIG.CROUCH_H;
+  bx[0] += a.face * F[0] * hw; bx[1] += F[1] * hh;
+  bx[4] = F.length === 3 ? 1 : 0; bx[2] = F[2] * (bx[4] ? Math.min(hw, hh) : hw); bx[3] = bx[4] ? bx[2] : F[3] * hh;
+  if (over && !bx[4]) { const low = a.y + CONFIG.CROUCH_H - (bx[1] - bx[3]); if (low > 0) { bx[1] += low / 2; bx[3] -= low / 2; } }
+  return bx;
 }
 
 // B2 Wash Guard: up to n tiles owned by `from`, nearest x first, turn to `to` (-1 = bare canvas). Returns how many turned.
@@ -774,7 +808,7 @@ function stepFighter(g, a, b, inp) {
       if (sp && (s.kind === 'proj' || s.kind === 'mine' || s.kind === 'field')) {
         if (a.mf === su + 1) spawnProj(g, a);
       } else if (sp && s.kind === 'grab') {
-        if (!a.hitDone && Math.abs(b.x - a.x) <= CONFIG.BODY_W + s.reach && (s.air ? canSnatch(b) : canGrab(b))) commandGrab(g, a, b, s);
+        if (!a.hitDone && (b.x - a.x) * a.face >= 0 && Math.abs(b.x - a.x) <= CONFIG.BODY_W + s.reach && (s.air ? canSnatch(b) : canGrab(b))) commandGrab(g, a, b, s);
       } else if (sp && s.kind === 'step') {
         // Whirl Away, Scatter Step: the body is paint while it moves, so shots pass (stepProj) and it slides past the rival (step)
         a.x += a.face * s.dist / ac;
@@ -784,7 +818,7 @@ function stepFighter(g, a, b, inp) {
       } else if (sp && s.kind === 'counter') {
         // the stance has no hitbox of its own: applyHit answers a strike that lands on it
       } else if (a.hitDone < a.multiLeft && (a.mv === MV.LIGHT || (a.mv >= MV.HEAVY && a.mv <= MV.SWEEP) || a.mf - su - 1 >= a.hitDone * 2)) {
-        const bx = meleeBox(a);
+        const bx = hitBox(a);
         if (a.mv !== MV.LIGHT) cutProj(g, a, bx);
         let hit = bx[4] ? hurtCircle(b, bx[0], bx[1], Math.min(bx[2], bx[3])) : hurtOverlap(b, bx[0], bx[1], bx[2], bx[3]);
         if (bx[5]) { bx[0] = 2 * a.x - bx[0]; cutProj(g, a, bx); hit = hit || hurtOverlap(b, bx[0], bx[1], bx[2], bx[3]); }
@@ -961,7 +995,8 @@ function loose(a) {
 function stepThrow(g, a, b, su, ac) {
   const T = CONFIG.THROW;
   if (!a.grab && a.mf > su && a.mf <= su + ac) {
-    if (Math.abs(b.x - a.x) <= CONFIG.BODY_W + T.reach && canGrab(b)) {
+    // FIT1: a grab takes only the rival in front of the hands
+    if ((b.x - a.x) * a.face >= 0 && Math.abs(b.x - a.x) <= CONFIG.BODY_W + T.reach && canGrab(b)) {
       // throw against a throw: both let go (tech)
       if (b.st === ST.MOVE && b.mv === MV.THROW && !b.grab) { breakThrow(b, a); return; }
       a.grab = 1; a.mf = su + ac;
@@ -985,7 +1020,7 @@ function breakThrow(d, a) {
 }
 function stepAir(g, a, b, su, ac) {
   if (a.mf > su && a.mf <= su + ac && a.hitDone < 1) {
-    const bx = meleeBox(a);
+    const bx = hitBox(a);
     const hit = bx[4] ? hurtCircle(b, bx[0], bx[1], bx[2]) : hurtOverlap(b, bx[0], bx[1], bx[2], bx[3]);
     if (hit && applyHit(g, a, b, CONFIG.AIR.dmg, MV.AIR, b.x, false, a.moveStart)) a.hitDone = 1;
   }
@@ -1045,7 +1080,7 @@ function stepProj(g) {
     const def = g.f[1 - p.owner], att = g.f[p.owner];
     // a held or knocked-down fighter cannot be hit: shots pass over
     if (def.st === ST.GRABBED || def.st === ST.DOWN || loose(def)) continue;
-    if (projHits(p, def)) {
+    if (projHits(p, def, att.p.fit)) {
       // B2: Nocturne's fresh wash sends a shot back as hers (it hangs REFLECT_HOLD frames first, its own tell); any other wash takes it in washHit
       if (p.life < 0 && def.mv === MV.DEFENCE && def.defOn && def.p.defence.soak === 'reflect' && def.mf <= CONFIG.WASH.startup + CONFIG.WASH.fresh) {
         washTiles(g, p.owner, p.x, CONFIG.WASH.steal, def.side);
@@ -1107,6 +1142,6 @@ function step(g, in0, in1) {
   if (!g.over && g.frame >= CONFIG.ROUND_FRAMES) { g.over = true; g.winner = a.hp > b.hp ? 0 : b.hp > a.hp ? 1 : -1; }
 }
 
-const API = { CONFIG, PAINTERS, ST, MV, MOVE_NAMES, specOf, superSpot, superStop, isSpec, isSuper, superNeed, superWipe, superFreeze, SLOT, makeGame, resetRound, makeInput, step, shareOf, meleeBox, moveData, bodyH, DASH_E, BACK_E, DT };
+const API = { CONFIG, PAINTERS, ST, MV, MOVE_NAMES, specOf, superSpot, superStop, isSpec, isSuper, superNeed, superWipe, superFreeze, SLOT, makeGame, resetRound, makeInput, step, shareOf, meleeBox, hitBox, projHits, moveData, bodyH, DASH_E, BACK_E, DT };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ShapeSim = API;
 })(this);

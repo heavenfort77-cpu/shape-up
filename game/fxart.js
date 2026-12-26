@@ -7,6 +7,8 @@
     ON: true,
     // most game frames a landed set-down attack keeps its picture (its own live frames when they are fewer)
     KEEP: 12,
+    // most game frames a thrown shot keeps its picture when it lands in the same step it was made (point blank): it was never drawn before that
+    KEEP_NEAR: 4,
     // game frames each painted picture stays on screen
     HOLD: 7,
     // phones (small sprites) use the half-size pictures below this window width in px
@@ -18,6 +20,8 @@
     WAVE: { FILES: ['wave_super0_bb33960e.webp', 'wave_super1_d9263a65.webp', 'wave_super2_6effa8ab.webp', 'wave_super3_7308b3fc.webp', 'wave_superfoot_0856457d.webp'], SMALL: ['wave_super0s_34717e73.webp', 'wave_super1s_dc4843d6.webp', 'wave_super2s_6980a4af.webp', 'wave_super3s_bfb9e90b.webp', 'wave_superfoots_0492f28f.webp'], W: 1024, H: 832, U: 2.8, OX: 488, OY: 776, FY: 672, FH: 160, PAINTED: 120.6, SIZE: 56, Y: 56 },
     // the painted warning is a sketch in thin lines: how solid it is drawn
     TELL_ALPHA: 0.88,
+    // FIT1: Namiko's paintings ran 6 to 10 px past their hit area on every side: drawn this much smaller, so paint and hit area end together
+    FILL: { wave: 0.93 },
     // turns per game frame (radians) of the round pictures; the others stand still
     SPIN: { swirl_disc: 0.2, swirl_ring: 0.12, constellation_ring: 0.09, constellation_orb: 0.05, constellation_return: 0.2, dot_every: 0.05 },
     // walls in front of the fighter: middle of the wall in front of the body, width, height as a share of the defence radius
@@ -78,7 +82,7 @@
   }
   // one picture over a hit shape: middle (x, y), size w x h, facing f; on = painted, else the warning sketch; spin = turned by this angle
   function put(cx, A, e, x, y, w, h, f, on, t, spin, solid) {
-    const p = e.p[on ? Math.floor(t / CF.HOLD) & 1 : 2], q = A.half, sx = w / e.w * f, sy = h / e.h, al = cx.globalAlpha, sq = cx.imageSmoothingQuality;
+    const p = e.p[on ? Math.floor(t / CF.HOLD) & 1 : 2], q = A.half, k = A === ART.wave ? CF.FILL.wave : 1, sx = w / e.w * f * k, sy = h / e.h * k, al = cx.globalAlpha, sq = cx.imageSmoothingQuality;
     cx.imageSmoothingQuality = SMOOTH; cx.globalAlpha = on ? solid : CF.TELL_ALPHA;
     cx.translate(x, y); if (spin) cx.rotate(spin); cx.scale(sx, sy);
     cx.drawImage(A.im[p[0]], p[1] * q, p[2] * q, p[3] * q, p[4] * q, p[5], p[6], p[7], p[8]);
@@ -134,7 +138,7 @@
     if (p.born !== BORN[i]) { BORN[i] = p.born; SEEN[i] = t; LANDED[i] = t - p.born < 4 ? 0 : -1; }
     // a new round starts the clock again: forget the last one's shots
     if (t < SEEN[i]) LANDED[i] = -1;
-    if (!LANDED[i]) { LANDED[i] = p.life >= 0 && p.fuse === 0 && ((st >= 2 && st <= 4) || st === 7) ? 1 : -1; END[i] = t + Math.min(CF.KEEP, p.life + 1); }
+    if (!LANDED[i]) { LANDED[i] = (p.life >= 0 || t - p.born < 2) && p.fuse === 0 && ((st >= 2 && st <= 4) || st === 7) ? 1 : -1; END[i] = t + (p.life < 0 ? CF.KEEP_NEAR : Math.min(CF.KEEP, p.life + 1)); }
     return LANDED[i] === 1 && t < END[i];
   }
   // defence, grab and counter: middle (x, y), radius r

@@ -265,7 +265,7 @@ const STYLE = {
     superHit:  [26, 16, 46, 36, -38, 10, 110, 0, 70, 20, 10, 0] },
   // Quadra: primary grid. Upright, straight legs, right-angle arms; moves stop dead (no easing), like flat dried layers.
   // Muybridge: light = 35 boxing (straight jab), special = 31 fencing (lunge, arm level), defence = 8 soldier on guard.
-  grid: { hand: [30, 0, 40, -14], ease: 'step', walk: [30, 0, 0], sway: 0, stipple: 0, fx: ['#111111', '#e03128', '#f5d10e', '#1f3f99'],
+  grid: { low: 12, hand: [30, 0, 40, -6], ease: 'step', walk: [30, 0, 0], sway: 0, stipple: 0, fx: ['#111111', '#e03128', '#f5d10e', '#1f3f99'],
     stance:    [0, 3, 10, 0, -10, 0, 0, 90, 0, 90, 0, 0],
     lightWind: [0, 4, 12, 0, -12, 0, -45, 135, 0, 90, 0, 1],
     lightHit:  [0, 4, 14, 0, -14, 0, 90, 0, 0, 90, 0, 1],
@@ -287,7 +287,7 @@ const STYLE = {
     superHit:  [30, 14, 50, 40, -45, 0, 135, 0, 45, 0, 10, 0] },
   // Gilda: gold-leaf mosaic. Column-like, frontal, hands framed at the chest like an icon; slow stately motion.
   // Muybridge: light = 47 removing a mantle (palm out), special = 25 two-hand heave, defence = 56 sitting down (armour crouch), super = 65 raising hands.
-  mosaic: { hand: [36, 10, 36, -9], ease: 'slow', walk: [15, 4, 1], sway: 0, stipple: 0, fx: ['#2a1d0e', '#c9962b', '#f4e3a1', '#3b6e4a'],
+  mosaic: { hand: [36, 0, 36, 0], ease: 'slow', walk: [15, 4, 1], sway: 0, stipple: 0, fx: ['#2a1d0e', '#c9962b', '#f4e3a1', '#3b6e4a'],
     stance:    [0, 2, 4, 0, -4, 0, 30, 110, 30, 110, 0, 0],
     lightWind: [-4, 3, 6, 4, -6, 0, 0, 120, 30, 110, 0, 0],
     lightHit:  [8, 4, 10, 6, -10, 0, 95, 0, 30, 110, 0, 0],
@@ -298,7 +298,7 @@ const STYLE = {
     superHit:  [10, 6, 12, 8, -12, 0, 90, 60, 60, 60, 6, 0] },
   // Namiko: woodblock wave. Low boatman crouch with claw hands; attacks rise, curl over and crash down.
   // Muybridge: light = 20 catching at a ball (claw), special = 37 blacksmith hammering (rise then crash), super = 38 long-handled shovel.
-  wave: { hand: [36, -13, 36, -14], ease: 'surge', walk: [40, 18, 4], sway: 0, stipple: 0, fx: ['#0c1626', '#1e2a43', '#d9d4b3', '#4a7aa0'],
+  wave: { hand: [36, -4, 36, 0], ease: 'surge', walk: [40, 18, 4], sway: 0, stipple: 0, fx: ['#0c1626', '#1e2a43', '#d9d4b3', '#4a7aa0'],
     stance:    [12, 14, 34, 50, -20, 30, 70, 70, 50, 80, 6, 0],
     lightWind: [-4, 14, 34, 50, -20, 30, 150, 40, 60, 80, -4, 0],
     lightHit:  [20, 16, 40, 50, -26, 20, 60, 60, 40, 80, 10, 0],
@@ -320,7 +320,7 @@ const STYLE = {
     superHit:  [28, 14, 40, 30, -34, 8, 160, 30, -50, 20, 18, 0] },
   // Pointelle: pointillist dots. Poised promenade figure with a brush and parasol; moves in short dabs, the dot burst is six stabs.
   // Muybridge: light = 75 stooping (short reach), special = 53 skipping rope (rapid repeats), defence = 59 walking with a fan (parasol up).
-  dot: { hand: [30, 2, 30, -5], ease: 'stipple', walk: [20, 4, 1], sway: 0, stipple: 16, fx: ['#1a2540', '#2d4f8a', '#e8d26a', '#d0603a'],
+  dot: { hand: [30, 0, 30, 0], ease: 'stipple', walk: [20, 4, 1], sway: 0, stipple: 16, fx: ['#1a2540', '#2d4f8a', '#e8d26a', '#d0603a'],
     stance:    [-2, 2, 8, 4, -8, 2, 10, 40, 20, 60, 2, 0],
     lightWind: [-4, 3, 10, 6, -10, 2, 60, 80, 20, 60, 0, 1],
     lightHit:  [6, 3, 14, 6, -12, 2, 90, 0, 20, 60, 2, 1],
@@ -891,7 +891,7 @@ function drawFight() {
   // KO1: the loser lies behind the winner; a punch or kick on the ground puts its attacker in front (see moveUnder)
   if (ko ? g.winner === 0 : moveUnder(g.f[0]) && !moveUnder(g.f[1])) { drawFighter(g.f[1]); drawFighter(g.f[0]); } else { drawFighter(g.f[0]); drawFighter(g.f[1]); }
   // KO1: once the freeze of a knockout is over nothing of the attack stays on screen
-  if (!calm) for (const p of g.proj) if (p.on && p.life < 0 && !S.isSuper(p.mv)) drawShot(p);
+  if (!calm) for (let i = 0; i < g.proj.length; i++) { const p = g.proj[i]; if (p.life < 0 && !S.isSuper(p.mv) && FXART.shown(p, i, g.frame, g.f[1 - p.owner].st)) drawShot(p); }
   FEEL.draw(cx, sy);
   cx.setTransform(1, 0, 0, 1, 0, 0);
   if (VIEW.SUPER_CUTIN) {
@@ -915,7 +915,7 @@ function drawShot(p) {
   FXART.mv = p.mv;
   if (PK.style && p.shape === 'field') fxBox(PK, p.x, sy(8), p.size / 2, 8, 0, 1, p.hold === 0);
   else if (PK.style && p.life >= 0) fxDefence(PK, pc.defence.kind, p.x, sy(p.y), p.size, 1, p.fuse === 0);
-  else if (PK.style) fxProj(PK, p.shape, p.x, sy(p.y), p.size, p.vx < 0 ? -1 : 1, true);
+  else if (PK.style) fxProj(PK, p.shape, p.x, sy(p.y), p.size, p.vx < 0 ? -1 : 1, p.hold === 0);
   else { cx.fillStyle = pc.color; cx.strokeStyle = pc.accent; cx.lineWidth = 3; shapePath(p.shape, p.x, sy(p.y), p.size); cx.fill(); cx.stroke(); }
   cx.globalAlpha = 1;
 }
@@ -955,7 +955,7 @@ function drawMove(a) {
   const s = S.isSpec(a.mv) ? S.specOf(a, a.mv) : a.p.special, melee = a.mv === S.MV.LIGHT || a.mv === S.MV.AIR || (a.mv >= S.MV.HEAVY && a.mv <= S.MV.SWEEP) || s.kind === 'melee';
   if (s.kind === 'grab' || s.kind === 'counter') {
     const on = a.mf > su && a.mf <= su + ac, gr = s.kind === 'grab', r = gr ? (C.BODY_W + s.reach) * (on ? 0.45 : 1 - 0.45 * Math.min(1, a.mf / su)) : 70;
-    if (K.style && a.mf <= su + ac) fxDefence(K, a.p.defence.kind, x + (gr ? a.face * s.reach * 0.6 : 0), sy(a.y + (s.air ? VIEW.AIR_GRAB_Y : 55)), Math.min(r, VIEW.RING_MAX), a.face, on);
+    if (K.style && a.mf <= su + ac) fxDefence(K, a.p.defence.kind, x + (gr ? a.face * (a.mv === S.MV.BACK || a.mv === S.MV.SUPER ? C.BODY_W / 2 + s.reach - FXART.FXART_CONFIG.GRAB[0] / 2 : s.reach * 0.6) : 0), sy(a.y + (s.air ? VIEW.AIR_GRAB_Y : 55)), Math.min(r, VIEW.RING_MAX), a.face, on);
     return;
   }
   // MORE1: a step leaves a wide low smear of the painter's paint where the body was; Gold Leaf lays its paint along the floor under him
@@ -981,11 +981,15 @@ function drawMove(a) {
     }
     return;
   }
-  const bx = S.meleeBox(a), active = a.mf > su && a.mf <= su + ac;
+  // FIT1: nothing is painted once the strike is over (the warning sketch came back through the whole recovery and looked like a second attack)
+  if (a.mf > su + ac) return;
+  const bx = S.meleeBox(a), active = a.mf > su;
   if (K.hand && (a.mv === S.MV.LIGHT || a.mv === S.MV.HEAVY)) {
     const j = a.mv === S.MV.HEAVY ? 2 : 0, cut = (K.hand[j] - C.BODY_W / 2) / 2;
     bx[0] += a.face * cut; bx[2] -= cut; bx[1] += K.hand[j + 1];
   }
+  // her ruler sweeps higher than the shared low box
+  if (a.mv === S.MV.LOW && K.low) bx[1] += K.low;
   if (K.style) { cx.globalAlpha = active ? VIEW.COLOR_ACTIVE : VIEW.COLOR_TELL; fxBox(K, bx[0], sy(bx[1]), bx[2], bx[3], bx[4], a.face, active); if (bx[5]) fxBox(K, 2 * a.x - bx[0], sy(bx[1]), bx[2], bx[3], bx[4], -a.face, active); cx.globalAlpha = 1; return; }
   cx.globalAlpha = active ? 0.85 : 0.35; cx.fillStyle = a.p.color; cx.strokeStyle = a.p.accent; cx.lineWidth = 3;
   if (bx[4]) { cx.beginPath(); cx.arc(bx[0], sy(bx[1]), Math.min(bx[2], bx[3]), 0, Math.PI * 2); }
@@ -1218,6 +1222,7 @@ const KPS = P.map(p => {
   const st = STYLE[p.id], on = !!st, sk = p.special.kind === 'melee', dk = p.defence.kind;
   const k = (n, fb) => on ? Float32Array.from(st[n]) : fb;
   return {
+    low: on && st.low || 0,
     hand: on && VIEW.FIGHTER_ART === 'new' ? st.hand : null,
     stance: k('stance', KP.stance), lightWind: k('lightWind', KP.lightWind), lightHit: k('lightHit', KP.lightHit),
     specWind: k('specWind', sk ? KP.meleeWind : KP.projWind), specHit: k('specHit', sk ? KP.meleeHit : KP.projRel),
