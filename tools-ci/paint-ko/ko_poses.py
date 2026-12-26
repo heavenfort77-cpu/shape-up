@@ -8,9 +8,10 @@ D = {
         L_arm=((-.22, -.05, .97), (.66, .10, .74)), R_arm=((-.66, -.12, .74), (-.62, .0, .78)),
         L_leg=((-.62, .77, .10), (-.36, -.93, .02)), R_leg=((-.98, .10, .20), (-.99, -.08, .12)),
         L_foot=20, R_foot=22, expr={'Fcl_EYE_Close': 1.0, 'Fcl_MTH_A': .25, 'Fcl_BRW_Sorrow': .7}),
-    ('nocturne', 'win'): dict(lean=-5, head=(2, 14, -4), hair=0, grip=('R',), claw=(),
-        L_arm=((-.72, .62, .30), (.30, .93, .10)), R_arm=((-.62, .16, .77), (.62, .30, .40)), L_hand=75,
-        L_leg=((-.93, .30, .20), (-.99, -.04, .12)), R_leg=((-.99, -.04, .10), (-.99, -.12, .04)),
+    # triumph: leaning back, chest open toward the viewer, brush thrust up, open palm offered to the beaten rival
+    ('nocturne', 'win'): dict(lean=-13, twist=20, hips=(-4, 8, 0), head=(-5, 4, -5), hair=0, grip=(), claw=(), brush=(.88, .46, .05),
+        L_arm=((-.66, .52, .54), (-.10, .93, .34)), L_hand=70, R_arm=((.50, .02, .86), (.72, -.50, .40)),
+        L_leg=((-.92, .36, .16), (-.99, -.02, .10)), R_leg=((-.97, -.02, .22), (-.93, -.34, .10)), R_foot=-16,
         expr={'Fcl_ALL_Fun': .8}),
 }
 def apply(sf, arm, fid, pose):
@@ -21,6 +22,9 @@ def apply(sf, arm, fid, pose):
     for n, s in extra.get('scale', {}).items(): arm.pose.bones[n].scale = s
     bpy.context.view_layer.update()
     U, F, lat = sf._frame(arm); k = U.cross(F).normalized()
+    for ax, d in zip((k, U, F), c.get('hips', ())): sf.rot_world(arm, 'J_Bip_C_Hips', ax, d)
+    for b, q in (('Spine', .35), ('Chest', .35), ('UpperChest', .3)):
+        if c.get('twist'): sf.rot_world(arm, 'J_Bip_C_' + b, U, -c['twist'] * q)
     sf.rot_world(arm, 'J_Bip_C_Spine', k, c['lean'] * .6); sf.rot_world(arm, 'J_Bip_C_Chest', k, c['lean'] * .4)
     nod, turn, roll = c['head']
     # half of every head move in the neck, half in the head
@@ -39,6 +43,12 @@ def apply(sf, arm, fid, pose):
         if c.get(S + '_hand'):
             P = arm.pose.bones; bpy.context.view_layer.update()
             sf.rot_world(arm, f'J_Bip_{S}_Hand', (P[f'J_Bip_{S}_Hand'].head - P[f'J_Bip_{S}_LowerArm'].head).normalized(), c[S + '_hand'])
+    if c.get('brush'):
+        # roll forearm, then hand, until the brush in the right fist points the wanted way (up, forward, outward)
+        import math; w = c['brush']; want = (U * w[0] + F * w[1] - lat * w[2]).normalized(); P = arm.pose.bones
+        for b, q in (('R_LowerArm', .6), ('R_Hand', 1)):
+            bpy.context.view_layer.update(); f = (P['J_Bip_R_Hand'].head - P['J_Bip_R_LowerArm'].head).normalized(); g = P['J_Bip_R_Index1'].head - P['J_Bip_R_Little1'].head
+            g = (g - f * g.dot(f)).normalized(); t = (want - f * want.dot(f)).normalized(); r = math.degrees(math.atan2(f.dot(g.cross(t)), g.dot(t))); print('GATE roll', round(r)); sf.rot_world(arm, 'J_Bip_' + b, f, r * q)
     if c.get('hair'):
         for i in range(5, 13):
             n = f'J_Sec_Hair2_{i:02d}'
