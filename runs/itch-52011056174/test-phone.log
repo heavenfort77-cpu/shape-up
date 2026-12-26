@@ -1,0 +1,25 @@
+PASS [phone] game boots inside the cross-origin iframe
+PASS [phone] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [phone] menu Enter -> arcade select
+PASS [phone] pick swirl -> ladder
+PASS [phone] ladder -> VS card -> fight (2.0 s)
+PASS [phone] fight runs: hp 100,100 -> 83.93499999999999,52.05, round 1, scene fight
+PASS [phone] no errors (scene fight, 0 errors)
+PASS [phone] canvas not blank (luminance spread 57.4)
+PASS [phone] right picture sizes loaded (double 0,0, normal 0, small 7,1, attack sheets 5)
+PASS [phone] no failed requests (0)
+INFO [phone] VS card capped 0, stage far px 859, near px 1047
+RESULT PASS
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] game boots inside the cross-origin iframe
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] menu Enter -> arcade select
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] pick swirl -> ladder
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] ladder -> VS card -> fight (4.4 s)
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] fight runs: hp 100,100 -> 88.75,75.05, round 1, scene fight
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] no errors (scene fight, 0 errors)
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] canvas not blank (luminance spread 52.2)
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] blocked file howl_c_far.webp is this fight's stage layer (howl), drawn without it
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] no failed requests (0)
+INFO [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] VS card capped 1, stage far px 0, near px 1745
+RESULT PASS
+JOB SECONDS 54

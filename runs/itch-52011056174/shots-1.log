@@ -1,0 +1,8 @@
+PASS shots: game boots
+PASS shots: title card reached
+PASS shots: menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS shots: no page errors (0)
+PASS shots: every fight picture is 1920x1080
+INFO kept {"title":1,"menu":1,"select":7,"vs":3,"special":24,"plate3":2,"super3":7,"ko":2}
+RESULT PASS
+JOB SECONDS 123
