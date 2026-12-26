@@ -1,0 +1,127 @@
+MATCHUPS expert v expert, 5880 rounds, 120 seeds per side; median round 29.4 s; timeouts 0
+row win % vs column (mirror = 50 ideal)
+            swirl   grid conste mosaic   wave   howl    dot
+swirl          50     51     47     58     42     56     46
+grid           49     50     57     43     45     43     39
+constellation     53     43     50     48     50     41     43
+mosaic         42     57     52     50     43     50     52
+wave           58     55     50     57     50     53     50
+howl           44     58     59     50     48     50     50
+dot            54     61     57     48     50     50     50
+OVERALL win %: swirl 50, grid 46, constellation 47, mosaic 49, wave 53, howl 51, dot 53
+SKILL SWEEP vs average bot (all painters, random pairs)
+  expert   wins 68% of 3840
+  average  wins 50% of 3840
+  newbie   wins 21% of 3840
+  masher   wins 0% of 3840
+CAUSES (unblocked hits): cause, count, median warning s, % <0.25 s, % <0.4 s
+  mosaic.light         17039  0.10  100%  100%
+  dot.light            16156  0.10  100%  100%
+  swirl.light          15818  0.10  100%  100%
+  howl.light           15281  0.10  100%  100%
+  wave.light           15135  0.10  100%  100%
+  grid.light           14910  0.10  100%  100%
+  constellation.light  14390  0.10  100%  100%
+  dot.low              12690  0.10  100%  100%
+  wave.low             12177  0.10  100%  100%
+  mosaic.low            9801  0.10  100%  100%
+  grid.low              9314  0.10  100%  100%
+  howl.low              8601  0.10  100%  100%
+  constellation.low     8534  0.10  100%  100%
+  swirl.low             8500  0.10  100%  100%
+  wave.heavy           17429  0.18   87%   87%
+  dot.heavy            18939  0.18   86%   86%
+  grid.heavy           15786  0.18   84%   84%
+  mosaic.heavy         17309  0.18   82%   82%
+  howl.heavy           15573  0.18   81%   81%
+  swirl.heavy          15425  0.18   81%   81%
+  constellation.heavy  15185  0.18   80%   80%
+  dot.special+combo    74933  0.48    0%    0%
+  dot.special          56829  0.52    0%    0%
+  howl.special         15266  0.58    0%    0%
+  swirl.special        14053  0.52    0%    0%
+  swirl.special+combo  13949  0.53    0%    0%
+  grid.special+combo   13769  0.42    0%    0%
+  mosaic.special       12905  0.53    0%    0%
+  grid.special         12838  0.42    0%    0%
+  constellation.special 12665  0.53    0%    0%
+  wave.special+combo   12311  0.42    0%    0%
+  constellation.special+combo 12232  0.55    0%    0%
+  howl.special+combo   11934  0.58    0%    0%
+  mosaic.special+combo 10545  0.57    0%    0%
+  wave.special         10071  0.42    0%    0%
+  swirl.air             2379  0.47    0%    0%
+  howl.air              2179  0.47    0%    0%
+  dot.air               2174  0.47    0%    0%
+  mosaic.air            2107  0.47    0%    0%
+  constellation.air     2072  0.47    0%    0%
+  swirl.super           1893  0.92    0%    0%
+  grid.air              1846  0.43    0%    0%
+  wave.air              1796  0.47    0%    0%
+  dot.back              1737  0.52    0%    0%
+  howl.super            1330  0.58    0%    0%
+  dot.sweep             1279  0.42    0%    0%
+  constellation.super   1256  1.05    0%    0%
+  mosaic.super          1245  0.58    0%    0%
+  mosaic.sweep          1209  0.42    0%    0%
+  wave.sweep            1196  0.42    0%    0%
+  howl.sweep            1086  0.42    0%    0%
+  grid.sweep            1083  0.42    0%    0%
+  grid.super            1072  1.05    0%    0%
+  constellation.sweep   1044  0.42    0%    0%
+  swirl.sweep           1029  0.42    0%    0%
+  constellation.special2  1019  0.70    0%    0%
+  swirl.rise2            959  0.55    0%    0%
+  wave.throw             915  0.50    0%    0%
+  wave.super             894  0.52    0%    0%
+  dot.super              729  0.58    0%    0%
+  grid.back2             722  0.42    0%    0%
+  wave.rise2             686  0.45    0%    0%
+  dot.throw              671  0.50    0%    0%
+  swirl.back             627  0.42    0%    0%
+  grid.rise2             595  0.45    0%    0%
+  howl.back              585  0.57    0%    0%
+  mosaic.special2        569  0.45    0%    0%
+  howl.special2          522  0.42    0%    0%
+  wave.back2             518  0.42    0%    0%
+  dot.super1             469  0.45    0%    0%
+  wave.back              461  0.42    0%    0%
+  mosaic.super1          443  0.45    0%    0%
+  swirl.super1           422  0.45    0%    0%
+  swirl.throw            420  0.50    0%    0%
+  swirl.special2         407  0.55    0%    0%
+  wave.super1            384  0.45    0%    0%
+  mosaic.throw           381  0.50    0%    0%
+  grid.throw             372  0.50    0%    0%
+  grid.special2          341  0.42    0%    0%
+  howl.throw             326  0.50    0%    0%
+  dot.rise2              322  0.48    0%    0%
+  grid.back              315  0.52    0%    0%
+  constellation.throw    307  0.50    0%    0%
+  constellation.super1   272  0.45    0%    0%
+  mosaic.back            264  0.42    0%    0%
+  constellation.rise2    246  0.42    0%    0%
+  constellation.back2    245  0.73    0%    0%
+  wave.special2          233  0.45    0%    0%
+  howl.super1            194  0.63    0%    0%
+  grid.super1            189  0.45    0%    0%
+  dot.back2              122  0.65    0%    0%
+  constellation.back     119  1.42    0%    0%
+  howl.rise2              96  0.42    0%    0%
+  swirl.defence           68  0.80    0%    0%
+  constellation.super3    45  1.08    0%    0%
+  swirl.super3            43  1.08    0%    0%
+  howl.super3             33  0.77    0%    0%
+  howl.defence            27  1.28    0%    0%
+  mosaic.super3           21  0.68    0%    0%
+  dot.super3              20  0.73    0%    0%
+  grid.super3             11  0.75    0%    0%
+  wave.super3              4  0.68    0%    0%
+blocked hits 286342
+INVARIANTS: PASS
+JOB SECONDS 38
+693393e280ef6a9828cf191f5acc0a4e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+10fa9b592419c9c585c583c455a0faa4  build/shape-up.html

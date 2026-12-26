@@ -1,0 +1,9 @@
+OK   mutation caught: THROW font back to 18 FAIL Pixel 7: throw label clipped
+OK   mutation caught: second finger takes the first finger's slot FAIL Pixel 7: second finger LP while sliding thumb holds right gave lp
+TOUCH CHECKS: 2 of 2 PASS
+JOB SECONDS 176
+693393e280ef6a9828cf191f5acc0a4e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+10fa9b592419c9c585c583c455a0faa4  build/shape-up.html

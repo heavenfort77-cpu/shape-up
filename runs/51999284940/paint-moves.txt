@@ -1,0 +1,14 @@
+pass Nocturne  hit changes at least 1.9% of the view on their own arena, 3.3% on another; floor tile 1053 px; rounds with unpainted damage 0 of 6; 80 real hits, 79 took floor tiles: low 11, heavy 18, special 39, special2 1, light 5, rise2 3, super 1, sweep 2
+pass Quadra    hit changes at least 5.6% of the view on their own arena, 6.3% on another; floor tile 2259 px; rounds with unpainted damage 0 of 6; 84 real hits, 84 took floor tiles: special 36, light 12, low 8, heavy 20, back2 1, rise2 2, air 2, super 2, sweep 1
+pass Vektor    hit changes at least 2.6% of the view on their own arena, 2.2% on another; floor tile 2428 px; rounds with unpainted damage 0 of 6; 77 real hits, 77 took floor tiles: special 37, light 10, heavy 17, low 10, special2 1, super 1, air 1
+pass Gilda     hit changes at least 2.9% of the view on their own arena, 3.4% on another; floor tile 1787 px; rounds with unpainted damage 0 of 6; 81 real hits, 81 took floor tiles: low 12, sweep 4, special 26, light 17, heavy 16, throw 1, super 4, air 1
+pass Namiko    hit changes at least 2.0% of the view on their own arena, 2.0% on another; floor tile 2274 px; rounds with unpainted damage 0 of 6; 92 real hits, 92 took floor tiles: sweep 2, special 30, light 10, heavy 26, low 19, back 2, throw 2, super 1
+pass Wail      hit changes at least 3.4% of the view on their own arena, 4.7% on another; floor tile 1654 px; rounds with unpainted damage 0 of 6; 81 real hits, 81 took floor tiles: special 24, sweep 2, light 16, air 2, heavy 19, back 2, low 13, super 3
+pass Pointelle hit changes at least 3.9% of the view on their own arena, 2.0% on another; floor tile 2454 px; rounds with unpainted damage 0 of 6; 252 real hits, 97 took floor tiles: light 12, heavy 27, special 188, low 19, super1 1, sweep 2, air 1, throw 1, super 1
+PAINT-MOVES: PASS
+JOB SECONDS 60
+693393e280ef6a9828cf191f5acc0a4e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+10fa9b592419c9c585c583c455a0faa4  build/shape-up.html

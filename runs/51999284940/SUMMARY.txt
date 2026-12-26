@@ -1,0 +1,424 @@
+allchecks run 51999284940 commit 90ad9a234dae0ed82dc429580b3897210d191ad8 ref claude/project-thread-k6e9np
+PASS art-load-check (44 s)
+    PASS slow download (6 s): the card waits past its 4 s cap, both painted at 8.3 s
+    PASS 14 quick changes of fighters: the last two are complete (84/84, 87/87), the others let go (0 left over), page errors 0 
+    PASS both players on the same fighter: loaded once
+    PASS 7 fighter files came in the background; 6 fights and rematches asked for 0 more
+    PASS never more than 2 painted fighters in memory; the same pair costs the same 25 MB on its first and last fight
+    PASS rehearsal restored every match, page errors 0
+    ART LOAD CHECK: PASS
+    SELF-TEST PASS: planted fault failed as it must
+PASS audio-check+band (35 s)
+    PASS wave toss vs super (A): -2.3 dB
+    PASS howl toss vs super (hp500): -2.3 dB
+    PASS howl toss vs super (A): -2.7 dB
+    PASS dot toss vs super (hp500): -2.3 dB
+    PASS dot toss vs super (A): -2.9 dB
+    PASS loop seam ch0: 0.0002 vs 0.0426
+    PASS loop seam ch1: 0.0004 vs 0.0273
+    AUDIO BAND: PASS
+PASS blockout-check (2 s)
+    BLOCKOUT CHECK: PASS (1366 poses, 7 painters x 4 moves, 56 key poses in joint range, walk frames 161, max planted-foot slip 0.00 px/frame)
+PASS choice-stuck-a (183 s)
+    CHOICE STUCK CHECK (cpu x1): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+PASS choice-stuck-b (181 s)
+    CHOICE STUCK CHECK (cpu x1): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+PASS choice-stuck-c (214 s)
+    CHOICE STUCK CHECK (cpu x4): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+PASS choice-stuck-d (235 s)
+    CHOICE STUCK CHECK (cpu x4): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+PASS coach-check-classic (46 s)
+    COACH CHECK: PASS (29 of 29)
+PASS coach-check-easy (40 s)
+    COACH CHECK: PASS (26 of 26)
+PASS comfort-check-desk (8 s)
+    COMFORT CHECK desk: PASS (34 of 34)
+PASS comfort-check-pad (6 s)
+    COMFORT CHECK pad: PASS (8 of 8)
+PASS comfort-check-phone (14 s)
+    COMFORT CHECK phone: PASS (43 of 43)
+PASS controls-audit (1 s)
+    CONTROLS AUDIT: PASS, 166 of 166 checks
+PASS cpu-level-check (16 s)
+    PASS the rival in the fight is the one that learns
+    PASS new player picks Classic controls: CPU normal
+    PASS returning player with Easy controls who never set a level: CPU easy
+    PASS returning player with Easy controls who set Hard: CPU hard
+    PASS phone: CPU button is 45 px high (>= 44)
+    PASS phone: taps step the CPU level: hard, easy, normal
+    PASS no page errors 
+    CPU LEVEL CHECK: PASS (11 of 11)
+PASS dummy-check (2 s)
+    DUMMY CHECK: PASS 1535 of 1535
+    SELF-TEST PASS: planted fault failed as it must
+PASS dummy-ui-check (57 s)
+    DUMMY UI CHECK: PASS 98 of 98
+PASS easy-check (0 s)
+    EASY CHECK: PASS (84 of 84, factor 0.8)
+PASS ending-audio-check (12 s)
+    PASS 3 E1 dip 0.220 (want 0.220), back 0.993
+    PASS 4 ENDING/HOLD start 0; NAME plays n_grid true, dip 0.300
+    PASS 5 skip: gains 0.000,0.000, sources stopped true
+    PASS 6 stopEnding frees the buffer true
+    PASS 7 late render: not early true, offset 2.21 vs elapsed 2.22
+    PASS 8 defeat 2.40,3.80 s; game over + D1 voice true, dip 0.088 (want 0.088); skip gains 0.000,0.000, stopped true
+    PASS 9 narrator missing: loaded false, music starts true, no voice true, error ''
+    ALL PASS
+PASS ending-check (27 s)
+    ENDING CHECK: PASS, 265 of 265 checks (+ page errors 0); build max 261.5 ms, draw max 81.7 ms (software GPU)
+PASS ending-flow-check (102 s)
+    PASS grid: ladder won -> grid's ending runs true, Enter skips true, Enter -> menu true
+    PASS constellation: ladder won -> constellation's ending runs true, Enter skips true, Enter -> menu true
+    PASS mosaic: ladder won -> mosaic's ending runs true, Enter skips true, Enter -> menu true
+    PASS wave: ladder won -> wave's ending runs true, Enter skips true, Enter -> menu true
+    PASS howl: ladder won -> howl's ending runs true, Enter skips true, Enter -> menu true
+    PASS dot: ladder won -> dot's ending runs true, Enter skips true, Enter -> menu true
+    PASS page errors 0
+    ENDING FLOW: PASS (8 of 8)
+PASS ending-sound-check (118 s)
+    PASS grid: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS constellation: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS mosaic: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS wave: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS howl: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS dot: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS page errors 0
+    ENDING SOUND: PASS (11 of 11)
+PASS fairness120 (38 s)
+    INVARIANTS: PASS
+PASS fight-band-constellation (42 s)
+    PASS hits over music in their own octave: median 25.3 dB (need 9.0) over 66 hits
+    PASS hits over music in their own octave: worst 14.8 dB (need 3.0), 10th pct 19.1; blocks median 25.3
+    PASS mix peak 0.678
+    PASS music RMS -32.2 dBFS, hit windows -21.9 dBFS: gap 10.3 dB (6-16)
+    FIGHT BAND: PASS
+PASS fight-band-dot (60 s)
+    PASS hits over music in their own octave: median 27.3 dB (need 9.0) over 104 hits
+    PASS hits over music in their own octave: worst 4.8 dB (need 3.0), 10th pct 18.7; blocks median 31.3
+    PASS mix peak 0.777
+    PASS music RMS -32.3 dBFS, hit windows -18.4 dBFS: gap 13.9 dB (6-16)
+    FIGHT BAND: PASS
+PASS fight-band-grid (57 s)
+    PASS hits over music in their own octave: median 27.0 dB (need 9.0) over 70 hits
+    PASS hits over music in their own octave: worst 11.5 dB (need 3.0), 10th pct 15.6; blocks median 22.8
+    PASS mix peak 0.767
+    PASS music RMS -31.3 dBFS, hit windows -22.1 dBFS: gap 9.1 dB (6-16)
+    FIGHT BAND: PASS
+PASS fight-band-howl (45 s)
+    PASS hits over music in their own octave: median 26.9 dB (need 9.0) over 81 hits
+    PASS hits over music in their own octave: worst 12.2 dB (need 3.0), 10th pct 18.0; blocks median 24.7
+    PASS mix peak 0.751
+    PASS music RMS -33.0 dBFS, hit windows -18.9 dBFS: gap 14.0 dB (6-16)
+    FIGHT BAND: PASS
+PASS fight-band-mosaic (38 s)
+    PASS hits over music in their own octave: median 24.8 dB (need 9.0) over 79 hits
+    PASS hits over music in their own octave: worst 10.7 dB (need 3.0), 10th pct 16.9; blocks median 25.9
+    PASS mix peak 0.734
+    PASS music RMS -30.3 dBFS, hit windows -22.2 dBFS: gap 8.2 dB (6-16)
+    FIGHT BAND: PASS
+PASS fight-band-swirl (54 s)
+    PASS hits over music in their own octave: median 24.5 dB (need 9.0) over 65 hits
+    PASS hits over music in their own octave: worst 10.5 dB (need 3.0), 10th pct 15.6; blocks median 19.2
+    PASS mix peak 0.629
+    PASS music RMS -31.3 dBFS, hit windows -20.7 dBFS: gap 10.6 dB (6-16)
+    FIGHT BAND: PASS
+PASS fight-band-wave (39 s)
+    PASS hits over music in their own octave: median 27.1 dB (need 9.0) over 87 hits
+    PASS hits over music in their own octave: worst 10.8 dB (need 3.0), 10th pct 17.6; blocks median 28.8
+    PASS mix peak 0.731
+    PASS music RMS -31.2 dBFS, hit windows -21.5 dBFS: gap 9.7 dB (6-16)
+    FIGHT BAND: PASS
+PASS files-check (0 s)
+    FILES CHECK: PASS (2109 checks)
+    SELF-TEST PASS: planted fault found
+PASS flow-check (64 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 603/603, 21 checksums compared, 0 differ, desyncs 0, rollbacks 1/1, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (24 of 24)
+PASS flow-roomcode (61 s)
+    PASS room code shown: PPALK
+    PASS online (room code): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 609/609, 21 checksums compared, 0 differ, desyncs 0, rollbacks 1/4, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (25 of 25)
+PASS focus-check (6 s)
+    PASS focus-check 12 of 12
+PASS frames-build (5 s)
+    FRAMES CHECK: PASS (606 frames decoded, 7 painters x 88 poses, no stand-ins)
+PASS frames-check (6 s)
+    FRAMES CHECK: PASS (606 frames decoded, 7 painters x 88 poses, no stand-ins)
+PASS frames-old-art (6 s)
+    FRAMES CHECK: PASS (407 frames decoded, 7 painters x 88 poses, no stand-ins)
+PASS fxart-check (15 s)
+    PASS 1 picture draw a frame in flight
+    PASS pictures are let go when no Namiko fights
+    PASS no page error 
+    PASS 95 attack shapes of 7 painters: one draw each, canvas left as found, warnings are light sketches of the full width 
+    PASS every painted attack fills at least 50% of its hit shape 
+    PASS a landed set-down attack stays on screen for its live frames, cut, washed, waiting and flying ones vanish at once 
+    PASS one missing picture: flat shape, nothing waits, no error
+    FXART CHECK: PASS
+PASS hint-fit-check (43 s)
+    HINT FIT CHECK: PASS (12089 of 12089; 224 of 224 screens, 4488 text pieces)
+PASS hud-desktop (4 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS hud-phone (4 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS key-pause-check (16 s)
+    KEY PAUSE CHECK: PASS (26 of 26)
+PASS ko-check (62 s)
+    KO CHECK: PASS (3889 of 3889)
+    SELF-TEST PASS (4 planted faults caught)
+PASS ladder-check (29 s)
+    PASS hard: human final 58% (<= 60, a real step up)
+    PASS normal: first-timer fight 1 100% (>= 60)
+    PASS easy: first-timer final 57% (>= 50)
+    PASS hard: human final 58% (>= 20)
+    PASS normal ladder runs, human-like: cleared 28/28, 7.7 fights per run (6 = no losses)
+    PASS normal: CPU visibly defends (defence moves 1.6 + blocks 7.1 per min, moves >= 1, total >= 3) and jumps 11.7/min (>= 2)
+    PASS every fight ended (stuck 0)
+    LADDER CHECK: PASS (12 of 12)
+PASS late-map-check (104 s)
+    PASS constellation: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    PASS howl: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    LATE MAP (1500 ms): PASS
+    PASS swirl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS grid: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS constellation: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS howl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    LATE MAP (8000 ms): PASS
+PASS lesson-check-easy (63 s)
+    LESSON CHECK: PASS (10 lessons, real key presses, build/shape-up.html)
+PASS lesson-check (57 s)
+    LESSON CHECK: PASS (9 lessons, real key presses, build/shape-up.html)
+PASS load-check (48 s)
+    PASS fast20: title 0.43 s after 1.43 MB (8 files); fight at 9.0 s, 17.08 MB; VS card 2.3 s; frames at fight start 84/84,86/86; long tasks after title 0, worst 0 ms; page 
+    LOAD CHECK: PASS
+    PASS phone: title 3.51 s after 1.37 MB (7 files); fight at 38.1 s, 8.32 MB; VS card 28.4 s; frames at fight start 84/84,86/86; long tasks after title 0, worst 0 ms; page 
+    LOAD CHECK: PASS
+MEASURE longframe-real (93 s)
+    swirl: 478 frames, p50 16.7 p95 16.8 worst 50 ms, long 1, max draw() JS 1.7 ms
+    grid: 479 frames, p50 16.7 p95 16.7 worst 33 ms, long 1, max draw() JS 1.8 ms
+    constellation: 479 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.6 ms
+    mosaic: 479 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.4 ms
+    wave: 479 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.3 ms
+    howl: 479 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.4 ms
+    dot: 480 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.4 ms
+PASS movelist-check (2 s)
+    MOVELIST CHECK: PASS (976 of 976)
+    SELF-TEST PASS: planted fault failed as it must
+PASS moves-more-check (3 s)
+    MOVES MORE CHECK: PASS (567 of 567)
+    SELF-TEST PASS: planted fault found
+PASS moves2-check (0 s)
+    MOVES2 CHECK: PASS (163 of 163)
+PASS moves3-check (0 s)
+    MOVES3 CHECK: PASS (177 of 177)
+    SELF-TEST PASS: planted fault failed as it must
+PASS mutation-test (7 s)
+    MUTATION TEST: PASS
+PASS net-check (4 s)
+    PASS city 40ms          desyncs 0 replay-mismatch 0 compared 66 stalls 0.0% (max 3%) rollbacks/s 4.0 max depth 2 waits 17 rounds 6
+    PASS country 100ms      desyncs 0 replay-mismatch 0 compared 4 stalls 0.0% (max 6%) rollbacks/s 7.5 max depth 4 waits 25 rounds 6
+    PASS far 160ms          desyncs 0 replay-mismatch 0 compared 22 stalls 0.0% (max 15%) rollbacks/s 7.3 max depth 6 waits 109 rounds 6
+    PASS bad wifi 15% loss  desyncs 0 replay-mismatch 0 compared 12 stalls 0.0% (max 20%) rollbacks/s 7.2 max depth 5 waits 129 rounds 6
+    PASS determinism (4000 random-input frames twice)
+    PASS rollback across a round win (win at frame 3461; snapshot 10 frames before it, replayed)
+    PASS worst tick (save + 9 frames replayed) 0.047 ms in node (budget 2 ms)
+    NET CHECK: PASS (8 of 8)
+PASS net-late-check (0 s)
+    PASS player 1 loads 3 s longer: frames 1200 and 1202, lost false/false, desyncs 0/0
+    PASS player 2 loads 15 s longer: frames 1202 and 1200, lost false/false, desyncs 0/0
+    PASS player 1 loads 40 s longer: frames 1200 and 1202, lost false/false, desyncs 0/0
+    NET LATE CHECK: PASS
+PASS net-mutation (9 s)
+    PASS rollback off: caught
+    PASS snapshot misses wins: caught
+    PASS snapshot misses tiles: caught
+    PASS prediction not stored: caught
+    NET MUTATION: PASS
+PASS net-rtc (24 s)
+    PASS webrtc 2 pages: frames 1200/1200 desyncs 0 checksums 32 compared 0 bad rollbacks 0/0 stalls 0/0 rtt 1.0 ms errors 0
+    PASS code length offer 645 answer 569 chars (max 2000)
+    NET RTC CHECK: PASS (2 of 2)
+PASS newplayer-easy (38 s)
+    PASS easy: a player who does nothing never wins a fight (40 tries each)
+    PASS easy: mashing lp wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS easy: mashing hp wins the last fight 13% (<= 35), 19 first-try wins in fights 3-6
+    PASS easy: mashing lk wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS easy: versus CPU, attacker wins 93% of 42
+    PASS easy: versus CPU, lost wins 81% of 42
+    NEW PLAYER CHECK: PASS (14 of 14)
+    SELF-TEST PASS: the old fixed CPU fails this check
+PASS newplayer-normal (33 s)
+    PASS normal: a player who does nothing never wins a fight (40 tries each)
+    PASS normal: mashing lp wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS normal: mashing hp wins the last fight 24% (<= 35), 11 first-try wins in fights 3-6
+    PASS normal: mashing lk wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS normal: versus CPU, attacker wins 71% of 42
+    PASS normal: versus CPU, lost wins 64% of 42
+    NEW PLAYER CHECK: PASS (14 of 14)
+    SELF-TEST PASS: the old fixed CPU fails this check
+PASS opening-check (8 s)
+    PASS 3 dip 0.315 (want 0.315), back after words 0.894
+    PASS 4 unknown cues start 0; OP_LAST dip 0.315 then CUT 0.900
+    PASS 6 modes [music, narrator bus]: {"MUSIC":[0.550000011920929,0.0005500018014572561],"FX":[0.00029070855816826224,0.899524450302124],"OFF":[0,0.00047545426059514284],"O
+    PASS 5 skip: gains 0.000,0.000, cleared true, sources stopped true
+    PASS 7 restart offset 0, live cue sources 1, level 0.900
+    PASS 8 late cue: not started early true, offset 1.57 s vs elapsed 1.57 s
+    PASS 9 failed cue: loaded false, start true, no source, error ''
+    ALL PASS
+PASS paint-check (7 s)
+    PAINT-CHECK: PASS
+PASS paint-moves (60 s)
+    PAINT-MOVES: PASS
+PASS prep-check (6 s)
+    PASS startFight before prepare starts the music when prepare finishes (early false, then on true)
+    PASS before any prepare: no painter holds fight sounds (0,0,0,0,0,0,0)
+    PASS 14 fights: only the two fighters prepared, their kits only, all 27/27/27/26/26/26/26 fight sounds while prepared and none after release
+    PASS memory flat: painter-kit frames after fight 7 = 3092138, after fight 14 = 3092138 (same pair)
+    PASS failed painter kit: 26 of 26 sounds from the core kit (26 audible), music not started true, the other fighter still prepared true
+    PREP CHECK: PASS
+PASS sharp-fights (47 s)
+    PASS constellation against wave: 120 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+    PASS the card runs out of time in its rehearsal (step 330): the fight starts with 1 0-0 100-100 bare new function, not 1 0-0 100-100 bare new function
+    PASS the heaviest pair costs the same on its last visit (120 MB)
+    PASS script memory after each fight, MB: 3.8 4.1 4.2 4.3 4.2
+    PASS most picture draws in a frame: 27 (under 500), 1428 frames, 3 supers
+    PASS at least one super was played
+    PASS fights: page errors 0 
+    SHARP CHECK: PASS
+PASS sharp-moves (20 s)
+    PASS 267 of 267 picture tests over 63 skills and supers (35 with their own pictures)
+    PASS moves: page errors 0 
+    SHARP CHECK: PASS
+    SELF-TEST PASS: planted fault found
+PASS shot-check (30 s)
+    PASS Vektor    against human   : 10.5 shots a minute, 21% of attacks, one every 4.3 s
+    PASS Gilda     against human   : 10.2 shots a minute, 21% of attacks, one every 4.5 s
+    PASS Wail      against human   : 10.4 shots a minute, 21% of attacks, one every 4.3 s
+    PASS mashing hp on Hard, fight 1: wins 29% of 360 (at most 35%)
+    PASS mashing hp on Hard, fight 6: wins 23% of 360 (at most 35%)
+    PASS mashing hk on Hard, fight 1: wins 29% of 360 (at most 35%)
+    PASS mashing hk on Hard, fight 6: wins 23% of 360 (at most 35%)
+    SHOT CHECK: PASS (16 of 16; at most 14 a minute, 26%, gap at least 3.3 s)
+PASS spam-check (209 s)
+      Nocturne    24  25   0   1   0   0   0   0   0   0   0   0  29   0   0   0   4   0   0  21  21  21   0   4   3  15   8  10   0   4   0   0   4   0   1   0   0   0   4  
+      Quadra      22  34   0   1   0   0   0   0   0   0   0   0  17   0   0   0   4   0   0  24  24  24   0   4   3  15  19  17   0   1   1   8  15   0   1   0   0   0   4  
+      Vektor      32  32   0   0   0   1   0   0   0   0   0   0  33   0   0   0   4   0   0  25  25  25   0   4   3  15  19  20   0   2   1   0  14   0   1   0   0   0  12  
+      Gilda       21  21   5   1  29  17   0   0   0   0   0   0  18   0   0   0   4   0   0  25  25  25   0   4   3  15   0   2   0   0   0   4   0  21   0   0   3   4   4  
+      Namiko      13  12   0   0   0   0   0   0   0   0   0   0   1   0   0   0   4   0   0  21  21  21   0   4   3  15   1   0   0   2   2   3   9   0   0   0   0   0   3  
+      Wail        25  28  23   1   1   2   0   0   0   0   0   0  32   0   0   0   4   0   0  24  24  24   0   4   3  15   1   1   1   4   0   0   1   1   0   0   0  13   7  
+      Pointelle    4  21   0   0   0   7   0   0   0   0   0   0   5   0   0   0   4   0   0  25  25  25   0   4   3  15   0   0   0   1   0  14   0   1   0   0   0   0   1  
+    SPAM CHECK: PASS, 546 of 546 cells pass (pattern win <= 35%)
+PASS specials-check (1 s)
+    SPECIALS CHECK: PASS (207 of 207)
+    SELF-TEST PASS: planted fault failed as it must
+PASS stage-perf-1 (106 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-2 (105 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-3 (105 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-4 (53 s)
+    STAGE PERF: PASS (1 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (162 per-frame functions)
+PASS tiles-check (2 s)
+    TILES CHECK: PASS (120 of 120)
+    SELF-TEST PASS: planted fault failed as it must
+PASS title-check (2 s)
+    opening check: PASS (14 checks, frames 1236, first draw 7.5 ms, max later draw 35.80 ms, software GPU, allocs 0) slow 2.82:36,14.80:33
+PASS touch-check-build (83 s)
+    touch-check: 974 of 974  PASS
+PASS touch-pause-gaps (50 s)
+    TOUCH PAUSE CHECK+GAPS: PASS (50 of 50)
+PASS touch-run-0 (163 s)
+    TOUCH CHECKS: 3 of 3 PASS
+PASS touch-run-1 (181 s)
+    TOUCH CHECKS: 2 of 2 PASS
+PASS touch-run-2 (176 s)
+    TOUCH CHECKS: 2 of 2 PASS
+PASS touch-run-base (108 s)
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+    TOUCH CHECKS: 4 of 4 PASS
+MEASURE trace-constellation (10 s)
+    constellation: 479 frames, p50 16.7 p95 16.7 worst 50 ms, long 1, max draw() JS 2.3 ms
+    constellation rAF events 964 gaps>30ms 3
+      gap 38.5 ms: CrRendererMain:RunTask 10.8, CrRendererMain:FireAnimationFrame 7.3, CrRendererMain:v8.callFunction 7.3, CrRendererMain:TimerFire 4.0, CrRendererMain:Commit
+      gap 38.8 ms: OfflineAudioRender thread:RunTask 396.5, CrRendererMain:RunTask 39.6, CrRendererMain:Commit 4.3
+      gap 43.8 ms: OfflineAudioRender thread:RunTask 396.5, CrRendererMain:RunTask 44.2, CrRendererMain:Commit 4.6
+MEASURE trace-dot (10 s)
+    dot: 477 frames, p50 16.7 p95 16.7 worst 33 ms, long 5, max draw() JS 1.4 ms
+    dot rAF events 961 gaps>30ms 3
+      gap 31.8 ms: CrRendererMain:RunTask 6.4, CrRendererMain:Commit 3.4
+      gap 50.4 ms: OfflineAudioRender thread:RunTask 507.1, CrRendererMain:RunTask 51.0, CrRendererMain:Commit 4.5
+      gap 46.3 ms: OfflineAudioRender thread:RunTask 507.1, CrRendererMain:RunTask 46.8, CrRendererMain:Commit 5.3
+MEASURE trace-grid (9 s)
+    grid: 479 frames, p50 16.7 p95 16.7 worst 33 ms, long 1, max draw() JS 1.2 ms
+    grid rAF events 963 gaps>30ms 2
+      gap 38.2 ms: OfflineAudioRender thread:RunTask 527.1, CrRendererMain:RunTask 38.6, CrRendererMain:Commit 5.6
+      gap 38.7 ms: OfflineAudioRender thread:RunTask 527.1, CrRendererMain:RunTask 39.0, CrRendererMain:Commit 5.3
+MEASURE trace-howl (9 s)
+    howl: 480 frames, p50 16.7 p95 16.7 worst 33 ms, long 1, max draw() JS 1.5 ms
+    howl rAF events 966 gaps>30ms 2
+      gap 38.0 ms: OfflineAudioRender thread:RunTask 476.4, CrRendererMain:RunTask 38.5, CrRendererMain:Commit 4.0
+      gap 42.8 ms: OfflineAudioRender thread:RunTask 476.4, CrRendererMain:RunTask 43.1, CrRendererMain:Commit 4.0
+MEASURE trace-mosaic (10 s)
+    mosaic: 475 frames, p50 16.7 p95 16.8 worst 33 ms, long 6, max draw() JS 2.1 ms
+    mosaic rAF events 957 gaps>30ms 3
+      gap 35.9 ms: CrRendererMain:RunTask 10.4, CrRendererMain:TimerFire 8.0, CrRendererMain:v8.callFunction 8.0
+      gap 50.9 ms: OfflineAudioRender thread:RunTask 478.4, CrRendererMain:RunTask 51.8, CrRendererMain:Commit 5.0
+      gap 45.7 ms: OfflineAudioRender thread:RunTask 478.4, CrRendererMain:RunTask 46.5, CrRendererMain:Commit 5.0
+MEASURE trace-swirl (9 s)
+    swirl: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.5 ms
+    swirl rAF events 968 gaps>30ms 2
+      gap 33.1 ms: OfflineAudioRender thread:RunTask 297.1, CrRendererMain:RunTask 33.9, CrRendererMain:Commit 3.5
+      gap 33.0 ms: OfflineAudioRender thread:RunTask 297.1, CrRendererMain:RunTask 33.3, CrRendererMain:Commit 3.4
+MEASURE trace-wave (9 s)
+    wave: 480 frames, p50 16.7 p95 16.7 worst 33 ms, long 1, max draw() JS 1.5 ms
+    wave rAF events 966 gaps>30ms 2
+      gap 32.8 ms: OfflineAudioRender thread:RunTask 263.2, CrRendererMain:RunTask 33.7, CrRendererMain:Commit 3.3
+      gap 34.1 ms: OfflineAudioRender thread:RunTask 263.2, CrRendererMain:RunTask 35.1, CrRendererMain:Commit 3.4
+PASS voices-check (2 s)
+    PASS main page errors 
+    PASS off: no shouts, no error
+    PASS off page errors 
+    PASS blocked: no shouts, no error
+    PASS blocked page errors 
+    PASS without the second file the first four still shout: 2,0,0
+    PASS no2 page errors 
+    ALL PASS
+PASS voices-ship-check (1 s)
+    PASS shipped VOICE_SETS swirl,constellation,mosaic,dot,grid,howl,wave loaded per fight {"swirl+howl":"swirl,howl","constellation+mosaic":"constellation,mosaic","grid+dot"
+PASS vs-check (22 s)
+    PASS real fight 6 against 1: card 6|1|LL, up 2.20 s, not capped
+    PASS the touch pad is back in the fight
+    PASS no page errors 
+    PASS novs: card 3|5|SS, colours 1821/2425, fight starts true 
+    PASS hang: card 3|5|SS, colours 1821/2425, fight starts true 
+    PASS nocards: card 3|5|CC, colours 80/119, fight starts true 
+    PASS slow download: the progress bar shows
+    VS CHECK: PASS (13 checks)
+PASS wash-check (0 s)
+    WASH CHECK: PASS (63 of 63)
+    SELF-TEST PASS: planted fault failed as it must
+PASS win-pictures (1 s)
+    WIN PICTURES: PASS (98 of 98 match the source, worst difference 1.32 of 255)
+PASS win-slice-check (119 s)
+    WIN SLICE: PASS (7 stages x 2 sizes)
+ALLCHECKS: 86 PASS, 0 FAIL, 8 MEASURE of 94 jobs (expected 94 jobs)

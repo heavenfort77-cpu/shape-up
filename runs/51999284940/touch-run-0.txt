@@ -1,0 +1,10 @@
+OK   mutation caught: 4-way pad, no diagonal FAIL Pixel 7: slide gave down > down > right > right > right > right+lp (want down > down+right > right)
+OK   mutation caught: cells 64 px (overflow on 360 px phone) FAIL Pixel 7: right overlaps lp
+OK   mutation caught: allocation in move (static) 
+TOUCH CHECKS: 3 of 3 PASS
+JOB SECONDS 163
+693393e280ef6a9828cf191f5acc0a4e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+10fa9b592419c9c585c583c455a0faa4  build/shape-up.html

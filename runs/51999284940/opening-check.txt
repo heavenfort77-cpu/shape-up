@@ -1,0 +1,17 @@
+PASS 1 preload: cue 23.60 s, lines op_frame,op_last,op_seven,op_take
+PASS 1 word ends inside clips: op_frame 3.30/4.50 op_seven 3.75/4.95 op_take 4.63/5.78 op_last 3.46/5.29
+PASS 2 start offset 0, cue on music bus true, line to narrator gain true
+PASS 3 dip 0.315 (want 0.315), back after words 0.894
+PASS 4 unknown cues start 0; OP_LAST dip 0.315 then CUT 0.900
+PASS 6 modes [music, narrator bus]: {"MUSIC":[0.550000011920929,0.0005500018014572561],"FX":[0.00029070855816826224,0.899524450302124],"OFF":[0,0.00047545426059514284],"ON":[0.5496638417243958,0.8994502425193787]}
+PASS 5 skip: gains 0.000,0.000, cleared true, sources stopped true
+PASS 7 restart offset 0, live cue sources 1, level 0.900
+PASS 8 late cue: not started early true, offset 1.57 s vs elapsed 1.57 s
+PASS 9 failed cue: loaded false, start true, no source, error ''
+ALL PASS
+JOB SECONDS 8
+693393e280ef6a9828cf191f5acc0a4e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+10fa9b592419c9c585c583c455a0faa4  build/shape-up.html

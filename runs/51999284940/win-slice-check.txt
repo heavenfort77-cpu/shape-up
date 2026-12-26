@@ -1,0 +1,50 @@
+size     stage          built  steps  worst-step-ms  frames  worst-frame-ms  >40ms
+desktop  swirl off          0         0           0.0     240            33.3  0
+desktop  swirl win          4         4           0.0     241            33.3  0
+         first draws of winner pictures: 115, worst 0.1 ms
+desktop  grid off           0         0           0.0     241            16.8  0
+desktop  grid win           4         4           0.0     239            33.3  0
+         first draws of winner pictures: 119, worst 0.1 ms
+desktop  constellation off  0         0           0.0     241            16.8  0
+desktop  constellation win  4         4           0.0     240            33.4  0
+         first draws of winner pictures: 105, worst 0.1 ms
+desktop  mosaic off         0         0           0.0     240            33.4  0
+desktop  mosaic win         4         4           0.0     240            33.3  0
+         first draws of winner pictures: 111, worst 0.1 ms
+desktop  wave off           0         0           0.0     240            16.8  0
+desktop  wave win           4         4           0.1     241            16.8  0
+         first draws of winner pictures: 118, worst 0.1 ms
+desktop  howl off           0         0           0.0     240            16.8  0
+desktop  howl win           4         4           0.0     241            16.8  0
+         first draws of winner pictures: 94, worst 0.1 ms
+desktop  dot off            0         0           0.0     241            16.8  0
+desktop  dot win            4         4           0.1     241            33.3  0
+         first draws of winner pictures: 118, worst 0.1 ms
+phone    swirl off          0         0           0.0     239            33.4  0
+phone    swirl win          4         4           0.0     240            33.3  0
+         first draws of winner pictures: 115, worst 0.1 ms
+phone    grid off           0         0           0.0     240            16.8  0
+phone    grid win           4         4           0.0     241            16.8  0
+         first draws of winner pictures: 119, worst 0.1 ms
+phone    constellation off  0         0           0.0     241            16.8  0
+phone    constellation win  4         4           0.0     241            16.8  0
+         first draws of winner pictures: 105, worst 0.2 ms
+phone    mosaic off         0         0           0.0     240            16.8  0
+phone    mosaic win         4         4           0.0     240            33.4  0
+         first draws of winner pictures: 111, worst 0.1 ms
+phone    wave off           0         0           0.0     240            33.2  0
+phone    wave win           4         4           0.1     240            33.4  0
+         first draws of winner pictures: 118, worst 0.1 ms
+phone    howl off           0         0           0.0     240            16.8  0
+phone    howl win           4         4           0.0     240            33.2  0
+         first draws of winner pictures: 117, worst 0.1 ms
+phone    dot off            0         0           0.0     241            16.8  0
+phone    dot win            4         4           0.0     240            33.3  0
+         first draws of winner pictures: 116, worst 0.1 ms
+WIN SLICE: PASS (7 stages x 2 sizes)
+JOB SECONDS 119
+693393e280ef6a9828cf191f5acc0a4e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+10fa9b592419c9c585c583c455a0faa4  build/shape-up.html

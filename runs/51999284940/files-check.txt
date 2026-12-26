@@ -1,0 +1,17 @@
+INFO frames, cards, vs, fx: 119 files, 71.8 MB; repainted: swirl, grid, constellation, mosaic, wave, howl, dot
+INFO swirl: decoded at double size 54.8 MB of pictures + 10.8 MB of attack sheets, download 2.6 MB
+INFO grid: decoded at double size 49.1 MB of pictures + 7.7 MB of attack sheets, download 2.2 MB
+INFO constellation: decoded at double size 71.1 MB of pictures + 7.6 MB of attack sheets, download 3.5 MB
+INFO mosaic: decoded at double size 37.1 MB of pictures + 9.8 MB of attack sheets, download 2.4 MB
+INFO wave: decoded at double size 48.7 MB of pictures + 24.6 MB of attack sheets, download 3.1 MB
+INFO howl: decoded at double size 50.5 MB of pictures + 10.3 MB of attack sheets, download 2.6 MB
+INFO dot: decoded at double size 53.7 MB of pictures + 11.0 MB of attack sheets, download 3.1 MB
+HEAVIEST constellation,wave 152 MB decoded, plus the arena
+FILES CHECK: PASS (2109 checks)
+SELF-TEST PASS: planted fault found
+JOB SECONDS 0
+693393e280ef6a9828cf191f5acc0a4e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+10fa9b592419c9c585c583c455a0faa4  build/shape-up.html

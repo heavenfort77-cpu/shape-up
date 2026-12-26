@@ -1,0 +1,10 @@
+PASS player 1 loads 3 s longer: frames 1200 and 1202, lost false/false, desyncs 0/0
+PASS player 2 loads 15 s longer: frames 1202 and 1200, lost false/false, desyncs 0/0
+PASS player 1 loads 40 s longer: frames 1200 and 1202, lost false/false, desyncs 0/0
+NET LATE CHECK: PASS
+JOB SECONDS 0
+693393e280ef6a9828cf191f5acc0a4e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+10fa9b592419c9c585c583c455a0faa4  build/shape-up.html
