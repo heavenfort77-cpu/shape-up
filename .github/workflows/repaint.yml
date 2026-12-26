@@ -1,0 +1,95 @@
+name: repaint
+# starts when the pose list changes; each pose = cloth run, guide pictures, strokes, Pigment paint
+on:
+  push:
+    paths: ['tools-ci/repaint/jobs.json']
+permissions: { contents: write }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.a.outputs.m }}", f: "${{ steps.a.outputs.f }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: |
+          echo "m=$(jq -c .poses tools-ci/repaint/jobs.json)" >> $GITHUB_OUTPUT
+          echo "f=$(jq -r .fighter tools-ci/repaint/jobs.json)" >> $GITHUB_OUTPUT
+  pigment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        uses: actions/cache@v4
+        with: { path: pig, key: "pigment-${{ hashFiles('tools-ci/repaint/build_pigment.sh', 'tools-ci/repaint/stub.c') }}" }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: bash tools-ci/repaint/build_pigment.sh "$GITHUB_WORKSPACE/pig"
+      - uses: actions/upload-artifact@v4
+        with: { name: pigment-tool, path: pig, retention-days: 1 }
+  guides:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { pose: "${{ fromJson(needs.list.outputs.m) }}" }
+    env: { P: "${{ matrix.pose }}", F: "${{ needs.list.outputs.f }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          pip install -q bpy==5.0.1 "numpy<2.3" pillow scipy scikit-image opencv-python-headless
+          mkdir -p data && tar xzf tools-ci/repaint/body-cc0.tgz -C data
+          echo "MPFB_DATA=$PWD/data/" >> $GITHUB_ENV
+          python tools-ci/repaint/key.py tools-ci/repaint/$F $P | grep ^KEY= >> $GITHUB_ENV
+      - id: c
+        uses: actions/cache@v4
+        with: { path: "w/ps", key: "guides-${{ needs.list.outputs.f }}-${{ matrix.pose }}-${{ env.KEY }}" }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p w; cd tools-ci/repaint/$F; W=$GITHUB_WORKSPACE/w
+          python drape.py $P $W/s.blend > $W/log 2>&1 || { tail -20 $W/log; exit 1; }
+          python passes.py $W/s.blend $W/ps >> $W/log 2>&1 || { tail -20 $W/log; exit 1; }
+          grep "GATE\|SIM s" $W/log
+      - run: |
+          cd tools-ci/repaint/$F; W=$GITHUB_WORKSPACE/w; mkdir -p $W/$P; cp $W/ps/meta.json $W/$P/
+          python paint.py $W/ps $W/$P | grep strokes
+      - uses: actions/upload-artifact@v4
+        with: { name: "g-${{ matrix.pose }}", path: "w/${{ matrix.pose }}", retention-days: 2 }
+  paint:
+    needs: [list, pigment, guides]
+    if: always() && needs.pigment.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { pose: "${{ fromJson(needs.list.outputs.m) }}" }
+    env: { P: "${{ matrix.pose }}", F: "${{ needs.list.outputs.f }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/download-artifact@v4
+        with: { name: pigment-tool, path: pig }
+      - uses: actions/download-artifact@v4
+        with: { name: "g-${{ matrix.pose }}", path: "o/${{ matrix.pose }}" }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 > /dev/null
+          pip install -q numpy pillow scipy; chmod +x pig/*
+          pig/pig.sh --render o/$P/rec.json --out "o/$P/p_{mode}.png" --mode color,transparent | tail -2
+          python tools-ci/repaint/$F/view.py o/$P; gzip o/$P/rec.json; rm -f o/$P/prev.png o/$P/p_*.png o/$P/big.png; ls -la o/$P
+      - uses: actions/upload-artifact@v4
+        with: { name: "p-${{ matrix.pose }}", path: o, retention-days: 3 }
+  collect:
+    needs: [list, paint]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: arts, pattern: 'p-*', merge-multiple: true }
+      - run: |
+          git clone -q --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
+          d=co/repaint/${{ needs.list.outputs.f }}; mkdir -p $d && cp -r arts/. $d/
+          echo "${{ github.run_id }} ${{ github.sha }} $(ls arts | wc -l) pictures" >> $d/runs.txt
+          cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add repaint && git commit -qm "Repaint pictures (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6; do git pull -q --rebase origin ci-out && git push -q origin ci-out && exit 0; sleep $((i * 5)); done; exit 1
