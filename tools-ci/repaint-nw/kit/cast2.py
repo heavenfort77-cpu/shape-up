@@ -108,6 +108,10 @@ def feet(bm,lay):
 SKIRT=0
 # how firmly the lower half of the wide sleeves follows the arm
 SLEEVE=.02
+# from where on the bare arm is drawn under Namiko's sleeve (m from the middle); .38 = elbow
+ARM_X=.38
+# how far the wave of hair leans back and down (degrees), for low poses
+TILT=0
 def ride(C,ob):
     """the jacket's skirt takes the bone weights of the thighs under it, smoothed, so it lifts with a raised leg"""
     from mathutils import kdtree
@@ -181,7 +185,7 @@ def dress(who,ob,sh,arm):
         pin(C,lambda c:1 if c.z>1.33 and abs(c.x)<.15 else .9 if .90<c.z<1.02 and abs(c.x)<.2 else .35 if c.z>1.02 and abs(c.x)<.17 else .16 if c.z>1.19 and abs(c.x)>.17 else SLEEVE if abs(c.x)>.2 else SKIRT)
         if SKIRT: ride(C,ob)
         # under the jacket's skirt the trousers stay close to the leg, so the skirt always lies on top
-        pin(T,lambda c:1 if c.z>(.80 if SKIRT else .90) else .95 if c.z<.285 else .05); hide=lambda c:c.z>1.10 and abs(c.x)<.16 or abs(c.x)>.38
+        pin(T,lambda c:1 if c.z>(.80 if SKIRT else .90) else .95 if c.z<.285 else .05); hide=lambda c:c.z>1.10 and abs(c.x)<.16 or abs(c.x)>ARM_X
     else:
         C=robe(sh); X=[layer(sh,'Boots',-.1,.16,CL['boot'],lambda c:.008,2,None,feet)]
         T=layer(sh,'Trousers',.105,.965,CL['trousers'],lambda c:.014)
@@ -228,6 +232,7 @@ def crest(ob,arm,ph=0,am=0):
         for i in range(1,len(x)):
             s_=i/43; a=am*(.05+.30*s_)*math.sin(ph-.6-2.2*s_); dx,dy=x[i]-x[i-1],y[i]-y[i-1]; q.append((q[-1][0]+dx*math.cos(a)-dy*math.sin(a),q[-1][1]+dx*math.sin(a)+dy*math.cos(a)))
         x,y=zip(*q)
+    if TILT: ca,sa=math.cos(math.radians(TILT)),math.sin(math.radians(TILT)); x,y=zip(*[(a*ca-d*sa,a*sa+d*ca) for a,d in zip(x,y)])
     P=[o0(a,d) for a,d in zip(x,y)]; tie=[M@V((c.x,c.y+ax.y*(.42+.0*k),c.z+ax.z*(.84)))+ (P[1]-P[0]).normalized()*(.010*k) for k in range(5)]
     o=props.tube('Crest',[(P,W,.62,[D_]*44)],16,14); props.tube('Tie',[(tie,[.034]*5,1,[D_]*5)],8,12); o['path']=[v for p in P for v in p]; o['w']=W; return o
 def howl_hair(ob,arm,ph=0,am=0):

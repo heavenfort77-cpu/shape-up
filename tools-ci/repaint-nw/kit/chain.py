@@ -20,6 +20,8 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if WHO=='howl': body.HEAD_SCALE=1.06
     if WHO=='wave': cast2.SKIRT,cast2.SLEEVE=(.97,.14)
+    if WHO=='wave' and CHAIN=='light': cast2.ARM_X=.20
+    if WHO=='wave' and CHAIN in('sweep','low'): cast2.TILT=30
     with quiet(): ob,sh,arm=body.build(WHO); objs=cast2.dress(WHO,ob,sh,arm); B=nm.base(arm,WHO)
     for b in arm.pose.bones: b.rotation_mode='QUATERNION'
     H=lambda n:arm.pose.bones['J_Bip_'+n].head.copy(); O=bpy.data.objects; FL=min(H(f'{S}_ToeBase').z for S in 'LR'); root=B['mid'].copy(); Q={}; heads=[]; bad=0
