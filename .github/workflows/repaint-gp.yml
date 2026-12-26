@@ -28,7 +28,7 @@ jobs:
   paint:
     needs: [list, pigment]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix: { pics: "${{ fromJson(needs.list.outputs.m) }}" }
@@ -42,11 +42,19 @@ jobs:
       - run: |
           (sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 > /dev/null) & pip install -q bpy==5.0.1 "numpy<2.3" pillow scipy scikit-image opencv-python-headless; wait; chmod +x pig/*
           cd tools-ci/repaint-gp; bad=0
+          # one picture: guide pictures by $1, then strokes, paint, cut-out
+          pic() { S=$1; F=$2; M=$3; K=$4; P=${F}_${M}_$K; O=$GITHUB_WORKSPACE/o/$P; R=$GITHUB_WORKSPACE/r/$P; mkdir -p $O $R
+            { python $S $F $M $K ps > log 2>&1 || { tail -20 log; false; }; } && FACEPTS=face_points_$F.npz python gpaint.py $F $O ps | grep -E "strokes|Error" \
+              && $GITHUB_WORKSPACE/pig/pig.sh --render $O/rec.json --out "$O/p_{mode}.png" --mode color,transparent,albedo | tail -1 && python cut.py $O && cp $O/fig.png $O/crop.json $R/ && { cp ps/meta.json $R/ 2>/dev/null || true; } || { echo "FAILED $P"; bad=1; }
+            rm -rf ps; }
           for P in $PICS; do
-            read F M K <<< "${P//_/ }"; O=$GITHUB_WORKSPACE/o/$P; R=$GITHUB_WORKSPACE/r/$P; mkdir -p $O $R
-            { python pasf.py $F $M $K ps > log 2>&1 || { tail -20 log; false; }; } && FACEPTS=face_points_$F.npz python gpaint.py $F $O ps | grep -E "strokes|Error" \
-              && $GITHUB_WORKSPACE/pig/pig.sh --render $O/rec.json --out "$O/p_{mode}.png" --mode color,transparent,albedo | tail -1 && python cut.py $O && cp $O/fig.png $O/crop.json $R/ || { echo "FAILED $P"; bad=1; }
-            rm -rf ps
+            read F M K <<< "${P//_/ }"
+            if [ "$K" = line ]; then
+              python line.py $F $M > ln.log 2>&1 || { tail -20 ln.log; echo "FAILED cloth $P"; bad=1; continue; }
+              grep -a GATE ln.log | grep -v PASS; N=$(python -c "import numpy as np;print(len(np.load('l_${F}_$M.npz')['names']))")
+              mkdir -p $GITHUB_WORKSPACE/r/sim; cp l_${F}_$M.npz $GITHUB_WORKSPACE/r/sim/
+              for k in $(seq 0 $((N-1))); do pic pasl.py $F $M $k; done
+            else pic pasf.py $F $M $K; fi
           done
           exit $bad
       - uses: actions/upload-artifact@v4

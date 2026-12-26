@@ -121,7 +121,7 @@ def run(g):
     ink(3,BRONZE,8,fd([ps(RD*.80,t) for t in np.linspace(0,6.3,80)])); ink(3,GOLDL,8,fd([ps(RD*.985,t) for t in np.linspace(0,6.3,90)]))
     for w_,tri,ro in((17,('umber','umber','umber'),0),(8,('leaf','leaf','leaf'),.28)): ink(3,tri,w_,fd([ps(RD*.68*(1-.93*k/110),ro+3.1*2*math.pi*k/110) for k in range(111)]))
     # the light coil goes into the dark one while it is wet, in every picture (else the disc flashes when a drying step falls between them)
-    S[-1]['wet']=True
+    g['S'][-1]['wet']=True
     v=v0
     # hair: dark waves with gold flecks; ornaments get a dark ring and a heart
     hm=mat==mats.index('hair'); e=nd.distance_transform_edt(hm); hv=VS[mats.index('hair')]

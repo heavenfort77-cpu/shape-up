@@ -1,14 +1,1 @@
-{
-"batch": "move2",
-"pictures": [
-"mosaic_walk_0",
-"dot_walk_0",
-"dot_walk_1",
-"dot_walk_2",
-"dot_walk_3",
-"dot_walk_4",
-"dot_walk_5",
-"dot_walk_6",
-"dot_walk_7"
-]
-}
+{"batch": "acts1", "pictures": ["mosaic_light_line", "mosaic_heavy_line", "mosaic_spec_line", "mosaic_back_line", "mosaic_rise_line", "mosaic_super_line", "mosaic_sweep_line", "mosaic_low_line", "mosaic_guard_line", "mosaic_def_line", "mosaic_hurt_line", "mosaic_fall_line", "mosaic_dash_line", "mosaic_jump_line", "mosaic_air_line", "mosaic_throw_line", "mosaic_sp2_line", "mosaic_rise2_line", "mosaic_back2_line", "mosaic_sup1_line", "mosaic_sup3_line", "dot_light_line", "dot_heavy_line", "dot_spec_line", "dot_back_line", "dot_rise_line", "dot_super_line", "dot_sweep_line", "dot_low_line", "dot_guard_line", "dot_def_line", "dot_hurt_line", "dot_fall_line", "dot_dash_line", "dot_jump_line", "dot_air_line", "dot_throw_line", "dot_sp2_line", "dot_rise2_line", "dot_back2_line", "dot_sup1_line", "dot_sup3_line"]}

@@ -21,6 +21,8 @@ FACE={
 }
 C={'robe':1,'lining':2,'band':3,'jacket':4,'skirt':5,'shoe':6,'hair':9,'collar':10,'stick':11,'canopy':12,'canopy_in':13,'orn':14,'disc':15,'hat':16,'ribbon':17}
 # ----------------------------------------
+# boots up to below the knee (m), so a raised skirt shows a leg and not a gap
+BOOT=.44
 M={}
 def measure(arm):
     b=arm.data.bones; h=lambda n:b['J_Bip_'+n].head_local; M.update(hand_x=h('L_Hand').x,arm_z=h('L_LowerArm').z,sh_x=h('L_UpperArm').x,neck_z=h('C_Neck').z,head_z=h('C_Head').z,hip_z=h('L_UpperLeg').z); print('GATE measure',{k:round(v,3) for k,v in M.items()})
@@ -67,7 +69,7 @@ def skirt(sh):
     skirt_from(bm,lay,W,.085,30,C['skirt'],sh_)
     return done(o,bm,1)
 def shoes(sh):
-    o=G.dup(sh,'Boots'); bm,lay=start(o); G.cut(bm,(0,0,.085),(0,0,1),True)
+    o=G.dup(sh,'Boots'); bm,lay=start(o); G.cut(bm,(0,0,BOOT),(0,0,1),True)
     for f in bm.faces: f[lay]=C['shoe']
     G.inflate(bm,lambda c:.007)
     return done(o,bm,2)

@@ -13,9 +13,15 @@ DISC_R=.125
 LOOSE_HAIR=True
 # loop phase and motion while moving (None = the approved still stance); swing of hair ends, ribbon ends (m) and rock of the parasol (degrees)
 MOT=None
+# action pictures: air stream felt by loose ends (right, up), -1..1; parasol direction (world vector) and how far it is open, 1 .. 0
+FLOW=None
+PAR=None
+# how far a loose end streams at full speed (m): hair, ribbon
+STREAM=(.30,.26)
 SWING={'idle':(.050,.045,6),'walk':(.085,.070,9)}
 def lag(t,back):
     # sideways and up-down travel of a loose end: a wave that runs from the root to the tip, later the further out it is
+    if FLOW is not None: return (R_*FLOW[0]+U_*FLOW[1])*STREAM[back]*t**1.4+D_*(.02*math.sin(5*t+FLOW[2]))*t+U_*(.018*math.sin(6*t+FLOW[2]))*t
     if MOT is None: return V((0,0,0))
     ph,mot=MOT; A=SWING[mot][back]; k=2 if mot=='walk' else 1; w=2*math.pi*(ph*k-.62*t)
     return (-R_*(A*(math.sin(w)+(.55 if mot=='walk' else .1)))+U_*(A*.45*math.sin(w+1.1)))*t**1.3
@@ -108,8 +114,9 @@ def pointelle(ob,arm):
     # parasol: stick in the back fist, canopy open behind head and shoulder
     P=arm.pose.bones; H=lambda n:P['J_Bip_R_'+n].head.copy(); g=(H('Index1')+H('Little1'))/2; g=(g+(H('Middle1')+H('Middle2')+H('Middle3')+P['J_Bip_R_Middle3'].tail)/4)/2
     a=(-R_*.60+U_*.70-D_*.34).normalized()
-    if MOT: ph_,m_=MOT; a=Q(D_,math.radians(SWING[m_][2]*math.sin(2*math.pi*(ph_-.22))))@a
-    e1=(R_-a*R_.dot(a)).normalized(); e2=a.cross(e1).normalized(); A=PARASOL_ARM; r=PARASOL_R; dp=PARASOL_DEEP
+    if PAR: a=PAR[0].normalized()
+    elif MOT: ph_,m_=MOT; a=Q(D_,math.radians(SWING[m_][2]*math.sin(2*math.pi*(ph_-.22))))@a
+    e1=R_-a*R_.dot(a); e1=(e1 if e1.length>.25 else -U_-a*(-U_).dot(a)).normalized(); e2=a.cross(e1).normalized(); op=PAR[1] if PAR else 1; A=PARASOL_ARM; r=PARASOL_R*(.13+.87*op); dp=PARASOL_DEEP+(.34-PARASOL_DEEP)*(1-op)**1.5
     n=24; S=[g+a*(-.16+(A+.20)*i/(n-1)) for i in range(n)]; tube('Stick',[(S,[.0075]*n,1,[D_]*n)],C['stick'],10)
     q=S[0]; hk=[q+(-a)*(.045*math.sin(t))+e1*(.045*(1-math.cos(t))) for t in np.linspace(0,math.pi*1.15,16)]; tube('Crook',[(hk,[.009]*16,1,[D_]*16)],C['stick'],10)
     F=lambda x,y,z:g+a*(A-dp+z)+e1*x+e2*y; k=9; prof=[(r*math.sin(t*math.pi/2)+1e-4,dp*math.cos(t*math.pi/2)**.8) for t in np.linspace(1,0,14)]

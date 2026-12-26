@@ -1,6 +1,7 @@
 """Realistic posed base figure (MakeHuman base mesh + targets, CC0) with VRoid bone names, so every existing pose and pose_check work."""
 import bpy, json, gzip, math, os, numpy as np, mathutils
 D='/home/user/mpfb/src/mpfb/data/'
+if not os.path.isdir(D): D='mpfb/'
 # ---------------- CONFIG ----------------
 MACRO={ # target file: weight
  'macrodetails/caucasian-female-young':.55,'macrodetails/asian-female-young':.45,
