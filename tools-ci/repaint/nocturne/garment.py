@@ -17,13 +17,13 @@ WIND_WALK=(0,1.0,-.1)
 # hold of the whole loose coat (front and tails) on the body in the pictures of HOLD, 0 to 1: fast lunges and the way back from them flip the hem up
 FLAP_ATK=float(__import__('os').environ.get('HOLDW',.25))
 # a firmer hold for coats that still flapped
-HOLD_COAT={'heavyRec':.5,'riseRec':.5,'lightEnd':.5,'sweepSwing':.5,'dash':.35}
+HOLD_COAT={'heavyRec':.5,'riseRec':.5,'lightEnd':.5,'sweepSwing':.5,'dash':.35,'backRec':.5,'superRec':.55,'land':.5}
 # every picture but these is held
 FREE_COAT=('walk','idle','stance','card','knockdown')
 # trousers held firmer on the legs in these pictures (the cloth tore at the knee), 0 to 1
-HOLD_LEG={'sup1Rec':.3}
+HOLD_LEG={'sup1Rec':.3,'backRec':.3,'specRec':.3}
 # the coat's chest and back held firmer in these pictures (it slid off the near side), 0 to 1
-HOLD_TOP={'knockdown':.45}; TOP=.5; LOOSE=('walk','dash','idle','stance','card')
+HOLD_TOP={'knockdown':.45,'lightRec':.85,'backRec':.85}; TOP=.5; LOOSE=('walk','dash','idle','stance','card')
 # sleeves held on the arm in these pictures (a fast arm slipped out or the cuff ran over the hand): upper arm, cuff
 HOLD_SLEEVE=(.45,.85)
 # how firmly the front flaps stay on the legs while he walks (.05 = loose)
