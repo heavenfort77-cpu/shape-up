@@ -4,6 +4,8 @@ fid,mot=sys.argv[1:3]; quick='q' in sys.argv[3:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import body,garment as G,swirl_fighter as sf,pose_check as pc,looks,motion as m
 body.MACRO=looks.BODY[fid]; body.FACES[fid]=looks.FACE[fid]
+# 6 pictures for the breathing loop of the game: move.py FID idle 6 -> m_FID_idle6
+SIX='6' in sys.argv[3:]; m.PICS=6 if SIX else m.PICS; TAG=mot+('6' if SIX else '')
 ob,sh,arm=body.build(fid); objs=looks.dress(fid,ob,sh,arm); n=m.N[mot]; S0=G.SIM_POSE; t=time.time()
 for b in arm.pose.bones: b.rotation_mode='QUATERNION'; b.location=(0,0,0); b.rotation_quaternion=(1,0,0,0)
 m.key(arm,1); Q={}; bad=[]; P=arm.pose.bones; hip=[]
@@ -39,4 +41,4 @@ else:
     for o in C:
         a,b=OUT[o.name+'_0'],OUT.pop(o.name+'_end'); print('GATE loop',o.name,'mean gap cm',round(float(np.linalg.norm(a-b,axis=1).mean())*100,2),'swing cm',round(float(np.linalg.norm(a-OUT[o.name+'_4'],axis=1).mean())*100,2)); o.modifiers.remove(o.modifiers['cloth'])
     bpy.data.objects.remove(w)
-OUT['frames']=np.array(pics); np.savez_compressed(f'm_{fid}_{mot}.npz',**OUT); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'm_{fid}_{mot}.blend'),compress=True); print('DONE')
+OUT['frames']=np.array(pics); np.savez_compressed(f'm_{fid}_{TAG}.npz',**OUT); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'm_{fid}_{TAG}.blend'),compress=True); print('DONE')

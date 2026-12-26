@@ -9,6 +9,8 @@ from mixes import MIX as WANT
 FID,OUT=sys.argv[1:3]; os.makedirs(OUT,exist_ok=True); P=sys.argv[3] if len(sys.argv)>3 else f'ps_{FID}'
 # ---------------- CONFIG ----------------
 SEED=7
+# '' | shut (knocked out) | smile (win)
+MOOD=os.environ.get('MOOD','')
 TUNED=json.load(open('tuned_gp.json')); MIX={k:(TUNED[k]['r'],TUNED[k]['c']) for k in WANT}
 STEPS=(.12,.27,.45,.64,.84)
 W_KEY,W_RIM,W_SKY=1.15,.75,.30
@@ -162,6 +164,15 @@ def face():
          (5,'sk_dark',4,[(1087,246),(1087,254),(1086,262)]),(5,'sk_deep',4.5,[(1083,284),(1092,287),(1102,286)]),(5,'cream',6,[(1096,266),(1102,274)]),
          (5,'coralred',6.5,[(1078,307),(1090,302),(1104,303)]),(5,'oxblood',4,[(1076,309),(1090,308),(1108,307)]),(5,'coralred',7.5,[(1082,314),(1094,316),(1104,313)]),(6,'pink',4,[(1090,314),(1100,313)]),(5,'sk_dark',5.5,[(1084,325),(1094,328),(1104,324)]),
          (5,'sk_dark',4,[(1034,326),(1046,336),(1060,343)]),(5,'navy',13,[(972,300),(972,303)]),(6,'yellow',9,[(972,300),(972,303)])]
+    # knocked out: shut lids, mouth a little open. win: small smile
+    if MOOD:
+        x0,y0,x1,y1=(806,157,872,176) if FID=='mosaic' else (1044,240,1114,260); mx=[i for i,(st,c,w,p) in enumerate(F) if c in('oxblood','coralred')]; cx=lambda p:sum(q[0] for q in p)/len(p); cy=lambda p:sum(q[1] for q in p)/len(p)
+        if MOOD=='shut':
+            F=[(st,c,w+(3 if c=='oxblood' else 0),p) for st,c,w,p in F if not(x0<cx(p)<x1 and y0<cy(p)<y1) and p[0] not in((776,246),(1034,326))]
+            F+=[(5,'sk_mid',9,[(816,163),(828,164),(840,164)]),(6,'ink',5.5,[(811,167),(820,171),(831,172),(845,168)]),(6,'ink',4.5,[(858,167),(866,167)])] if FID=='mosaic' else [(5,'sk_mid',9,[(1054,248),(1063,249),(1071,248)]),(6,'ink',5.5,[(1047,251),(1056,256),(1066,256),(1077,250)]),(6,'ink',4.5,[(1097,251),(1104,254),(1111,249)])]
+        else:
+            # corners of the mouth go up
+            m0,m1=min(F[i][3][0][0] for i in mx),max(F[i][3][-1][0] for i in mx); lift=lambda x:-4.5*abs((x-(m0+m1)/2)/((m1-m0)/2))**2+1.5; F=[(st,c,w,[(x,y+lift(x)) for x,y in p]) if i in mx else (st,c,w,p) for i,(st,c,w,p) in enumerate(F)]
     for st,c,w,p in F: put(st,'round',c,w,curve(f(p)) if len(p)>2 else f(p),(.75,1,.4))
 def hairline(cols,w=15):
     # smooth, soft line of hair over the edge of the forehead and temple

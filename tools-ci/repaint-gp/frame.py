@@ -14,6 +14,6 @@ def load(fid,mot,k,quick=False):
     if p=='l': c-=n*(SHAFT*np.clip((c[:,2]-.10)/.08,0,1))[:,None]; me.vertices.foreach_set('co',c.ravel()); me.update()
     import fix,gprops
     if fid=='dot': fix.fist(O['Arm'])
-    if p=='m': gprops.MOT=(k/8,mot)
+    if p=='m': gprops.MOT=(k/6,'idle') if mot=='idle6' else (k/8,mot)
     else: gprops.FLOW=tuple(Z['flow'][k]); gprops.PAR=(__import__('mathutils').Vector(Z['pa'][k]),float(Z['op'][k]))
     gprops.add(fid,O['Arm'],O['Body']); return sc,O

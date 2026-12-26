@@ -3,6 +3,9 @@ import bpy,sys,os,json,math,numpy as np
 fid,line,k,out=sys.argv[1:5]; import frame; from props import R_,U_
 sc,O=frame.load(fid,line,int(k)); import passes
 o=O['Coat']; m=o.modifiers.new('sm','SMOOTH'); m.factor=.5; m.iterations=5; m=o.modifiers.new('sub','SUBSURF'); m.levels=m.render_levels=1
+# the parasol throws no shadow on her: a whole body gone dark for one picture reads as a flash
+for q in bpy.data.objects:
+    if q.name.split('.')[0] in('Canopy','CanopyIn','Ribs','Stick','Crook'): q.visible_shadow=False
 PPM=1760/1.892; dg=bpy.context.evaluated_depsgraph_get(); lo=[9,9]; hi=[-9,-9]
 for q in bpy.data.objects:
     if q.type!='MESH' or q.hide_render: continue
