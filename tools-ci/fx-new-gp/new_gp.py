@@ -195,19 +195,28 @@ def dot_step(P):
         def keep(x, y, j=j): t = x / P.w + .5; return R.random() < min(1, .22 + t * 1.25)
         row(P, q, 5.0, 5.2, g, L, 1, (j % 2) * .5, keep, lambda x, y: 3.0 + 2.6 * min(1, x / P.w + .75))
 def dot_drop(P):
-    # the shut parasol coming down point first: a cone of dot rows wound round it, lit from the left, inside a burst that is widest where the point lands
-    r = P.hw; tip = (3, r - 3); top = -r + 4; W = 15
-    w = lambda y: W * max(0, (tip[1] - y) / (tip[1] - top)) ** .8 * (1 if y > top + 12 else .55 + .45 * (y - top) / 12)
-    if P.t: sparse(P, A.circ(0, 0, r - 1, m=60), 7.4, 3.2); sparse(P, [(-W, top + 6), tip, (W + 3, top + 6)], 7, 3); return
-    rr = np.hypot(P.X, P.Y); m = rr < r - 1; F = P.turn(0, 0, 0); G = lambda x, y: ('blue' if math.hypot(x, y) > r * .74 else 'rose' if math.hypot(x, y) > r * .5 else 'warm')
-    La = lambda x, y: .55 - .42 * (x * .6 - y * -.5) / r * 1.0 + .12 * math.sin(6 * math.atan2(y, x) + P.ph * 3); under2(P, m, F, G, La, 5)
-    for j in range(1, 8): q = r * (j + .1) / 7.6; row(P, A.circ(0, 0, q, .2 * j, tau + .2 * j - 4.6 / q, m=50), 4.7, 4.9, G, La, 1)
-    for i in range(16): a = i * tau / 16 + P.ph * .2; P.dot((r + 2.5) * math.cos(a), (r + 2.5) * math.sin(a), 4 if i % 2 else 3, ("mblue", "yellow", "coral")[i % 3], 1, True)
-    cm = np.zeros_like(m); wy = np.vectorize(w)(P.Y[:, 0]); cm = (np.abs(P.X - 1.5) < wy[:, None]) & (P.Y > top) & (P.Y < tip[1]); Lc = lambda x, y: .86 - .5 * ((x - 1.5) / (w(y) + .1) + .55); under2(P, cm, P.flat(math.pi / 2), 'gold', Lc, 5)
-    y = top + 1
-    while y < tip[1] - 2: h = w(y); row(P, [(1.5 - h, y - 1.6), (1.5, y + 2.4), (1.5 + h, y - 1.6)], 4.1, 4.3, 'gold', Lc, 3, (int(y) % 2) * .4); y += 3.7
-    for s in (-1, 1): P.line([(1.5 + s * w(y), y) for y in np.linspace(top + 2, tip[1], 12)], "navy", 1.5, 4, thick=True)
-    P.dot(*tip, 6.5, "white", 5, True)
+    # the shut parasol stabbed down and forward: a slim leaning cone with its crook handle sticking out behind, dot rows wound round it, lit from the left;
+    # where the point lands the dots are thrown back up in rays
+    r = P.hw; ln = 74; A0 = .50; tip = (17, r - 5); ca, sa = math.cos(A0), math.sin(A0)
+    at = lambda u, v: (tip[0] - sa * u + ca * v, tip[1] - ca * u - sa * v)
+    wd = lambda u: 14.5 * min(1, u / 44) ** .85 * (1 if u < 46 else max(.18, 1 - (u - 46) / 13))
+    crook = [at(u, 0) for u in np.linspace(56, 72, 5)] + [at(72 + 6 * math.sin(a), -6 + 6 * math.cos(a)) for a in np.linspace(.3, 3.3, 9)]
+    if P.t: sparse(P, A.circ(0, 0, r - 1, m=60), 7.4, 3.2); sparse(P, [at(u, wd(u)) for u in np.linspace(56, 0, 12)] + [at(u, -wd(u)) for u in np.linspace(0, 56, 12)], 7, 3); return
+    rr = np.hypot(P.X, P.Y); m = rr < r - 1; ang = lambda x, y: math.atan2(y - tip[1], x - tip[0]); dist = lambda x, y: math.hypot(x - tip[0], y - tip[1])
+    G = lambda x, y: 'warm' if dist(x, y) < 20 else 'rose' if dist(x, y) < 34 else 'blue'
+    La = lambda x, y: .40 + .30 * math.sin(ang(x, y) * 10 + P.ph * 3) + (.25 if dist(x, y) < 14 else 0) - .12 * x / r
+    under2(P, m, P.turn(tip[0], tip[1], 0), G, La, 5); q = 5; k = 0
+    while q < 2 * r + 12: row(P, A.circ(tip[0], tip[1], q, -math.pi - .9, .9, 70), 4.7, 4.9, G, La, 1, (k % 2) * .5, lambda x, y: math.hypot(x, y) < r - .5); q += 4.6; k += 1
+    for i in range(18):
+        a = i * tau / 18 + P.ph * .2
+        for k in range(1 + i % 2): P.dot((r + 2.5 + 4.4 * k) * math.cos(a), (r + 2.5 + 4.4 * k) * math.sin(a), 4 - k, ("mblue", "yellow", "coral")[i % 3], 1, True)
+    P.line(crook, "navy", 5.4, 2, thick=True); P.line(crook, "orange", 3, 3, thick=True)
+    cone = [at(u, wd(u)) for u in np.linspace(59, 0, 26)] + [at(u, -wd(u)) for u in np.linspace(0, 59, 26)]; Lc = lambda x, y: .74 - .034 * ((x - tip[0]) * ca - (y - tip[1]) * sa)
+    P.line(cone + [cone[0]], "navy", 3.6, 4, thick=True); under2(P, P.poly(cone), P.flat(math.pi / 2 + .5), 'gold', Lc, 4.5)
+    u = 57
+    while u > 3: h = wd(u); row(P, [at(u + 1.8, -h), at(u - 2, 0), at(u + 1.8, h)], 4.0, 4.4, 'gold', Lc, 5, (int(u) % 2) * .4); u -= 3.5
+    P.line([at(44, -10), at(3, 0)], "orange", 1.3, 6, thick=True); P.line([at(44, 5), at(3, 0)], "blood", 1.3, 6, thick=True)
+    P.dot(*tip, 7, "white", 7, True)
 def figure(P, fn):
     """the stand-in: hat, head, bodice, bustle and bell skirt, own parasol; fn(group, mask-lines) per part"""
     s = .86
@@ -218,18 +227,26 @@ def figure(P, fn):
     para = [[(x * s, y * s) for x, y in ell(-2, -34, 32 - k * 6.2, 17 - k * 3.4, math.pi, tau, 26)] for k in range(5)]
     for g, S in (('blue', skirt), ('rose', body), ('gold', head), ('warm', hat), ('warm', para)): fn(g, S)
 def dot_decoy(P):
-    # warning: her dot figure standing there. Painted: the figure bursts, its dots driven outward in rings
-    r = P.hw
+    # warning: her dot figure standing there. Painted: the figure lights up, solid with dots, and the dots around it fly off in rings
+    r = P.hw; e = 1.0 + P.ph * .06; sc = lambda q: [(x * e, y * e) for x, y in q]
     if P.t:
         figure(P, lambda g, S: [sparse(P, q, 5.2, 3.0, {"blue": ("white", "indigo_lt"), "rose": ("white", "yellow")}.get(g, ("yellow", "white"))) for q in S[::2]]); sparse(P, A.circ(0, 0, r - 1, m=60), 11.4, 2.6); return
-    rr = np.hypot(P.X, P.Y); La = lambda x, y: min(.62, .12 + .7 * (math.hypot(x, y) / r) ** 2) + .16 * math.sin(9 * math.atan2(y, x) + math.hypot(x, y) * .12 + P.ph * 3); G = lambda x, y: 'blue' if math.hypot(x, y) < r * .72 else 'rose' if math.hypot(x, y) < r * .88 else 'warm'
-    under2(P, rr < r * .9, P.turn(0, 0, 0), G, La, 5.5)
-    for j in range(1, 10): q = r * j / 9.3; row(P, A.circ(0, 0, q, .13 * j, tau + .13 * j - 4.6 / q, m=60), 5.0, 5.2, G, La, 1)
+    rr = np.hypot(P.X, P.Y); G = lambda x, y: 'blue'
+    La = lambda x, y: .06 + .60 * (math.hypot(x, y) / r) ** 2.4 + .14 * math.sin(9 * math.atan2(y, x) + math.hypot(x, y) * .12 + P.ph * 3)
+    under2(P, rr < r * .95, P.turn(0, 0, 0), G, La, 5.5)
+    for j in range(2, 10): q = r * j / 9.3; row(P, A.circ(0, 0, q, .13 * j, tau + .13 * j - 4.6 / q, m=60), 5.0, 5.0, G, La, 1)
     for i in range(26):
         a = i * tau / 26 + P.ph * .1
-        for k in range(3 if i % 2 else 2): P.dot((r + 2 + k * 4.4) * math.cos(a), (r + 2 + k * 4.4) * math.sin(a), 4.4 - k * .9, wpick(LOC['blue' if i % 3 else 'gold'][1]), 1, True)
-    e = 1.05 + P.ph * .1
-    figure(P, lambda g, S: [row(P, [(x * e, y * e) for x, y in q], 4.4 * e, 4.8, {'blue': 'rose', 'rose': 'gold'}.get(g, g), lambda x, y: .80 - .021 * (x + 2), 3) for q in S])
+        for k in range(3 if i % 2 else 2): P.dot((r + 1 + k * 4.4) * math.cos(a), (r + 1 + k * 4.4) * math.sin(a), 4.6 - k * .9, wpick(LOC['blue' if i % 3 else 'gold'][1]), 1, True)
+    # silhouette: canopy, stick, hat, head, bodice, bell skirt with the bustle behind
+    canopy = [(-32, -29)] + [(-2 + 30 * math.cos(a), -28 + 15 * math.sin(a)) for a in np.linspace(math.pi, tau, 22)] + [(28, -29), (18, -31), (8, -28), (-2, -31), (-12, -28), (-22, -31)]
+    bell = [(-4, -5), (5, -5), (8, 2), (14, 16), (21, 36), (-24, 36), (-22, 20), (-19, 8), (-13, 0)]; chest = [(-5, -5), (-7, -13), (-4, -17), (4, -17), (8, -12), (5, -5)]
+    P.line(sc([(9, -30), (11, -8)]), "white", 2, 3, thick=True); P.line(sc([(5, -14), (11, -9)]), "coral", 4, 3, thick=True)
+    for g, sh, y0, y1, c0, L in (('gold', bell, -5, 36, 0, lambda x, y: .84 - .026 * x - .004 * y), ('warm', chest, -17, -5, 1, lambda x, y: .60 - .05 * x), ('gold', canopy, -44, -28, -2, lambda x, y: .78 - .022 * (x + 2))):
+        q = sc(sh); m = P.poly(q); P.line(q + [q[0]], "navy", 3.4, 2, thick=True); f = fixmix(P, lambda x, y: BASE[g][lv(L(x, y))]); P.fill(m, P.flat(), 3, 11, 4.6, f, 3); y = y0 * e + 1
+        while y < y1 * e:
+            row(P, [(x, y + 2.2 * (1 - ((x - c0) / 26) ** 2)) for x in np.linspace(-34, 32, 30)], 4.3, 4.5, g, L, 4, (int(y) % 2) * .5, lambda x, y: inside(P, m, x, y)); y += 3.8
+    P.dot(1 * e, -21.5 * e, 8.5, "pink", 5, True); P.line(sc([(-6, -24.5), (8, -24.5)]), "orange", 3.6, 6, thick=True); P.line(sc([(-2, -27), (4, -27)]), "yellow", 4, 6, thick=True)
 def dot_spray(P):
     # colour thrown from the open parasol: arcs of dots leaving it, each arc one colour, white heat at the parasol to deep blue at the far edge; furrows of shade run outward
     ox, oy = -P.hw - 12, 4; far = 150; D = lambda x, y: math.hypot(x - ox, y - oy)
