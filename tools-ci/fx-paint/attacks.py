@@ -33,9 +33,12 @@ class Pic:
         if thick: q["outline"] = True
         s.out.append(q)
     def dot(s, x, y, d, mix, z, thick=False): s.line([(x, y)], mix, d, z, thick=thick)
-    def fill(s, mask, field, gap, ln, d, mix, z, brush='filbert', wob=0):
+    def fill(s, mask, field, gap, ln, d, mix, z, brush='filbert', wob=0, thick=False):
         mf = mix if callable(mix) else (lambda x, y: mix)
-        s.out += pf.strokes_in(mask, field, max(3, gap * s.u), ln * s.u, d * s.u, mf, z, brush=brush, wobble=wob)
+        q = pf.strokes_in(mask, field, max(3, gap * s.u), ln * s.u, d * s.u, mf, z, brush=brush, wobble=wob)
+        if thick:
+            for k in q: k["outline"] = True
+        s.out += q
     def poly(s, pts):
         im = Image.new('L', (s.W, s.H), 0); ImageDraw.Draw(im).polygon([tuple(s.px(p)) for p in pts], fill=1); return np.asarray(im) > 0
     def flat(s, a=0.): return np.full((s.H, s.W), math.cos(a)), np.full((s.H, s.W), math.sin(a))
@@ -121,34 +124,47 @@ def constellation_ring(P):
         if P.t: P.line(circ(r * math.cos(a), r * math.sin(a), 13), "lilac", 1.8, 0, thick=True); P.line(T + [T[0]], "yellow", 1.8, 0, thick=True); continue
         disc(P, r * math.cos(a), r * math.sin(a), 14, *(("red", "yellow"), ("mblue", "orange"), ("violet", "lilac"))[i], 2); tri(P, T, (("orange", "yellow"), ("red", "orange"), ("yellow", "orange"))[i], 2)
 # ---------------- Gilda: gold tiles laid one by one, never blended ----------------
-GT = [("gold", .36), ("gold_lt", .28), ("gold_dk", .10), ("white", .09), ("black", .06), ("teal", .06), ("red_dk", .05)]
+# Pigment's paint is see-through over dark paint (batch 1: gold on brown dried olive, white on it vanished), so the ground is gold, tiles lie thick and the dark joints come last
+GT = [("amber", .40), ("gold_lt", .24), ("gold", .10), ("foamw", .08), ("rust", .08), ("teal", .05), ("red_dk", .05)]
 def tiles(P, mask, s, z=1):
-    f = pick(GT); y = -P.hh + s / 2
-    while y < P.hh:
-        x = -P.hw + s / 2
-        while x < P.hw:
-            i, j = int((y + 0) * P.u + P.H / 2), int(x * P.u + P.W / 2)
-            if mask[min(i, P.H - 1), min(j, P.W - 1)]:
-                m = f(x, y); a = R.uniform(-.5, .5) * .5
-                for k in (-.24, .24): P.line([(x - s * .33, y + k * s + a * .4), (x + s * .33, y + k * s - a * .4)], m, s * .46, z, brush='flat', thick=True)
-            x += s
-        y += s
+    f = pick(GT); nx, ny = max(1, round(P.w / s)), max(1, round(P.h / s)); sx, sy = P.w / nx, P.h / ny
+    at = lambda x, y: mask[min(max(int(y * P.u + P.H / 2), 0), P.H - 1), min(max(int(x * P.u + P.W / 2), 0), P.W - 1)]
+    for j in range(ny):
+        for i in range(nx):
+            x, y = -P.hw + (i + .5) * sx, -P.hh + (j + .5) * sy
+            if not at(x, y): continue
+            m = f(x, y)
+            for c in range(2):
+                for k in (-.25, .25): P.line([(x - sx * .34, y + k * sy), (x + sx * .34, y + k * sy)], m, sy * .52, z + c * .01, brush='flat', thick=True)
+    for a, b, n, d in ((-P.hw, sx, nx, 0), (-P.hh, sy, ny, 1)):
+        for i in range(n + 1):
+            v = a + i * b; run = []; half = P.hh if d == 0 else P.hw
+            for q in list(np.arange(-half, half + .01, 1.)) + [9e3]:
+                p = (v, q) if d == 0 else (q, v); e = .5 if i == 0 else (-.5 if i == n else 0); t = (v + e, q) if d == 0 else (q, v + e)
+                if q < 9e2 and at(*t): run.append(p)
+                elif run:
+                    if len(run) > 2: P.line([run[0], run[-1]], "hair_brn", 1.0, z + .5, thick=True)
+                    run = []
 def eye(P, x, y, r, z):
-    P.dot(x, y, r * 2, "white", z, True); P.line(circ(x, y, r), "black", r * .22, z + 1, thick=True); P.line(spiral(x, y, r * .72, 1.8, .5 + P.ph * .4), "gold_dk", r * .22, z + 1, thick=True)
-def gframe(P, mask, s, eyes, tell):
+    for k in range(3): P.dot(x, y, r * 2, "foamw", z + k * .01, True)
+    P.line(circ(x, y, r), "black", r * .22, z + 1, thick=True); P.line(spiral(x, y, r * .72, 1.8, .5 + P.ph * .4), "rust", r * .22, z + 1, thick=True)
+def gframe(P, mask, s, eyes, tell, inner=None):
     if P.t:
         for q in tell: P.line(q, "gold_lt", 1.9, 0, thick=True)
         return
-    P.fill(mask, P.flat(), 3, 30, 5, "hair_brn", 0, brush='flat'); tiles(P, mask, s)
+    for x, y, r in eyes: mask = mask & (np.hypot(P.X - x, P.Y - y) > r * .9)
+    P.fill(mask, P.flat(), 3, 30, 5, "gold_lt", 0, brush='flat', thick=True); tiles(P, mask if inner is None else mask & inner, s)
     for x, y, r in eyes: eye(P, x, y, r, 2)
 box = lambda P: [(-P.hw, -P.hh), (P.hw, -P.hh), (P.hw, P.hh), (-P.hw, P.hh), (-P.hw, -P.hh)]
 def mosaic_strip(P): gframe(P, capsule(P, -P.hw, P.hw, P.hh, .02), 5.6, [(P.hw - 13, 0, 11)], [box(P), spiral(P.hw - 14, 0, 10, 1.8, 0)])
 def mosaic_disc(P):
-    m = np.hypot(P.X, P.Y) < P.hw; gframe(P, m, 5.4, [(0, 0, 13)], [circ(0, 0, P.hw), spiral(0, 0, 13, 2, 0)])
+    m = np.hypot(P.X, P.Y) < P.hw; gframe(P, m, 5.4, [(0, 0, 13)], [circ(0, 0, P.hw), spiral(0, 0, 13, 2, 0)], np.hypot(P.X, P.Y) < P.hw - 4)
     if not P.t: P.line(circ(0, 0, P.hw - 1), "gold_lt", 2.6, 3, thick=True)
 def mosaic_block(P): gframe(P, np.abs(P.X) + 0 * P.Y < P.hw, 6, [(6, -5, 12), (-14, 14, 7)], [box(P), spiral(6, -5, 12, 1.8, 0)]) if P.t else gframe(P, (np.abs(P.X) < P.hw) & (np.abs(P.Y) < P.hh), 6, [(6, -5, 12), (-14, 14, 7)], [])
 def mosaic_tall(P): gframe(P, (np.abs(P.X) < P.hw) & (np.abs(P.Y) < P.hh), 7, [(0, -38, 15), (-10, 4, 10), (8, 40, 13)], [box(P), spiral(0, -38, 14, 1.8, 0), spiral(8, 40, 12, 1.8, 0)])
 # ---------------- Namiko: the Great Wave's packed strokes, ink line and claw foam ----------------
+# lines laid thick on top, so the strokes stay apart as in the approved Great Wave
+WL = [("indigo_lt", .5), ("indigo_dk", .28), ("mblue", .12), ("paper", .10)]
 WB = [("indigo_dk", .18), ("indigo", .24), ("mblue", .28), ("indigo_lt", .24), ("paper", .06)]
 def claws(P, roots, ln, w, z):
     """roots: (x, y, heading). ink under, foam over, one light hook each"""
@@ -170,19 +186,19 @@ def wave_strip(P):
     top = [(x, -P.hh + 5 + 1.8 * math.sin(x * .13 + P.ph * tau)) for x in np.linspace(-P.hw + 6, P.hw - 6, 24)]; nose = [(P.hw - 6 + 5 * math.sin(t * math.pi), -P.hh + 5 + t * (P.h - 9)) for t in np.linspace(0, 1, 10)]
     if P.t: P.line(top + nose, "foamw", 2, 0, thick=True); P.line(wavy(-P.hw + 6, P.hw - 6, 4, 2.4, 1, 1.4), "indigo_lt", 1.6, 0, thick=True); return
     m = capsule(P, -P.hw, P.hw, P.hh, .3); F = (np.ones((P.H, P.W)) * .985, .17 * np.cos(P.X * .13 + P.ph * tau))
-    P.fill(m, F, 3.2, 24, 6, "indigo_dk", 0, brush='flat'); P.fill(m, F, 2.1, 15, 3.2, pick(WB), 1); P.line(wavy(-P.hw + 5, P.hw - 6, P.hh - 1.5, 1, 1), "indigo_dk", 2, 2, thick=True)
+    P.fill(m, F, 3.2, 24, 6, "indigo_dk", 0, brush='flat'); P.fill(m, F, 2.1, 15, 3.2, pick(WB), 1); P.fill(m, F, 5, 17, 1.7, pick(WL), 1.5, thick=True); P.line(wavy(-P.hw + 5, P.hw - 6, P.hh - 1.5, 1, 1), "indigo_dk", 2, 2, thick=True)
     foam(P, top, 4.6, 3); foam(P, nose, 4.6, 3); claws(P, [(-14, -P.hh + 5, -.9), (8, -P.hh + 5, -.8), (27, -P.hh + 5, -.7), (P.hw - 2, -4, -.1), (P.hw - 3, 8, .5)], 11, 4.4, 3)
 def wave_curl(P):
     r = P.hw; cr = circ(0, 0, r - 5, -2.9, 1.15, 40); inn = spiral(2, 2, r * .52, 1.25, 1.4)
     if P.t: P.line(cr, "foamw", 2.4, 0, thick=True); P.line(inn, "indigo_lt", 2, 0, thick=True); return
-    rr = np.hypot(P.X, P.Y); m = rr < r; F = P.turn(0, 0, .22); P.fill(m, F, 4, 24, 7, "indigo_dk", 0, brush='flat'); P.fill(m, F, 2.5, 19, 4, pick(WB), 1); P.fill(rr < r * .26, F, 2.6, 8, 4, "indigo_dk", 2)
+    rr = np.hypot(P.X, P.Y); m = rr < r; F = P.turn(0, 0, .22); P.fill(m, F, 4, 24, 7, "indigo_dk", 0, brush='flat'); P.fill(m, F, 2.5, 19, 4, pick(WB), 1); P.fill(m, F, 6, 24, 2, pick(WL), 1.5, thick=True); P.fill(rr < r * .26, F, 2.6, 8, 4, "indigo_dk", 2)
     P.line(circ(0, 0, r - .5), "indigo_dk", 2.2, 2, thick=True); foam(P, inn[14:], 4.4, 3)
     foam(P, cr, 7.5, 5); claws(P, [((r - 4) * math.cos(a), (r - 4) * math.sin(a), a + .35) for a in np.linspace(-2.5, 1.0, 9)], 15, 6.2, 5)
 def wave_wall(P):
     B = [(-P.hw + 2 + 16 * (1 - t) ** 2 * 0 + 6 * math.sin(t * 2.6), P.hh - t * (P.h - 24)) for t in np.linspace(0, 1, 26)]; tp = [(B[-1][0] + 26 * (1 - math.cos(a)), B[-1][1] - 23 * math.sin(a)) for a in np.linspace(0, 3.75, 20)]
     if P.t: P.line(B + tp, "foamw", 2.2, 0, thick=True); [P.line([(x + 6 * math.sin(t * 2.6), P.hh - t * 80) for t in np.linspace(0, 1, 12)], "indigo_lt", 1.6, 0, thick=True) for x in (-10, 6)]; return
     m = P.poly(B + tp[:18] + [(P.hw - 13, -P.hh + 40), (P.hw - 14, 5), (P.hw - 9, 34), (P.hw, P.hh)]); s = P.Y / P.hh; F0 = .35 * np.cos((1 - s) * 1.3); n = np.hypot(F0, 1); F = (F0 / n, -1 / n)
-    P.fill(m, F, 3.6, 34, 6.5, "indigo_dk", 0, brush='flat'); P.fill(m, F, 2.3, 20, 3.6, pick(WB), 1); P.line(B, "indigo_dk", 2.4, 2, thick=True)
+    P.fill(m, F, 3.6, 34, 6.5, "indigo_dk", 0, brush='flat'); P.fill(m, F, 2.3, 20, 3.6, pick(WB), 1); P.fill(m, F, 6, 26, 1.9, pick(WL), 1.5, thick=True); P.line(B, "indigo_dk", 2.4, 2, thick=True)
     foam(P, B[17:] + tp, 6.5, 3); claws(P, [(*tp[i], a) for i, a in ((1, -2.0), (6, -1.4), (11, -.8), (15, -.1), (19, .8))], 13, 5.4, 3)
     for i, x in enumerate(np.linspace(-P.hw + 3, P.hw - 3, 6)): foam(P, circ(x, P.hh - 3, 5 + 1.4 * math.sin(tau * P.ph + i), math.pi, tau, 8), 4.2, 6 + i * .1)
 # ---------------- Wail: thin wavy bands of orange, ochre and fjord ----------------
@@ -224,7 +240,8 @@ def howl_wall(P):
     bands(P, (np.abs(P.X) < P.hw - 2 + 2.5 * np.sin(P.Y * .25)) & (np.abs(P.Y) < P.hh), w, 8)
     for q in rail: P.line(q, "fjord_dk", 6.4, 3, brush='flat', thick=True); P.line([(x, y - 1.6) for x, y in q], "scream_och", 1.3, 4, thick=True)
 # ---------------- Pointelle: unmixed dots side by side ----------------
-DT = [("mblue", .26), ("yellow", .24), ("coral", .20), ("lilac", .12), ("white", .10), ("orange", .08)]
+# one layer of dots side by side, nothing dark under them: paint over dark paint dried dull and mostly blue in batch 1
+DT = [("yellow", .25), ("coral", .21), ("mblue", .19), ("foamw", .13), ("lilac", .12), ("orange", .10)]
 def dots(P, mask, pit, d, mixes, z, jit=.28):
     f = pick(mixes); y = -P.hh - pit; r = 0
     while y < P.hh + pit:
@@ -236,7 +253,7 @@ def dots(P, mask, pit, d, mixes, z, jit=.28):
         y += pit * .87; r += 1
 def dset(P, mask, pit=4.6, d=4.4, edge=None):
     if P.t: dots(P, edge if edge is not None else mask, pit * 1.7, d * .7, [("yellow", .5), ("white", .5)], 0, .1); return
-    dots(P, mask, pit * .9, d * 1.1, [("navy", .5), ("mblue", .5)], 0); dots(P, mask, pit, d * .88, DT, 1)
+    dots(P, mask, pit * 1.16, d * 1.2, DT, 0, .13)
 def dot_strip(P): dset(P, capsule(P, -P.hw, P.hw, P.hh + 1, .5))
 def dot_cloud(P): a = np.arctan2(P.Y / P.hh, P.X / P.hw); rr = np.hypot(P.X / P.hw, P.Y / P.hh); m = (np.abs(P.X / P.hw) ** 3 + np.abs(P.Y / P.hh) ** 3) < 1 + .1 * np.sin(5 * a); dset(P, m, 6, 5.6)
 def dot_field(P): dset(P, (np.abs(P.Y) < P.hh) & (np.abs(P.X) < P.hw), 4.8, 4.6)
@@ -244,7 +261,7 @@ def dot_dome(P): rr = np.hypot(P.X, P.Y); a = np.arctan2(P.Y, P.X); dset(P, rr <
 def dot_ring(P): rr = np.hypot(P.X, P.Y); dset(P, (np.abs(rr - P.hw + 6) < 7) | ((rr < P.hw) & (P.Y < -P.hh * .55)), 5.2, 5)
 def main(out, only):
     for d in ("rec", "expect", "preview"): os.makedirs(f"{out}/{d}", exist_ok=True)
-    jobs = []; meta = {}; MIX = dict(mcp.MIX, foamw=[.004, 0, 0, .986, .01, 0, 0, 0]); pn.MIX = pf.MIX = MIX; pn.REAL['foamw'] = [230, 236, 232]
+    jobs = []; meta = {}; MIX = dict(mcp.MIX, foamw=[.004, 0, 0, .986, .01, 0, 0, 0], amber=[.84, 0, 0, .02, 0, .14, 0, 0]); pn.MIX = pf.MIX = MIX; pn.REAL['foamw'] = [230, 236, 232]; pn.REAL['amber'] = [228, 160, 20]
     for name in SPEC:
         pid = name.split('_')[0]
         if only and pid not in only: continue
