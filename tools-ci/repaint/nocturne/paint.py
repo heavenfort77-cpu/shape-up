@@ -141,9 +141,20 @@ def trace(px,py,L,ok,step=5):
             dx,dy=.5*dx+.5*nx,.5*dy+.5*ny; n=math.hypot(dx,dy)+1e-9;dx/=n;dy/=n;q.append((cx,cy))
         return q
     return go(-1)[::-1]+[(px,py)]+go(1)
+# strokes start from fixed places on the cloth and skin (idea and hash from the Quadra and Vektor thread), so the paint moves with him and does not flicker
+RP=rest*PPM; tb=(cls>=9)&(cls<=13); RP=np.where(tb[...,None],np.stack([rest[...,0]*1000,rest[...,1]*480,rest[...,2]*70],-1),RP)+(cls*7777)[...,None]*np.array([1,0,0])
+def hsh(c,k):
+    c=c.astype(np.int64); h=(c[...,0]*73856093)^(c[...,1]*19349663)^(c[...,2]*83492791)^((k*2654435761)&0x7fffffff); h=(h^(h>>13))*1274126177&0x7fffffff; h=(h^(h>>16))*668265263&0x7fffffff; return (h^(h>>11))&0x7fffffff
 def seeds(m,gap):
-    ys,xs=np.mgrid[0:H:gap,0:W:gap]; ys=(ys+RN.randint(0,gap,ys.shape)).ravel(); xs=(xs+RN.randint(0,gap,xs.shape)).ravel()
-    k=(ys<H)&(xs<W); ys,xs=ys[k],xs[k]; k=m[ys,xs]; p=list(zip(xs[k].tolist(),ys[k].tolist())); R.shuffle(p); return p
+    key=sys._getframe(1).f_lineno*50+globals().get('mi',0); g=gap*SEED_GAP; ys,xs=np.where(m)
+    if not len(ys): return []
+    q=RP[ys,xs]/g; c=np.floor(q); j=np.stack([hsh(c,k+3)%1000/1000 for k in(1,2,3)],-1)*.7+.15; d=((q-c-j)**2).sum(-1); h=hsh(c,gap+key*31)
+    _,g_=np.unique(c.astype(np.int64),axis=0,return_inverse=True); g_=g_.ravel(); o=np.lexsort((d,g_)); first=np.r_[True,g_[o][1:]!=g_[o][:-1]]; o=o[first]; o=o[np.argsort(h[o],kind='stable')]
+    def it():
+        for i in o: R.seed(int(h[i])); yield int(xs[i]),int(ys[i])
+    return it()
+# cell size against the old picture grid: a slanted surface cuts more cells than a flat grid
+SEED_GAP=1.55
 def put(stage,brush,mix,d,pts,pr=(.55,1,.45),**ex):
     if len(pts)<2: return
     n=len(pts); s=[]

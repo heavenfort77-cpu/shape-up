@@ -30,7 +30,10 @@ def run(out):
     x0,x1,y0,y1=frame(); W,H=int((x1-x0)*PPM)//2*2,int((y1-y0)*PPM)//2*2; scale=max(W,H)/PPM; cx,cz=(x0+x1)/2,(y0+y1)/2
     arm=bpy.data.objects['Arm']; bones={b.name:[list(r) for r in arm.matrix_world@b.matrix@arm.data.bones[b.name].matrix_local.inverted()] for b in arm.pose.bones if b.name[6:] in('C_Head','C_Neck','C_Hips','C_UpperChest','L_Foot','R_Foot')}
     H_=lambda n:list(arm.matrix_world@arm.pose.bones['J_Bip_'+n].head)
-    json.dump({'W':W,'H':H,'cx':cx,'cz':cz,'ppm':PPM,'bones':bones,'joints':{n:H_(n) for n in('C_Hips','C_Head','L_Hand','R_Hand','L_Foot','R_Foot','L_ToeBase','R_ToeBase')}},open(f'{out}/meta.json','w')); print('GATE frame',W,H,round(W*H/1e6,2),'Mpx')
+    # floor point the game stands him on: under the stance hips plus the weight shift of this picture
+    import moves; st=moves.STEP.get(arm.get('pose',''),(0,0,0,0)); hp=arm.matrix_world@arm.pose.bones['J_Bip_C_Hips'].head; walk=str(arm.get('pose','')).startswith(('walk','jump','air')); tz=min((arm.matrix_world@arm.pose.bones['J_Bip_%s_ToeBase'%s].head).z for s in 'LR')
+    org=[hp.dot(R_)-st[2]*.766,tz if arm.get('pose','') not in moves.STEP else hp.z-.617-st[3]]
+    json.dump({'org':org,'W':W,'H':H,'cx':cx,'cz':cz,'ppm':PPM,'bones':bones,'joints':{n:H_(n) for n in('C_Hips','C_Head','L_Hand','R_Hand','L_Foot','R_Foot','L_ToeBase','R_ToeBase')}},open(f'{out}/meta.json','w')); print('GATE frame',W,H,round(W*H/1e6,2),'Mpx')
     for o in list(bpy.data.objects):
         if o.type=='LIGHT': bpy.data.objects.remove(o)
     cam=sc.camera; a=math.radians(50); cam.rotation_euler=(math.radians(90),0,-a); cam.data.ortho_scale=scale; cam.location=R_*cx+U_*cz+D_*6
@@ -42,7 +45,7 @@ def run(out):
     b=bpy.data.objects['Body']
     if 'cls' not in b.data.attributes:
         at=b.data.attributes.new('cls','INT','FACE'); gi=b.vertex_groups['EYES'].index; ey={v.index for v in b.data.vertices if any(g.group==gi for g in v.groups)}
-        at.data.foreach_set('value',[21 if p.vertices[0] in ey else 20 for p in b.data.polygons])
+        at.data.foreach_set('value',[21 if p.vertices[0] in ey else 4 if .85<p.center.z<1.24 and abs(p.center.x)<.19 else 20 for p in b.data.polygons])
     def shoot(name,mat,samples,fw,den=False):
         vl.material_override=mat; sc.cycles.samples=samples; sc.cycles.use_denoising=den; sc.cycles.filter_width=fw; sc.render.filepath=os.path.abspath(f'{out}/{name}.exr'); bpy.ops.render.render(write_still=True)
     bg['Strength'].default_value=0

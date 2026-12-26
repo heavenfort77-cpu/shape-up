@@ -9,6 +9,8 @@ HAIR_N=150          # locks
 HAIR_LEN=(.26,.46)  # metres past the skull
 # big curls, top to bottom: length, wave, wind slope, curl radius, where the curl starts, turn direction, wave phase
 CURLS=[(.50,.50,.10,.050,.50,1,.2),(.62,.40,-.16,.066,.52,-1,1.0),(.46,.45,-.42,.044,.48,1,.4),(.40,.35,-.85,.040,.45,-1,1.4)]
+# share of the wave that travels from picture to picture
+WAVE=.45
 HAIR_OFF=.014       # hair thickness over the skull
 # ----------------------------------------
 def tube(name,paths,cls,sides=8):
@@ -29,13 +31,15 @@ def tube(name,paths,cls,sides=8):
     c=me.attributes.new('cls','INT','FACE'); c.data.foreach_set('value',[cls]*len(me.polygons))
     for p in me.polygons: p.use_smooth=True
     return o
-def spiral_path(p,v,L,n,turn,wind,curl,curl_at,sgn,bias=.0):
+def spiral_path(p,v,L,n,turn,wind,curl,curl_at,sgn,bias=.0,flow=(0,0,0)):
     """walk in the picture plane: follow the wind with a wave, then wind up into a spiral"""
-    out=[]; ds=L/n; ang=math.atan2(v.dot(U_),v.dot(R_)); dep=v.dot(D_); wa=math.atan2(wind[1],wind[0])
+    out=[]; ds=L/n; ang=math.atan2(v.dot(U_),v.dot(R_)); dep=v.dot(D_); fx,fy,ph=flow; wind=(min(-.30,wind[0]+2.0*fx),wind[1]+1.5*fy+max(0,wind[0]+2.0*fx+.30)*.35); s=max(0,-fx); wa=math.atan2(wind[1],wind[0])
+    # fast air pulls the wave flat and opens the curl
+    turn*=1-.45*s; curl*=1+.9*s; curl_at+=(.93-curl_at)*.45*s
     for i in range(n):
         t=i/n
         if t<curl_at:
-            tgt=wa+turn*math.sin(t*5.2+bias); d=(tgt-ang+math.pi)%(2*math.pi)-math.pi; ang+=d*min(1,ds*16)
+            tgt=wa+turn*(math.sin(t*5.2+bias)+min(1,1.6*t)*WAVE*(math.sin(t*5.2+bias-ph)-math.sin(t*5.2+bias))); d=(tgt-ang+math.pi)%(2*math.pi)-math.pi; ang+=d*min(1,ds*16)
         else:
             q=(t-curl_at)/(1-curl_at); ang+=sgn*ds*(1/curl)*(1+2.6*q*q)
         dep*=.93; p=p+(R_*math.cos(ang)+U_*math.sin(ang)+D_*dep*.5)*ds; out.append(p.copy())
@@ -65,7 +69,7 @@ def hair(ob,arm):
         # clusters by height on the skull: each cluster winds into ONE big curl
         rh=max(-.09,min(.09,P[-1].dot(U_)-(M@c).dot(U_)-.0)); ci=min(len(CURLS)-1,int((.09-rh)/.1801*len(CURLS))); C=CURLS[ci]
         v=(P[-1]-P[-2]).normalized(); j2=rnd.gauss(0,1)
-        T=spiral_path(P[-1],v,C[0]*(1+.05*j2),40,C[1],(-1,C[2]+.05*rnd.gauss(0,1)),C[3]*(1+.22*rnd.random()),C[4],C[5],bias=C[6])
+        T=spiral_path(P[-1],v,C[0]*(1+.05*j2),40,C[1],(-1,C[2]+.05*rnd.gauss(0,1)),C[3]*(1+.22*rnd.random()),C[4],C[5],bias=C[6],flow=arm.get('flow',(0,0,0)))
         A=P+T; m=len(A); W=[(.013+.009*rnd.random())*min(1,.35+s*.25)*(1 if s/m<.55 else max(.10,1-(s/m-.55)/.47)) for s in range(m)]
         hc=M@c
         paths.append((A,W,.34,[((p-hc).normalized()*.6+D_*.8) if s<len(P) else D_ for s,p in enumerate(A)])); k+=1
@@ -84,8 +88,8 @@ def scarf(arm):
         wraps.append((P,[.022]*30,.55,[axis]*30))
     b=c-f*0+V((0,.075,0))-U_*.01
     if (b-c).dot(R_)>0: b=c-R_*.08
-    tails=[ribbon('t',[b.copy()]+spiral_path(b,-R_*.8-U_*.3,.86,70,.45,(-1,-.30),.075,.60,1,bias=.3),.040,10),
-           ribbon('t',[b.copy()]+spiral_path(b-U_*.02,-R_*.6-U_*.7,.62,60,.40,(-1,-.75),.052,.62,-1,bias=1.6),.032,10)]
+    tails=[ribbon('t',[b.copy()]+spiral_path(b,-R_*.8-U_*.3,.86,70,.45,(-1,-.30),.075,.60,1,bias=.3,flow=arm.get('flow',(0,0,0))),.040,10),
+           ribbon('t',[b.copy()]+spiral_path(b-U_*.02,-R_*.6-U_*.7,.62,60,.40,(-1,-.75),.052,.62,-1,bias=1.6,flow=arm.get('flow',(0,0,0))),.032,10)]
     return tube('Scarf',wraps+tails,10,10)
 def brush(arm):
     P=arm.pose.bones; H=lambda n:P['J_Bip_R_'+n].head.copy()

@@ -4,7 +4,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import body,swirl_fighter as sf,pose_check as pc,poses,moves; from props import R_
 ob,sh,arm=body.build(); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type=='MESH']
 P=arm.pose.bones; bad=0; tr={}
-for n in moves.ORDER+moves.NEW:
+for n in moves.ORDER+moves.NEW+moves.MORE:
     with contextlib.redirect_stdout(io.StringIO()): poses.make(sf,arm,n)
     bpy.context.view_layer.update(); j=pc.judge(pc.measure(arm)); z={s:min(P[f'J_Bip_{s}_ToeBase'].head.z-.025,P[f'J_Bip_{s}_Foot'].head.z-.085) for s in 'LR'}; d=z['L']-z['R']
     if n.startswith('walk'): tr[n]={s:(P[f'J_Bip_{s}_Foot'].head.dot(R_)-P['J_Bip_C_Hips'].head.dot(R_),z[s]) for s in 'LR'}

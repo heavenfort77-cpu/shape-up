@@ -75,7 +75,7 @@ for n,(a,b,t) in B.items():
     if n.endswith('Rec') and n not in('sweepRec','hitRec') or n=='superFall':
         K[n].update(ru=(.3,-.8,.5),rl=(.9,-.15,.4),br=(.75,.66,0),lu=(.5,-.8,.25),ll=(.8,.42,.35),lh=(.5,.8,.1))
         if n=='superFall': K[n].update(ru=(.75,-.3,.55),rl=(.95,-.15,.3),br=(.93,.36,0),lu=(-.2,-.9,.1),ll=(.4,-.2,.6))
-K['idle1']=dict(ST,lean=25,legs=(83,79,-26,12),lu=(.84,-.54,.24),ll=(.72,.48,.44),rl=(-.98,-.1,.1),br=(-.42,.95,.03))
+K['idle1_old']=dict(ST,lean=25,legs=(83,79,-26,12),lu=(.84,-.54,.24),ll=(.72,.48,.44),rl=(-.98,-.1,.1),br=(-.42,.95,.03))
 # 19 pictures of the new specials and supers (Falling Moon, Cypress Flame, Whirl Away, Crescent Stroke, Endless Night)
 K.update({
 'sp2Wind':P(24,-34,(92,96,-20,42),(-.7,-.55,.45),(-.8,-.5,.3),(-.92,-.4,0),(.75,-.35,.3),(.7,.6,.3)),
@@ -98,7 +98,55 @@ K.update({
 'sup3Hit':P(-24,-6,(58,56,-6,14),(-.7,.68,.2),(-.72,.69,.1),(-.35,.94,0),(.74,.66,.1),(.76,.65,0),(.8,.6,0),head=-14),
 'sup3Rec':P(16,-20,(70,70,-24,16),(-.8,-.4,.4),(-.9,-.1,.3),(-.55,.83,0),(.7,-.6,.3),(.8,.3,.4)),
 })
+# ---- MOTION (leo 2026-12-26 "but touch on movement"): feet stay where they stand, the hips carry the weight ----
+# metres along his path against the stance: front foot step, back foot step, hips forward, hips up (minus = down), front foot lifted
+STEP={'stance':(0,0,0,0),
+'lightWind':(0,0,-.08,-.01),'lightSwing':(.06,0,.05,-.01,.035),'lightHit':(.12,0,.17,-.035),'lightRec':(.12,0,.09,-.02),'lightEnd':(.0,0,-.025,.0),
+'heavyWind':(-.10,0,-.17,.03,.05),'heavySwing':(.06,0,.02,.03,.07),'heavyHit':(.22,.05,.23,-.07),'heavyRec':(.22,0,.13,-.03),
+'specWind':(0,0,-.12,-.02),'specSwing':(.06,0,.05,-.03,.03),'specHit':(.12,.06,.13,-.02),'specRec':(.12,0,.08,0),
+'backWind':(-.05,0,-.15,.01),'backSwing':(.08,0,.05,-.01,.05),'backHit':(.20,.05,.21,-.05),'backRec':(.20,0,.11,-.02),
+'riseWind':(.02,0,.02,-.22),'riseSwing':(.05,0,.10,-.07),'riseHit':(.05,.10,.09,.03),'riseRec':(.05,.05,.05,.03),
+'superIn':(0,0,-.08,.02),'superWind':(-.08,0,-.15,.05,.03),'superSwing':(.08,0,.04,.02,.06),'superHit':(.26,.09,.27,-.07),'superFall':(.26,.09,.22,-.06),'superRec':(.26,.05,.14,-.03),
+'def':(0,0,-.07,0),'washSoak':(0,0,-.12,.01),'guardIn':(0,0,-.04,-.01),'block':(0,0,-.09,-.03),'hit':(0,0,-.19,.02,.05),'hitRec':(0,0,-.10,.01),
+'crouch':(0,0,0,-.25),'land':(0,0,.02,-.24),'sweepWind':(0,0,-.05,-.22),'sweepSwing':(.10,0,-.04,-.20,.02),'sweepHit':(.24,0,.0,-.25),'sweepRec':(.12,0,0,-.25),'lowHit':(.22,0,.02,-.22),
+'throwGrab':(.14,0,.17,-.03),'throwToss':(.0,0,-.10,.02),
+'sp2Wind':(0,0,-.06,-.10),'sp2Swing':(.05,0,.04,.0),'sp2Hit':(.05,0,-.02,.05),'sp2Rec':(.05,0,.0,.03),
+'rise2Wind':(0,0,0,-.24),'rise2Swing':(.03,0,.05,-.05),'rise2Hit':(.03,.09,.04,.03),'rise2Rec':(.03,.05,.02,.03),
+'back2Wind':(-.04,0,-.10,.0,.03),'back2Rec':(0,0,-.04,.0),
+'sup1Wind':(-.05,0,-.16,.0),'sup1Swing':(.08,0,.05,-.01,.05),'sup1Hit':(.24,.09,.24,-.06),'sup1Rec':(.24,.05,.14,-.03),
+'sup3Wind':(0,0,0,-.20),'sup3Swing':(0,0,-.02,.0),'sup3Hit':(0,0,-.05,.05),'sup3Rec':(0,0,-.02,.0)}
+# breathing: six pictures round one breath. The chest fills, the weight rolls from the back foot to the front one, arms and brush follow a little later
+IDLE=['stance','idle2','idle3','idle1','idle4','idle5']
+for i,n in enumerate(IDLE[1:],1):
+    a=2*math.pi*i/6; up,go,lag=(1-math.cos(a))/2,math.sin(a),math.sin(a-.7)+math.sin(.7)
+    STEP[n]=(0,0,.030*go-.012*up,-.034*up)
+    K[n]=dict(ST,lean=22+3.2*up+1.2*go,tw=-27+3.5*go,head=-2.0*up,ru=(-.97,-.18-.10*up,.12),rl=(-.98,-.05-.07*lag,.1),br=(-.35-.10*lag,1,.03),lu=(.84,-.5-.09*up,.24),ll=(.68,.55-.07*lag,.44),lh=(.3,.94,.18))
+# jab: brush whips past the hip into the thrust, then settles back past the stance before he stands again
+K['lightSwing']=dict(mix(K['lightWind'],K['lightHit'],.5),lean=24,tw=4,ru=(-.05,-.45,.9),rl=(.55,.12,.8),br=(.62,.78,0),lu=(.45,-.8,.15),ll=(.8,.45,.3))
+K['lightEnd']=dict(ST,lean=19,tw=-32,ru=(-.95,-.10,.25),rl=(-.9,.2,.3),br=(-.62,.78,0),lu=(.84,-.42,.28),ll=(.7,.6,.35))
+# feet of the approved stance, measured on the rig against the hip bone: (side, forward, up) of the front ankle, front toe direction, back toe tip, back ankle from the toe
+FA,FT,BT,BA=(-.030,.278,-.563),(-.019,.117,-.033),(.018,-.482,-.617),(-.023,-.090,.080)
+Y=lambda t:V((t[0],-t[1],t[2]))
+def legs3(sf,arm,name):
+    """two-bone solve in space: the feet stay on their floor points, the back heel lifts only as far as the leg needs"""
+    import bpy
+    st=STEP[name]; df,db,hx,dh=st[:4]; lift=st[4] if len(st)>4 else 0; bpy.context.view_layer.update(); H=arm.pose.bones['J_Bip_C_Hips'].head.copy(); P=arm.pose.bones
+    def solve(S,T,side):
+        # the head of the thigh moves a little when the hips turn: solve twice
+        A=P[f'J_Bip_{S}_UpperLeg'].head.copy(); v=T-A; d=min(v.length,(THIGH+SHIN)*.997); u=v.normalized(); c=(THIGH**2+d*d-SHIN**2)/(2*THIGH*d); pole=V((side,-1,.35)); pole=(pole-u*pole.dot(u)).normalized()
+        k=A+u*THIGH*c+pole*THIGH*math.sqrt(max(0,1-c*c)); sf._aim(arm,f'J_Bip_{S}_UpperLeg',f'J_Bip_{S}_LowerLeg',(k-A).normalized()); bpy.context.view_layer.update(); k=P[f'J_Bip_{S}_LowerLeg'].head.copy(); sf._aim(arm,f'J_Bip_{S}_LowerLeg',f'J_Bip_{S}_Foot',(T-k).normalized())
+    F=H+Y((FA[0],FA[1]+df-hx,FA[2]-dh+lift)); solve('L',F,.16); sf._aim(arm,'J_Bip_L_Foot','J_Bip_L_ToeBase',Y((FT[0],FT[1],FT[2]+(.05 if lift else 0))).normalized())
+    t=H+Y((BT[0],BT[1]+db-hx,BT[2]-dh)); r=math.hypot(BA[1],BA[2]); a0=math.degrees(math.atan2(BA[2],-BA[1])); A=P['J_Bip_R_UpperLeg'].head; e=max(3,-dh*130)
+    q=lambda e:t+Y((BA[0],-r*math.cos(math.radians(a0+e)),r*math.sin(math.radians(a0+e))))
+    while (q(e)-A).length>(THIGH+SHIN)*.985 and e<60: e+=1
+    # the heel comes up further until hip and ankle are inside human limits
+    import pose_check as pc
+    while True:
+        solve('R',q(e),-.18); sf._aim(arm,'J_Bip_R_Foot','J_Bip_R_ToeBase',(t-q(e)).normalized()); bpy.context.view_layer.update()
+        if e>=64 or not any(x.startswith(('R hip hip_flex','R ankle ankle_flex')) for x in pc.judge(pc.measure(arm))): break
+        e+=3
 NEW=['sp2Wind','sp2Swing','sp2Hit','sp2Rec','rise2Wind','rise2Swing','rise2Hit','rise2Rec','back2Wind','back2Hit','back2Rec','sup1Wind','sup1Swing','sup1Hit','sup1Rec','sup3Wind','sup3Swing','sup3Hit','sup3Rec']
+MORE=['idle2','idle3','idle4','idle5','lightSwing','lightEnd']
 ORDER=['stance','idle1']+[f'walk{i}' for i in(0,4,1,5,2,6,3,7)]+['lightWind','lightHit','lightRec','heavyWind','heavySwing','heavyHit','heavyRec','specWind','specSwing','specHit','specRec','backWind','backSwing','backHit','backRec',
  'riseWind','riseSwing','riseHit','riseRec','sweepWind','sweepSwing','sweepHit','sweepRec','lowHit','superIn','superWind','superSwing','superHit','superFall','superRec','def','washSoak','guardIn','block','hit','hitRec','knockdown','crouch','land','dash','jumpUp','jumpTop','jumpDown','airWind','airHit','throwGrab','throwToss']
 import os,json
@@ -128,6 +176,7 @@ def make(sf,arm,name,k=None,use_fix=True):
         A(f'{S}_UpperLeg',f'{S}_LowerLeg',d(th,sd)); A(f'{S}_LowerLeg',f'{S}_Foot',d(th-kn,sd))
         # foot: flat on the floor when the leg stands, toes bent when the heel lifts
         sh=th-kn; hl=heel(sh); A(f'{S}_Foot',f'{S}_ToeBase',V((sd*.10,-math.cos(math.radians(min(hl+24,58-sh))),-math.sin(math.radians(min(hl+24,58-sh))))))
+    if name in STEP: legs3(sf,arm,name)
     A('L_UpperArm','L_LowerArm',w(k['lu'])); A('L_LowerArm','L_Hand',w(k['ll'])); A('L_Hand','L_Middle1',w(k['lh']))
     A('R_UpperArm','R_LowerArm',w(k['ru'])); A('R_LowerArm','R_Hand',w(k['rl'])); A('R_Hand','R_Middle1',w(k['rl']))
     sf.fix_all_hinges(arm)

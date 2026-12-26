@@ -8,7 +8,10 @@ FLARE=.30            # coat skirt flare (outward per metre of drop)
 SLEEVE_X=.50         # rolled sleeve ends here (elbow .38, wrist .59)
 EASE={'coat':.024,'shirt':.009,'trousers':.030}
 SIM_POSE=52          # frames from rest to pose
-SIM_END=84           # frames until the cloth has settled
+SIM_END=260          # longest run
+# the movement is run in slow motion with small steps, or a fast knee tears through the cloth
+SLOW=4
+SETTLE=70            # the cloth is still by then; the movement starts here
 WIND=(.0,1.0,.25)    # trailing wind (the fighter faces -y)
 # ---------------------------------------------------------------
 def dup(sh,name):
@@ -152,28 +155,49 @@ def dress(ob,sh,arm):
     for o,t in((ob,.006),(T,.004),(S,.006)):
         c=o.modifiers.new('col','COLLISION'); o.collision.thickness_outer=t; o.collision.cloth_friction=8
     sh.hide_render=True
-    # only skin that shows is drawn: head, neck, forearms, hands
+    # only skin that shows is drawn: head, neck, forearms, hands. The waist too, painted as shirt, so a deep bend shows no hole
     g=ob.vertex_groups.new(name='SHOW')
     for v in ob.data.vertices:
-        if v.co.z>1.24 and abs(v.co.x)<.12 or abs(v.co.x)>SLEEVE_X-.05: g.add([v.index],1,'REPLACE')
+        if v.co.z>1.24 and abs(v.co.x)<.12 or abs(v.co.x)>SLEEVE_X-.05 or .90<v.co.z<1.25 and abs(v.co.x)<.17: g.add([v.index],1,'REPLACE')
     m=ob.modifiers.new('mask','MASK'); m.vertex_group='SHOW'
     return C,S,T,B
-def key_pose(arm):
-    """take the pose now on the rig, key it at SIM_POSE, rest at 1"""
-    q={}
-    for b in arm.pose.bones:
-        b.rotation_mode='QUATERNION'; q[b.name]=(b.location.copy(),b.rotation_quaternion.copy())
-    for b in arm.pose.bones:
-        b.location=(0,0,0); b.rotation_quaternion=(1,0,0,0); b.keyframe_insert('location',frame=1); b.keyframe_insert('rotation_quaternion',frame=1)
-        l,r=q[b.name]
-        if r.w<0: r=-r
-        b.location=l; b.rotation_quaternion=r; b.keyframe_insert('location',frame=SIM_POSE); b.keyframe_insert('rotation_quaternion',frame=SIM_POSE)
-def simulate(sc):
+def key_chain(arm,sf,name):
+    """rest at 1, first picture of the chain at SIM_POSE, held until the cloth is still, then the real movement up to this picture. returns the last frame"""
+    import motion,moves,poses; from props import R_,U_
+    ch,ph=motion.chain(name); st=lambda n:moves.STEP.get(n,(0,0,0,0)); org=lambda n:V((0,-st(n)[2],st(n)[3])); q={}; head={}
+    for n,_ in ch:
+        poses.make(sf,arm,n); bpy.context.view_layer.update(); head[n]=arm.pose.bones['J_Bip_C_Head'].head+org(n)
+        q[n]={b.name:(b.location.copy(),b.matrix_basis.to_quaternion()) for b in arm.pose.bones}
+    # speed of the head now and one picture earlier, metres a second in the picture plane
+    sp=[]
+    for k in(1,2):
+        if len(ch)>k: d=(head[ch[-k][0]]-head[ch[-k-1][0]])/(ch[-k][1]/60); sp.append((d.dot(R_),d.dot(U_)))
+        else: sp.append((0,0))
+    walk=1.57 if name.startswith('walk') else 0; sp=[(a+walk,b) for a,b in sp]; arm['flow']=motion.flow(sp[0],sp[1] if not name.startswith(('walk','idle')) else (0,0))+[ph]; print('GATE flow',name,[round(x,2) for x in arm['flow']])
+    fr=[(1,None)]; f=SIM_POSE
+    for i,(n,t) in enumerate(ch):
+        if i==1: fr.append((SETTLE,ch[0][0])); f=SETTLE
+        if i: f+=max(3,round(t*24/60*SLOW))
+        fr.append((f,n))
+    fr=fr if len(ch)>1 else fr+[(SETTLE,name)]; last=None; o1=org(name)
+    for f,n in fr:
+        arm.location=(org(n)-o1) if n else org(ch[0][0])-o1; arm.keyframe_insert('location',frame=f)
+        for b in arm.pose.bones:
+            b.rotation_mode='QUATERNION'; l,r=q[n][b.name] if n else (V((0,0,0)),mathutils.Quaternion()); r=r.copy(); p=(last or {}).get(b.name)
+            if p is not None and p.dot(r)<0: r.negate()
+            b.location=l; b.rotation_quaternion=r; b.keyframe_insert('location',frame=f); b.keyframe_insert('rotation_quaternion',frame=f)
+        last={b.name:b.rotation_quaternion.copy() for b in arm.pose.bones}
+    for o in bpy.data.objects:
+        if 'cloth' in o.modifiers:
+            c=o.modifiers['cloth'].settings; c.time_scale=1; c.keyframe_insert('time_scale',frame=SETTLE-1); c.time_scale=1/SLOW if len(ch)>1 else 1; c.keyframe_insert('time_scale',frame=SETTLE)
+    # the picture is taken one frame after the pose is reached; the cloth is still under way
+    return fr[-1][0]+(2 if len(ch)>1 else 0)
+def simulate(sc,end):
     w=bpy.data.objects.new('wind',None); sc.collection.objects.link(w)
     bpy.context.view_layer.objects.active=w; w.location=(0,-2,1); w.rotation_euler=V((WIND)).to_track_quat('Z','Y').to_euler()
     w.select_set(True); bpy.ops.object.forcefield_toggle(); w.field.type='WIND'; w.field.strength=55; w.field.noise=1.5; w.field.seed=4
     import time
     t=time.time()
-    for f in range(1,SIM_END+1):
+    for f in range(1,end+1):
         sc.frame_set(f)
         if f%10==0: print('SIM f',f,round(time.time()-t),flush=True)
