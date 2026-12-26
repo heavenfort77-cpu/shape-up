@@ -1,0 +1,151 @@
+allchecks run 52010615100 commit e4a6d8aa36d2901a14119f69f0c6158be13f693b ref claude/project-thread-6x8pkj
+PASS blockout-check (3 s)
+    BLOCKOUT CHECK: PASS (1366 poses, 7 painters x 4 moves, 56 key poses in joint range, walk frames 161, max planted-foot slip 0.00 px/frame)
+PASS coach-check-classic (45 s)
+    COACH CHECK: PASS (29 of 29)
+PASS coach-check-easy (40 s)
+    COACH CHECK: PASS (26 of 26)
+PASS cpu-level-check (17 s)
+    PASS the rival in the fight is the one that learns
+    PASS new player picks Classic controls: CPU normal
+    PASS returning player with Easy controls who never set a level: CPU easy
+    PASS returning player with Easy controls who set Hard: CPU hard
+    PASS phone: CPU button is 45 px high (>= 44)
+    PASS phone: taps step the CPU level: hard, easy, normal
+    PASS no page errors 
+    CPU LEVEL CHECK: PASS (11 of 11)
+PASS dummy-check (1 s)
+    DUMMY CHECK: PASS 1535 of 1535
+    SELF-TEST PASS: planted fault failed as it must
+PASS easy-check (0 s)
+    EASY CHECK: PASS (84 of 84, factor 0.8)
+PASS fairness120 (61 s)
+    INVARIANTS: PASS
+PASS files-check (0 s)
+    FILES CHECK: PASS (2109 checks)
+    SELF-TEST PASS: planted fault found
+PASS frames-check (5 s)
+    FRAMES CHECK: PASS (606 frames decoded, 7 painters x 88 poses, no stand-ins)
+PASS fxart-check (23 s)
+    PASS 1 picture draw a frame in flight
+    PASS pictures are let go when no Namiko fights
+    PASS no page error 
+    PASS 95 attack shapes of 7 painters: one draw each, canvas left as found, warnings are light sketches of the full width 
+    PASS every painted attack fills at least 50% of its hit shape 
+    PASS a landed set-down attack stays on screen for its live frames, cut, washed, waiting and flying ones vanish at once 
+    PASS one missing picture: flat shape, nothing waits, no error
+    FXART CHECK: PASS
+PASS hitbox-check (24 s)
+    PASS mosaic: 21 of 21 attacks
+    PASS swirl: 21 of 21 attacks
+    PASS constellation: 21 of 21 attacks
+    PASS grid: 21 of 21 attacks
+    PASS wave: 21 of 21 attacks
+    PASS howl: 21 of 21 attacks
+    PASS dot: 21 of 21 attacks
+    HITBOX CHECK: PASS (147 of 147 attacks, 7 painters, 23 s)
+PASS ko-check (79 s)
+    KO CHECK: PASS (3889 of 3889)
+    SELF-TEST PASS (4 planted faults caught)
+FAIL ladder-check (? s)
+    FAIL hard: human final 63% (<= 60, a real step up)
+    PASS normal: first-timer fight 1 100% (>= 60)
+    PASS easy: first-timer final 55% (>= 50)
+    PASS hard: human final 63% (>= 20)
+    PASS normal ladder runs, human-like: cleared 28/28, 7.7 fights per run (6 = no losses)
+    PASS normal: CPU visibly defends (defence moves 1.5 + blocks 7.2 per min, moves >= 1, total >= 3) and jumps 11.7/min (>= 2)
+    PASS every fight ended (stuck 0)
+    LADDER CHECK: FAIL 2
+PASS lesson-check-easy (63 s)
+    LESSON CHECK: PASS (10 lessons, real key presses, build/shape-up.html)
+PASS lesson-check (58 s)
+    LESSON CHECK: PASS (9 lessons, real key presses, build/shape-up.html)
+PASS moves-more-check (3 s)
+    MOVES MORE CHECK: PASS (567 of 567)
+    SELF-TEST PASS: planted fault found
+PASS moves2-check (0 s)
+    MOVES2 CHECK: PASS (163 of 163)
+PASS moves3-check (0 s)
+    MOVES3 CHECK: PASS (177 of 177)
+    SELF-TEST PASS: planted fault failed as it must
+PASS mutation-test (7 s)
+    MUTATION TEST: PASS
+PASS net-check (3 s)
+    PASS city 40ms          desyncs 0 replay-mismatch 0 compared 64 stalls 0.0% (max 3%) rollbacks/s 3.7 max depth 2 waits 17 rounds 6
+    PASS country 100ms      desyncs 0 replay-mismatch 0 compared 3 stalls 0.0% (max 6%) rollbacks/s 7.2 max depth 4 waits 25 rounds 6
+    PASS far 160ms          desyncs 0 replay-mismatch 0 compared 16 stalls 0.0% (max 15%) rollbacks/s 7.1 max depth 6 waits 109 rounds 6
+    PASS bad wifi 15% loss  desyncs 0 replay-mismatch 0 compared 11 stalls 0.0% (max 20%) rollbacks/s 6.6 max depth 5 waits 129 rounds 6
+    PASS determinism (4000 random-input frames twice)
+    PASS rollback across a round win (win at frame 3461; snapshot 10 frames before it, replayed)
+    PASS worst tick (save + 9 frames replayed) 0.038 ms in node (budget 2 ms)
+    NET CHECK: PASS (8 of 8)
+PASS net-late-check (0 s)
+    PASS player 1 loads 3 s longer: frames 1200 and 1202, lost false/false, desyncs 0/0
+    PASS player 2 loads 15 s longer: frames 1202 and 1200, lost false/false, desyncs 0/0
+    PASS player 1 loads 40 s longer: frames 1200 and 1202, lost false/false, desyncs 0/0
+    NET LATE CHECK: PASS
+PASS net-mutation (11 s)
+    PASS rollback off: caught
+    PASS snapshot misses wins: caught
+    PASS snapshot misses tiles: caught
+    PASS prediction not stored: caught
+    NET MUTATION: PASS
+PASS newplayer-easy (40 s)
+    PASS easy: a player who does nothing never wins a fight (40 tries each)
+    PASS easy: mashing lp wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS easy: mashing hp wins the last fight 15% (<= 35), 17 first-try wins in fights 3-6
+    PASS easy: mashing lk wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS easy: versus CPU, attacker wins 95% of 42
+    PASS easy: versus CPU, lost wins 81% of 42
+    NEW PLAYER CHECK: PASS (14 of 14)
+    SELF-TEST PASS: the old fixed CPU fails this check
+PASS newplayer-normal (56 s)
+    PASS normal: a player who does nothing never wins a fight (40 tries each)
+    PASS normal: mashing lp wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS normal: mashing hp wins the last fight 30% (<= 35), 15 first-try wins in fights 3-6
+    PASS normal: mashing lk wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+    PASS normal: versus CPU, attacker wins 71% of 42
+    PASS normal: versus CPU, lost wins 76% of 42
+    NEW PLAYER CHECK: PASS (14 of 14)
+    SELF-TEST PASS: the old fixed CPU fails this check
+PASS paint-check (7 s)
+    PAINT-CHECK: PASS
+PASS sharp-fights (45 s)
+    PASS constellation against wave: 120 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+    PASS the card runs out of time in its rehearsal (step 330): the fight starts with 1 0-0 100-100 bare new function, not 1 0-0 100-100 bare new function
+    PASS the heaviest pair costs the same on its last visit (120 MB)
+    PASS script memory after each fight, MB: 3.7 4.0 4.1 4.3 4.3
+    PASS most picture draws in a frame: 27 (under 500), 1499 frames, 4 supers
+    PASS at least one super was played
+    PASS fights: page errors 0 
+    SHARP CHECK: PASS
+FAIL shot-check (? s)
+    PASS Vektor    against human   : 10.4 shots a minute, 22% of attacks, one every 4.0 s
+    PASS Gilda     against human   : 10.4 shots a minute, 21% of attacks, one every 4.1 s
+    PASS Wail      against human   : 11.2 shots a minute, 21% of attacks, one every 4.0 s
+    FAIL mashing hp on Hard, fight 1: wins 36% of 360 (at most 35%)
+    PASS mashing hp on Hard, fight 6: wins 26% of 360 (at most 35%)
+    FAIL mashing hk on Hard, fight 1: wins 36% of 360 (at most 35%)
+    PASS mashing hk on Hard, fight 6: wins 26% of 360 (at most 35%)
+    SHOT CHECK: FAIL 2 (14 of 16; at most 14 a minute, 26%, gap at least 3.3 s)
+PASS spam-check (172 s)
+      Nocturne    26  30   0   0   0   0   0   0   0   0   0   0  31   0   0   0   5   0   0  22  22  22   0   5   4  14   5  13   0   6   0   0   5   0   1   0   0   0   2  
+      Quadra      24  33   0   1   0   0   0   0   0   0   0   0  21   0   0   0   9   0   0  23  23  23   0   9   4  14  18  24   1   3   2   6  17   0   0   0   0   0   4  
+      Vektor      29  32   0   0   0   0   0   0   0   0   0   0  33   0   0   0   0   0   0  17  17  17   0   0   1  12  15  19   0   2   4   0  11   0   1   0   0   0   9  
+      Gilda       23  22   5   1  28  21   0   0   0   0   0   0  24   0   0   0   5   0   0  24  24  24   0   5   4  13   0   2   0   0   0   6   0  19   0   0   4   4   2  
+      Namiko       9  11   0   0   0   0   0   0   0   0   0   0   2   0   0   0  17   0   0  30  30  30   0  17   7  21   2   0   0   3   3   3  12   0   0   0   0   0   2  
+      Wail        20  30  22   2   1   1   0   0   0   0   0   0  30   0   0   0   7   0   0  23  23  23   0   7   4  14   2   1   1   2   0   0   0   2   1   0   0  12   6  
+      Pointelle    4  23   0   0   0   9   0   0   0   0   0   0   3   0   0   0   4   0   0  23  23  23   0   4   3  13   0   0   0   0   0  13   0   1   0   0   0   0   1  
+    SPAM CHECK: PASS, 546 of 546 cells pass (pattern win <= 35%)
+PASS specials-check (0 s)
+    SPECIALS CHECK: PASS (207 of 207)
+    SELF-TEST PASS: planted fault failed as it must
+PASS static-check (0 s)
+    STATIC CHECK: PASS (162 per-frame functions)
+PASS tiles-check (2 s)
+    TILES CHECK: PASS (120 of 120)
+    SELF-TEST PASS: planted fault failed as it must
+PASS wash-check (0 s)
+    WASH CHECK: PASS (63 of 63)
+    SELF-TEST PASS: planted fault failed as it must
+ALLCHECKS: 30 PASS, 2 FAIL, 0 MEASURE of 32 jobs (expected 95 jobs)

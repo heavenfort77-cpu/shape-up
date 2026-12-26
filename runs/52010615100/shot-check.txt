@@ -1,0 +1,17 @@
+PASS Nocturne  against attacker: 3.0 shots a minute, 10% of attacks, one every 10.7 s
+PASS Vektor    against attacker: 2.8 shots a minute, 10% of attacks, one every 9.5 s
+PASS Gilda     against attacker: 2.3 shots a minute, 8% of attacks, one every 11.5 s
+PASS Wail      against attacker: 2.3 shots a minute, 8% of attacks, one every 10.0 s
+PASS Nocturne  against distance: 5.5 shots a minute, 21% of attacks, one every 7.2 s
+PASS Vektor    against distance: 4.3 shots a minute, 18% of attacks, one every 8.1 s
+PASS Gilda     against distance: 4.9 shots a minute, 17% of attacks, one every 7.1 s
+PASS Wail      against distance: 4.6 shots a minute, 17% of attacks, one every 7.3 s
+PASS Nocturne  against human   : 13.3 shots a minute, 25% of attacks, one every 3.5 s
+PASS Vektor    against human   : 10.4 shots a minute, 22% of attacks, one every 4.0 s
+PASS Gilda     against human   : 10.4 shots a minute, 21% of attacks, one every 4.1 s
+PASS Wail      against human   : 11.2 shots a minute, 21% of attacks, one every 4.0 s
+FAIL mashing hp on Hard, fight 1: wins 36% of 360 (at most 35%)
+PASS mashing hp on Hard, fight 6: wins 26% of 360 (at most 35%)
+FAIL mashing hk on Hard, fight 1: wins 36% of 360 (at most 35%)
+PASS mashing hk on Hard, fight 6: wins 26% of 360 (at most 35%)
+SHOT CHECK: FAIL 2 (14 of 16; at most 14 a minute, 26%, gap at least 3.3 s)
