@@ -138,6 +138,9 @@ const CONFIG = {
   HITSTOP_ON: true,
   // hitstop frames per hit kind (genre: light ~8, heavy 12-16); multi = each stab of a multi-hit special; armor = hit taken through armour
   HITSTOP: { light: 8, special: 11, super: 16, air: 9, throw: 14, block: 5, multi: 3, armor: 6, heavy: 11, low: 7, sweep: 12 },
+  // KO1 (leo 2026-12-26 "Add a short freeze"): the whole fight freezes on the first frame of a super, then the wind-up runs in full, so the rival gets
+  // this much more warning. Inside the sim, so both online players freeze on the same frame. Frames (24 = 0.4 s); 0 = no freeze
+  SUPER_FREEZE: 24,
   // per-move knockback on/off (off = KNOCK for every hit)
   KNOCK_MV_ON: true,
   // knockback factor on KNOCK per move kind (a poke nudges, a special shoves)
@@ -291,6 +294,8 @@ const ST = { IDLE: 0, MOVE: 1, HITSTUN: 2, BLOCKSTUN: 3, KO: 4, DASH: 5, GRABBED
 const MV = { NONE: 0, LIGHT: 1, SPECIAL: 2, DEFENCE: 3, SUPER: 4, AIR: 5, THROW: 6, HEAVY: 7, LOW: 8, SWEEP: 9, RISE: 10, BACK: 11 };
 // the move data of a special slot: 236 is p.special, 623 p.rise, 214 p.back, the super (236236) its own move p.sup (B3); a.hv = heavy version
 function specOf(a, mv) { const p = a.p, h = a.hv; return mv === MV.RISE ? (h ? p.riseH : p.rise) : mv === MV.BACK ? (h ? p.backH : p.back) : mv === MV.SUPER ? p.sup : h && mv === MV.SPECIAL ? p.specialH : p.special; }
+// KO1: frames left of the freeze that opens a super (0 = not in it); read from the fighter's own state, so a rolled back frame shows the same
+function superStop(a) { return a.st === ST.MOVE && a.mv === MV.SUPER && a.mf === 1 ? a.hs : 0; }
 function isSpec(mv) { return mv === MV.SPECIAL || mv === MV.SUPER || mv === MV.RISE || mv === MV.BACK; }
 const MOVE_NAMES = ['none', 'light', 'special', 'defence', 'super', 'air', 'throw', 'heavy', 'low', 'sweep', 'rise', 'back'];
 
@@ -662,6 +667,7 @@ function stepFighter(g, a, b, inp) {
   } else if (a.st === ST.MOVE) {
     const md = moveData(a), su = md[0], ac = md[1], re = md[2];
     a.mf++;
+    if (a.mv === MV.SUPER && a.mf === 1) { const n = CONFIG.SUPER_FREEZE; if (a.hs < n) a.hs = n; if (b.hs < n) b.hs = n; }
     const activeNow = a.mf > su && a.mf <= su + ac;
     const sp = isSpec(a.mv) ? specOf(a, a.mv) : null;
     if (sp && sp.lunge && a.mf <= su) a.x += a.face * Math.min(sp.lunge, CONFIG.LUNGE_MAX) / su;
@@ -961,6 +967,6 @@ function step(g, in0, in1) {
   if (!g.over && g.frame >= CONFIG.ROUND_FRAMES) { g.over = true; g.winner = a.hp > b.hp ? 0 : b.hp > a.hp ? 1 : -1; }
 }
 
-const API = { CONFIG, PAINTERS, ST, MV, MOVE_NAMES, specOf, superSpot, isSpec, makeGame, resetRound, makeInput, step, shareOf, meleeBox, moveData, bodyH, DASH_E, BACK_E, DT };
+const API = { CONFIG, PAINTERS, ST, MV, MOVE_NAMES, specOf, superSpot, superStop, isSpec, makeGame, resetRound, makeInput, step, shareOf, meleeBox, moveData, bodyH, DASH_E, BACK_E, DT };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ShapeSim = API;
 })(this);

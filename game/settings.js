@@ -90,13 +90,13 @@ function tileArt(id, other) { return clash(id, other) ? CFG.CLASH[2] : 'tiles_' 
 function el(tag, txt, cls) { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; }
 function style() {
   const C = CFG, m = C.MIN_PX, s = el('style');
-  s.textContent = '#cfOpen{position:fixed;display:none;z-index:4;box-sizing:border-box;min-width:88px;min-height:' + m + 'px;padding:0 6px;border:1px solid ' + C.HI + ';background:' + C.PANEL + ';color:' + C.TEXT + ';font:bold 15px system-ui;cursor:pointer;touch-action:manipulation}' +
+  s.textContent = '#cfOpen{position:fixed;display:none;z-index:4;box-sizing:border-box;min-width:88px;min-height:' + m + 'px;padding:0 6px;border:1px solid ' + C.HI + ';background:' + C.PANEL + ';color:' + C.TEXT + ';font:14px ' + root.LOOK.FONT + ';cursor:pointer;touch-action:manipulation}' +
     '#cfWrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:' + C.SHADE + ';z-index:6}' +
     '#cfBox{box-sizing:border-box;width:min(520px,94vw);max-height:96vh;overflow:auto;padding:12px 18px;border:2px solid ' + C.HI + ';border-radius:12px;background:' + C.PANEL + ';color:' + C.TEXT + ';font:16px system-ui;touch-action:pan-y}' +
     '#cfBox h2{margin:0 0 4px;font-size:22px}#cfBox .row{display:flex;align-items:center;gap:12px;min-height:' + m + 'px;padding:0 8px;border-radius:8px}' +
     '#cfBox .row:focus-within{outline:2px solid ' + C.HI + '}#cfBox label,#cfBox .name{flex:1 1 45%}#cfBox .val{width:84px;text-align:right}' +
     '#cfBox input{flex:1 1 45%;min-width:110px;height:' + m + 'px;margin:0;accent-color:' + C.HI + ';outline:none;touch-action:none}' +
-    '#cfBox button{min-width:84px;min-height:' + m + 'px;border:2px solid ' + C.HI + ';border-radius:8px;background:none;color:' + C.TEXT + ';font:bold 16px system-ui;cursor:pointer;outline:none}' +
+    '#cfBox button{min-width:84px;min-height:' + m + 'px;border:2px solid ' + C.HI + ';border-radius:8px;background:none;color:' + C.TEXT + ';font:15px ' + root.LOOK.FONT + ';cursor:pointer;outline:none}' +
     '#cfBox button.on,#cfBox button.done{background:' + C.HI + ';color:' + C.ON_HI + '}#cfBox button.done{width:100%;margin-top:8px;position:sticky;bottom:0}#cfBox button.done:focus{outline:3px solid ' + C.TEXT + '}' +
     '#cfBox p{margin:0 8px 6px;color:' + C.DIM + ';font-size:14px}#cfBox .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 8px 6px;font-size:14px}#cfBox .legend canvas{height:24px;vertical-align:middle;margin-right:6px}';
   return s;

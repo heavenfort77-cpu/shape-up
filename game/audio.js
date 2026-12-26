@@ -324,7 +324,7 @@ async function renderTheme(sr) {
 
 // ---------- live chain (built once at unlock) ----------
 const A = { ctx: null, ready: false, mode: 0, volMus: 1, volFx: 1, pv: null, intensity: AUD_CONFIG.INTENSITY, buf: [], theme: null, themeSrc: null, voices: [], vi: 0,
-  master: null, sfx: null, music: null, duck: null, lp: null, last: new Int8Array(4), lastMv: new Int8Array(2), lastSt: new Int8Array(2), silent: null, wantTheme: false,
+  master: null, sfx: null, music: null, duck: null, lp: null, last: new Int8Array(4), tellF: -1, lastMv: new Int8Array(2), lastSt: new Int8Array(2), silent: null, wantTheme: false,
   // A9: previous sim step's crouch / landed / grab flags per fighter (state changes drive the move sounds)
   lastCr: new Int8Array(2), lastLd: new Int8Array(2), lastGr: new Int8Array(2), lastMk: new Int8Array(2) };
 function setMode(m) {
@@ -553,8 +553,9 @@ function stepShouts(g) {
 // step(g): call once per sim step; plays the audible tell at the first frame of a special, super or defence.
 function step(g) {
   if (!A.ready || !SIM) return;
-  const MV = SIM.MV;
-  for (let i = 0; i < 2; i++) {
+  const MV = SIM.MV, fresh = g.frame !== A.tellF; A.tellF = g.frame;
+  // KO1: a super freezes on its first frame, so that frame is seen many times: its tell plays on the first sight only
+  for (let i = 0; fresh && i < 2; i++) {
     const a = g.f[i];
     if (a.st === SIM.ST.MOVE && a.mf === 1) {
       const p = painterIndex(a), pan = panOf(a.x, CAMX ? CAMX() : a.x);

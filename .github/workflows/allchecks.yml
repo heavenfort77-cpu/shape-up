@@ -96,6 +96,8 @@ jobs:
           - { name: stage-perf, cmd: "node tools/stage-perf.js", browser: true }
           - { name: art-load-check, cmd: "node tools/art-load-check.js && if MUT=1 node tools/art-load-check.js > ../out/art-load-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: true }
           - { name: vs-check, cmd: "node tools/vs-check.js", browser: true }
+          # KO1 + LOOK1: knockout pictures and camera, hit flash, super freeze and picture, shadows, sharp canvas; each planted old fault must fail it
+          - { name: ko-check, cmd: "node tools/ko-check.js && for m in cam flash freeze pose; do if MUT=$m node tools/ko-check.js > ../out/ko-check-$m.log 2>&1; then echo \"FAIL self-test: planted $m passed\"; exit 1; fi; done; echo \"SELF-TEST PASS (4 planted faults caught)\"", browser: true }
           - { name: choice-stuck-a, cmd: "node tools/choice-stuck-check.js 60 1", browser: true }
           - { name: choice-stuck-b, cmd: "node tools/choice-stuck-check.js 60 1", browser: true }
           - { name: choice-stuck-c, cmd: "node tools/choice-stuck-check.js 60 4", browser: true }
@@ -159,7 +161,7 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 78 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 79 jobs)")
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S

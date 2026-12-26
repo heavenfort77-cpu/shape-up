@@ -8,8 +8,9 @@ const MODES_CONFIG = {
   ROUNDS_TO_WIN: 2,
   // frames the "Round N" banner holds the fight before inputs count (90 = 1.5 s)
   BANNER_FRAMES: 90,
-  // frames the fight freezes after a KO or time-out before the next round (45 = 0.75 s)
-  KO_FRAMES: 45,
+  // frames between a KO or time-out and the next round. KO1 (leo 2026-12-26 "needs a floor pose and a win pose"): 45 -> 120 (2 s), so the fall,
+  // the floor picture and the win picture are all seen
+  KO_FRAMES: 120,
   // ladder opponents beaten in a run (the other 6 painters)
   LADDER_FIGHTS: 6,
   // CPU difficulty: 'easy', 'normal' or 'hard' (leo 2026-12-21: "have not won a single match", so the CPU starts beatable; the menu can change it)

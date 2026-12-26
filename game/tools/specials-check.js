@@ -140,9 +140,10 @@ for (let pi = 0; pi < P.length; pi++) {
   const hb = r.hits.find(x => x.side === 0 && x.mv === MV.SUPER);
   if (u.kind === 'grab') ok(hb && !hb.blocked, `${id} grab super stopped by a guard`);
   else ok(hb && hb.blocked, `${id} super not blocked by a guard (${hb ? 'hit' : 'missed'})`);
+  // (KO1: the super's own freeze comes first, so the dash is pressed that many steps later)
   // a set-down super can be dashed out of in its fuse (holding back near a live attack guards in place, so a walk does not leave)
   if (u.onFoe && !u.fall) {
-    r = runSup(pi, q, gap, (f, i) => { if (f === 50 || f === 52) i.right = true; }, 180, 'motion');
+    r = runSup(pi, q, gap, (f, i) => { if (f === 50 + C.SUPER_FREEZE || f === 52 + C.SUPER_FREEZE) i.right = true; }, 180, 'motion');
     ok(!r.hits.find(x => x.side === 0 && x.mv === MV.SUPER), `${id} set-down super caught a rival who dashed away in its fuse`);
   }
 }

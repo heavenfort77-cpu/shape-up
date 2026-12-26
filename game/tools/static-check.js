@@ -5,7 +5,7 @@ const HOT = ['easyK', 'easyMove', 'normalDmg', 'scaleOf', 'stopOf', 'knockOf', '
 const BAD = [[/\bnew\s+\w/, 'new object'], [/[=:,]\s*\[(?!\s*$)|\(\s*\[|\[\s*\.\.\./, 'array literal'], [/[=(,]\s*\{\s*[\w'"]+\s*:/, 'object literal'], [/\.(map|filter|reduce|forEach|sort|slice|concat|splice)\(/, 'array chain'], [/querySelector|getElementById|getElementsBy/, 'name lookup'], [/\.push\(/, 'push']];
 // per-frame drawing functions in the view (batch 2 adds the blockout puppet)
 const VIEW_SRC = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-const VIEW_HOT = ['strikeFrame', 'bigFrame', 'easeStates', 'breath', 'drawFighter', 'posePuppet', 'poseMove', 'blend', 'poseCopy', 'ease', 'walkLeg', 'camUpdate', 'drawSelect', 'drawSprite', 'easeM', 'blendM', 'spiral', 'band', 'fxBox', 'fxProj', 'fxDefence', 'drawFight', 'drawStage', 'stageTiles', 'stageBake', 'stageBuildStep', 'drawWin', 'moveFrame', 'sceneAudio', 'warmStep', 'frameIndex', 'lessonStep', 'lessonDraw', 'lessonDone', 'drawPause', 'inBox'];
+const VIEW_HOT = ['strikeFrame', 'bigFrame', 'easeStates', 'breath', 'drawFighter', 'posePuppet', 'poseMove', 'blend', 'poseCopy', 'ease', 'walkLeg', 'camUpdate', 'drawSelect', 'drawSprite', 'easeM', 'blendM', 'spiral', 'band', 'fxBox', 'fxProj', 'fxDefence', 'drawFight', 'drawStage', 'stageTiles', 'stageBake', 'stageBuildStep', 'drawWin', 'moveFrame', 'sceneAudio', 'warmStep', 'frameIndex', 'lessonStep', 'lessonDraw', 'lessonDone', 'drawPause', 'inBox', 'superDark', 'koFrame'];
 // V1 2026-12-21: modes, rollback netcode and the arcade/online screens (per frame or per packet)
 const rd = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
 const MODES_HOT = ['matchStep', 'matchNewRound'];
@@ -19,9 +19,10 @@ const COMFORT_HOT = ['frame', 'canOpen', 'dummyUp', 'padStep', 'mark', 'striped'
 const HUD_HOT = ['stripes', 'draw', 'syncSide', 'redrawSide', 'redrawClock', 'bar', 'frame', 'paintBar', 'slab'];
 const PAINT_HOT = ['stamp', 'band', 'share', 'pickSpot', 'claim', 'hit', 'step', 'far', 'near'];
 // FEEL1 2026-12-21: view hit feedback (per frame: step, jolt, draw, drawFlash; per hit: onHit, burst, addShake, kindOf, rnd)
-const FEEL_HOT = ['step', 'jolt', 'draw', 'drawFlash', 'onHit', 'burst', 'addShake', 'kindOf', 'rnd'];
+const FEEL_HOT = ['step', 'jolt', 'draw', 'drawFlash', 'onHit', 'burst', 'addShake', 'kindOf', 'rnd', 'shadow', 'koView', 'koBegin', 'smooth'];
 // VS1: vscard.js per frame
-const VS_HOT = ['draw', 'scene', 'out'];
+const VS_HOT = ['draw', 'scene', 'out', 'cutIn'];
+const LOOK_HOT = ['wanted', 'tooSlow', 'menu', 'panel'], FXART_HOT = ['proj', 'greatWave'];
 const ARC_HOT = ['steps', 'one', 'padRead', 'pb', 'draw', 'drawMenu', 'portrait', 'drawLadder', 'drawDefeat', 'endStep', 'au', 'selectOverlay', 'endText', 'tag', 'netHud', 'loadStep', 'warmStates', 'rehearse', 'drawLoad'];
 // TEACH1: coach.js (step and draw per frame, redraw on every key change)
 const COACH_HOT = ['step', 'coachMiss', 'draw', 'redraw', 'redrawEasy', 'key1', 'mine', 'give', 'sync', 'tick', 'view', 'add', 'drawTags', 'drawChip', 'ckey', 'ctext', 'redrawChip', 'redrawFloor', 'redrawGuard', 'drawGuard'];
@@ -30,7 +31,7 @@ const DUMMY_HOT = ['idle', 'rnd', 'pickMove', 'tick', 'hop', 'guard', 'strike', 
 // LOAD1: frames.js, asked every frame of the VS card
 const FRAMES_HOT = ['busy', 'progress'];
 let fails = 0;
-for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('vscard.js'), VS_HOT], [rd('cpu.js'), CPU_HOT], [rd('bot.js'), BOT_HOT], [rd('feel.js'), FEEL_HOT], [rd('hud.js'), HUD_HOT], [rd('settings.js'), COMFORT_HOT], [rd('coach.js'), COACH_HOT], [rd('dummy.js'), DUMMY_HOT], [rd('paint.js'), PAINT_HOT], [rd('frames.js'), FRAMES_HOT]]) for (const name of list) {
+for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('vscard.js'), VS_HOT], [rd('look.js'), LOOK_HOT], [rd('fxart.js'), FXART_HOT], [rd('cpu.js'), CPU_HOT], [rd('bot.js'), BOT_HOT], [rd('feel.js'), FEEL_HOT], [rd('hud.js'), HUD_HOT], [rd('settings.js'), COMFORT_HOT], [rd('coach.js'), COACH_HOT], [rd('dummy.js'), DUMMY_HOT], [rd('paint.js'), PAINT_HOT], [rd('frames.js'), FRAMES_HOT]]) for (const name of list) {
   const m = src.match(new RegExp('function ' + name + '\\s*\\([^)]*\\)\\s*\\{'));
   if (!m) { console.log(`FAIL ${name}: not found`); fails++; continue; }
   let i = m.index + m[0].length, depth = 1; const start = i;
@@ -40,8 +41,8 @@ for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js')
 }
 // HITCH1: a gradient painted on the graphics chip makes Edge build a drawing program first (131 to 440 ms, one frozen frame),
 // so a function that makes a gradient paints on a canvas opened with CPU_2D
-{ const CPU_ONLY = { 'title.js': 6, 'vscard.js': 3 };
+{ const CPU_ONLY = { 'title.js': 7, 'vscard.js': 4 };
   for (const f in CPU_ONLY) { const n = rd(f).split("getContext('2d', CPU_2D)").length - 1; if (n !== CPU_ONLY[f] || (f === 'title.js' && /getContext\('2d'\)/.test(rd(f)))) { console.log(`FAIL ${f}: ${n} canvases painted by the processor, expected ${CPU_ONLY[f]}`); fails++; } }
-  for (const f of ['index.html', 'arcade.js', 'controls.js', 'hud.js', 'coach.js', 'paint.js', 'frames.js', 'settings.js', 'ending.js', 'dummy.js']) { let t = ''; try { t = rd(f); } catch (e) { continue; } if (/create(Linear|Radial|Conic)Gradient/.test(t)) { console.log(`FAIL ${f}: gradient on a canvas the graphics chip paints`); fails++; } } }
+  for (const f of ['index.html', 'arcade.js', 'controls.js', 'hud.js', 'coach.js', 'paint.js', 'frames.js', 'settings.js', 'ending.js', 'dummy.js', 'look.js', 'fxart.js']) { let t = ''; try { t = rd(f); } catch (e) { continue; } if (/create(Linear|Radial|Conic)Gradient/.test(t)) { console.log(`FAIL ${f}: gradient on a canvas the graphics chip paints`); fails++; } } }
 console.log(fails ? `STATIC CHECK: FAIL ${fails}` : `STATIC CHECK: PASS (${HOT.length + VIEW_HOT.length + MODES_HOT.length + NET_HOT.length + ARC_HOT.length + CPU_HOT.length + BOT_HOT.length + FEEL_HOT.length + HUD_HOT.length + PAINT_HOT.length + FRAMES_HOT.length} per-frame functions)`);
 process.exitCode = fails ? 1 : 0;

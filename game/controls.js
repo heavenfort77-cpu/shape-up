@@ -13,7 +13,7 @@
     // keycap colours
     CAP_BG: '#2a2530', CAP_EDGE: '#f3d98b', CAP_TEXT: '#ffffff',
     // fonts (fixed strings, nothing built per frame)
-    TITLE_FONT: '900 36px "Arial Black", Impact, system-ui, sans-serif',
+    TITLE_FONT: '32px ' + (root.LOOK ? root.LOOK.FONT : 'system-ui'),
     HEAD_FONT: 'bold 18px system-ui, sans-serif',
     ROW_FONT: '16px system-ui, sans-serif',
     CAP_FONT: 'bold 16px system-ui, sans-serif',
@@ -178,9 +178,11 @@
     return out;
   }
 
+  // LOOK1: root.LOOK.s times the pixels on a sharp screen; every painting keeps its own units
+  const X = root.LOOK ? root.LOOK.s : 1;
   function makeCanvas(w, h) {
-    if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
-    const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
+    let c; if (typeof OffscreenCanvas !== 'undefined') c = new OffscreenCanvas(w * X, h * X); else { c = document.createElement('canvas'); c.width = w * X; c.height = h * X; }
+    c.getContext('2d').scale(X, X); return c;
   }
 
   function cap(g, x, y, s, label, font) {
@@ -634,7 +636,7 @@
     };
     st.draw = function (cx) {
       cx.save();
-      cx.drawImage(st.page === 4 ? card5 : st.page === 3 ? card4 : st.page === 2 ? card3 : st.page ? card2 : card, 0, 0);
+      cx.drawImage(st.page === 4 ? card5 : st.page === 3 ? card4 : st.page === 2 ? card3 : st.page ? card2 : card, 0, 0, W, H);
       if (st.page !== 2 && st.page !== 4) {
         cx.globalAlpha = 0.55 + 0.45 * Math.sin(st.t * 3.2);
         cx.fillStyle = CTRL.TEXT; cx.font = CTRL.PROMPT_FONT; cx.textAlign = 'right'; cx.fillText(st.page === 3 ? st.promptCmd : st.page ? st.prompt : st.promptMore, W - 40, H - 34);
@@ -651,7 +653,7 @@
     st.hintDraw = function (cx, training, face) {
       st.face = face;
       if (st.hintA <= 0) return;
-      cx.save(); cx.globalAlpha = st.hintA; cx.drawImage(strip, 0, face < 0 ? 30 : 0, W, 30, 0, (training ? CTRL.STRIP_Y_TRAIN : CTRL.STRIP_Y) - 15, W, 30); cx.restore();
+      cx.save(); cx.globalAlpha = st.hintA; cx.drawImage(strip, 0, (face < 0 ? 30 : 0) * X, W * X, 30 * X, 0, (training ? CTRL.STRIP_Y_TRAIN : CTRL.STRIP_Y) - 15, W, 30); cx.restore();
     };
     return st;
   }

@@ -35,7 +35,10 @@ const AR_CONFIG = {
   // seconds between room hello messages while waiting for the other player
   ROOM_HELLO_S: 1,
   // menu colours: background, panel, text, dim text, highlight
-  COL_BG: '#16182a', COL_PANEL: '#24273d', COL_TEXT: '#ffffff', COL_DIM: '#a9acc4', COL_HI: '#ffd84a',
+  COL_BG: '#16182a', COL_PANEL: '#24273d', COL_TEXT: '#ffffff', COL_DIM: '#b9bacb', COL_HI: '#ffd84a',
+  // LOOK1 (leo 2026-12-26): display font of the headings, menu rows, buttons and result; ink panel per screen: left, top, right, bottom (px)
+  F_TITLE: '62px ' + root.LOOK.FONT, F_HEAD: '30px ' + root.LOOK.FONT, F_ROW: '20px ' + root.LOOK.FONT, F_BTN: '22px ' + root.LOOK.FONT, F_SMALL: '15px ' + root.LOOK.FONT, F_RESULT: '44px ' + root.LOOK.FONT,
+  PANEL_MENU: [210, 34, 944, 526], PANEL_LADDER: [18, 18, 942, 534], RESULT_INK: '#0b0a0d', RESULT_LINE: 10,
   // W1 (leo 2026-12-21 "fix it", laptop trace 79/54/49 ms): a VS card before each fight; under it the stage layers, floor tiles,
   // winner-colour fields and the 'color' blend get their first draws, so none of them lands in a fight frame. Off = old start.
   // leo 2026-12-21 kept the VS card (decision card, 14:39)
@@ -55,17 +58,19 @@ const AR_CONFIG = {
   // line widths and caps the fight strokes with (effects, hurtboxes, HUD frames)
   WARM_LINES: [[1, 'butt'], [3, 'round'], [7, 'round']],
   // every font the fight, HUD, banner, lessons and pause screen draw with (each gets its glyphs rasterised under the card)
-  WARM_FONTS: ['14px system-ui', 'bold 22px system-ui', 'bold 44px system-ui', 'bold 15px system-ui', 'bold 19px system-ui', 'bold 18px system-ui', 'bold 30px system-ui', 'bold 40px system-ui', '28px system-ui', '12px system-ui', '15px system-ui'],
+  WARM_FONTS: ['58px ' + root.LOOK.FONT, '46px ' + root.LOOK.FONT, '44px ' + root.LOOK.FONT, '26px ' + root.LOOK.FONT, '22px ' + root.LOOK.FONT, '14px system-ui', 'bold 22px system-ui', 'bold 15px system-ui', 'bold 19px system-ui', 'bold 18px system-ui', 'bold 30px system-ui', '28px system-ui', '12px system-ui', '15px system-ui'],
   // draw-state warm items done per VS card frame (8 = the W2 laptop run; 1 brought the post-banner freezes back, W3 runs)
   WARM_PER_FRAME: 8,
   // W4 dress rehearsal under the VS card (laptop W3: single-state warm-ups miss the GPU work, which depends on the frame's mix of draws):
   // two expert bots fight REH_FRAMES sim frames on the real match state, drawn with the real drawFight every REH_STEPS frames,
   // through each look a fight has (banner, open fight, supers, KO, winner colour fading in and out); then the state is restored exactly
   REH: true,
-  REH_FRAMES: 360,
+  REH_FRAMES: 432,
   REH_STEPS: 6,
   // rehearsal phases (sim frame from which each look starts): open fight, both supers ready, a KO, round-2 look with the winner colour, fade out
-  REH_FIGHT: 60, REH_SUPER0: 120, REH_SUPER1: 180, REH_KO: 200, REH_WIN: 240, REH_WIN_FULL: 300, REH_FADE: 330,
+  REH_FIGHT: 60, REH_SUPER0: 120, REH_SUPER1: 186, REH_KO: 246, REH_WIN: 312, REH_WIN_FULL: 372, REH_FADE: 402,
+  // KO1: seconds of the knockout view that one rehearsed step stands for (11 looks: hit, fall, floor, win pose, camera in and out)
+  REH_KO_S: 0.026,
   // camera lift in pixels for every second rehearsed look with the winner's colour (not a whole number, so the stage edges fall between pixel rows)
   REH_LIFT: 0.4,
 };
@@ -117,7 +122,7 @@ function startFight(p0, p1, stageOf) {
   root.ShapeSim.CONFIG.ROUND_FRAMES = A.mode === 'training' ? AR_CONFIG.TRAIN_ROUND_FRAMES : ROUND_F0;
   pick = p0; cpu = p1;
   loadStage(P[stageOf].id, P[p0].id, P[p1].id);
-  FR.want(p0, p1); LW.artT = 0;
+  FR.want(p0, p1); root.FXART.want(P[p0].id, P[p1].id, warmPush); LW.artT = 0;
   // F2: both fighters' kits and scores are prepared under the VS card (the card's time cap still ends the wait)
   A.stageId = P[stageOf].id; A.prep = false;
   // arcade only: the end-scene narrator (defeat D1, winner lines) loads with the first ladder fight, not on the first ending (a game over can come first)
@@ -209,7 +214,7 @@ function ladderFight() {
 // one fixed step of the fight; called by the page's frame loop
 function steps(dt) {
   if (scene === 'load') {
-    const ok = loadStep(dt) && A.prep && endingPrep();
+    const ok = loadStep(dt) && root.FXART.ready() && A.prep && endingPrep();
     // LOAD1: the cap counts from the moment the art is in (frames.js gives up on its own)
     if (FR.busy()) LW.artT = LW.t;
     if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t - LW.artT >= AR_CONFIG.LOAD_CAP_S) { if (!ok) LW.capped++; scene = 'fight'; acc = 0; }
@@ -410,7 +415,7 @@ function button(r, label, hi) {
   const K = AR_CONFIG;
   cx.fillStyle = hi ? K.COL_HI : K.COL_PANEL; cx.fillRect(r[0], r[1], r[2], r[3]);
   cx.strokeStyle = K.COL_HI; cx.lineWidth = 2; cx.strokeRect(r[0], r[1], r[2], r[3]);
-  cx.fillStyle = hi ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 24px system-ui'; cx.textAlign = 'center'; cx.fillText(label, r[0] + r[2] / 2, r[1] + r[3] / 2 + 8);
+  cx.fillStyle = hi ? K.COL_BG : K.COL_TEXT; cx.font = K.F_BTN; cx.textAlign = 'center'; cx.fillText(label, r[0] + r[2] / 2, r[1] + r[3] / 2 + 8);
 }
 function tap(x, y) {
   if (scene === 'load') return true;
@@ -442,7 +447,7 @@ function draw() {
   if (scene === 'ladder') { drawLadder(); return true; }
   if (scene === 'champion') { if (A.ending) A.ending.draw(cx); return true; }
   if (scene === 'end' && A.defeat) { drawDefeat(); return true; }
-  if (scene === 'lobby') { cx.fillStyle = AR_CONFIG.COL_BG; cx.fillRect(0, 0, 960, 540); return true; }
+  if (scene === 'lobby') { root.LOOK.menu(cx, 170, 20, 790, 520); return true; }
   if (scene === 'load') { drawLoad(); return true; }
   return false;
 }
@@ -467,16 +472,21 @@ function rehearse() {
   const r = RH.r;
   bannerT = r < K.REH_FIGHT || (r >= K.REH_WIN && r < K.REH_FADE) ? 60 : 0;
   STG.win = r >= K.REH_WIN ? 0 : -1; STG.winA = r >= K.REH_FADE ? 0.5 : r >= K.REH_WIN_FULL ? 1 : r >= K.REH_WIN ? 0.5 : 0;
+  // KO1: the knockout's own pictures (fall, floor, win pose, zoomed arena) get their first draw here too
+  const F = root.FEEL.F, koLook = g.over && g.winner >= 0 && r >= K.REH_KO && r < K.REH_WIN;
+  if (koLook) { if (!F.koSeen) root.FEEL.koBegin(g); root.FEEL.koView(g, F.koT + K.REH_KO_S * K.REH_STEPS, K.REH_KO_S * K.REH_STEPS); } else if (F.koSeen) root.FEEL.reset();
   camUpdate(VIEW.DT_MAX); if (VIEW.STAGE_ART && STG.cctx) stageTiles(0);
   // the winner's colour over a stage that sits between two pixel rows (camera lifted by a jump, or shaken by a hit) needs its own drawing program:
   // built in play it was one 36 to 49 ms frame about 1.6 s into a round (laptop trace 2026-12-24). Every second look with that colour is drawn that way here
   const lift = r >= K.REH_WIN && (r / K.REH_STEPS) & 1 ? K.REH_LIFT : 0; camY += lift;
   cx.setTransform(1, 0, 0, 1, 0, 0); drawFight(); RH.drawn++; camY -= lift;
+  // KO1: both super pictures, whether or not a bot used its super
+  if (VIEW.SUPER_CUTIN && r >= K.REH_SUPER0 && r < K.REH_KO) { root.ShapeVs.cutIn(cx, 0, 0.5, true); root.ShapeVs.cutIn(cx, 1, 0.5, true); }
   if (r < K.REH_FRAMES) return false;
   // restore: the match exactly as saved (checked by checksum), view state and the hit hook (SIM_STEP above skips the sound wrapper)
   NET.loadSnap(RH.L, m, RH.snap); if (NET.checksum(RH.L, m) === RH.sum) RH.ok++; else RH.bad++;
   camX = RH.cam[0]; camY = RH.cam[1]; VS[0].dist = RH.vs[0]; VS[0].lastX = RH.vs[1]; VS[1].dist = RH.vs[2]; VS[1].lastX = RH.vs[3];
-  g.onHit = RH.hit; STG.win = -1; STG.winA = 0; bannerT = m.banner; stageResetTiles();
+  g.onHit = RH.hit; STG.win = -1; STG.winA = 0; bannerT = m.banner; stageResetTiles(); root.FEEL.reset();
   RH.done = true; return true;
 }
 // W1 VS card: opaque, both painters' names in their colours (nothing of the fight is drawn behind it)
@@ -497,21 +507,21 @@ function drawLoad() {
 function drawMenu() {
   const K = AR_CONFIG, ctl = CTLMODE.easy ? 'easy' : 'classic';
   if (K.LINK_EASY && CTLMODE.known && linked !== ctl) linkDiff(ctl);
-  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
-  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 64px system-ui'; cx.fillText(TEXT.MENU_TITLE, 480, 120);
+  const Q = K.PANEL_MENU; root.LOOK.menu(cx, Q[0], Q[1], Q[2], Q[3]);
+  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = K.F_TITLE; cx.fillText(TEXT.MENU_TITLE, 480, 118);
   cx.fillStyle = K.COL_DIM; cx.font = 'italic 20px system-ui'; cx.fillText(TEXT.MENU_SUB, 480, 160);
   for (let i = 0; i < MENU.length; i++) {
     const y0 = 196 + i * 62, on = i === A.menu;
     cx.fillStyle = on ? K.COL_HI : K.COL_PANEL; cx.fillRect(300, y0, 360, 50);
-    cx.fillStyle = on ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 22px system-ui'; cx.fillText(TEXT.MODES[MENU[i]], 480, y0 + 33);
+    cx.fillStyle = on ? K.COL_BG : K.COL_TEXT; cx.font = K.F_ROW; cx.fillText(TEXT.MODES[MENU[i]], 480, y0 + 32, 336);
   }
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.MODE_HINT[MENU[A.menu]], 480, 488);
   cx.fillText(TEXT.MENU_KEYS, 480, 515);
   const B = K.BTN_CONTROLS; cx.fillStyle = K.COL_PANEL; cx.fillRect(B[0], B[1], B[2], B[3]); cx.strokeStyle = K.COL_HI; cx.lineWidth = 1; cx.strokeRect(B[0], B[1], B[2], B[3]);
-  cx.fillStyle = K.COL_TEXT; cx.font = 'bold 15px system-ui'; cx.fillText(CTLMODE.easy ? TEXT.CTL_EASY : TEXT.CTL_CLASSIC, B[0] + B[2] / 2, B[1] + 21);
+  cx.fillStyle = K.COL_TEXT; cx.font = K.F_SMALL; cx.fillText(CTLMODE.easy ? TEXT.CTL_EASY : TEXT.CTL_CLASSIC, B[0] + B[2] / 2, B[1] + 21);
   cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.CTL_TAP : TEXT.CTL_KEY, B[0] + B[2] / 2, B[1] + 40);
   const D = K.BTN_DIFF; cx.fillStyle = K.COL_PANEL; cx.fillRect(D[0], D[1], D[2], D[3]); cx.strokeRect(D[0], D[1], D[2], D[3]);
-  cx.fillStyle = K.COL_HI; cx.font = 'bold 17px system-ui'; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY], D[0] + D[2] / 2, D[1] + 27);
+  cx.fillStyle = K.COL_HI; cx.font = K.F_SMALL; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY], D[0] + D[2] / 2, D[1] + 27);
   cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.DIFF_TAP : TEXT.DIFF_KEYS, D[0] + D[2] / 2, D[1] + 47); cx.textAlign = 'left';
 }
 function portrait(i, x, y, w, h, dim) {
@@ -523,8 +533,8 @@ function portrait(i, x, y, w, h, dim) {
 }
 function drawLadder() {
   const K = AR_CONFIG, L = A.L;
-  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
-  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 34px system-ui';
+  const Q = K.PANEL_LADDER; root.LOOK.menu(cx, Q[0], Q[1], Q[2], Q[3]);
+  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = K.F_HEAD;
   cx.fillText(TEXT.LADDER_TITLE + (L.idx + 1) + TEXT.LADDER_OF + L.order.length, 480, 64);
   cx.fillStyle = K.COL_DIM; cx.font = 'italic 17px system-ui';
   if (L.idx === 0) for (let i = 0; i < TEXT.LADDER_STORY.length; i++) cx.fillText(TEXT.LADDER_STORY[i], 480, 100 + i * 24);
@@ -538,8 +548,8 @@ function drawLadder() {
     cx.fillStyle = i === L.idx ? K.COL_HI : K.COL_DIM; cx.font = (i === L.idx ? 'bold ' : '') + '14px system-ui'; cx.fillText(P[L.order[i]].name, x + w / 2, y + h + 20);
   }
   portrait(L.pick, 40, 430, 90, 80, false);
-  cx.textAlign = 'left'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 18px system-ui'; cx.fillText(P[L.pick].name, 142, 470);
-  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 20px system-ui';
+  cx.textAlign = 'left'; cx.fillStyle = K.COL_TEXT; cx.font = K.F_ROW; cx.fillText(P[L.pick].name, 142, 474);
+  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = K.F_ROW;
   cx.fillText(TEXT.LADDER_NEXT + ': ' + P[MO.ladderOpponent(L)].name, 730, 432);
   button(K.BTN_LADDER_FIGHT, TEXT.BTN_FIGHT, true); button(K.BTN_LADDER_MENU, TEXT.BTN_MENU, false);
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.textAlign = 'center'; cx.fillText(TEXT.LADDER_KEYS, 730, 528); cx.textAlign = 'left';
@@ -563,7 +573,7 @@ function selectOverlay() {
 // end-of-match text for the page's end screen
 function endText() {
   const m = A.m, K = AR_CONFIG;
-  cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = K.COL_TEXT; cx.font = 'bold 40px system-ui'; cx.textAlign = 'center';
+  cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.textAlign = 'center';
   let t1 = '', t2 = '';
   if (A.endState === 'netlost') { t1 = ''; t2 = TEXT.NET_LOST; }
   else if (A.endState === 'desync') { t2 = TEXT.NET_DESYNC; }
@@ -572,7 +582,8 @@ function endText() {
     t1 = P[m.winner === 0 ? m.p0 : m.p1].name + TEXT.WIN_P;
     t2 = A.net.again[A.net.side] ? TEXT.ONLINE_WAIT_AGAIN : TEXT.ONLINE_AGAIN;
   } else { t1 = m.winner === 0 ? P[m.p0].name + TEXT.WIN_CPU : P[m.p1].name + TEXT.WIN_P; t2 = TEXT.AGAIN; }
-  cx.fillText(t1, 480, 250); cx.font = '18px system-ui'; cx.fillText(t2, 480, 300);
+  cx.font = K.F_RESULT; cx.lineJoin = 'round'; cx.lineWidth = K.RESULT_LINE; cx.strokeStyle = K.RESULT_INK; cx.strokeText(t1, 480, 250, 900); cx.fillStyle = K.COL_HI; cx.fillText(t1, 480, 250, 900); cx.lineJoin = 'miter';
+  cx.fillStyle = K.COL_TEXT; cx.font = '18px system-ui'; cx.fillText(t2, 480, 300);
   if (A.mode === 'arcade' && !A.endState.startsWith('net') && A.endState !== 'desync') {
     if (A.endState === 'over') button(K.BTN_END_MENU_ONLY, TEXT.BTN_MENU, true);
     else { button(K.BTN_END_RETRY, TEXT.BTN_RETRY, true); button(K.BTN_END_MENU, TEXT.BTN_MENU, false); }

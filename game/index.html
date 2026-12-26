@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Shape Up: box prototype</title>
 <style>
+  /* LOOK1: display font Dela Gothic One (SIL OFL 1.1, lib/dela-gothic-one-OFL.txt), Latin letters only, 7 KB */
+  @font-face { font-family: "Shape Display"; src: url(data:font/woff2;base64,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) format("woff2"); }
   html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 14px system-ui, sans-serif; overflow: hidden; touch-action: none; }
   canvas { display: block; margin: 0 auto; background: #1b1d2e; image-rendering: auto; }
   /* LOAD1: seen while the page is still arriving on a slow connection; the first drawn frame removes it */
@@ -23,6 +25,7 @@
   <div><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
   <div><button data-k="lp">LP</button><button data-k="hp">HP</button><button data-k="lk">LK</button><button data-k="hk">HK</button><button data-k="df">DEF</button><button data-k="throw">THROW</button><button data-k="ez">SP</button></div>
 </div>
+<script src="look.js"></script>
 <script src="sim.js"></script>
 <script src="bot.js"></script>
 <script src="modes.js"></script>
@@ -30,6 +33,7 @@
 <script src="cpu.js"></script>
 <script src="arcade.js"></script>
 <script src="vscard.js"></script>
+<script src="fxart.js"></script>
 <script src="frames-meta.js"></script>
 <script src="frames.js"></script>
 <script src="title.js"></script>
@@ -69,6 +73,12 @@ const VIEW = {
   SPRITE_KO_TILT: 80,
   // knocked-out fighter: lift off the floor as a share of the sprite width, so the fallen body lies on the ground, not in it
   SPRITE_KO_LIFT: 0.4,
+  // KO1 (leo 2026-12-26): a super darkens the arena behind the fighters: how dark in the freeze, during the rest of its wind-up, frames to fade in and out
+  SUPER_DARK: 0.66, SUPER_DARK_TELL: 0.42, SUPER_DARK_IN: 5, SUPER_DARK_OUT: 14, SUPER_DARK_COL: '#05060f',
+  // KO1: the VS picture slides in with the move's name while the super freezes the fight
+  SUPER_CUTIN: true,
+  // KO1: seconds each of the two standing pictures shows while the winner waits
+  KO_BREATH_S: 0.7,
   // walk cycle length in px of travel (two steps); each foot is planted for half of it and the leg angle is solved so it does not slide
   WALK_CYCLE: 100,
   // knee lift in degrees at the middle of a step (swing leg), and the bend of the planted knee
@@ -159,6 +169,9 @@ const VIEW = {
   PAUSE_TOUCH: 'Paused',
   // shown over the game while the keyboard is outside its frame
   AWAY_TEXT: 'Click the game to use your keys',
+  // LOOK1: round banner, pause and select headings in the display font
+  BANNER_FONT: '58px ' + LOOK.FONT, BANNER_INK: '#0b0a0d', BANNER_COL: '#f4ecd8', PAUSE_FONT: '46px ' + LOOK.FONT, PAUSE_BTN_FONT: '26px ' + LOOK.FONT, SELECT_FONT: '27px ' + LOOK.FONT, CARD_NAME_FONT: '17px ' + LOOK.FONT,
+  SELECT_TITLE: 'Choose your painter',
   // seconds after a fight ends in which Space and J do not confirm on the next screen (Enter always does)
   END_KEY_GRACE: 0.8,
   // select screen: what the shape word on the cards does (sim CONFIG.BEATS); one line for the chosen painter, its place and font
@@ -314,7 +327,9 @@ const MOVE_POSES = ['stance', 'lightWind', 'lightHit', 'specWind', 'specHit', 'd
   'washSoak', 'riseWind', 'riseHit', 'backWind', 'backHit',
   'lightRec', 'heavySwing', 'heavyRec', 'sweepSwing', 'sweepRec', 'specSwing', 'specRec', 'riseSwing', 'riseRec', 'backSwing', 'backRec', 'superRec',
   'walk4', 'walk5', 'walk6', 'walk7', 'idle1', 'jumpTop', 'land', 'hitRec', 'guardIn',
-  'riseIn', 'riseUp', 'riseFall', 'superIn', 'superSwing', 'superFall'];
+  'riseIn', 'riseUp', 'riseFall', 'superIn', 'superSwing', 'superFall',
+  // KO1: flat on the floor, and the winner's pose; until a painter has them the knockdown and the stance stand in
+  'koFloor', 'win'];
 // A1: painted walk order over one stride (the new halves sit between walk0-3)
 const WALK_SEQ = [15, 45, 16, 46, 17, 47, 18, 48];
 const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
@@ -323,7 +338,7 @@ const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
 function warmPush(im) { if (WARM.n < WARM.q.length) WARM.q[WARM.n++] = im; }
 // LOAD1: painted fighters load as one file per fighter (frames.js): the title waits for none, a fight's VS card for its two.
 // The white hit flash is only ever drawn over stance, jumpUp, jumpTop, jumpDown and hit (held or in hitstun), so only those get a silhouette
-const FR = ShapeFrames.create({ meta: FRAME_META, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpTop', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, warm: warmPush, next: () => pick });
+const FR = ShapeFrames.create({ meta: FRAME_META, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpTop', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, hd: LOOK.s === 2, playing: () => scene === 'fight' || scene === 'load', warm: warmPush, next: () => pick });
 const SPR = FR.SPR, MFR = FR.MFR;
 // painted select cards: decoded once at load, in PAINTERS order (drawSelect only reads this array)
 // W1: each card gets its first draw from the warm-up queue (the select screen's first frame was 30 ms on the laptop)
@@ -421,7 +436,7 @@ function stageTiles(dt) {
 // screen-space stage draw (identity transform): far crop with parallax, near crop 1:1, floor cache, wiping tiles
 function drawStage() {
   const z = VIEW.ZOOM, sc = STG.sc, top = VIEW.GROUND_SCREEN + camY - z * (VIEW.GROUND_Y - VIEW.STAGE_TOP);
-  const fo = (camX - VIEW.STAGE_CAM_MIN) * VIEW.STAGE_PARALLAX * z, no = (camX - VIEW.STAGE_CAM_MIN) * z;
+  const fo = (stgX - VIEW.STAGE_CAM_MIN) * VIEW.STAGE_PARALLAX * z, no = (stgX - VIEW.STAGE_CAM_MIN) * z;
   // PAINT1: the combined pictures (same size as the plain layers, same number of draws)
   const far = PAINT.far(), near = PAINT.near(), fh = far.height, nh = near.height;
   const win = STG.winA > 0 && STG.winBuilt >= 4 && STG.win >= 0;
@@ -443,7 +458,8 @@ function drawStage() {
     const m = COMFORT.mark(o); if (m) cx.drawImage(m, sx % VIEW.TILE_PX_W, 0, pw, VIEW.TILE_PX_H, dx, gy, pw, VIEW.TILE_PX_H);
   }
 }
-let camX = 480, camY = 0;
+// stgX = the camera as the arena pictures know it (camX kept inside the range they are painted for)
+let camX = 480, camY = 0, stgX = 480;
 let scene = 'opening', pick = 0, cpu = 1, wins = [0, 0], bot = null, banner = '', bannerT = 0, paused = false;
 const keys = Object.create(null);
 // L1 opening (leo approved): studio ident, story, SHAPE UP title card; then the select screen
@@ -487,6 +503,7 @@ function sceneAudio() {
 function resize() {
   const s = Math.min(innerWidth / 960, innerHeight / 540);
   cv.style.width = (960 * s) + 'px'; cv.style.height = (540 * s) + 'px';
+  if (LOOK.fit(cv, cx)) HUD.sharp();
 }
 addEventListener('resize', resize); resize();
 if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').style.display = 'flex';
@@ -674,7 +691,7 @@ function frame(now) {
   try {
     if (BOOT_EL) { BOOT_EL.remove(); BOOT_EL = null; }
     COMFORT.frame();
-    let dt = Math.min(VIEW.DT_MAX, (now - last) / 1000); last = now;
+    const rawDt = (now - last) / 1000; let dt = Math.min(VIEW.DT_MAX, rawDt); last = now;
     // Training dummy: its menu, touch button and pad button
     ShapeDummy.frame();
     // leo 12-22: the touch pads hide while a card is open, so the command list is not read through the D-pad and buttons (written on change only)
@@ -682,6 +699,9 @@ function frame(now) {
     if (cardOpen) { CTL.step(dt); draw(); return; }
     if (paused) { draw(); return; }
     if (scene === 'fight') playedAt = now;
+    // LOOK1: a machine too slow for the sharp picture goes back to 960 x 540, but only while a banner is up or outside a fight (a new size is one slow frame)
+    if (scene === 'fight') LOOK.tooSlow(rawDt);
+    if (LOOK.slow && LOOK.k !== 1 && (scene !== 'fight' || bannerT > 0)) resize();
     sceneAudio();
     if (scene === 'opening') OPN.step(dt);
     // the winner ending (champion) and the arcade defeat scene (end) step in fixed steps inside arcade.js too
@@ -691,7 +711,7 @@ function frame(now) {
     lessonStep(dt);
     // TEACH1: tile tags and first-fight hints; never online, where a rollback may take a hit back
     if (scene === 'fight' && ShapeArcade.A.mode !== 'online') COACH.view(dt, g, S, ShapeArcade.A.mode === 'training', keys);
-    if (scene === 'fight' || scene === 'end') { FEEL.step(dt); if (scene === 'fight') camUpdate(dt); if (VIEW.STAGE_ART && STG.cctx) stageTiles(dt); }
+    if (scene === 'fight' || scene === 'end') { FEEL.step(dt); if (scene === 'fight' || FEEL.F.koSeen) camUpdate(dt); if (VIEW.STAGE_ART && STG.cctx) stageTiles(dt); }
     draw();
     warmStep();
   } catch (err) { scene = 'error'; banner = String(err && err.message || err); draw(); }
@@ -728,15 +748,16 @@ function draw() {
 function drawPause() {
   cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.textAlign = 'center';
   if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; ShapeDummy.drawPause(cx); return; }
-  cx.font = 'bold 40px system-ui'; cx.fillText(VIEW.PAUSE_TOUCH, 480, 240);
+  cx.font = VIEW.PAUSE_FONT; cx.fillText(VIEW.PAUSE_TOUCH, 480, 240);
   const R = VIEW.PAUSE_RESUME_BOX, M = VIEW.PAUSE_MENU_BOX;
   cx.fillStyle = '#f3d98b'; cx.fillRect(R[0], R[1], R[2], R[3]); cx.strokeStyle = '#f3d98b'; cx.lineWidth = 3; cx.strokeRect(M[0], M[1], M[2], M[3]);
-  cx.font = 'bold 30px system-ui'; cx.fillStyle = '#0b0a0d'; cx.fillText(VIEW.PAUSE_RESUME, R[0] + R[2] / 2, R[1] + R[3] / 2 + 10);
+  cx.font = VIEW.PAUSE_BTN_FONT; cx.fillStyle = '#0b0a0d'; cx.fillText(VIEW.PAUSE_RESUME, R[0] + R[2] / 2, R[1] + R[3] / 2 + 10);
   cx.fillStyle = '#fff'; cx.fillText(VIEW.PAUSE_MENU, M[0] + M[2] / 2, M[1] + M[3] / 2 + 10); cx.textAlign = 'left';
 }
 function inBox(b, x, y) { return x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]; }
 function drawSelect() {
-  cx.fillStyle = '#fff'; cx.font = 'bold 30px system-ui'; cx.fillText('SHAPE UP: choose your painter', 60, 70);
+  LOOK.menu(cx, 20, 26, 940, 522);
+  cx.fillStyle = VIEW.BANNER_COL; cx.font = VIEW.SELECT_FONT; cx.fillText(VIEW.SELECT_TITLE, 60, 84);
   for (let i = 0; i < P.length; i++) {
     const p = P[i], x = 60 + (i % 4) * 215, y = 120 + Math.floor(i / 4) * 190;
     cx.fillStyle = '#26283a'; cx.fillRect(x, y, 195, 170);
@@ -748,7 +769,7 @@ function drawSelect() {
       cx.fillStyle = p.color; shapePath(p.special.shape === 'dots' ? 'circle' : p.special.shape, x + 97, y + 75, 40); cx.fill();
       cx.strokeStyle = p.accent; cx.lineWidth = 4; cx.stroke();
     }
-    cx.fillStyle = '#fff'; cx.font = 'bold 18px system-ui'; cx.fillText(p.name, x + 12, y + 145);
+    cx.fillStyle = '#fff'; cx.font = VIEW.CARD_NAME_FONT; cx.fillText(p.name, x + 12, y + 147);
     cx.fillStyle = '#aaa'; cx.font = '12px system-ui'; cx.fillText(p.cls + ' · ' + p.special.name, x + 12, y + 162);
     if (i === pick) { cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.strokeRect(x - 3, y - 3, 201, 176); }
   }
@@ -758,13 +779,24 @@ function drawSelect() {
 // camera: follows the fighters' midpoint (the sim's MAX_SEP keeps both on screen), lifts for high jumps.
 // k = 1 snaps (new round); otherwise eases with dt (view only, never feeds the sim).
 function camUpdate(dt) {
-  const z = VIEW.ZOOM, a = g.f[0], b = g.f[1], half = 480 / z;
-  let tx = (a.x + b.x) / 2;
-  if (tx < half) tx = half; if (tx > C.ARENA_W - half) tx = C.ARENA_W - half;
-  const top = (a.y > b.y ? a.y : b.y) + C.BODY_H + 20, sTop = VIEW.GROUND_SCREEN - top * z;
+  const F = FEEL.F, ko = F.koSeen, z = VIEW.ZOOM, a = g.f[0], b = g.f[1], ax = ko ? F.kx[0] : a.x, bx = ko ? F.kx[1] : b.x, ay = ko ? F.ky[0] : a.y, by = ko ? F.ky[1] : b.y;
+  const half = 480 / (z * F.zoom), k = dt >= 1 ? 1 : Math.min(1, dt * VIEW.CAM_EASE);
+  let tx = (ax + bx) / 2;
+  // KO1 (leo 2026-12-26 "Centre it on the loser"): the zoom goes to the loser, then opens again so the winner's pose is seen too
+  if (ko) { const lx = F.kx[1 - g.winner]; tx = lx + (tx - lx) * F.koOut; }
+  const top = (ay > by ? ay : by) + C.BODY_H + 20, sTop = VIEW.GROUND_SCREEN - top * z;
   const ty = sTop < VIEW.HEAD_TOP ? VIEW.HEAD_TOP - sTop : 0;
-  const k = dt >= 1 ? 1 : Math.min(1, dt * VIEW.CAM_EASE);
   camX += (tx - camX) * k; camY += (ty - camY) * k;
+  // the loser's whole body stays inside the picture, and the picture inside the arena
+  if (ko) { const lx = F.kx[1 - g.winner], room = half - F.koRoom; if (camX < lx - room) camX = lx - room; else if (camX > lx + room) camX = lx + room; }
+  if (camX < half) camX = half; else if (camX > C.ARENA_W - half) camX = C.ARENA_W - half;
+}
+// KO1: how dark the arena is behind a super (0 = not at all), from the fighter's own state, so both online players see the same
+function superDark(a) {
+  if (a.st !== S.ST.MOVE || a.mv !== S.MV.SUPER || a.mf < 1) return 0;
+  const fz = S.superStop(a), su = S.moveData(a)[0];
+  if (fz > 0) return VIEW.SUPER_DARK * Math.min(1, (C.SUPER_FREEZE - fz + 1) / VIEW.SUPER_DARK_IN);
+  return a.mf <= su ? VIEW.SUPER_DARK_TELL : Math.max(0, VIEW.SUPER_DARK_TELL * (1 - (a.mf - su) / VIEW.SUPER_DARK_OUT));
 }
 
 function drawFight() {
@@ -772,8 +804,15 @@ function drawFight() {
   const art = VIEW.STAGE_ART && STG.ready >= 4;
   // FEEL1: the stage shakes with the fight, scaled up by the shake size so no edge shows
   const fs = FEEL.F, ks = 1 + Math.max(Math.abs(fs.sx) / 480, Math.abs(fs.sy) / 270) * (fs.sx || fs.sy ? 1.05 : 0);
-  if (art) { cx.setTransform(ks, 0, 0, ks, 480 * (1 - ks) + fs.sx, 270 * (1 - ks) + fs.sy); drawStage(); cx.setTransform(1, 0, 0, 1, 0, 0); }
-  const zk = z * fs.zoom;
+  const kz = fs.zoom, zk = z * kz, gy0 = VIEW.GROUND_SCREEN + camY;
+  if (art) {
+    // KO1: the arena zooms with the fighters. It is only painted for the unzoomed camera range (stgX), so a zoom in the corner grows from the arena's edge
+    stgX = camX < 480 / z ? 480 / z : camX > C.ARENA_W - 480 / z ? C.ARENA_W - 480 / z : camX;
+    const px = kz > 1.0001 ? 480 + kz * z * (stgX - camX) / (1 - kz) : 480;
+    cx.setTransform(ks * kz, 0, 0, ks * kz, 480 * (1 - ks) + fs.sx + ks * px * (1 - kz), 270 * (1 - ks) + fs.sy + ks * gy0 * (1 - kz)); drawStage(); cx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  const dark = Math.max(superDark(g.f[0]), superDark(g.f[1]));
+  if (dark > 0) { cx.globalAlpha = dark; cx.fillStyle = VIEW.SUPER_DARK_COL; cx.fillRect(0, 0, 960, 540); cx.globalAlpha = 1; }
   cx.setTransform(zk, 0, 0, zk, 480 - zk * camX + fs.sx, VIEW.GROUND_SCREEN + camY - zk * VIEW.GROUND_Y + fs.sy);
   if (!art) {
     // fallback while the stage decodes (or STAGE_ART off): flat tiles in the attacker's colour
@@ -781,9 +820,13 @@ function drawFight() {
     for (let i = 0; i < C.TILES; i++) { const o = g.tiles[i]; cx.fillStyle = o < 0 ? VIEW.TILE_NEUTRAL : g.f[o].p.color; cx.fillRect(i * tw, VIEW.GROUND_Y, tw - 1, VIEW.TILE_H); }
     cx.fillStyle = '#111'; cx.fillRect(-400, VIEW.GROUND_Y + VIEW.TILE_H, C.ARENA_W + 800, 600);
   }
-  for (const a of g.f) drawFighter(a);
+  const ko = fs.koSeen, calm = ko && fs.koT >= FEEL.FEEL_CONFIG.KO_HOLD;
+  for (const a of g.f) FEEL.shadow(cx, ko ? fs.kx[a.side] : a.x, ko ? fs.ky[a.side] : a.y, VIEW.GROUND_Y, a.st === S.ST.DOWN || (ko && a.st === S.ST.KO && fs.koT > FEEL.FEEL_CONFIG.KO_HOLD));
+  // KO1: the loser lies behind the winner
+  if (ko && g.winner === 0) { drawFighter(g.f[1]); drawFighter(g.f[0]); } else { drawFighter(g.f[0]); drawFighter(g.f[1]); }
   for (const p of g.proj) {
-    if (!p.on) continue;
+    // KO1: once the freeze of a knockout is over nothing of the attack stays on screen
+    if (!p.on || calm) continue;
     const pc = g.f[p.owner].p;
     cx.globalAlpha = p.hold > 0 ? 0.5 + 0.5 * ((p.hold >> 2) & 1) : 1;
     const PK = KPS[p.owner ? cpu : pick];
@@ -795,14 +838,21 @@ function drawFight() {
   }
   FEEL.draw(cx, sy);
   cx.setTransform(1, 0, 0, 1, 0, 0);
+  if (VIEW.SUPER_CUTIN) {
+    const f0 = S.superStop(g.f[0]), f1 = S.superStop(g.f[1]), n = C.SUPER_FREEZE;
+    if (f0 > 0) ShapeVs.cutIn(cx, 0, 1 - f0 / n, f1 > 0); if (f1 > 0) ShapeVs.cutIn(cx, 1, 1 - f1 / n, f0 > 0);
+  }
   drawHud();
   FEEL.drawFlash(cx);
-  if (scene === 'fight' && ShapeArcade.A.mode !== 'online') { COACH.drawTags(cx, z, camX, VIEW.GROUND_SCREEN + camY); if (ShapeArcade.A.mode !== 'training' && bannerT <= 0) COACH.drawChip(cx, g, keys); }
-  if (bannerT > 0) { cx.fillStyle = '#fff'; cx.font = 'bold 44px system-ui'; cx.textAlign = 'center'; cx.fillText(banner, 480, 220); cx.textAlign = 'left'; }
+  if (scene === 'fight' && ShapeArcade.A.mode !== 'online') { COACH.drawTags(cx, zk, camX, VIEW.GROUND_SCREEN + camY); if (ShapeArcade.A.mode !== 'training' && bannerT <= 0) COACH.drawChip(cx, g, keys); }
+  if (bannerT > 0) {
+    cx.font = VIEW.BANNER_FONT; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = 12; cx.strokeStyle = VIEW.BANNER_INK; cx.strokeText(banner, 480, 220);
+    cx.fillStyle = VIEW.BANNER_COL; cx.fillText(banner, 480, 220); cx.textAlign = 'left'; cx.lineJoin = 'miter';
+  }
 }
 
 function drawFighter(a) {
-  const x = a.x, top = sy(a.y + C.BODY_H);
+  const kf = FEEL.F, x = kf.koSeen ? kf.kx[a.side] : a.x, top = sy((kf.koSeen ? kf.ky[a.side] : a.y) + C.BODY_H);
   const sp = SPR[a.side ? cpu : pick];
   if (sp.img) {
     drawSprite(a, sp);
@@ -818,7 +868,7 @@ function drawFighter(a) {
     cx.font = VIEW.TELL_FONT; cx.textAlign = 'center'; cx.fillStyle = KPS[a.side ? cpu : pick].fx[a.combo ? 1 : 2];
     cx.fillText(a.st === S.ST.GRABBED ? TELL_BREAK : VIEW.TELL_COMBO, a.x, top - 16); cx.textAlign = 'left';
   }
-  if (a.st !== S.ST.MOVE || a.mv === S.MV.THROW) return;
+  if (a.st !== S.ST.MOVE || a.mv === S.MV.THROW || (kf.koSeen && kf.koT >= FEEL.FEEL_CONFIG.KO_HOLD)) return;
   const md = S.moveData(a), su = md[0], ac = md[1], K = KPS[a.side ? cpu : pick];
   // the tell: an outline of the coming shape during startup, filled while active
   if (a.mv === S.MV.DEFENCE) {
@@ -868,6 +918,7 @@ function band(x0, x1, y, h, ph, w, col) {
 }
 // melee box: centre (x, y) on screen, half sizes hw, hh; circ = circle hitbox; f = facing; on = active
 function fxBox(K, x, y, hw, hh, circ, f, on) {
+  if (FXART.box(cx, K.style, x, y, hw, hh, circ, f, on, g.frame)) return;
   const F = K.fx, st = K.style, x0 = x - hw, x1 = x + hw, y0 = y - hh, y1 = y + hh, tip = x + f * hw;
   cx.lineCap = 'round';
   if (circ && st === 'swirl') {
@@ -930,6 +981,8 @@ function fxBox(K, x, y, hw, hh, circ, f, on) {
 }
 // projectile: centre (x, y) on screen, size s as the sim uses it, f = travel direction, on = flying (false = tell)
 function fxProj(K, shape, x, y, s, f, on) {
+  // FXART: the painted picture where a painter has one, else the flat shape below
+  if (FXART.proj(cx, K.style, shape, x, y, s, f, on, g.frame)) return;
   const F = K.fx, st = K.style;
   cx.lineCap = 'round';
   if (st === 'swirl') {
@@ -957,6 +1010,7 @@ function fxProj(K, shape, x, y, s, f, on) {
 }
 // defence: centre (x, y) on screen, radius r, facing f, on = active frames
 function fxDefence(K, kind, x, y, r, f, on) {
+  if (FXART.defence(cx, K.style, kind, x, y, r, f, on, g.frame)) return;
   const F = K.fx, st = K.style, t = g.frame;
   cx.globalAlpha = on ? 0.9 : 0.45; cx.lineCap = 'round';
   if (st === 'swirl') {
@@ -1172,31 +1226,43 @@ function easeStates(a, guard) {
   if (guard) EASE.guard[s] += d; else { if (EASE.guard[s] > 0) EASE.out[s] = VIEW.GUARD_IN_F; EASE.guard[s] = 0; }
 }
 function breath(s) { return (g.frame + s * 31) % VIEW.IDLE_BREATH_F < VIEW.IDLE_BREATH_F / 2 ? 0 : 49; }
+// KO1: which picture each side shows after a knockout (-1 = the one it had: the freeze on the killing hit). Loser: hit, falling, flat on the floor.
+// Winner: lands if in the air, stands, then the win pose
+function koFrame(a, fr) {
+  const F = FEEL.F, K = FEEL.FEEL_CONFIG, t = F.koT;
+  if (!F.koSeen) return -1;
+  if (a.st === S.ST.KO) return t < K.KO_HOLD || F.koFall < K.KO_HIT_TO ? 22 : F.koFall < 1 ? 14 : fr[60].img ? 60 : 14;
+  if (t < K.KO_HOLD) return -1;
+  if (F.ky[a.side] > 0) return 21;
+  return a.side === g.winner && t >= K.KO_WIN_AT && fr[61].img ? 61 : Math.floor(t / VIEW.KO_BREATH_S) & 1 ? 49 : 0;
+}
 // Q1 test hook (read-only for checks): the MOVE_POSES index each side drew last
 const LASTFI = [0, 0];
 function drawSprite(a, sp) {
   const o = POSE[a.side], f = a.face, fr = MFR[a.side ? cpu : pick], mfi = fr ? frameIndex(a) : 0;
-  const ko = a.st === S.ST.KO;
+  const F = FEEL.F, kfi = fr ? koFrame(a, fr) : -1, ko = a.st === S.ST.KO, px = F.koSeen ? F.kx[a.side] : a.x, py = F.koSeen ? F.ky[a.side] : a.y;
   posePuppet(a, o, VS[a.side]);
-  const guard = a.st === S.ST.BLOCKSTUN || (a.blocking && a.vx === 0 && a.st === S.ST.IDLE), air = a.y > 0 && a.st !== S.ST.MOVE;
+  const guard = kfi < 0 && (a.st === S.ST.BLOCKSTUN || (a.blocking && a.vx === 0 && a.st === S.ST.IDLE)), air = a.y > 0 && a.st !== S.ST.MOVE;
   // Q1 (M7): standing guard -> block, rising/falling -> jumpUp/jumpDown, hitstun -> hit, walking -> walk0-7 by distance walked, in the direction the fighter faces
   const walk = mfi === 0 && a.st === S.ST.IDLE && a.vx !== 0 && a.y === 0;
   easeStates(a, guard);
-  let fi = guard ? (a.crouch ? 8 : a.st === S.ST.IDLE && EASE.guard[a.side] <= VIEW.GUARD_IN_F ? 53 : 19) : air ? (a.vy > VIEW.JUMP_TOP_V ? 20 : a.vy < -VIEW.JUMP_TOP_V ? 21 : 50)
+  let fi = kfi >= 0 ? kfi : guard ? (a.crouch ? 8 : a.st === S.ST.IDLE && EASE.guard[a.side] <= VIEW.GUARD_IN_F ? 53 : 19) : air ? (a.vy > VIEW.JUMP_TOP_V ? 20 : a.vy < -VIEW.JUMP_TOP_V ? 21 : 50)
     : a.st === S.ST.HITSTUN ? (a.stun <= VIEW.HIT_REC_F ? 52 : 22) : a.st === S.ST.IDLE && mfi === 0 && EASE.land[a.side] > 0 ? 51
     : walk ? WALK_SEQ[Math.floor(a.x * a.face / VIEW.WALK_FRAME_PX) & 7] : mfi === 0 && a.st === S.ST.IDLE ? (EASE.out[a.side] > 0 ? 53 : breath(a.side)) : mfi;
   const mo = fr ? fr[fi] : null; LASTFI[a.side] = fi;
-  if (mo && mo.img && !ko) {
+  if (mo && mo.img) {
     // painted move frame: the pose is painted, so no extra tilt or lunge in moves; idle and walk keep the stance tilt and bob
     // N1: a held fighter shakes and flashes every 4 frames (the 0.4 s break window)
     const held = a.st === S.ST.GRABBED, shake = held ? ((a.stun & 2) ? VIEW.GRAB_SHAKE : -VIEW.GRAB_SHAKE) : 0;
-    const flash = (a.st === S.ST.HITSTUN && a.stun > C.HITSTUN - 4) || (held && (a.stun & 4) !== 0), inMove = a.st === S.ST.MOVE || a.st === S.ST.DASH || walk, k = mo.k;
+    // KO1 (leo 2026-12-26 "Cut it to 2 or 3 frames"): white for the first 3 frames of a hit (feel.js), then the painted hit pose shows through the freeze
+    const flash = (F.fl[a.side] > 0 && !!mo.flash && !ko) || (held && (a.stun & 4) !== 0), inMove = kfi >= 0 || a.st === S.ST.MOVE || a.st === S.ST.DASH || walk, k = mo.k;
     cx.save();
     // M8: the painted knockdown is painted lying on the floor (New-Moves-N1), so it is drawn as painted: no tilt, lunge or bob
     const kd = fi === 14 && a.st === S.ST.DOWN;
-    cx.translate(a.x + shake + FEEL.jolt(a) + (inMove || kd ? 0 : f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE), sy(a.y) + (kd ? 0 : o[PZ_DROP] * VIEW.SPRITE_BOB));
+    cx.translate(px + shake + FEEL.jolt(a) + (inMove || kd ? 0 : f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE), sy(py) + (kd || kfi >= 0 ? 0 : o[PZ_DROP] * VIEW.SPRITE_BOB));
     if (!inMove && !kd) cx.rotate(f * o[PZ_LEAN] * VIEW.SPRITE_TILT * DEG);
-    cx.scale(f, 1);
+    // KO1: the loser falls away from the winner, whichever way she looked
+    cx.scale(ko && F.koSeen ? F.koFace : f, 1);
     cx.drawImage(flash ? mo.flash : mo.img, -mo.ax * k, -mo.ay * k, mo.w * k, mo.h * k);
     cx.restore();
     if (guard) {
@@ -1211,10 +1277,10 @@ function drawSprite(a, sp) {
     return;
   }
   const lean = ko ? -VIEW.SPRITE_KO_TILT : o[PZ_LEAN] * VIEW.SPRITE_TILT;
-  const im = a.st === S.ST.HITSTUN && a.stun > C.HITSTUN - 4 ? sp.flash : sp.img;
+  const im = F.fl[a.side] > 0 ? sp.flash : sp.img;
   const h = C.BODY_H, w = h * sp.img.width / sp.img.height;
   cx.save();
-  cx.translate(a.x + f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE * (ko ? 0 : 1), sy(a.y) + o[PZ_DROP] * VIEW.SPRITE_BOB - (ko ? w * VIEW.SPRITE_KO_LIFT : 0));
+  cx.translate(px + f * o[PZ_LEAN] * VIEW.SPRITE_LUNGE * (ko ? 0 : 1), sy(py) + o[PZ_DROP] * VIEW.SPRITE_BOB - (ko ? w * VIEW.SPRITE_KO_LIFT : 0));
   cx.rotate(f * lean * DEG); cx.scale(f, 1);
   cx.drawImage(im, -sp.ax * w, -h, w, h);
   cx.restore();

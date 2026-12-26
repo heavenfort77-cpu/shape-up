@@ -68,8 +68,11 @@ function refresh() { shown[0][0] = shown[1][0] = -1; }
 function init(touch) {
   if (touch) Object.assign(Hc, HUD_PHONE);
   if (strip) return;
-  strip = document.createElement('canvas'); strip.width = Hc.W; strip.height = Hc.H; q = strip.getContext('2d');
+  strip = document.createElement('canvas'); q = strip.getContext('2d'); size();
 }
+// LOOK1: the strip has as many pixels as it covers on the sharp canvas; a new size starts empty, so everything is drawn again
+function size() { const k = root.LOOK.k; strip.width = Math.round(Hc.W * k); strip.height = Math.round(Hc.H * k); q.setTransform(k, 0, 0, k, 0, 0); refresh(); clock = -2; }
+function sharp() { if (strip) size(); }
 // slanted bar shape: x0 = outer end, w = length, d = +1 left side, -1 right side (mirrored); g = grow on every side
 function bar(x0, y, w, h, d, g) {
   const s = Hc.SLANT * h / Hc.HP_H;
@@ -175,8 +178,8 @@ function draw() {
   // no round clock in Training (the dummy fight never times out)
   const mode = ShapeArcade.A.mode, sec = mode === 'training' ? -1 : Math.ceil((C.ROUND_FRAMES - g.frame) / C.HZ), net = mode === 'online';
   if (sec !== clock || net !== clockNet) { clock = sec; clockNet = net; redrawClock(sec, net); }
-  cx.drawImage(strip, 0, 0);
+  cx.drawImage(strip, 0, 0, Hc.W, Hc.H);
 }
 // redraws: read-only counter for the check (parts redrawn so far)
-root.HUD = { HUD_CFG, init, setPrompt, refresh, get prompt() { return prompt; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
+root.HUD = { HUD_CFG, init, sharp, setPrompt, refresh, get prompt() { return prompt; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
 })(window);

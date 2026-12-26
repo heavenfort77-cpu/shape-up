@@ -392,22 +392,30 @@
     TITLE_DY: -16, PROMPT_DY: 52,
     // outline width of the title (px)
     TITLE_LINE: 14,
+    // LOOK1 menu background: the same stripes over the whole height, this much bigger
+    MENU_Z: 1.42,
     // stripe seeds start here (the cover uses 300 too, so card and cover match)
     SEED: 300,
   };
   // ===================== end TITLE CARD CONFIG =====================
 
   // the stripe title card, painted once when the opening is made (stripes, band, title; the prompt is drawn per frame)
+  // LOOK1: painted with root.LOOK.s times the pixels on a sharp screen, strokes included
   function buildCard(W, H, order) {
-    const c = makeCanvas(W, H), g = c.getContext('2d', CPU_2D);
+    const X = root.LOOK ? root.LOOK.s : 1, c = makeCanvas(W * X, H * X), g = c.getContext('2d', CPU_2D); g.scale(X, X);
     g.fillStyle = OP.BG; g.fillRect(0, 0, W, H);
+    // LOOK1 (leo 2026-12-26 "Carry the title's painted stripes ... through"): the menus' background, from the same strokes
+    const m = makeCanvas(W * X, H * X), b = m.getContext('2d', CPU_2D); b.scale(X, X); b.fillStyle = OP.BG; b.fillRect(0, 0, W, H);
     const step = (H - CARD.BAND) / 7, top = step * CARD.TOP, cy = top + CARD.BAND / 2;
     for (let i = 0; i < 7; i++) {
-      const s = buildStroke(order[i], CARD.SL, CARD.SW, CARD.SEED + i, OP.STROKE_TIP);
+      const s = buildStroke(order[i], CARD.SL * X, CARD.SW * X, CARD.SEED + i, OP.STROKE_TIP);
       const y = i < CARD.TOP ? step * (i + 0.5) : top + CARD.BAND + step * (i - CARD.TOP + 0.5);
       g.save(); g.translate(W / 2 + (i % 2 ? -1 : 1) * CARD.OFF, y); g.rotate(CARD.TILT); g.scale(i % 2 ? -1 : 1, 1);
-      g.drawImage(s, -s.width / 2, -s.height / 2); g.restore();
+      const w = s.width / X, h = s.height / X; g.drawImage(s, -w / 2, -h / 2, w, h); g.restore();
+      b.save(); b.translate(W / 2 + (i % 2 ? -1 : 1) * CARD.OFF, H * (i + 0.5) / 7); b.rotate(CARD.TILT); b.scale(i % 2 ? -CARD.MENU_Z : CARD.MENU_Z, CARD.MENU_Z);
+      b.drawImage(s, -w / 2, -h / 2, w, h); b.restore();
     }
+    if (root.LOOK) root.LOOK.back = m;
     g.save(); g.translate(W / 2, cy); g.rotate(CARD.TILT);
     g.fillStyle = OP.BG; g.fillRect(-W, -CARD.BAND / 2 + 6, 2 * W, CARD.BAND - 12);
     let px = CARD.TITLE_PX; g.font = `900 ${px}px "Arial Black", Impact, system-ui, sans-serif`;
@@ -503,7 +511,7 @@
     // SHAPE UP, the seven palette chips and (on the card) the prompt
     function drawTitle(cx, a, t, prompt) {
       if (prompt && card) {
-        cx.globalAlpha = a; cx.drawImage(card.c, 0, 0);
+        cx.globalAlpha = a; cx.drawImage(card.c, 0, 0, W, H);
         cx.save(); cx.translate(W / 2, card.cy); cx.rotate(CARD.TILT); cx.textAlign = 'center'; cx.textBaseline = 'middle';
         cx.globalAlpha = a * (0.55 + 0.45 * Math.sin(t * 3.2)); cx.font = OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
         cx.fillText(TEXT.PRESS, 0, CARD.PROMPT_DY); cx.restore();

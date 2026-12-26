@@ -17,3 +17,6 @@ Own work, made for this game: fighter paintings (Pigment Studio recordings + cod
 Reference only, not shipped: public-domain paintings in art-study/reference/ (Van Gogh, Mondrian, Kandinsky, Hokusai, Munch, Léger) and leo's screen recordings; Muybridge plates (public domain) for pose order.
 
 AI voices: the opening narrator (and the shouted move names, when switched on) are AI-generated voices designed from written descriptions, no real person's voice; Chatterbox's inaudible PerTh watermark is left in every clip. Not shipped: Kokoro-82M (hexgrad, Apache-2.0) for a comparison voice; Whisper small.en (OpenAI, MIT) to check the words.
+
+## Display font (LOOK1, 2026-12-26)
+- Dela Gothic One, copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic), SIL Open Font License 1.1 (commercial use allowed). Latin letters only, inlined in index.html under the family name "Shape Display"; licence text in lib/dela-gothic-one-OFL.txt. Used for menu headings and rows, banners, results and super names.
