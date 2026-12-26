@@ -1,12 +1,13 @@
-01:51.026  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/rest.exr'
-01:52.211  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/cls.exr'
-01:53.401  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/normal.exr'
-01:54.568  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/depth.exr'
-02:12.965  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/key.exr'
-02:28.829  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/rim.exr'
-02:45.140  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/sky.exr'
+02:18.039  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/rest.exr'
+02:19.551  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/cls.exr'
+02:21.057  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/normal.exr'
+02:22.561  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/depth.exr'
+02:46.865  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/key.exr'
+03:07.717  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/rim.exr'
+03:29.321  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/sky.exr'
 POSE howl stance PASS
 POSE howl dash PASS
 GATE howl dash bad 0
-SHOT howl dash 1490 1560 140
-DONE howl dash 140
+FLOOR 0.032
+SHOT howl dash 1490 1560 178
+DONE howl dash 178
