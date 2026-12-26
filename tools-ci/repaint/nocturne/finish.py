@@ -20,6 +20,9 @@ if __name__=='__main__':
     d=sys.argv[1]; ms=json.load(open(f'{d}/stance/meta.json')); j=ms['joints']; dx=(px(ms,j['L_Foot'])+px(ms,j['R_Foot']))/2-floor(ms)[0] if 'org' in ms else 0; sole=None; off=(px(ms,j['L_Foot'])+px(ms,j['R_Foot']))/2-px(ms,j['C_Hips']); out={}
     for p in sys.argv[2:]:
         m=json.load(open(f'{d}/{p}/meta.json')); im=Image.open(f'{d}/{p}/fig.png').convert('RGBA'); ax=anchor(m,p,off); out[p]={}
+        if m.get('roll'):
+            # turn the picture, stand it on its lowest point under the hips
+            r=np.radians(m['roll']); hx,hy=px(m,m['joints']['C_Hips'])-im.width/2,-(m['joints']['C_Hips'][2]-m['cz'])*m['ppm']; im=im.rotate(m['roll'],Image.BICUBIC,expand=True); ax=im.width/2+hx*np.cos(r)+hy*np.sin(r); m.pop('org',None)
         # the 400 picture is exactly twice the 200 one in size and anchor: one box for both
         big=small(im,K200*2); al=big.getchannel('A').point(lambda v:255 if v>24 else 0).getbbox(); x0,y0=al[0]//2*2,al[1]//2*2; w,h=(al[2]-x0+1)//2,(al[3]-y0+1)//2
         

@@ -1,6 +1,8 @@
 """Guide passes for the painter: light, fill, rim, class, rest position, normal, depth. 16:16 float EXR, one camera for every pose."""
 import bpy, os, sys, math, mathutils, json, numpy as np
 CLS_BODY=0
+# pictures posed upright and turned at the end, degrees counter-clockwise (the game draws the knockdown as painted, lying)
+ROLL={'knockdown':58}
 def attr_mat(kind):
     m=bpy.data.materials.new('p_'+kind); m.use_nodes=True; N=m.node_tree.nodes; L=m.node_tree.links; N.clear(); o=N.new('ShaderNodeOutputMaterial'); e=N.new('ShaderNodeEmission'); L.new(e.outputs[0],o.inputs[0])
     if kind in('rest','cls'):
@@ -33,7 +35,7 @@ def run(out):
     # floor point the game stands him on: under the stance hips plus the weight shift of this picture
     import moves; st=moves.STEP.get(arm.get('pose',''),(0,0,0,0)); hp=arm.matrix_world@arm.pose.bones['J_Bip_C_Hips'].head; walk=str(arm.get('pose','')).startswith(('walk','jump','air')); tz=min((arm.matrix_world@arm.pose.bones['J_Bip_%s_ToeBase'%s].head).z for s in 'LR')
     org=[hp.dot(R_)-st[2]*.766,tz if arm.get('pose','') not in moves.STEP else hp.z-.617-st[3]]
-    json.dump({'org':org,'W':W,'H':H,'cx':cx,'cz':cz,'ppm':PPM,'bones':bones,'joints':{n:H_(n) for n in('C_Hips','C_Head','L_Hand','R_Hand','L_Foot','R_Foot','L_ToeBase','R_ToeBase')}},open(f'{out}/meta.json','w')); print('GATE frame',W,H,round(W*H/1e6,2),'Mpx')
+    json.dump({'roll':ROLL.get(arm.get('pose',''),0),'org':org,'W':W,'H':H,'cx':cx,'cz':cz,'ppm':PPM,'bones':bones,'joints':{n:H_(n) for n in('C_Hips','C_Head','L_Hand','R_Hand','L_Foot','R_Foot','L_ToeBase','R_ToeBase')}},open(f'{out}/meta.json','w')); print('GATE frame',W,H,round(W*H/1e6,2),'Mpx')
     for o in list(bpy.data.objects):
         if o.type=='LIGHT': bpy.data.objects.remove(o)
     cam=sc.camera; a=math.radians(50); cam.rotation_euler=(math.radians(90),0,-a); cam.data.ortho_scale=scale; cam.location=R_*cx+U_*cz+D_*6
@@ -50,9 +52,9 @@ def run(out):
         vl.material_override=mat; sc.cycles.samples=samples; sc.cycles.use_denoising=den; sc.cycles.filter_width=fw; sc.render.filepath=os.path.abspath(f'{out}/{name}.exr'); bpy.ops.render.render(write_still=True)
     bg['Strength'].default_value=0
     for k in('rest','cls','normal','depth'): shoot(k,attr_mat(k),1,.01)
-    d=diffuse()
-    k=sun('key',R_*.75+U_*.80+D_*.55,3.1,6); shoot('key',d,32,1.5,True); bpy.data.objects.remove(k)
-    k=sun('rim',-R_*.85+U_*.45-D_*.60,3.1,8); shoot('rim',d,24,1.5,True); bpy.data.objects.remove(k)
+    d=diffuse(); ro=math.radians(ROLL.get(arm.get('pose',''),0)); T=lambda v:R_*(v.dot(R_)*math.cos(ro)+v.dot(U_)*math.sin(ro))+U_*(v.dot(U_)*math.cos(ro)-v.dot(R_)*math.sin(ro))+D_*v.dot(D_)
+    k=sun('key',T(R_*.75+U_*.80+D_*.55),3.1,6); shoot('key',d,32,1.5,True); bpy.data.objects.remove(k)
+    k=sun('rim',T(-R_*.85+U_*.45-D_*.60),3.1,8); shoot('rim',d,24,1.5,True); bpy.data.objects.remove(k)
     bg['Color'].default_value=(1,1,1,1); bg['Strength'].default_value=1; shoot('sky',d,32,1.5,True)
 if __name__=='__main__':
     bpy.ops.wm.open_mainfile(filepath=os.path.abspath(sys.argv[1])); sc=bpy.context.scene; sc.frame_set(sc.frame_current)

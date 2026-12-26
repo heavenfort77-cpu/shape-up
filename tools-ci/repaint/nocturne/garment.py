@@ -12,7 +12,16 @@ SIM_END=260          # longest run
 # the movement is run in slow motion with small steps, or a fast knee tears through the cloth
 SLOW=4
 # wind strength while he walks or dashes (55 when he stands)
-AIR_WALK=170
+AIR_WALK=float(__import__('os').environ.get('AIRW',90))
+WIND_WALK=(0,1.0,-.1)
+# hold of the whole loose coat (front and tails) on the body in the pictures of HOLD, 0 to 1: fast lunges and the way back from them flip the hem up
+FLAP_ATK=float(__import__('os').environ.get('HOLDW',.25))
+# every picture but these is held
+FREE_COAT=('walk','dash','idle','stance','card','knockdown','lightWind','lightEnd')
+# trousers held firmer on the legs in these pictures (the cloth tore at the knee), 0 to 1
+HOLD_LEG={'sup1Rec':.3}
+# how firmly the front flaps stay on the legs while he walks (.05 = loose)
+FLAP_WALK=float(__import__('os').environ.get('FLAP',.2))
 SETTLE=70            # the cloth is still by then; the movement starts here
 WIND=(.0,1.0,.25)    # trailing wind (the fighter faces -y)
 # ---------------------------------------------------------------
@@ -170,12 +179,25 @@ def key_chain(arm,sf,name):
     for n,_ in ch:
         poses.make(sf,arm,n); bpy.context.view_layer.update(); head[n]=arm.pose.bones['J_Bip_C_Head'].head+org(n)
         q[n]={b.name:(b.location.copy(),b.matrix_basis.to_quaternion()) for b in arm.pose.bones}
+    if name.startswith(('walk','dash')):
+        # the knee throws a loose front flap out to the side: hold the front, leave the tails free
+        C=bpy.data.objects['Coat']; vg=C.vertex_groups['PIN']
+        for v in C.data.vertices:
+            if v.co.z<WAIST_Z and v.co.y<.02: vg.add([v.index],FLAP_WALK*min(1,max(0,(.02-v.co.y)/.06)),'REPLACE')
+    if name in HOLD_LEG:
+        T=bpy.data.objects['Trousers']; vg=T.vertex_groups['PIN']
+        for v in T.data.vertices:
+            if .17<v.co.z<.915: vg.add([v.index],HOLD_LEG[name],'REPLACE')
+    if not name.startswith(FREE_COAT):
+        C=bpy.data.objects['Coat']; vg=C.vertex_groups['PIN']
+        for v in C.data.vertices:
+            if v.co.z<WAIST_Z: vg.add([v.index],FLAP_ATK*min(1,(WAIST_Z-v.co.z)/.05),'REPLACE')
     # speed of the head now and one picture earlier, metres a second in the picture plane
     sp=[]
     for k in(1,2):
         if len(ch)>k: d=(head[ch[-k][0]]-head[ch[-k-1][0]])/(ch[-k][1]/60); sp.append((d.dot(R_),d.dot(U_)))
         else: sp.append((0,0))
-    walk=1.57 if name.startswith('walk') else 0; sp=[(a+walk,b) for a,b in sp]; arm['flow']=motion.flow(sp[0],sp[1] if not name.startswith(('walk','idle')) else (0,0))+[ph]; print('GATE flow',name,[round(x,2) for x in arm['flow']])
+    walk=1.57 if name.startswith('walk') else 0; sp=[(a+walk,b) for a,b in sp]; arm['flow']=motion.flow(sp[0],sp[1] if not name.startswith(('walk','idle')) else (0,0))+[ph]; arm['flow']=motion.FLOW.get(name,list(arm['flow'])); print('GATE flow',name,[round(x,2) for x in arm['flow']])
     fr=[(1,None)]; f=SIM_POSE
     for i,(n,t) in enumerate(ch):
         if i==1: fr.append((SETTLE,ch[0][0])); f=SETTLE
@@ -200,7 +222,12 @@ def simulate(sc,end):
     w.select_set(True); bpy.ops.object.forcefield_toggle(); w.field.type='WIND'; w.field.strength=55; w.field.noise=1.5; w.field.seed=4
     # walking forward is air against the front of the coat: the flaps press on the legs instead of flying up
     v=dict(walk=AIR_WALK,dash=AIR_WALK).get(str(bpy.data.objects['Arm'].get('pose',''))[:4],0)
-    if v: w.field.keyframe_insert('strength',frame=SETTLE-15); w.field.strength=v; w.field.keyframe_insert('strength',frame=SETTLE)
+    if v:
+        w.rotation_mode='QUATERNION'; w.rotation_quaternion=V(WIND).to_track_quat('Z','Y'); w.keyframe_insert('rotation_quaternion',frame=SETTLE-15); w.rotation_quaternion=V(WIND_WALK).to_track_quat('Z','Y'); w.keyframe_insert('rotation_quaternion',frame=SETTLE)
+        w.field.keyframe_insert('strength',frame=SETTLE-15); w.field.strength=v; w.field.keyframe_insert('strength',frame=SETTLE)
+    # he falls on his back: down is behind him in the upright pose
+    if bpy.data.objects['Arm'].get('pose','')=='knockdown':
+        sc.keyframe_insert('gravity',frame=SETTLE-1); sc.gravity=(0,5,-3); sc.keyframe_insert('gravity',frame=SETTLE)
     import time
     t=time.time()
     for f in range(1,end+1):

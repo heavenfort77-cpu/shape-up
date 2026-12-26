@@ -102,6 +102,10 @@ for q_ in MARKS['swirls']:
     th=np.arctan2(d@np.array(q_['e2']),d@np.array(q_['e1'])); w=np.where(grp,np.clip(1.25-(r/rad)**2,0,1)**.8,0)
     Z=Z*(1-w)+w*np.exp(1j*(2*np.pi*r/q_['bw']+q_['s']*th)); SW=np.maximum(SW,w)
 band=np.cos(np.angle(Z)); band[~fig]=0
+# boot leather that shows through the trouser hem is painted as trousers
+_l,_n=nd.label(mat==mats.index('boot'))
+if _n:
+    _s=np.bincount(_l.ravel()); _s[0]=0; _b=_s<max(2500,_s.max()*.12); _b[0]=False; mat=np.where(_b[_l],mats.index('trousers'),mat)
 # ---- direction: along the flow lines on cloth, along the strand on hair, scarf, limbs
 def grad(a): return nd.sobel(a,1)/8,nd.sobel(a,0)/8
 def tensor(chs,m,s):

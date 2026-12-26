@@ -10,6 +10,8 @@ V_FULL,CARRY=3.0,.55
 # travelling wave in hair and scarf, radians added per picture outside the loops
 WAVE_STEP=.9
 # ----------------
+# pictures that stand alone get their own air stream
+FLOW={'knockdown':[.32,.75,.6],'card':[-.22,.08,0]}
 LINE=[['stance','lightWind','lightSwing','lightHit','lightRec','lightEnd'],['stance','heavyWind','heavySwing','heavyHit','heavyRec'],['stance','specWind','specSwing','specHit','specRec'],['stance','backWind','backSwing','backHit','backRec'],
  ['stance','riseWind','riseSwing','riseHit','riseRec'],['crouch','sweepWind','sweepSwing','sweepHit','sweepRec'],['stance','crouch','lowHit'],['stance','superIn','superWind','superSwing','superHit','superFall','superRec'],
  ['stance','def','washSoak'],['stance','guardIn','block'],['stance','hit','hitRec'],['hit','knockdown'],['stance','dash'],['crouch','jumpUp','jumpTop','jumpDown','land'],['jumpTop','airWind','airHit'],['stance','throwGrab','throwToss'],
