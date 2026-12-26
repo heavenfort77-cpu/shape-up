@@ -75,6 +75,8 @@ const VIEW = {
   SPRITE_KO_LIFT: 0.4,
   // KO1 (leo 2026-12-26): a super darkens the arena behind the fighters: how dark in the freeze, during the rest of its wind-up, frames to fade in and out
   SUPER_DARK: 0.66, SUPER_DARK_TELL: 0.42, SUPER_DARK_IN: 5, SUPER_DARK_OUT: 14, SUPER_DARK_COL: '#05060f',
+  // a shape that drops from above starts behind the top bars, so its warning is drawn where it comes down: height of its middle
+  FALL_TELL_Y: 60,
   // SF6-GUIDE: while the camera leans in on a level 3 super, world px kept free beside each fighter, and how much quicker the camera moves
   SUPER_ROOM: 45, SUPER_CAM_EASE: 3,
   // KO1: the VS picture slides in with the move's name while the super freezes the fight
@@ -819,7 +821,13 @@ function superDark(a) {
   return lv * (a.mf <= su ? VIEW.SUPER_DARK_TELL : Math.max(0, VIEW.SUPER_DARK_TELL * (1 - (a.mf - su) / VIEW.SUPER_DARK_OUT)));
 }
 // moves drawn behind both fighters: every super, and Gilda's defence, whose gold tiles would cover all of the body
-function moveBehind(a) { return S.isSuper(a.mv) || a.mv === S.MV.DEFENCE && a.p.id === 'mosaic'; }
+function moveBehind(a) {
+  if (S.isSuper(a.mv)) return true;
+  if (a.mv === S.MV.DEFENCE) return a.p.id === 'mosaic';
+  if (!S.isSpec(a.mv)) return false;
+  // paint that sits on the fighter's own body: steps, floor paint, counters, strikes to both sides
+  const s = S.specOf(a, a.mv); return s.kind === 'step' || s.kind === 'paint' || s.kind === 'counter' || !!s.around;
+}
 function superLevel(mv) { return mv === S.MV.SUPER1 ? 0 : mv === S.MV.SUPER3 ? 2 : 1; }
 
 function drawFight() {
@@ -846,11 +854,12 @@ function drawFight() {
   for (const a of g.f) FEEL.shadow(cx, ko ? fs.kx[a.side] : a.x, ko ? fs.ky[a.side] : a.y, VIEW.GROUND_Y, a.st === S.ST.DOWN || (ko && a.st === S.ST.KO && fs.koT > FEEL.FEEL_CONFIG.KO_HOLD));
   // SIZE1: supers are drawn behind both fighters, so no super hides a body
   for (const a of g.f) if (moveBehind(a)) drawMove(a);
-  if (!calm) for (const p of g.proj) if (p.on && S.isSuper(p.mv)) drawShot(p);
+  // set-down attacks (life >= 0) too; FXART.shown keeps a landed one on screen for its live frames
+  if (!calm) for (let i = 0; i < g.proj.length; i++) { const p = g.proj[i]; if ((p.life >= 0 || S.isSuper(p.mv)) && FXART.shown(p, i, g.frame, g.f[1 - p.owner].st)) drawShot(p); }
   // KO1: the loser lies behind the winner
   if (ko && g.winner === 0) { drawFighter(g.f[1]); drawFighter(g.f[0]); } else { drawFighter(g.f[0]); drawFighter(g.f[1]); }
   // KO1: once the freeze of a knockout is over nothing of the attack stays on screen
-  if (!calm) for (const p of g.proj) if (p.on && !S.isSuper(p.mv)) drawShot(p);
+  if (!calm) for (const p of g.proj) if (p.on && p.life < 0 && !S.isSuper(p.mv)) drawShot(p);
   FEEL.draw(cx, sy);
   cx.setTransform(1, 0, 0, 1, 0, 0);
   if (VIEW.SUPER_CUTIN) {
@@ -927,11 +936,11 @@ function drawMove(a) {
   if (!melee) {
     if (a.mf <= su) {
       // B4: a super set on the rival (onFoe) shows its tell where it will land (S.superSpot: the rival, at most 320 px away), one per shot
-      const n = s.onFoe ? (s.count || 1) : 1, c0 = s.onFoe ? S.superSpot(a, g.f[1 - a.side], s) : 0;
+      const n = s.onFoe ? (s.count || 1) : 1, c0 = s.onFoe ? S.superSpot(a, g.f[1 - a.side], s) : 0, ty = sy(s.fall ? VIEW.FALL_TELL_Y : s.y);
       for (let k = 0; k < n; k++) {
         const tx = s.onFoe ? c0 + (k - (n - 1) / 2) * (s.gap || 0) : x + a.face * (s.at || 40);
-        if (K.style) { cx.globalAlpha = VIEW.COLOR_TELL; fxProj(K, s.shape, tx, sy(s.y), (s.shape === 'field' ? 30 : s.size) * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
-        else { cx.strokeStyle = a.p.accent; cx.lineWidth = 2; shapePath(s.shape, tx, sy(s.y), s.size * (a.mf / su)); cx.stroke(); }
+        if (K.style) { cx.globalAlpha = VIEW.COLOR_TELL; fxProj(K, s.shape, tx, ty, (s.shape === 'field' ? 30 : s.size) * (a.mf / su), a.face, false); cx.globalAlpha = 1; }
+        else { cx.strokeStyle = a.p.accent; cx.lineWidth = 2; shapePath(s.shape, tx, ty, s.size * (a.mf / su)); cx.stroke(); }
       }
     }
     return;
