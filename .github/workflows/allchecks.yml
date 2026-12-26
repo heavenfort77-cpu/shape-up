@@ -20,6 +20,31 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # the longest jobs first, so none of them starts when the others are done; touch-run and stage-perf are split into parts that run side by side
+          - { name: touch-run-base, cmd: "cd .. && PART=base bash fixes/touch/run-touch.sh game", browser: true }
+          - { name: touch-run-0, cmd: "cd .. && PART=0 bash fixes/touch/run-touch.sh game", browser: true }
+          - { name: touch-run-1, cmd: "cd .. && PART=1 bash fixes/touch/run-touch.sh game", browser: true }
+          - { name: touch-run-2, cmd: "cd .. && PART=2 bash fixes/touch/run-touch.sh game", browser: true }
+          - { name: choice-stuck-c, cmd: "node tools/choice-stuck-check.js 60 4", browser: true }
+          - { name: choice-stuck-d, cmd: "node tools/choice-stuck-check.js 60 4", browser: true }
+          - { name: choice-stuck-a, cmd: "node tools/choice-stuck-check.js 60 1", browser: true }
+          - { name: choice-stuck-b, cmd: "node tools/choice-stuck-check.js 60 1", browser: true }
+          - { name: stage-perf-1, cmd: "STAGES=0,1 node tools/stage-perf.js", browser: true }
+          - { name: stage-perf-2, cmd: "STAGES=2,3 node tools/stage-perf.js", browser: true }
+          - { name: stage-perf-3, cmd: "STAGES=4,5 node tools/stage-perf.js", browser: true }
+          - { name: stage-perf-4, cmd: "STAGES=6 node tools/stage-perf.js", browser: true }
+          - { name: spam-check, cmd: "node tools/spam-check.js", browser: false }
+          - { name: win-slice-check, cmd: "node tools/win-slice-check.js", browser: true }
+          - { name: late-map-check, cmd: "node tools/late-map-check.js . 1500 && node tools/late-map-check.js . 8000", browser: true }
+          - { name: paint-moves, cmd: "node tools/paint-moves.js .", browser: true }
+          - { name: longframe-real, cmd: "SETTLE=0 node tools/longframe-profile.js swirl,grid,constellation,mosaic,wave,howl,dot 8", browser: true }
+          # FINAL1 2026-12-26: whole build on disk (all 7 repainted), the sharp double-size build in play, the older art behind the switch, balance over 120 seeds, room codes
+          - { name: files-check, cmd: "ALLNEW=1 node tools/files-check.js && if MUT=1 node tools/files-check.js > ../out/files-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: false }
+          - { name: sharp-moves, cmd: "node tools/sharp-check.js moves && if MUT=1 node tools/sharp-check.js moves > ../out/sharp-moves-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: true }
+          - { name: sharp-fights, cmd: "node tools/sharp-check.js fights", browser: true }
+          - { name: frames-old-art, cmd: "sed \"s/FIGHTER_ART: 'new'/FIGHTER_ART: 'old'/\" index.html > build/old-art.html && ! cmp -s index.html build/old-art.html && node tools/frames-check.js build/old-art.html", browser: true }
+          - { name: fairness120, cmd: "node tools/botpanel.js 120 | tee ../out/fairness-full.log && ! grep -q 'INVARIANTS: FAIL' ../out/fairness-full.log", browser: false }
+          - { name: flow-roomcode, cmd: "PEER_TEST=1 node tools/flow-check.js", browser: true }
           - { name: static-check, cmd: "node tools/static-check.js", browser: false }
           - { name: controls-audit, cmd: "node tools/controls-audit.js", browser: true }
           - { name: audio-check+band, cmd: "SIM2=$PWD KITDIR=$PWD node tools/audio-check.js && python3 tools/audio-band.py", browser: true }
@@ -29,8 +54,6 @@ jobs:
           - { name: ladder-check, cmd: "node tools/ladder-check.js 4", browser: false }
           - { name: net-check, cmd: "node tools/net-check.js", browser: false }
           - { name: blockout-check, cmd: "mkdir -p reports/b2 reports/m1 && node tools/blockout-check.js", browser: true }
-          - { name: spam-check, cmd: "node tools/spam-check.js", browser: false }
-          - { name: win-slice-check, cmd: "node tools/win-slice-check.js", browser: true }
           - { name: win-pictures, cmd: "node tools/make-win.js check", browser: true }
           - { name: moves2-check, cmd: "node tools/moves2-check.js", browser: false }
           - { name: lesson-check, cmd: "node tools/lesson-check.js", browser: true }
@@ -55,12 +78,10 @@ jobs:
           - { name: key-pause-check, cmd: "node tools/key-pause-check.js", browser: true }
           # FOCUS1: the keyboard stays in the game when it runs inside a frame
           - { name: focus-check, cmd: "node tools/focus-check.js", browser: true }
-          - { name: touch-run, cmd: "cd .. && bash fixes/touch/run-touch.sh game", browser: true }
           - { name: touch-check-build, cmd: "node tools/touch-check.js . build/shape-up.html", browser: true }
           - { name: frames-build, cmd: "node tools/frames-check.js build/shape-up.html", browser: true }
           - { name: mutation-test, cmd: "bash tools/mutation-test.sh", browser: false }
           - { name: net-mutation, cmd: "bash tools/net-mutation.sh", browser: false }
-          - { name: longframe-real, cmd: "SETTLE=0 node tools/longframe-profile.js swirl,grid,constellation,mosaic,wave,howl,dot 8", browser: true }
           - { name: trace-swirl, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js swirl 8 && cd /tmp/claude-0/sm && python3 tr.py swirl", browser: true }
           - { name: trace-grid, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js grid 8 && cd /tmp/claude-0/sm && python3 tr.py grid", browser: true }
           - { name: trace-constellation, cmd: "OPENING_MS=0 SETTLE=0 TRACE=1 node tools/longframe-profile.js constellation 8 && cd /tmp/claude-0/sm && python3 tr.py constellation", browser: true }
@@ -78,7 +99,6 @@ jobs:
           - { name: hud-desktop, cmd: "node tools/hud-check.js . ../out/hud", browser: true }
           - { name: hud-phone, cmd: "node tools/hud-check.js . ../out/hud-phone phone", browser: true }
           - { name: paint-check, cmd: "node tools/paint-check.js .", browser: true }
-          - { name: paint-moves, cmd: "node tools/paint-moves.js .", browser: true }
           - { name: ending-check, cmd: "node tools/ending-check.js", browser: true }
           - { name: ending-flow-check, cmd: "node tools/ending-flow-check.js", browser: true }
           - { name: ending-sound-check, cmd: "node tools/ending-sound-check.js", browser: true }
@@ -94,17 +114,11 @@ jobs:
           - { name: fight-band-wave, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 wave && python3 tools/fight-band.py /tmp/fc wave", browser: true }
           - { name: fight-band-howl, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 howl && python3 tools/fight-band.py /tmp/fc howl", browser: true }
           - { name: fight-band-dot, cmd: "GAME=$PWD AUDIO=$PWD/audio.js KITDIR=$PWD node tools/fight-capture.js /tmp/fc 60 dot && python3 tools/fight-band.py /tmp/fc dot", browser: true }
-          - { name: late-map-check, cmd: "node tools/late-map-check.js . 1500 && node tools/late-map-check.js . 8000", browser: true }
-          - { name: stage-perf, cmd: "node tools/stage-perf.js", browser: true }
           - { name: art-load-check, cmd: "node tools/art-load-check.js && if MUT=1 node tools/art-load-check.js > ../out/art-load-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; else echo \"SELF-TEST PASS: planted fault failed as it must\"; fi", browser: true }
           - { name: vs-check, cmd: "node tools/vs-check.js", browser: true }
           # KO1 + LOOK1: knockout pictures and camera, hit flash, super freeze and picture, shadows, sharp canvas; each planted old fault must fail it
           - { name: fxart-check, cmd: "node tools/fxart-check.js .", browser: true }
           - { name: ko-check, cmd: "node tools/ko-check.js && for m in cam flash freeze pose; do if MUT=$m node tools/ko-check.js > ../out/ko-check-$m.log 2>&1; then echo \"FAIL self-test: planted $m passed\"; exit 1; fi; done; echo \"SELF-TEST PASS (4 planted faults caught)\"", browser: true }
-          - { name: choice-stuck-a, cmd: "node tools/choice-stuck-check.js 60 1", browser: true }
-          - { name: choice-stuck-b, cmd: "node tools/choice-stuck-check.js 60 1", browser: true }
-          - { name: choice-stuck-c, cmd: "node tools/choice-stuck-check.js 60 4", browser: true }
-          - { name: choice-stuck-d, cmd: "node tools/choice-stuck-check.js 60 4", browser: true }
           - { name: net-late-check, cmd: "node tools/net-late-check.js", browser: false }
           - { name: load-check, cmd: "MAX_TITLE=1.5 node tools/load-check.js build/shape-up.html fast20 && MAX_TITLE=5 node tools/load-check.js build/shape-up.html phone", browser: true }
     steps:
@@ -164,7 +178,7 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 81 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 93 jobs)")
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S

@@ -2,7 +2,7 @@
 // counts only, fps is not a real-GPU number). Per stage: 6 s settle + 20 s timed with the player mashing keys vs the bot.
 // Reports frame p50/p95/worst, drawImage calls per frame, JS heap start/end; control = same stage with STAGE_ART off.
 // Gate: stage on adds at most CALLS_MAX drawImage calls per frame over the control, heap growth under HEAP_MB,
-// no page errors, stage images decoded. Usage: node tools/stage-perf.js [seconds]
+// no page errors, stage images decoded. Usage: node tools/stage-perf.js [seconds]   STAGES=0,1 = only these stages (the round splits the 7 over parallel jobs)
 'use strict';
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -20,9 +20,9 @@ const srv = http.createServer((q, r) => {
   await new Promise(res => srv.listen(8765, res));
   // REAL_GPU=1 (macOS perf runner): new-headless Chromium on Metal, so frame times come from the real graphics chip
   const br = await chromium.launch(process.env.REAL_GPU ? { channel: 'chromium', args: ['--enable-precise-memory-info', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] } : { args: ['--enable-precise-memory-info'] });
-  let fails = 0;
+  let fails = 0; const LIST = (process.env.STAGES || '0,1,2,3,4,5,6').split(',').map(Number);
   console.log('stage          art  p50ms p95ms worst  draws/f  heapMB start>end  decoded');
-  for (let i = 0; i < 7; i++) {
+  for (const i of LIST) {
     for (const art of [false, true]) {
       const pg = await br.newPage({ viewport: { width: 960, height: 540 } });
       const errs = []; pg.on('pageerror', e => errs.push(e.message));
@@ -62,6 +62,6 @@ const srv = http.createServer((q, r) => {
     }
   }
   await br.close(); srv.close();
-  console.log(fails ? `STAGE PERF: FAIL ${fails}` : 'STAGE PERF: PASS (7 stages, art on vs off)');
+  console.log(fails ? `STAGE PERF: FAIL ${fails}` : `STAGE PERF: PASS (${LIST.length} stages, art on vs off)`);
   process.exitCode = fails ? 1 : 0;
 })();
