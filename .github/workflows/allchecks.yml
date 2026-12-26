@@ -45,6 +45,7 @@ jobs:
           - { name: frames-old-art, cmd: "sed \"s/FIGHTER_ART: 'new'/FIGHTER_ART: 'old'/\" index.html > build/old-art.html && ! cmp -s index.html build/old-art.html && node tools/frames-check.js build/old-art.html", browser: true }
           - { name: fairness120, cmd: "node tools/botpanel.js 120 | tee ../out/fairness-full.log && ! grep -q 'INVARIANTS: FAIL' ../out/fairness-full.log", browser: false }
           - { name: flow-roomcode, cmd: "PEER_TEST=1 node tools/flow-check.js", browser: true }
+          - { name: net-rtc, cmd: "node tools/net-rtc-check.js", browser: true }
           - { name: static-check, cmd: "node tools/static-check.js", browser: false }
           - { name: controls-audit, cmd: "node tools/controls-audit.js", browser: true }
           - { name: audio-check+band, cmd: "SIM2=$PWD KITDIR=$PWD node tools/audio-check.js && python3 tools/audio-band.py", browser: true }
@@ -178,7 +179,7 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 93 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 94 jobs)")
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S
