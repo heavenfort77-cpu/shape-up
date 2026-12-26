@@ -1,10 +1,10 @@
-03:30.168  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/rest.exr'
-03:31.627  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/cls.exr'
-03:33.047  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/normal.exr'
-03:34.469  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/depth.exr'
-04:03.998  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/key.exr'
-04:30.194  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/rim.exr'
-04:56.593  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/sky.exr'
+03:26.380  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/rest.exr'
+03:27.851  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/cls.exr'
+03:29.275  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/normal.exr'
+03:30.688  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/depth.exr'
+03:59.631  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/key.exr'
+04:25.758  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/rim.exr'
+04:51.908  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/sky.exr'
 POSE howl stance PASS
 POSE howl riseIn PASS
 POSE howl riseWind PASS
@@ -14,53 +14,53 @@ POSE howl riseUp PASS
 POSE howl riseFall PASS
 POSE howl riseRec PASS
 GATE howl rise bad 0
-SHOT howl riseIn 1330 1520 183
-05:07.889  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/rest.exr'
-05:09.326  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/cls.exr'
-05:10.760  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/normal.exr'
-05:12.197  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/depth.exr'
-05:42.232  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/key.exr'
-06:09.022  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/rim.exr'
-06:36.003  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/sky.exr'
-SHOT howl riseWind 1390 1510 282
-06:43.195  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/rest.exr'
-06:44.700  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/cls.exr'
-06:46.187  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/normal.exr'
-06:47.669  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/depth.exr'
-07:23.681  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/key.exr'
-07:56.463  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/rim.exr'
-08:29.247  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/sky.exr'
-SHOT howl riseSwing 1570 1640 396
-08:35.792  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/rest.exr'
-08:37.299  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/cls.exr'
-08:38.841  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/normal.exr'
-08:40.658  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/depth.exr'
-09:18.576  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/key.exr'
-09:53.474  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/rim.exr'
-10:28.106  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/sky.exr'
-SHOT howl riseHit 1670 1640 514
-10:36.799  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/rest.exr'
-10:38.343  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/cls.exr'
-10:40.087  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/normal.exr'
-10:41.782  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/depth.exr'
-11:22.362  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/key.exr'
-11:59.738  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/rim.exr'
-12:36.980  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/sky.exr'
-SHOT howl riseUp 1820 1620 643
-12:46.822  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/rest.exr'
-12:48.385  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/cls.exr'
-12:49.942  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/normal.exr'
-12:51.474  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/depth.exr'
-13:32.438  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/key.exr'
-14:10.242  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/rim.exr'
-14:48.271  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/sky.exr'
-SHOT howl riseFall 1810 1660 775
-14:59.260  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/rest.exr'
-15:00.739  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/cls.exr'
-15:02.198  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/normal.exr'
-15:03.661  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/depth.exr'
-15:36.295  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/key.exr'
-16:06.052  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/rim.exr'
-16:35.624  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/sky.exr'
-SHOT howl riseRec 1480 1530 882
-DONE howl rise 882
+SHOT howl riseIn 1330 1520 180
+05:03.318  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/rest.exr'
+05:04.759  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/cls.exr'
+05:06.205  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/normal.exr'
+05:07.639  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/depth.exr'
+05:37.809  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/key.exr'
+06:04.463  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/rim.exr'
+06:31.581  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/sky.exr'
+SHOT howl riseWind 1390 1510 280
+06:38.432  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/rest.exr'
+06:39.949  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/cls.exr'
+06:41.439  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/normal.exr'
+06:42.914  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/depth.exr'
+07:18.883  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/key.exr'
+07:51.294  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/rim.exr'
+08:24.071  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/sky.exr'
+SHOT howl riseSwing 1570 1640 392
+08:30.631  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/rest.exr'
+08:32.141  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/cls.exr'
+08:33.667  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/normal.exr'
+08:35.164  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/depth.exr'
+09:13.034  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/key.exr'
+09:47.691  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/rim.exr'
+10:22.312  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/sky.exr'
+SHOT howl riseHit 1670 1640 511
+10:30.938  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/rest.exr'
+10:32.488  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/cls.exr'
+10:34.029  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/normal.exr'
+10:35.550  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/depth.exr'
+11:15.947  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/key.exr'
+11:52.820  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/rim.exr'
+12:29.873  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/sky.exr'
+SHOT howl riseUp 1820 1620 638
+12:39.342  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/rest.exr'
+12:40.888  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/cls.exr'
+12:42.428  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/normal.exr'
+12:43.961  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/depth.exr'
+13:24.724  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/key.exr'
+14:01.950  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/rim.exr'
+14:39.608  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/sky.exr'
+SHOT howl riseFall 1810 1660 768
+14:50.402  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/rest.exr'
+14:51.862  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/cls.exr'
+14:53.342  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/normal.exr'
+14:54.782  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/depth.exr'
+15:27.301  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/key.exr'
+15:56.427  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/rim.exr'
+16:25.852  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/sky.exr'
+SHOT howl riseRec 1480 1530 874
+DONE howl rise 874
