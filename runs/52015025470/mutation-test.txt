@@ -1,0 +1,16 @@
+PASS mutation caught: hp below zero (KO clamp removed)
+PASS mutation caught: wall clamp removed
+PASS mutation caught: special tell under the floor
+PASS mutation caught: guard dropped in blockstun
+PASS mutation caught: allocation in step()
+PASS mutation caught: air attack blocked by a crouch guard (overhead rule removed)
+PASS mutation caught: air attack tell removed
+PASS mutation caught: throw break ignored
+PASS mutation caught: downed fighter can be hit
+MUTATION TEST: PASS
+JOB SECONDS 9
+d871e4accc87c61dd6c8cb10f821353e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+d750b46824a527eff37e4ff9068708da  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+54d55296bca5c1b01e4c56aa8151a063  build/shape-up.html

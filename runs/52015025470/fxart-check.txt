@@ -1,0 +1,20 @@
+PASS before the pictures load the flat shape draws
+PASS all 11 pictures of the two painters went to the warm-up
+PASS the wave covers 94% of the hit circle above the floor, both ways (min 90%)
+PASS the wave is drawn at the size and height the sim uses
+PASS half way through the wind-up it covers 36% of its flying size
+PASS 1 picture draw a frame in flight
+PASS pictures are let go when no Namiko fights
+INFO software canvas: picture 0.138 ms, flat circle 0.039 ms a draw (real speed: laptop run by the integrator)
+PASS no page error 
+PASS 95 attack shapes of 7 painters: one draw each, canvas left as found, warnings are light sketches of the full width 
+PASS every painted attack fills at least 50% of its hit shape 
+PASS a landed set-down attack stays on screen for its live frames, cut, washed, waiting and flying ones vanish at once 
+PASS one missing picture: flat shape, nothing waits, no error
+FXART CHECK: PASS
+JOB SECONDS 13
+d871e4accc87c61dd6c8cb10f821353e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+d750b46824a527eff37e4ff9068708da  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+54d55296bca5c1b01e4c56aa8151a063  build/shape-up.html

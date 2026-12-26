@@ -1,0 +1,8 @@
+SPECIALS CHECK: PASS (207 of 207)
+SELF-TEST PASS: planted fault failed as it must
+JOB SECONDS 1
+d871e4accc87c61dd6c8cb10f821353e  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+d750b46824a527eff37e4ff9068708da  sim.js
+8757397f0f7e86b6e0bc8a4df8788a39  arcade.js
+54d55296bca5c1b01e4c56aa8151a063  build/shape-up.html
