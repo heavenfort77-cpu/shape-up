@@ -75,11 +75,30 @@ def run(g):
         if near(a,q,r,EYES): continue
         ink(2,('umber','bronze','bronze'),13,find(spiral(a,q,r,1.7,s))); ink(3,('gold','leaf','leaf'),6.5,find(spiral(a,q,r*.98,1.7,s,.75)))
     # hem: triangles between two dark lines
-    n=46
-    for i in range(n):
-        a=-180+360*(i+.5)/n; w=math.radians(360/n)*Rz(.05); 
-        for t in np.linspace(.12,1,5): hw=180/n*(1-t)*.92; ink(2,BLACK if i%2 else TEAL,11,find([(a-hw+2*hw*u,.022+.045*t) for u in np.linspace(0,1,8)]))
-    for q,d,tri in((.012,10,BLACK),(.078,9,BLACK),(.088,6,GOLDL)): ink(3,tri,d,find([(a,q) for a in np.linspace(-180,180,320)]))
+    import os
+    if os.environ.get('HEM'):
+        # walk: the lowest cloth lies flat on the floor in some pictures, so the border follows the edge that is seen
+        low=body&(z<.6); cnt=low.sum(0); xs_=np.where(cnt>70)[0]; X0,X1=int(xs_.min()),int(xs_.max()); XX=np.arange(X0,X1+1)
+        yb=np.array([np.where(low[:,c])[0].max() if cnt[c]>70 else np.nan for c in XX],float); ok_=~np.isnan(yb); yb=nd.gaussian_filter1d(np.interp(XX,XX[ok_],yb[ok_]),5)
+        ry=np.clip(yb-.10*PPM,0,H-1).astype(int); AA=np.where(low[ry,XX],np.degrees(ang[ry,XX]),np.nan); g_=~np.isnan(AA); AA=np.degrees(np.unwrap(np.radians(np.interp(XX,XX[g_],AA[g_])))); AA=np.maximum.accumulate(nd.gaussian_filter1d(AA,8))+np.arange(len(XX))*1e-4
+        def hem(P):
+            o=[]
+            for a_,q_ in P:
+                if AA[0]<=a_<=AA[-1]: px=float(np.interp(a_,AA,XX)); o.append((px,float(np.interp(px,XX,yb))-q_*PPM))
+            return [o] if len(o)>1 else []
+        row=lambda q_:[[(float(c),float(yb[c-X0])-q_*PPM) for c in range(X0+3,X1-2,6)]]
+        for q_ in(.016,.030,.042): ink(4.1,GOLDL,17,row(q_),pr=(1,1,1))
+        n=46
+        for i in range(-n//2,n+n//2):
+            a_=-180+360*(i+.5)/n
+            for t in np.linspace(.06,.94,6): hw=180/n*(1-t)*.95; ink(4.2,BLACK if i%2 else TEAL,8,hem([(a_-hw+2*hw*u,  .015+.031*t) for u in np.linspace(0,1,8)]))
+        for q_,d_,tri in((.007,9,BLACK),(.053,8,BLACK),(.061,6,GOLDL)): ink(4.3,tri,d_,row(q_))
+    else:
+        n=46
+        for i in range(n):
+            a=-180+360*(i+.5)/n; w=math.radians(360/n)*Rz(.05); 
+            for t in np.linspace(.12,1,5): hw=180/n*(1-t)*.92; ink(2,BLACK if i%2 else TEAL,11,find([(a-hw+2*hw*u,.022+.045*t) for u in np.linspace(0,1,8)]))
+        for q,d,tri in((.012,10,BLACK),(.078,9,BLACK),(.088,6,GOLDL)): ink(3,tri,d,find([(a,q) for a in np.linspace(-180,180,320)]))
     # collar and yoke: small tiles in rows
     for q,h,nn in((1.415,.020,20),(1.390,.022,22),(1.362,.022,24)):
         for i in range(nn): a=-180+360*(i+.5)/nn; tile(2,(WHITE,BLACK,TEAL,GOLDL,RED)[(i*2+int(q*1000))%5],a,q,math.radians(360/nn)*Rz(q)*.74,h*.80)

@@ -1,0 +1,3 @@
+# repaint only (guides are there): hem.sh k...
+for k in $*; do s=loc/mosaic_walk_$k; o=hem/mosaic_walk_$k; mkdir -p hem; [ -d $o ] || cp -r $s $o; rm -f $o/p_*.png $o/fig.png
+HEM=1 FACEPTS=old_ps_mosaic/body.npz python3.11 gpaint.py mosaic $o $o && bash /mnt/project-files/tools/pigment-linux/pig.sh --render $o/rec.json --out "$o/p_{mode}.png" --mode color,transparent,albedo >$o/pig.log 2>&1 && python3.11 cut.py $o && echo OK $k $(date +%T); done
