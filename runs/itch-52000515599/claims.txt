@@ -1,0 +1,17 @@
+PASS seven painters, names as in the text
+PASS six specials and three supers per painter, 63 different names
+PASS the new moves are switched on
+PASS each roll gives one special on a punch and another on a kick
+PASS small and middle super share a roll, on punch and kick
+PASS supers need 8, 16 and 24 of the 32 floor tiles
+PASS Easy specials and supers do 20% less damage
+PASS a super stops the fight, darkens the arena and shows its name
+PASS sharp picture up to 1920 pixels wide
+PASS double-size arenas for all seven
+PASS painted attacks for all seven
+PASS five new shouts per painter, 35 in all
+PASS two seconds of knockout before the next round
+PASS Tab stays in the game, a line tells when the keyboard is outside
+PASS all seven fighters repainted (in this build: Nocturne, Quadra, Vektor, Gilda, Namiko, Wail, Pointelle)
+PASS floor and win picture for all seven (7 and 7 of 7)
+RESULT PASS
