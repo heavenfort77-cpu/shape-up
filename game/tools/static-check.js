@@ -22,7 +22,7 @@ const PAINT_HOT = ['stamp', 'band', 'share', 'pickSpot', 'claim', 'hit', 'step',
 const FEEL_HOT = ['step', 'jolt', 'draw', 'drawFlash', 'onHit', 'burst', 'addShake', 'kindOf', 'rnd', 'shadow', 'koView', 'superView', 'koBegin', 'smooth'];
 // VS1: vscard.js per frame
 const VS_HOT = ['draw', 'scene', 'out', 'cutIn'];
-const LOOK_HOT = ['wanted', 'tooSlow', 'menu', 'panel'], FXART_HOT = ['proj', 'greatWave', 'box', 'defence', 'mine', 'named', 'shown', 'put', 'disc', 'flat', 'has'];
+const LOOK_HOT = ['wanted', 'tooSlow', 'menu', 'panel'], FXART_HOT = ['proj', 'greatWave', 'box', 'defence', 'mine', 'named', 'shown', 'leaf', 'put', 'disc', 'flat', 'has'];
 const ARC_HOT = ['steps', 'one', 'padRead', 'pb', 'draw', 'drawMenu', 'portrait', 'drawLadder', 'drawDefeat', 'endStep', 'au', 'selectOverlay', 'endText', 'tag', 'netHud', 'loadStep', 'warmStates', 'rehearse', 'drawLoad'];
 // TEACH1: coach.js (step and draw per frame, redraw on every key change)
 const COACH_HOT = ['step', 'coachMiss', 'draw', 'redraw', 'redrawEasy', 'key1', 'mine', 'give', 'sync', 'tick', 'view', 'add', 'drawTags', 'drawChip', 'ckey', 'ctext', 'redrawChip', 'redrawFloor', 'redrawGuard', 'drawGuard'];
