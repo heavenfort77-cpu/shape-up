@@ -1,0 +1,1 @@
+set -e; f=$1; o=$2; python3.11 gpaint.py $f $o; bash /mnt/project-files/tools/pigment-linux/pig.sh --render $o/rec.json --out "$o/p_{mode}.png" --mode color,transparent,albedo > $o/pig.log 2>&1; python3.11 cut.py $o

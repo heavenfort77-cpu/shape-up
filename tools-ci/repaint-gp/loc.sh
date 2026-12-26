@@ -1,0 +1,2 @@
+for p in $(cat loc_list); do [ -f loc/$p/fig.png ] && continue; IFS=_ read f m k <<< $p; o=loc/$p; mkdir -p $o
+python3.11 pasf.py $f $m $k $o && FACEPTS=old_ps_$f/body.npz python3.11 gpaint.py $f $o $o && bash /mnt/project-files/tools/pigment-linux/pig.sh --render $o/rec.json --out "$o/p_{mode}.png" --mode color,transparent,albedo >$o/pig.log 2>&1 && python3.11 cut.py $o && echo OK $p $(date +%T); done; echo END

@@ -1,0 +1,2 @@
+cd /home/user/gp; R=repos/heavenfort77-cpu/shape-up/actions/runs/51909132344; N=$1
+n0=$(ls loc/*/fig.png | wc -l); while true; do sleep 50; n=$(ls loc/*/fig.png | wc -l); d=$(gh api "$R/jobs?per_page=100" --jq '[.jobs[]|select((.name|startswith("paint")) and .status=="completed")]|length'); echo "$(date +%T) local $n runner jobs done $d"; [ $((n-n0)) -ge $N ] && break; [ "${d:-0}" -ge 10 ] && break; grep -q "^END" loc.log && break; done

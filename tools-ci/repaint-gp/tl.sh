@@ -1,0 +1,1 @@
+cd /home/user/gp; (python3.11 line.py mosaic back2 > ln_mosaic_back2.log 2>&1) & (python3.11 line.py dot sweep > ln_dot_sweep.log 2>&1) & wait; grep -hE "GATE|BAD|DONE|Error|SIM" ln_mosaic_back2.log ln_dot_sweep.log | grep -v "SIM f [1-9]*[02468]0 " | tail -40
