@@ -1,0 +1,23 @@
+02:44.484  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/rest.exr'
+02:45.433  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/cls.exr'
+02:46.372  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/normal.exr'
+02:47.293  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/depth.exr'
+03:14.952  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/key.exr'
+03:40.382  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/rim.exr'
+04:05.787  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwGrab/sky.exr'
+POSE wave stance PASS
+POSE wave throwGrab PASS
+POSE wave throwToss PASS
+GATE wave throw bad 0
+SKIRT lifted at most cm 7.7
+SHOT wave throwGrab 1410 1430 181
+04:22.871  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/rest.exr'
+04:23.789  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/cls.exr'
+04:24.701  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/normal.exr'
+04:25.632  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/depth.exr'
+04:51.007  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/key.exr'
+05:13.550  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/rim.exr'
+05:36.277  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/throwToss/sky.exr'
+SKIRT lifted at most cm 5.9
+SHOT wave throwToss 1180 1480 271
+DONE wave throw 271
