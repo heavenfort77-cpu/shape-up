@@ -6,109 +6,214 @@
 ],
 "jobs": [
 {
-"f": "howl",
-"src": "a2s0",
-"slot": "su1",
-"arg": "su1",
-"first": 300
+"f": "grid",
+"src": "pick0",
+"slot": "sp6",
+"arg": "sp6=Blue-block!",
+"first": 500
 },
 {
-"f": "howl",
-"src": "a2s0",
-"slot": "su1",
-"arg": "su1=Silent-scream!",
-"first": 320
+"f": "grid",
+"src": "pick0",
+"slot": "sp6",
+"arg": "sp6=Blueblock!",
+"first": 530
 },
 {
-"f": "howl",
-"src": "a2s0",
-"slot": "su1",
-"arg": "su1=SILENT-SCREAM!",
-"first": 340
+"f": "grid",
+"src": "pick0",
+"slot": "sp6",
+"arg": "sp6=BLUE-BLOCK!",
+"first": 560
 },
 {
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "su1",
-"arg": "su1",
-"first": 300
+"f": "grid",
+"src": "pick0",
+"slot": "sp6",
+"arg": "sp6=Blue-block!",
+"first": 590
 },
 {
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "su1",
-"arg": "su1=Tile-fall!",
-"first": 320
+"f": "grid",
+"src": "pick0",
+"slot": "sp6",
+"arg": "sp6=Blueblock!",
+"first": 620
 },
 {
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "su1",
-"arg": "su1=Tilefall!",
-"first": 340
+"f": "grid",
+"src": "pick0",
+"slot": "sp6",
+"arg": "sp6=BLUE-BLOCK!",
+"first": 650
 },
 {
-"f": "wave",
-"src": "a4s2",
+"f": "grid",
+"src": "pick0",
+"slot": "su1",
+"arg": "su1=Three-panels!",
+"first": 500
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "su1",
+"arg": "su1=THREE PANELS!",
+"first": 530
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "su1",
+"arg": "su1=Threee panels!",
+"first": 560
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "su1",
+"arg": "su1=Three-panels!",
+"first": 590
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "su1",
+"arg": "su1=THREE PANELS!",
+"first": 620
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "su1",
+"arg": "su1=Threee panels!",
+"first": 650
+},
+{
+"f": "grid",
+"src": "pick0",
 "slot": "sp5",
-"arg": "sp5",
-"first": 300
+"arg": "sp5=Yellow-square!",
+"first": 500
 },
 {
-"f": "wave",
-"src": "a4s2",
+"f": "grid",
+"src": "pick0",
 "slot": "sp5",
-"arg": "sp5=Foam-burst!",
-"first": 320
+"arg": "sp5=YELLOW SQUARE!",
+"first": 530
 },
 {
-"f": "wave",
-"src": "a4s2",
+"f": "grid",
+"src": "pick0",
 "slot": "sp5",
-"arg": "sp5=FOAMBURST!",
-"first": 340
+"arg": "sp5=Yello square!",
+"first": 560
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "sp5",
+"arg": "sp5=Yellow-square!",
+"first": 590
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "sp5",
+"arg": "sp5=YELLOW SQUARE!",
+"first": 620
+},
+{
+"f": "grid",
+"src": "pick0",
+"slot": "sp5",
+"arg": "sp5=Yello square!",
+"first": 650
 },
 {
 "f": "dot",
 "src": "pick1",
-"slot": "sp4",
-"arg": "sp4=SCATTER STEP!",
-"first": 300
+"slot": "sp5",
+"arg": "sp5=Parasol-drop!",
+"first": 500
 },
 {
 "f": "dot",
 "src": "pick1",
-"slot": "sp4",
-"arg": "sp4=Scatterstep!",
-"first": 320
+"slot": "sp5",
+"arg": "sp5=PARASOL DROP!",
+"first": 530
 },
 {
 "f": "dot",
 "src": "pick1",
-"slot": "sp4",
-"arg": "sp4=Scatter-step!",
-"first": 340
+"slot": "sp5",
+"arg": "sp5=Parasoldrop!",
+"first": 560
 },
 {
-"f": "mosaic",
-"src": "qwen_ref0",
+"f": "dot",
+"src": "pick1",
 "slot": "sp5",
-"arg": "sp5",
-"first": 300
+"arg": "sp5=Parasol-drop!",
+"first": 590
 },
 {
-"f": "mosaic",
-"src": "qwen_ref0",
+"f": "dot",
+"src": "pick1",
 "slot": "sp5",
-"arg": "sp5=GILDED SNATCH!",
-"first": 320
+"arg": "sp5=PARASOL DROP!",
+"first": 620
 },
 {
-"f": "mosaic",
-"src": "qwen_ref0",
+"f": "dot",
+"src": "pick1",
 "slot": "sp5",
-"arg": "sp5=Guilded snatch!",
-"first": 340
+"arg": "sp5=Parasoldrop!",
+"first": 650
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp6",
+"arg": "sp6=Dot-decoy!",
+"first": 500
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp6",
+"arg": "sp6=DOT DECOY!",
+"first": 530
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp6",
+"arg": "sp6=DOT-DECOY!",
+"first": 560
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp6",
+"arg": "sp6=Dot-decoy!",
+"first": 590
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp6",
+"arg": "sp6=DOT DECOY!",
+"first": 620
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp6",
+"arg": "sp6=DOT-DECOY!",
+"first": 650
 }
 ]
 }

@@ -4,8 +4,9 @@ pack: audio-voices-<id>-2.mp3 + map, so the approved files stay byte for byte as
 import sys, os, json, glob, subprocess, hashlib
 from finish import *
 from phones import phones
+from voicefeat import dip
 # finished clips kept per name, and the most takes tried
-KEEP, TRY = 3, 40
+KEEP, TRY = 4, 60
 def ending(x, t):
     p = [a for a, b in phones(x, SR)]; want = ENDS.get(t.rstrip('!'), '').split(); return ' '.join(p), not want or any(w in p[-3:] for w in want)
 def pick(D, O, f, sl):
@@ -14,9 +15,15 @@ def pick(D, O, f, sl):
     R = [dict(r, p=os.path.dirname(p) + '/' + r['file']) for p in glob.glob(D + '/**/judge.json', recursive=True) for r in json.load(open(p)) if r['f'] == f and r['slot'] == sl and r['src'] == VOICE[f][0]]
     J = lambda s: ''.join(words(s)); ok = lambda r: J(r['heard']) == J(t) and MIN_S[sl] <= r['dur'] <= MAX_S[sl] * MAX_TEMPO
     # takes with the shout in them first
-    C = sorted([r for r in R if ok(r)], key=lambda r: (r['gate'], score(r) + .1 * min(r['shout'], 25)), reverse=True); out = []; n = 0; why = {}
-    for r in C[:TRY]:
-        w, sr = sf.read(r['p']); x = finish(w, sr, f, sl); h = hear(x, SR)[0]; g = gate(x); a, b = FLOOR.get(f, (12, GATE['adult'] + 2)); g['gate'] = g['shout'] >= a and g['adult'] >= b and g['gap'] <= 170; ph, e = ending(x, t); w = []
+    C = sorted([r for r in R if ok(r)], key=lambda r: (r['gate'], score(r) + .1 * min(r['shout'], 25)), reverse=True); out = []; n = tried = 0; why = {}; T = TIGHT.get(f'{f}_{sl}', {})
+    for r in C:
+        w, sr = sf.read(r['p']); x = finish(w, sr, f, sl); d = dip(x, SR)
+        # the cheap tests first, over every take
+        if d > DIP or len(x) / SR > T.get('dur', 9): why['dip' if d > DIP else 'long'] = why.get('dip' if d > DIP else 'long', 0) + 1; continue
+        tried += 1
+        if tried > TRY: break
+        h = hear(x, SR)[0]; g = gate(x); a, b = FLOOR.get(f, (12, GATE['adult'] + 2)); g['gate'] = g['shout'] >= max(a, T.get('shout', 0)) and g['adult'] >= b and g['gap'] <= 170; g['dip'] = d; ph, e = ending(x, t); st = STARTS.get(t.rstrip('!')); w = []
+        if st and not set(st.split()) & set(ph.split()[:2]): w.append('start ' + ph[:12])
         if J(h) != J(t): w.append('heard ' + h)
         if not g['gate']: w.append('gate %s/%s/%s' % (g['shout'], g['adult'], g['gap']))
         if not e: w.append('end ' + ph)

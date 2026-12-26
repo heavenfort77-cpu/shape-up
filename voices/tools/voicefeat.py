@@ -1,5 +1,10 @@
 """Voice features for the shout gate: effort, adult vocal tract, pauses inside the name."""
 import numpy as np, librosa, scipy.signal as ss
+def dip(w, sr):
+    # longest stretch more than 25 dB under the loud part of the clip, in ms (5 ms steps). Gemini 12-26: heard a "dead gap" at 135 (Blue Block) and a "halting pause" at 130 (Parasol Drop); the clips it approved go up to 75 (Thousand Dots)
+    w = librosa.resample(np.asarray(w, float), orig_sr=sr, target_sr=24000); e = np.sqrt(np.array([np.mean(w[i:i + 480] ** 2) for i in range(0, len(w) - 480, 120)]) + 1e-12); on = np.flatnonzero(e > (t := np.percentile(e, 95) * 10 ** (-25 / 20))); m = c = 0
+    for v in e[on[0]:on[-1]]: c = c + 1 if v <= t else 0; m = max(m, c)
+    return m * 5
 def feats(w, sr):
     w = librosa.resample(np.asarray(w, float), orig_sr=sr, target_sr=16000); sr = 16000; w = w / np.abs(w).max(); hop = 160
     r = 20 * np.log10(librosa.feature.rms(y=w, frame_length=400, hop_length=hop)[0] + 1e-6); r -= r.max()

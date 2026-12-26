@@ -133,6 +133,10 @@ MAX_S.update(sp4=1.3, sp5=1.3, sp6=1.3, su1=1.6, su3=2.0)
 MIN_S.update(sp4=.3, sp5=.3, sp6=.3, su1=.45, su3=.45)
 # (run 51898498042, the 28 approved clips: the listener misses the last l of Swirl and Starfall and the last f of Life although Gemini hears them, so l and f are only noted, never judged)
 # speech sounds that must be heard at the end of the name (phones.py is never told the word); empty = the name ends in a vowel
+# longest dip inside a new name in ms (voicefeat.dip); first sound that must be heard; per-name shout floor and length cap from Gemini's review of 12-26 (Dot Decoy "calmer", Yellow Square "drawn-out")
+DIP = 75
+STARTS = {'Three Panels': 'θ ð'}
+TIGHT = dict(dot_sp6=dict(shout=22), grid_sp5=dict(dur=1.15))
 ENDS = {'Falling Moon': 'n', 'Cypress Flame': 'm', 'Crescent Stroke': 'k', 'Endless Night': 't', 'Black Line': 'n', 'Blue Block': 'k', 'Three Panels': 'z s', 'Full Grid': 'd t', 'Circle Return': 'n', 'Falling Wedge': 'dʒ tʃ',
   'Tangent Line': 'n', 'Point Of Origin': 'n', 'Mosaic March': 'tʃ', 'Gilded Snatch': 'tʃ', 'Golden Age': 'dʒ tʃ', 'Breaker Kick': 'k', 'Water Spout': 't', 'Falling Gold': 'd', 'Rip Current': 't', 'Twin Crest': 't s',
   'Bridge Kick': 'k', 'Silent Scream': 'm', 'Scatter Step': 'p', 'Parasol Drop': 'p', 'Every Dot At Once': 's'}
