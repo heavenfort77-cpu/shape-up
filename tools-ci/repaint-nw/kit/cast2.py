@@ -222,7 +222,9 @@ def dress(who,ob,sh,arm):
     else:
         C=robe(sh); X=[layer(sh,'Boots',-.1,.16,CL['boot'],lambda c:.008,2,None,feet)]
         T=layer(sh,'Trousers',.105,.965,CL['trousers'],lambda c:.014)
-        pin(C,lambda c:1 if c.z>1.33 and abs(c.x)<.15 else .95 if abs(c.x)>.53 else .75 if abs(c.x)>.22 else .3+.6*max(0,(c.z-1.26)/.07) if c.z>1.22 and abs(c.x)<.19 else .10 if abs(c.x)>.19 else .10 if c.z>.95 else 0)
+        # both arms thrown high and dropped again: the chest of the coat is held, or it rides up over the chin
+        hold='sup3' in sys.argv
+        pin(C,lambda c:max(.35,min(1,.35+.65*(c.z-1.02)/.16)) if hold and c.z>1.02 and abs(c.x)<.19 else 1 if c.z>1.33 and abs(c.x)<.15 else .95 if abs(c.x)>.53 else .75 if abs(c.x)>.22 else .3+.6*max(0,(c.z-1.26)/.07) if c.z>1.22 and abs(c.x)<.19 else .10 if abs(c.x)>.19 else .10 if c.z>.95 else 0)
         pin(T,lambda c:1); hide=lambda c:c.z>1.24 and abs(c.x)<.12 or abs(c.x)>HAND_X
     for o in[C,T]+X: g.keep_rest(o); [setattr(p,'use_smooth',True) for p in o.data.polygons]
     g.keep_rest(ob); g.cloth(C,arm,.35 if who=='wave' else .4,.9 if who=='wave' else .5,.02,False)
