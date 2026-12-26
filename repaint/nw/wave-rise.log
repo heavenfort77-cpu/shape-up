@@ -1,0 +1,73 @@
+04:47.666  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/rest.exr'
+04:48.637  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/cls.exr'
+04:49.588  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/normal.exr'
+04:50.518  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/depth.exr'
+05:10.566  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/key.exr'
+05:27.889  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/rim.exr'
+05:45.432  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseIn/sky.exr'
+POSE wave stance PASS
+POSE wave riseIn PASS
+POSE wave riseWind PASS
+POSE wave riseSwing PASS
+POSE wave riseHit ['L hip hip_flex 125 (limit (-30, 125))']
+POSE wave riseUp PASS
+POSE wave riseFall PASS
+POSE wave riseRec PASS
+GATE wave rise bad 1
+SKIRT lifted at most cm 7.4
+SHOT wave riseIn 1290 1410 167
+06:01.048  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/rest.exr'
+06:01.946  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/cls.exr'
+06:02.859  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/normal.exr'
+06:03.774  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/depth.exr'
+06:22.570  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/key.exr'
+06:38.630  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/rim.exr'
+06:54.835  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseWind/sky.exr'
+SKIRT lifted at most cm 8.3
+SHOT wave riseWind 1250 1340 236
+07:02.471  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/rest.exr'
+07:03.499  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/cls.exr'
+07:04.538  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/normal.exr'
+07:05.567  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/depth.exr'
+07:30.215  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/key.exr'
+07:51.690  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/rim.exr'
+08:13.365  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseSwing/sky.exr'
+SKIRT lifted at most cm 5.5
+SHOT wave riseSwing 1440 1660 315
+08:20.393  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/rest.exr'
+08:21.456  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/cls.exr'
+08:22.529  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/normal.exr'
+08:23.575  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/depth.exr'
+08:50.215  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/key.exr'
+09:13.564  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/rim.exr'
+09:37.329  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseHit/sky.exr'
+SKIRT lifted at most cm 2.6
+SHOT wave riseHit 1480 1790 399
+09:47.231  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/rest.exr'
+09:48.283  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/cls.exr'
+09:49.351  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/normal.exr'
+09:50.428  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/depth.exr'
+10:17.449  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/key.exr'
+10:41.467  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/rim.exr'
+11:05.780  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseUp/sky.exr'
+SKIRT lifted at most cm 3.3
+SHOT wave riseUp 1550 1790 487
+11:15.651  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/rest.exr'
+11:16.713  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/cls.exr'
+11:17.776  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/normal.exr'
+11:18.831  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/depth.exr'
+11:45.634  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/key.exr'
+12:09.130  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/rim.exr'
+12:33.048  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseFall/sky.exr'
+SKIRT lifted at most cm 4.9
+SHOT wave riseFall 1450 1860 575
+12:45.654  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/rest.exr'
+12:46.579  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/cls.exr'
+12:47.519  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/normal.exr'
+12:48.450  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/depth.exr'
+13:09.514  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/key.exr'
+13:27.707  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/rim.exr'
+13:46.170  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/riseRec/sky.exr'
+SKIRT lifted at most cm 7.9
+SHOT wave riseRec 1320 1480 648
+DONE wave rise 648
