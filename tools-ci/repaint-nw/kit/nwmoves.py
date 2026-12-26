@@ -6,7 +6,7 @@ import math,bpy,mathutils,cast2,swirl_fighter as sf
 from cast2 import V,tools
 S50,C50=math.sin(math.radians(50)),math.cos(math.radians(50)); R_,U_,D_=V((C50,-S50,0)),V((0,0,1)),V((-S50,-C50,0))
 w=lambda t:(R_*t[0]+U_*t[1]+D_*t[2]).normalized()
-def P(lean=0,tw=0,side=0,hp=(0,0),f=(0,0),b=(0,0),L=None,R=None,head=0,legs=None,look=0,hips=0,heel=0,kn=(None,None),toe=(0,0),pel=.34,ck=(None,None)): return dict(ck=ck,kn=kn,toe=toe,pel=pel,lean=lean,tw=tw,side=side,hp=hp,f=f,b=b,L=L,R=R,head=head,legs=legs,look=look,hips=hips,heel=heel)
+def P(lean=0,tw=0,side=0,hp=(0,0),f=(0,0),b=(0,0),L=None,R=None,head=0,legs=None,look=0,hips=0,heel=0,kn=(None,None),toe=(0,0),pel=.34,ck=(None,None),roll=0): return dict(roll=roll,ck=ck,kn=kn,toe=toe,pel=pel,lean=lean,tw=tw,side=side,hp=hp,f=f,b=b,L=L,R=R,head=head,legs=legs,look=look,hips=hips,heel=heel)
 def mix(a,b,t):
     def q(x,y):
         if x is None or y is None or isinstance(x,str) or isinstance(y,str) or (isinstance(x,tuple) and (None in x or None in y)): return x if t<.5 else y
@@ -56,7 +56,7 @@ K={'wave':{
  'washSoak':P(-16,-4,0,(-.11,.02),L=((.40,.86,.3),(-.35,.90,.25),(-.85,.45,.2)),R=((-.95,.10,.3),(-.95,-.20,.2),(-.9,-.4,.1)),head=6),
  'block':P(-4,-8,0,(-.09,-.05),L=((.72,-.35,.6),(.15,.95,.28),(-.05,1,.1)),R=((.10,-.55,.83),(.40,.86,.32),(.2,.95,.2)),head=-2),
  'hit':P(-34,14,0,(-.17,.05),f=(-.04,0),L=((.75,-.05,.6),(.88,.35,.3),(.9,-.2,.2)),R=((-.85,-.45,.3),(-.60,-.75,.25),(-.2,-.95,.1)),head=-16),
- 'knockdown':P(-58,10,0,(-.16,.10),L=((.62,.72,.3),(.75,.62,.2),(.95,.2,.1)),R=((-.88,-.38,.3),(-.92,-.25,.2),(-.9,.1,.1)),legs=((.80,.05,.3),(.55,-.80,.1),(.48,-.86,.1),(-.20,-.97,0)),head=-14),
+ 'knockdown':P(-58,10,0,(-.16,.10),L=((.62,.72,.3),(.75,.62,.2),(.95,.2,.1)),R=((-.62,.68,.38),(-.52,.82,.2),(-.6,.75,.1)),legs=((.80,.05,.3),(.55,-.80,.1),(.48,-.86,.1),(-.20,-.97,0)),head=-14,roll=76),
  'land':P(26,0,0,(.03,-.18),L=((.72,-.66,.2),(.86,-.18,.45),(.85,-.1,.5)),R=((-.92,-.05,.35),(-.95,.10,.2),(-.9,.1,.2)),head=-8),
  'dash':P(24,-10,0,(.12,-.03),f=(.10,0),L=((.88,-.42,.2),(.95,-.15,.25),(.95,-.1,.25)),R=((-.97,.10,.2),(-.98,.05,.1),(-.95,-.1,.1)),head=-10),
  'jumpUp':P(-4,4,0,(0,.30),L=((.55,.80,.2),(.30,.94,.15),(.5,.85,.1)),R=((-.72,.62,.3),(-.45,.88,.15),(-.3,.95,.1)),legs=((.90,-.38,.2),(.05,-.99,.05),(-.20,-.97,.1),(-.62,-.78,0)),head=4),
@@ -129,7 +129,7 @@ K={'wave':{
  'washSoak':P(-14,-2,0,(-.11,.01),L=((.75,-.20,.62),(.30,.90,.3),(-.05,.98,.1)),R=((-.25,-.35,.9),(.35,.80,.48),(.1,.95,.2)),head=4),
  'block':P(2,-4,0,(-.08,-.04),L=((.70,-.45,.55),(.12,.96,.25),(0,1,.1)),R=((.15,-.60,.78),(.38,.88,.28),(.15,.98,.1)),head=2),
  'hit':P(-30,10,0,(-.16,.01),f=(-.03,0),L=((.80,-.20,.55),(.90,.20,.3),(.9,-.2,.1)),R=((-.70,-.62,.35),(-.45,-.88,.1),(-.2,-.95,.1)),head=-16),
- 'knockdown':P(-56,8,0,(-.16,.05),L=((.66,.68,.3),(.72,.66,.2),(.9,.3,.1)),R=((-.86,-.42,.3),(-.93,-.20,.2),(-.9,.2,.1)),legs=((.76,-.20,.3),(.55,-.82,.1),(.42,-.90,.1),(-.10,-.99,0)),head=-14),
+ 'knockdown':P(-56,8,0,(-.16,.05),L=((.66,.68,.3),(.72,.66,.2),(.9,.3,.1)),R=((-.78,.50,.38),(-.70,.70,.2),(-.75,.6,.1)),legs=((.76,-.20,.3),(.55,-.82,.1),(.42,-.90,.1),(-.10,-.99,0)),head=-14,roll=60),
  'land':P(28,0,0,(.03,-.26),f=(.04,0),L=((.75,-.62,.25),(.90,-.10,.4),(.8,.4,.3)),R=((-.76,-.55,.35),(-.85,-.25,.4),(-.9,-.1,.3)),head=-6),
  'dash':P(30,-4,0,(.12,-.03),f=(.10,0),L=((.80,-.55,.25),(.92,-.12,.35),(.8,.4,.3)),R=((-.92,-.30,.25),(-.95,-.20,.2),(-.95,-.1,.1)),head=-12),
  'jumpUp':P(-2,2,0,(0,.26),L=((.72,.62,.3),(.50,.85,.15),(.3,.95,.1)),R='cheek',legs=((.82,-.52,.2),(.08,-.99,.05),(-.12,-.98,.1),(-.50,-.86,0)),head=2),
@@ -174,7 +174,7 @@ for who,k in K.items():
 # pictures made in one cloth run: (picture, game frames to reach it)
 CHAIN={'light':[('lightWind',5),('lightSwing',2),('lightHit',2),('lightRec',6),('lightEnd',6)],'heavy':[('heavyWind',8),('heavySwing',3),('heavyHit',3),('heavyRec',10)],'spec':[('specWind',14),('specSwing',4),('specHit',4),('specRec',10)],
  'rise':[('riseIn',6),('riseWind',10),('riseSwing',4),('riseHit',4),('riseUp',6),('riseFall',7),('riseRec',8)],'back':[('backWind',14),('backSwing',5),('backHit',5),('backRec',11)],'sweep':[('crouch',12),('sweepWind',6),('sweepSwing',4),('sweepHit',4),('sweepRec',10)],
- 'low':[('crouch',8),('lowHit',5)],'super':[('superIn',10),('superWind',14),('superSwing',5),('superHit',5),('superFall',8),('superRec',10)],'def':[('def',7),('washSoak',9)],'block':[('guardIn',5),('block',6)],'hit':[('hit',4),('hitRec',10)],'down':[('hit',4),('knockdown',8)],
+ 'low':[('crouch',8),('lowHit',5)],'super':[('superIn',10),('superWind',14),('superSwing',5),('superHit',5),('superFall',8),('superRec',10)],'def':[('def',7),('washSoak',9)],'block':[('guardIn',5),('block',6)],'hit':[('hit',4),('hitRec',10)],'down':[('hit',4),('knockdown',14)],
  'jump':[('crouch',6),('jumpUp',6),('jumpTop',10),('jumpDown',10),('land',6)],'air':[('jumpTop',8),('airWind',8),('airHit',5)],'dash':[('dash',8)],'throw':[('throwGrab',7),('throwToss',10)],
  'sp2':[('sp2Wind',14),('sp2Swing',5),('sp2Hit',4),('sp2Rec',9)],'rise2':[('rise2Wind',14),('rise2Swing',5),('rise2Hit',5),('rise2Rec',10)],'back2':[('back2Wind',10),('back2Swing',7),('back2Hit',7),('back2Rec',10)],'sup1':[('sup1Wind',14),('sup1Swing',6),('sup1Hit',5),('sup1Rec',12)],'sup3':[('sup3Wind',16),('sup3Swing',12),('sup3Hit',5),('sup3Rec',14)]}
 # pictures already made in another run are only passed through
@@ -216,7 +216,11 @@ def make(arm,who,k,B):
             he+=2.5
         A(f'{S}_UpperLeg',f'{S}_LowerLeg',kn-hp); A(f'{S}_LowerLeg',f'{S}_Foot',sh); A(f'{S}_Foot',f'{S}_ToeBase',fv)
     LEN.update(far)
-    arms(arm,who,k); bpy.context.view_layer.update(); return far
+    arms(arm,who,k); bpy.context.view_layer.update()
+    if k['roll']:
+        # the whole body turns backward in the picture plane, round the hips
+        c=hb.head.copy(); T=mathutils.Matrix.Translation(c)@mathutils.Matrix.Rotation(math.radians(k['roll']),4,D_)@mathutils.Matrix.Translation(-c); hb.matrix=T@hb.matrix; bpy.context.view_layer.update()
+    return far
 def arms(arm,who,k):
     R,A,H=tools(arm); Pb=arm.pose.bones; hq=(Pb['J_Bip_C_Head'].matrix@Pb['J_Bip_C_Head'].bone.matrix_local.inverted()).to_quaternion()
     for S,sd in(('L',1),('R',-1)):
