@@ -1,0 +1,35 @@
+BALL 0 [(0.335, 0.026), (-0.343, 0.026)]
+BALL 1 [(0.165, 0.026), (-0.353, 0.098)]
+BALL 2 [(-0.004, 0.026), (-0.112, 0.141)]
+BALL 3 [(-0.174, 0.026), (0.159, 0.103)]
+BALL 4 [(-0.343, 0.026), (0.335, 0.026)]
+BALL 5 [(-0.353, 0.098), (0.165, 0.026)]
+BALL 6 [(-0.112, 0.141), (-0.004, 0.026)]
+BALL 7 [(0.159, 0.103), (-0.174, 0.026)]
+SIM f 20 15
+SIM f 40 32
+SIM f 60 52
+SIM f 80 72
+SIM f 100 92
+SIM f 120 111
+SIM f 140 133
+02:19.514  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/walk.blend"
+02:21.371  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/rest.exr'
+02:22.484  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/cls.exr'
+02:23.582  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/normal.exr'
+02:24.695  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/depth.exr'
+02:58.555  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/key.exr'
+03:27.430  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/rim.exr'
+03:57.520  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk2/ps/sky.exr'
+03:57.526  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/walk.blend"
+03:59.329  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/rest.exr'
+04:00.445  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/cls.exr'
+04:01.563  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/normal.exr'
+04:02.660  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/depth.exr'
+04:36.736  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/key.exr'
+05:05.837  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/rim.exr'
+05:35.760  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/walk3/ps/sky.exr'
+SIM s 138
+Info: Saved as "walk.blend"
+GATE fist tip to palm cm 2.4
+GATE fist tip to palm cm 2.4
