@@ -22,6 +22,9 @@ rm -f "$OUT/shape-up-itch.zip"
 rm -rf "$OUT/pkg" && mkdir "$OUT/pkg" && unzip -q "$OUT/shape-up-itch.zip" -d "$OUT/pkg"
 {
   L=$(unzip -Z1 "$OUT/shape-up-itch.zip")
+  # itch labels every file that starts with the gzip mark (1f 8b) as gzip, the browser unpacks it, and a page that unpacks it again never starts (Lantern Gate, 2026-12-27)
+  gz=$(find "$OUT/pkg" -type f -exec sh -c 'for f; do [ "$(head -c2 "$f" | od -An -tx1 | tr -d " ")" = 1f8b ] && echo "$f"; done; true' _ {} +)
+  [ -z "$gz" ] && echo "PASS no gzip-marked file (itch would unpack it)" || echo "FAIL gzip-marked files: $gz"
   echo "ZIP $(stat -c %s "$OUT/shape-up-itch.zip") bytes, $(grep -vc '/$' <<< "$L") files, md5 $(md5sum < "$OUT/shape-up-itch.zip" | cut -c1-32)"
   echo "game commit $(git rev-parse HEAD)"
   echo "INFO left out $(wc -l < "$OUT/left-out.txt") old pictures, $(cd "$SRC/game" && cat $OLD /dev/null | wc -c) bytes (left-out.txt)"
