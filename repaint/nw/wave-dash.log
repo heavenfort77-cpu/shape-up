@@ -1,0 +1,13 @@
+02:07.255  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/rest.exr'
+02:07.953  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/cls.exr'
+02:08.663  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/normal.exr'
+02:09.359  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/depth.exr'
+02:24.990  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/key.exr'
+02:38.696  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/rim.exr'
+02:52.717  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/dash/sky.exr'
+POSE wave stance PASS
+POSE wave dash PASS
+GATE wave dash bad 0
+SKIRT lifted at most cm 6.7
+SHOT wave dash 1440 1390 134
+DONE wave dash 134
