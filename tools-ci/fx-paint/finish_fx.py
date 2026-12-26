@@ -13,8 +13,9 @@ MAP = [((35, 50, 62), (12, 31, 74)), ((44, 110, 163), (47, 111, 214)), ((43, 103
        ((200, 210, 203), (246, 250, 252))]
 # paint thinner than the first alpha is dropped, thicker than the second is made solid (thin paint must not let the arena through)
 SOLID = (.08, .30)
+# leo 2026-12-26 (card): "Yes, but Pigment's own teal" = PULL 0, the colours stay as they came out of Pigment (1 = the bright COLOR_FX blue)
 # share of the way to the target, softness of the colour neighbourhood in Lab units, webp quality
-PULL, SOFT, Q = 1.0, 9.0, 86
+PULL, SOFT, Q = 0.0, 9.0, 86
 # the foam strip for the wind-up: top row and height in the picture (same as FY and FH in fxart.js)
 FY, FH = 672, 160
 # ----------------------------------------

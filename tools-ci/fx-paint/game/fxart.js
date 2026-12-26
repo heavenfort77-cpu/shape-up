@@ -13,7 +13,7 @@
     DIR: 'fx/',
     // Great Wave: pictures in the loop, files (desktop, phone), picture size, px per game unit, foot centre x and floor y in the picture (desktop px),
     // the foam strip at the foot (last file in each list, FH px high, its top FY px down the picture), the shot's full size and height over the floor in game units, smallest size that counts as the Great Wave
-    WAVE: { FILES: ['wave_super0_3863b8f6.webp', 'wave_super1_ce24b2de.webp', 'wave_super2_5109f82b.webp', 'wave_super3_f4e556fd.webp', 'wave_superfoot_d31bc0e1.webp'], SMALL: ['wave_super0s_72782f9a.webp', 'wave_super1s_2262a0b7.webp', 'wave_super2s_de944ce8.webp', 'wave_super3s_ff099c4d.webp', 'wave_superfoots_220eda04.webp'], W: 1024, H: 832, U: 2.8, OX: 488, OY: 776, FY: 672, FH: 160, SIZE: 140, Y: 70, MIN: 80 },
+    WAVE: { FILES: ['wave_super0_bb33960e.webp', 'wave_super1_d9263a65.webp', 'wave_super2_6effa8ab.webp', 'wave_super3_7308b3fc.webp', 'wave_superfoot_0856457d.webp'], SMALL: ['wave_super0s_34717e73.webp', 'wave_super1s_dc4843d6.webp', 'wave_super2s_6980a4af.webp', 'wave_super3s_bfb9e90b.webp', 'wave_superfoots_0492f28f.webp'], W: 1024, H: 832, U: 2.8, OX: 488, OY: 776, FY: 672, FH: 160, SIZE: 140, Y: 70, MIN: 80 },
   };
   const CF = FXART_CONFIG, W = CF.WAVE;
   // pictures in hand; wave[k] is set only once it is decoded
