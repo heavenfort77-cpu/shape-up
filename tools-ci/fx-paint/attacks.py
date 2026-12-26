@@ -11,7 +11,7 @@ import make_card_paint as mcp
 # picture -> painter, box w x h in game units, edge margin in units, px per unit
 SPEC = {
     'swirl_strip': (78, 28, 12, 8), 'swirl_disc': (60, 60, 8, 8), 'swirl_ring': (120, 120, 12, 6),
-    'grid_strip': (78, 28, 6, 8), 'grid_bar': (320, 18, 4, 3.1), 'grid_square': (100, 100, 8, 6), 'grid_tall': (60, 200, 6, 4.6), 'grid_wall': (44, 110, 6, 7),
+    'grid_strip': (78, 28, 6, 8), 'grid_bar': (132, 18, 5, 7), 'grid_square': (100, 100, 8, 6), 'grid_tall': (60, 200, 6, 4.6), 'grid_wall': (44, 110, 6, 7),
     'constellation_strip': (78, 28, 14, 8), 'constellation_tri': (54, 54, 26, 8), 'constellation_orb': (90, 90, 10, 7), 'constellation_ring': (120, 120, 24, 5.5),
     'mosaic_strip': (78, 28, 6, 8), 'mosaic_disc': (60, 60, 6, 9), 'mosaic_block': (54, 54, 6, 9), 'mosaic_tall': (70, 130, 6, 6),
     'wave_strip': (80, 28, 14, 8), 'wave_curl': (90, 90, 16, 7), 'wave_wall': (60, 110, 14, 6.5),
@@ -84,7 +84,7 @@ def grid(P, cols, rows, col, bar, skip=()):
             P.fill(m, ff, 3, 60, 5.5, c, 0, brush='flat'); P.fill(m, ff, 3.4, 26, 3.2, pick([(c, .86), ({"red": "blood", "mblue": "mblue_dk", "yellow": "yellow", "white": "white_sh", "black": "black"}[c], .14)]), 1, brush='flat')
     for l in lines: P.line(l, "black", bar, 2, brush='flat', thick=True)
 def grid_strip(P): grid(P, (0, .26, .62, .84, 1), (0, 1), ["red", "yellow", "mblue", "white"], 3.6)
-def grid_bar(P): grid(P, (0, .10, .24, .30, .52, .60, .78, .88, 1), (0, 1), ["red", "white", "mblue", "red", "yellow", "red", "white", "mblue"], 3.6)
+def grid_bar(P): grid(P, (0, .30, .42, .66, .76, 1), (0, 1), ["red", "white", "mblue", "yellow", "red"], 3.4)
 def grid_square(P): grid(P, (0, .28, .74, 1), (0, .34, .72, 1), ["white", "red", "mblue", "yellow", "white", "red", "mblue", "white", "yellow"], 4.6)
 def grid_tall(P): grid(P, (0, .62, 1), (0, .2, .5, .68, 1), ["red", "white", "yellow", "mblue", "white", "red", "mblue", "yellow"], 4.4)
 def grid_wall(P): grid(P, (0, 1), (0, .25, .5, .75, 1), ["red", "yellow", "mblue", "white"], 4.4)

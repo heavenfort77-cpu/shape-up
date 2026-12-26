@@ -14,7 +14,7 @@ const [, , dir, out, ...ids] = process.argv;
       for (const k of ['LIGHT', 'HEAVY', 'LOW', 'SWEEP', 'AIR', 'SPECIAL', 'RISE', 'BACK', 'SUPER', 'DEFENCE']) {
         if (M[k] === undefined) { R.push([k + '_missing', '']); continue; }
         S.resetRound(g, pick, cpu); newRound(); scene = 'fight'; bannerT = 0; const a = g.f[0], f = g.f[1]; a.x = 330; f.x = k === 'SPECIAL' || k === 'BACK' ? 700 : 560; for (let i = 0; i < 90; i++) camUpdate(1);
-        a.st = S.ST.MOVE; a.mv = M[k]; a.mf = 0; a.face = 1; if (k === 'AIR') { a.y = 70; a.vy = 60; } const md = S.moveData(a), su = md[0], late = g.f[0].p, sp = S.isSpec(a.mv) ? S.specOf(a, a.mv) : null;
+        a.st = S.ST.MOVE; a.mv = M[k]; a.mf = 0; a.face = 1; if (k === "AIR") { a.y = 70; a.vy = 60; } const md = S.moveData(a), su = md[0], late = g.f[0].p, sp = S.isSpec(a.mv) ? S.specOf(a, a.mv) : null;
         const t0 = Math.max(2, Math.round(su * .7)), t1 = k === 'DEFENCE' ? su + 3 : su + 2 + (sp && sp.fuse ? sp.fuse : 0) + (sp && sp.kind === 'proj' ? 6 : 0), t2 = k === 'SUPER' && sp && sp.fall ? su + 26 : t1;
         for (let n = 1; n <= t2; n++) { SIM_STEP(g, i0, i1); bannerT = 0; stageTiles(1 / 60); camUpdate(1 / 60); if (n === t0 || n === t2) { draw(); R.push([k + (n === t0 ? '_a' : '_b'), document.querySelector('canvas').toDataURL('image/jpeg', .9)]); } }
       }
