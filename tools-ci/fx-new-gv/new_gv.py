@@ -12,6 +12,8 @@ A.SPEC = {
     'grid_line': (132, 18, 8, 7), 'grid_yellow': (70, 70, 8, 8), 'grid_block': (70, 70, 6, 8), 'grid_panels': (132, 70, 7, 6.8), 'grid_full': (132, 136, 7, 6.6),
     'constellation_return': (44, 44, 10, 11), 'constellation_acute': (70, 138, 9, 6.4), 'constellation_falling': (68, 68, 12, 9), 'constellation_tangent': (132, 22, 10, 6.6), 'constellation_origin': (130, 130, 9, 6.6),
 }
+GROW = 0
+INSET = 1.0
 SH = {"red": "blood", "mblue": "mblue_dk", "yellow": "yellow", "white": "white_sh", "black": "black", "violet": "lilac"}
 # ----------------------------------------
 # Pigment paint is see-through over dark paint (measured on the first batch 2026-12-26), so nothing bright lies on another colour:
@@ -22,9 +24,14 @@ class Pic(A.Pic):
         c = np.zeros((s.H, s.W), bool)
         for m, q in s.over: c |= m if q > z and not (mask is not None and np.array_equal(m, mask)) else False
         return c
-    def fill(s, mask, field, gap, ln, d, mix, z, **k):
+    def fill(s, mask, field, gap, ln, d, mix, z, both=True, **k):
         if s.over is None: s.seen.append((mask, z)); return
-        super().fill(mask & ~ndimage.binary_erosion(s.later(z, mask), iterations=max(1, int(.9 * s.u))), field, gap, ln, d, mix, z, **k)
+        if both: mask_in = mask & ndimage.binary_erosion(np.any([q for q, _ in s.over], axis=0), iterations=max(1, int(INSET * s.u)))
+        else: mask_in = mask
+        m = mask_in & ~ndimage.binary_erosion(s.later(z, mask), iterations=max(1, int(.9 * s.u))); super().fill(m, field, gap, ln, d, mix, z, **k)
+        # paint stops INSET units short of the whole picture's outer edge (under the black outline), so no bristle ends show past the outline
+        # ground coats run both ways, so the ragged start of one way lies under the other
+        if both and isinstance(mix, str): super().fill(m, (-field[0], -field[1]), gap, ln, d, mix, z + .01, **k)
     def line(s, pts, mix, d, z, brush='round', prs=None, thick=False):
         if s.over is None: return
         if s.t or len(pts) == 1: return super().line(pts, mix, d, z, brush, prs, thick)
@@ -44,8 +51,9 @@ def twice(f):
     return g
 def cell(P, x0, y0, x1, y1, c, z=0, k=1.0):
     """one flat primary cell; k = brush scale"""
-    m = (P.X > x0) & (P.X < x1) & (P.Y > y0) & (P.Y < y1); F = P.flat(math.pi / 2 if x1 - x0 < y1 - y0 else 0)
-    P.fill(m, F, 3 * k, 60, 5.5 * k, c, z, brush='flat'); P.fill(m, F, 3.4 * k, 26, 3.2 * k, pick([(c, .88), (SH[c], .12)]), z + 1, brush='flat')
+    # Pigment starts a flat stroke ragged, so the paint begins GROW units early, under the black bar, and a second coat runs the other way
+    v = x1 - x0 < y1 - y0; g = GROW * k ** .5; m = (P.X > x0 - (0 if v else g)) & (P.X < x1) & (P.Y > y0 - (g if v else 0)) & (P.Y < y1); F = P.flat(math.pi / 2 if v else 0)
+    P.fill(m, F, 3 * k, 60, 5.5 * k, c, z, brush='flat', both=False); P.fill(m, (-F[0], -F[1]), 3 * k, 60, 5.5 * k, c, z + .01, brush='flat', both=False); P.fill(m, F, 3.4 * k, 26, 3.2 * k, pick([(c, .88), (SH[c], .12)]), z + 1, brush='flat', both=False)
 def bar(P, a, b, w, z=3, c="black"): P.line([a, b], "white" if P.t else c, 1.8 if P.t else w, 0 if P.t else z, brush='round' if P.t else 'flat', thick=True)
 def rect(P, x0, y0, x1, y1, w, z=3, e=0):
     for a, b in (((x0 - e, y0), (x1 + e, y0)), ((x0 - e, y1), (x1 + e, y1)), ((x0, y0 - e), (x0, y1 + e)), ((x1, y0 - e), (x1, y1 + e))): bar(P, a, b, w, z)
