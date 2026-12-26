@@ -2,3 +2,4 @@ node_modules/
 out/
 game/reports/
 game/build/
+__pycache__/
