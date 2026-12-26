@@ -1,0 +1,56 @@
+name: repaint-nw
+# paints the finished stroke lists of Namiko and Wail in Pigment; starts when jobs.json changes, pictures land on ci-out
+on:
+  push:
+    paths: ['tools-ci/repaint-nw/jobs.json']
+permissions: { contents: write }
+jobs:
+  pigment:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.a.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: echo "m=$(jq -c .poses tools-ci/repaint-nw/jobs.json)" >> $GITHUB_OUTPUT
+      - id: c
+        uses: actions/cache@v4
+        with: { path: pig, key: "pigment-${{ hashFiles('tools-ci/repaint-nw/build_pigment.sh', 'tools-ci/repaint-nw/stub.c') }}" }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: bash tools-ci/repaint-nw/build_pigment.sh "$GITHUB_WORKSPACE/pig"
+      - uses: actions/upload-artifact@v4
+        with: { name: pigment-tool, path: pig, retention-days: 1 }
+  paint:
+    needs: pigment
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { pose: "${{ fromJson(needs.pigment.outputs.m) }}" }
+    env: { P: "${{ matrix.pose }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/download-artifact@v4
+        with: { name: pigment-tool, path: pig }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 > /dev/null
+          pip install -q numpy pillow scipy opencv-python-headless; chmod +x pig/*
+          mkdir -p o && cp -r tools-ci/repaint-nw/in/$P o/ && gunzip o/$P/rec.json.gz
+          pig/pig.sh --render o/$P/rec.json --out "o/$P/p_{mode}.png" --mode color,transparent | tail -2
+          python tools-ci/repaint-nw/view3.py ${P%%-*} o/$P; rm -f o/$P/rec.json o/$P/p_*.png; ls -la o/$P; test -s o/$P/fig.png
+      - uses: actions/upload-artifact@v4
+        with: { name: "p-${{ matrix.pose }}", path: o, retention-days: 3 }
+  collect:
+    needs: [pigment, paint]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: arts, pattern: 'p-*', merge-multiple: true }
+      - run: |
+          git clone -q --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
+          d=co/repaint/nw; mkdir -p $d && cp -r arts/. $d/
+          echo "${{ github.run_id }} ${{ github.sha }} $(ls arts | wc -l) pictures" >> $d/runs.txt
+          cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add repaint && git commit -qm "Namiko and Wail pictures (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6; do git pull -q --rebase origin ci-out && git push -q origin ci-out && exit 0; sleep $((i * 5)); done; exit 1
