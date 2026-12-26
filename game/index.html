@@ -838,6 +838,8 @@ function drawFight() {
     const pc = g.f[p.owner].p;
     cx.globalAlpha = p.hold > 0 ? 0.5 + 0.5 * ((p.hold >> 2) & 1) : 1;
     const PK = KPS[p.owner ? cpu : pick];
+    // MORE1: the painted attacks pick their picture by the move
+    FXART.mv = p.mv;
     if (PK.style && p.shape === 'field') fxBox(PK, p.x, sy(8), p.size / 2, 8, 0, 1, p.hold === 0);
     else if (PK.style && p.life >= 0) fxDefence(PK, pc.defence.kind, p.x, sy(p.y), p.size, 1, p.fuse === 0);
     else if (PK.style) fxProj(PK, p.shape, p.x, sy(p.y), p.size, p.vx < 0 ? -1 : 1, true);
@@ -878,6 +880,7 @@ function drawFighter(a) {
   }
   if (a.st !== S.ST.MOVE || a.mv === S.MV.THROW || (kf.koSeen && kf.koT >= FEEL.FEEL_CONFIG.KO_HOLD)) return;
   const md = S.moveData(a), su = md[0], ac = md[1], K = KPS[a.side ? cpu : pick];
+  FXART.mv = a.mv;
   // the tell: an outline of the coming shape during startup, filled while active
   if (a.mv === S.MV.DEFENCE) {
     if (K.style) { fxDefence(K, a.p.defence.kind, x, sy(a.y + 55), (a.p.defence.kind === 'reflect' ? C.REFLECT_R * 0.6 : 80) * Math.min(1, a.mf / VIEW.WASH_RISE_F), a.face, a.defOn); return; }

@@ -52,5 +52,6 @@
   }
   // the other painters and Namiko's other attacks follow after leo's OK on the sample
   const box = () => false, defence = () => false;
-  root.FXART = { FXART_CONFIG, want, ready, proj, box, defence };
+  // mv = the sim move number (MV) of the shape about to be drawn, set by index.html before each call
+  root.FXART = { mv: 0, FXART_CONFIG, want, ready, proj, box, defence };
 })(typeof window !== 'undefined' ? window : globalThis);
