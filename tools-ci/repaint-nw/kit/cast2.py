@@ -136,46 +136,41 @@ def trail(o,c,r0,r1,k=1.0):
     if 'path' in o: p=np.array(o['path']).reshape(-1,3); o['path']=[float(x) for x in (p+off(p)).ravel()]
 def freeze(d,names=('Coat','Trousers')):
     """the finished cloth of one picture as plain meshes, kept on disk so a picture can be made again without the cloth run"""
+    for m in list(bpy.data.meshes):
+        if m.name.startswith('F_'): m.name='old'
     dg=bpy.context.evaluated_depsgraph_get(); M=[]
     for n in names: m=bpy.data.meshes.new_from_object(bpy.data.objects[n].evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg); m.name='F_'+n; M.append(m)
     import os; os.makedirs(d,exist_ok=True); bpy.data.libraries.write(d+'/cloth.blend',set(M),compress=True); return M
 def thaw(d,names=('Coat','Trousers')):
-    with bpy.data.libraries.load(d+'/cloth.blend') as (a,b): b.meshes=['F_'+n for n in names]
+    with bpy.data.libraries.load(d+'/cloth.blend') as (a,b): b.meshes=[next(x for x in a.meshes if x.startswith('F_'+n)) for n in names]
     return list(b.meshes)
 def stand_in(M,names=('Coat','Trousers')):
     L=[]
     for n,m in zip(names,M): o=bpy.data.objects.new('S_'+n,m); bpy.context.scene.collection.objects.link(o); bpy.data.objects[n].hide_render=True; L.append(o)
     return L
-def over(m,t,gap=.010):
-    """the jacket's skirt lies on the full trousers: every skirt point knows the trouser point under it at rest and may not sink below it; the push is shared with the neighbours so the cloth stays one sheet"""
-    import numpy as np; from mathutils import kdtree; from mathutils.bvhtree import BVHTree
+# trousers under the jacket lie close to the body from here up, and puff out from here down (rest height, m)
+TUCK=(.70,.79)
+def over(m,t,ob):
+    """the jacket's skirt always lies on top: the full trousers lie flat on the hips where the skirt covers them, and the skirt keeps its distance from the hips. Both know the skin point under them at rest."""
+    import numpy as np; from mathutils import kdtree
     def g3(d,a): x=np.empty(len(d)*3,'f'); d.foreach_get(a,x); return x.reshape(-1,3)
-    P=g3(m.vertices,'co'); r=g3(m.attributes['rest'].data,'vector'); Q=g3(t.vertices,'co'); q=g3(t.attributes['rest'].data,'vector'); N=g3(t.vertices,'normal'); n=len(P)
-    I=np.where((r[:,2]<.97)&(np.abs(r[:,0])<.32))[0]; J=np.where((q[:,2]>.55)&(q[:,2]<1.02))[0]; kd=kdtree.KDTree(len(J)); [kd.insert(q[a],int(a)) for a in J]; kd.balance()
-    B=np.zeros_like(P); BN=np.zeros_like(P); ids=[]
-    for a in I:
-        f=kd.find_n(r[a],10); w=np.array([1/(x[2]+.01) for x in f]); w/=w.sum(); k=[x[1] for x in f]; B[a]=(Q[k]*w[:,None]).sum(0); v=(N[k]*w[:,None]).sum(0); BN[a]=v/(np.linalg.norm(v)+1e-9)
-    on=np.zeros(n,bool); on[I]=True; ed=np.empty(len(m.edges)*2,'i'); m.edges.foreach_get('vertices',ed); ed=ed.reshape(-1,2); ed=ed[on[ed].all(1)]; dg_=np.maximum(np.bincount(ed.ravel(),minlength=n),1)[:,None]
-    def spread(D,c):
-        for _ in range(c):
-            A=np.zeros_like(D); np.add.at(A,ed[:,0],D[ed[:,1]]); np.add.at(A,ed[:,1],D[ed[:,0]]); A/=dg_; L=np.linalg.norm(D,axis=1,keepdims=True); LA=np.linalg.norm(A,axis=1,keepdims=True); D=np.where(L>LA,D,A*.9)
-        return D
-    s0=((P-B)*BN).sum(1)
-    for it in range(4):
-        s=((P-B)*BN).sum(1); D=np.where((on&(s<gap))[:,None],BN*(gap-s)[:,None],0); P=P+spread(D,6)
-    # the last millimetres against the true surface, then the sheet is evened out
-    T=BVHTree.FromPolygons([tuple(x) for x in Q],[tuple(p.vertices) for p in t.polygons])
-    for it in range(6):
-        if it<4:
-            A=np.zeros_like(P); np.add.at(A,ed[:,0],P[ed[:,1]]); np.add.at(A,ed[:,1],P[ed[:,0]]); A/=dg_; h=(on&(r[:,2]<.90))[:,None]; P=np.where(h,P*.5+A*.5,P)
-        D=np.zeros_like(P); left=0
-        for a in I:
-            p,no,_,d=T.find_nearest(V(P[a]))
-            if p is None or d>.10: continue
-            z=(V(P[a])-p).dot(no)
-            if z<gap*.7: D[a]=(p+no*gap*.7)-V(P[a]); left+=z<-.001
-        P=P+spread(D,2)
-    m.vertices.foreach_set('co',P.ravel()); m.update(); print('SKIRT sunk at first cm',round(-100*s0[I].min(),1),'points',int((s0[I]<0).sum()),'of',len(I),'last',left)
+    hid=[x for x in ob.modifiers if x.type in('MASK','SUBSURF','SOLIDIFY') and x.show_viewport]; [setattr(x,'show_viewport',False) for x in hid]; bpy.context.view_layer.update()
+    dg=bpy.context.evaluated_depsgraph_get(); e=ob.evaluated_get(dg); b=e.to_mesh(); BP=g3(b.vertices,'co'); BN=g3(b.vertices,'normal'); br=g3(ob.data.attributes['rest'].data,'vector') if 'rest' in ob.data.attributes else g3(ob.data.vertices,'co'); e.to_mesh_clear(); [setattr(x,'show_viewport',True) for x in hid]; assert len(BP)==len(br)
+    J=np.where((br[:,2]>.5)&(br[:,2]<1.05)&(np.abs(br[:,0])<.30))[0]; kd=kdtree.KDTree(len(J)); [kd.insert(br[a],int(a)) for a in J]; kd.balance()
+    def on(r,I):
+        A=np.zeros((len(I),3)); N=np.zeros((len(I),3))
+        for c,a in enumerate(I):
+            f=kd.find_n(r[a],8); w=np.array([1/(x[2]+.004) for x in f]); w/=w.sum(); k=[x[1] for x in f]; A[c]=(BP[k]*w[:,None]).sum(0); v=(BN[k]*w[:,None]).sum(0); N[c]=v/(np.linalg.norm(v)+1e-9)
+        return A,N
+    def even(me,P,I,rounds,keep):
+        """smooth a region a little so the joint does not crease"""
+        n=len(P); q=np.zeros(n,bool); q[I]=True; ed=np.empty(len(me.edges)*2,'i'); me.edges.foreach_get('vertices',ed); ed=ed.reshape(-1,2); ed=ed[q[ed].any(1)]; dg_=np.maximum(np.bincount(ed.ravel(),minlength=n),1)[:,None]
+        for _ in range(rounds): A=np.zeros_like(P); np.add.at(A,ed[:,0],P[ed[:,1]]); np.add.at(A,ed[:,1],P[ed[:,0]]); A/=dg_; P[I]=P[I]*keep+A[I]*(1-keep)
+        return P
+    q=g3(t.attributes['rest'].data,'vector'); Q=g3(t.vertices,'co').astype(float); I=np.where(q[:,2]>TUCK[0])[0]; A,N=on(q,I); w=np.clip((q[I,2]-TUCK[0])/(TUCK[1]-TUCK[0]),0,1); w=(w*w*(3-2*w))[:,None]; Q[I]=Q[I]*(1-w)+(A+N*.007)*w; Q=even(t,Q,I,4,.5); t.vertices.foreach_set('co',Q.ravel()); t.update()
+    r=g3(m.attributes['rest'].data,'vector'); P=g3(m.vertices,'co').astype(float); K=np.where((r[:,2]<.97)&(np.abs(r[:,0])<.32))[0]; A,N=on(r,K); gap=.020+.020*np.clip((.90-r[K,2])/.15,0,1)
+    for _ in range(2): z=((P[K]-A)*N).sum(1); P[K]+=N*np.maximum(0,gap-z)[:,None]; P=even(m,P,K[r[K,2]<.92],3,.5)
+    m.vertices.foreach_set('co',P.ravel()); m.update(); print('SKIRT lifted at most cm',round(100*float((gap-z).max()),1))
 def dress(who,ob,sh,arm):
     bm=bmesh.new(); bm.from_mesh(sh.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0015); bm.to_mesh(sh.data); bm.free(); pin=g.pin
     if who=='wave':

@@ -33,6 +33,7 @@ def run(out,W,H,scale,cx,cz,crop=None):
         vl.material_override=mat; sc.cycles.samples=samples; sc.cycles.use_denoising=den; sc.cycles.filter_width=fw; sc.render.filepath=os.path.abspath(f'{out}/{name}.exr'); bpy.ops.render.render(write_still=True)
     bg['Strength'].default_value=0
     for k in('rest','cls','normal','depth'): shoot(k,attr_mat(k),1,.01)
+    if os.environ.get('QUICK'): return
     d=diffuse()
     k=sun('key',R_*.75+U_*.80+D_*.55,3.1,6); shoot('key',d,16,1.5,True); bpy.data.objects.remove(k)
     k=sun('rim',-R_*.85+U_*.45-D_*.60,3.1,8); shoot('rim',d,12,1.5,True); bpy.data.objects.remove(k)

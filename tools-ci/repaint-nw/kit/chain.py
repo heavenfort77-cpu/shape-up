@@ -58,7 +58,7 @@ def main():
         M=cast2.thaw(d) if MODE=='redo' else cast2.freeze(d) if MODE=='sim' else None
         if M:
             L+=cast2.stand_in(M)
-            if WHO=='wave': cast2.over(*M)
+            if WHO=='wave': cast2.over(*M,ob)
         bpy.context.view_layer.update()
         # the picture is cut to the figure
         dg=bpy.context.evaluated_depsgraph_get(); lo,hi=[1e9]*2,[-1e9]*2; import numpy as np
