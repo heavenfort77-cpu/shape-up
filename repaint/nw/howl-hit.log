@@ -1,0 +1,21 @@
+02:04.634  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/rest.exr'
+02:05.683  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/cls.exr'
+02:06.734  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/normal.exr'
+02:07.774  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/depth.exr'
+02:24.429  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/key.exr'
+02:39.227  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/rim.exr'
+02:53.938  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/sky.exr'
+POSE howl stance PASS
+POSE howl hit PASS
+POSE howl hitRec PASS
+GATE howl hit bad 0
+SHOT howl hit 1320 1500 132
+03:07.961  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/rest.exr'
+03:09.048  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/cls.exr'
+03:10.132  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/normal.exr'
+03:11.211  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/depth.exr'
+03:29.178  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/key.exr'
+03:45.018  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/rim.exr'
+04:01.018  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/sky.exr'
+SHOT howl hitRec 1420 1530 199
+DONE howl hit 199
