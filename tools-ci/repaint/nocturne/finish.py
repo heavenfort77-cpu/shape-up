@@ -17,6 +17,9 @@ if __name__=='__main__':
     d=sys.argv[1]; ms=json.load(open(f'{d}/stance/meta.json')); j=ms['joints']; off=(px(ms,j['L_Foot'])+px(ms,j['R_Foot']))/2-px(ms,j['C_Hips']); out={}
     for p in sys.argv[2:]:
         m=json.load(open(f'{d}/{p}/meta.json')); im=Image.open(f'{d}/{p}/fig.png').convert('RGBA'); ax=anchor(m,p,off); out[p]={}
-        for n,f in(('400',2),('200',1),('120',.6)):
-            s=K200*f; g=small(im,s); b=g.getchannel('A').point(lambda v:255 if v>24 else 0).getbbox(); g=g.crop(b); g.save(f'{d}/{p}/g{n}.png'); out[p][n]=[g.width,g.height,round(ax*s-b[0]),g.height-1]
+        # the 400 picture is exactly twice the 200 one in size and anchor: one box for both
+        big=small(im,K200*2); al=big.getchannel('A').point(lambda v:255 if v>24 else 0).getbbox(); x0,y0=al[0]//2*2,al[1]//2*2; w,h=(al[2]-x0+1)//2,(al[3]-y0+1)//2
+        a2=round((ax*K200*2-x0)/2); g=big.crop((x0,y0,x0+2*w,y0+2*h)); g.save(f'{d}/{p}/g400.png'); out[p]['400']=[2*w,2*h,2*a2,2*(h-1)]
+        for n,f in(('200',1),('120',.6)):
+            t=small(im.crop((round(x0/K200/2),round(y0/K200/2),round((x0+2*w)/K200/2),round((y0+2*h)/K200/2))),K200*f); W,H=(w,h) if n=='200' else (round(w*.6),round(h*.6)); t=t.resize((W,H),Image.LANCZOS) if t.size!=(W,H) else t; t.save(f'{d}/{p}/g{n}.png'); out[p][n]=[W,H,round(a2*f),H-1]
     old=json.load(open(f'{d}/anchors.json')) if os.path.exists(f'{d}/anchors.json') else {}; old.update(out); json.dump(old,open(f'{d}/anchors.json','w')); print({p:out[p]['200'] for p in out})

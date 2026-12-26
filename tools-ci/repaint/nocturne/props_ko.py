@@ -7,7 +7,7 @@ CAM = {'koFloor': (2.15, -.06, .92), 'win': (2.15, .02, 1.02)}
 # hair on the floor: length, wave, slope of flow, curl radius, where the curl starts, turn, phase
 CURLS_FLOOR = [(.40, .30, -.05, .044, .50, 1, .2), (.50, .30, -.22, .058, .50, -1, 1.0), (.42, .30, -.55, .042, .48, 1, .4), (.34, .25, -1.0, .036, .45, -1, 1.4)]
 # brush on the floor: offset of the middle of the handle from the hand (x, z) and direction to the tuft (x, z), metres
-BRUSH_FLOOR = dict(at=(-.10, -.16), dir=(-.20, -1))
+BRUSH_FLOOR = dict(at=(.087, -.257), dir=(-.20, -1))
 def trim_shirt():
     # wider than fix.trim_shirt: the coat hangs open here, so the shirt side shows
     import bmesh; o = bpy.data.objects['Shirt']; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.calc_center_median().x) > (.115 if f.calc_center_median().z > 1.22 else .175)], context='FACES'); bm.to_mesh(o.data); bm.free()

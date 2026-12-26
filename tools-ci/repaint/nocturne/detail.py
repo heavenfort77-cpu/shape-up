@@ -40,7 +40,9 @@ def run(g):
         while i<len(q)-4:
             n=R.randint(16,46); put(5,'round','ink',LINE_W*R.uniform(.7,1.15),q[i:i+n],(.4,1,.25)); i+=n+R.randint(2,8)
     # thin edge light, painted just inside the silhouette, broken, warm where the lamp hits, cool behind
-    e=nd.distance_transform_edt(fig); E=(e>RIM_W[0]*.35)&(e<RIM_W[0]*.35+3)
+    # pinholes in the class picture are not an edge
+    lb,n=nd.label(~fig); sz=np.bincount(lb.ravel()); solid=fig|(sz[lb]<900)
+    e=nd.distance_transform_edt(solid); E=(e>RIM_W[0]*.35)&(e<RIM_W[0]*.35+3)
     for p in chains(E,40):
         q=smooth(p); i=0
         while i<len(q)-5:

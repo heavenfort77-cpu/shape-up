@@ -157,6 +157,8 @@ def inner(m,k): return nd.distance_transform_edt(m)>k
 SM={'coat':1,'trousers':1,'shirt':1}
 # value shift per material: hair stays night-dark, linen keeps cool shadows
 SHIFT={'hair':(.76,-.0),'scarf':(1,.10),'shirt':(.80,-.02),'boot':(.85,0),'skin':(.95,.02)}
+# lying on the floor the hair is in shadow: lift it so the blue locks show
+if META.get('turn'): SHIFT['hair']=(.95,.16)
 VS={mi:mblur(VB,3,mat==mi)*SHIFT.get(mn,(1,0))[0]+SHIFT.get(mn,(1,0))[1] for mi,mn in enumerate(mats)}
 for mi,mn in enumerate(mats):
     m=mat==mi
