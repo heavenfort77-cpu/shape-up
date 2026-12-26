@@ -17,7 +17,7 @@ if [ "$MODE" = final ]; then
   node tools-ci/itch/claims-check.js "$D/b" || { echo "NOT STARTED: the text says things this build does not have"; exit 1; }
 fi
 printf '{ "sha": "%s", "mode": "%s", "asked": "%s" }\n' "$SHA" "$MODE" "$(date -u +%FT%TZ)" > tools-ci/itch/build.json
-git add tools-ci/itch && git commit -qm "itch package: $MODE run of ${SHA:0:7}"
+git add tools-ci/itch && git commit -qm "itch package: $MODE run of ${SHA:0:7}" ${TRAILER:+-m "$TRAILER"}
 B=$(git branch --show-current); git push -q -u origin "$B"; H=$(git rev-parse HEAD)
 for i in 1 2 3 4 5 6; do sleep 4; ID=$(gh api "repos/$REPO/actions/runs?head_sha=$H&per_page=5" --jq '[.workflow_runs[]|select(.name=="itch-pack")][0].id // empty'); [ -n "$ID" ] && break; done
 echo "STARTED run ${ID:-(not listed yet)}. Next: bash tools-ci/itch/make.sh status ${ID:-RUN}"
