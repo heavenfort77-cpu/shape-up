@@ -112,6 +112,10 @@ SLEEVE=.02
 ARM_X=.20
 # the same under Wail's narrow sleeve: past the wrist, so a hand never ends in a cut edge
 HAND_X=.42
+# Wail: below this height (m, rest pose) the coat does not touch the rear leg
+CALF=.55
+# only in these moves; the others passed with the leg as it is
+CALF_IN=('super','sup3')
 # how far the wave of hair leans back and down (degrees), for low poses
 TILT=0
 def ride(C,ob):
@@ -230,6 +234,11 @@ def dress(who,ob,sh,arm):
     if who=='wave': T.modifiers['cloth'].collision_settings.collection=c2
     else: k_=C.modifiers['cloth'].collision_settings; k_.collision_quality=8; k_.distance_min=.006
     for o,t in((ob,.006),(T,.004 if who=='wave' else .014)): o.modifiers.new('col','COLLISION'); o.collision.thickness_outer=t; o.collision.cloth_friction=8
+    if who=='howl' and any(a in CALF_IN for a in sys.argv):
+        # the coat must not hook behind the rear calf: it meets stand-ins without that calf, and legs_behind() draws the leg behind it
+        for o in(ob,T):
+            q=o.copy(); q.data=o.data.copy(); q.name='Col'+o.name; bpy.context.scene.collection.objects.link(q); b_=bmesh.new(); b_.from_mesh(q.data); bmesh.ops.delete(b_,geom=[v for v in b_.verts if v.co.x<0 and v.co.z<CALF],context='VERTS'); b_.to_mesh(q.data); b_.free()
+            q.hide_render=True; c1.objects.unlink(o); c1.objects.link(q); o.modifiers.remove(o.modifiers['col'])
     sh.hide_render=True; vg=ob.vertex_groups.new(name='SHOW'); vg.add([v.index for v in ob.data.vertices if hide(v.co)],1,'REPLACE'); ob.modifiers.new('mask','MASK').vertex_group='SHOW'
     return [C,T]+X
 COL={'Coat':(.06,.14,.30),'Trousers':(.05,.1,.25),'Shirt':(.8,.7,.5),'Wrap':(.8,.75,.6),'Boots':(.8,.8,.75),'Sash':(.7,.15,.03),'Body':(.8,.5,.4)}

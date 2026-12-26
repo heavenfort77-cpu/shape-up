@@ -11,6 +11,8 @@ SETTLE=84
 TAUS=(.04,.09,.15)
 # furthest the tip may trail behind (m)
 FAR=.26
+# pictures in which Wail's loose hair is drawn behind her rear arm
+HAIR_BEHIND=('heavySwing','superSwing')
 # how much Wail's hair and scarf sink per metre behind her head in low moves (m)
 DROOP=.42
 # air round the picture (m)
@@ -74,6 +76,14 @@ def main():
                 for v in o.data.vertices:
                     p=o.matrix_world@v.co; back=-(p-hd).dot(props.R_)-.10
                     if back>0: p.z-=DROOP*back; v.co=iv@p
+        # Wail's loose hair lies behind a raised rear hand and sleeve; seen from the front the outline stays the same
+        if WHO=='howl' and n in HAIR_BEHIND:
+            for o in L:
+                if not o.name.startswith('Hair'): continue
+                iv=o.matrix_world.inverted()
+                for v in o.data.vertices:
+                    p=o.matrix_world@v.co; back=-(p-hd).dot(props.R_)-.10
+                    if back>0: v.co=iv@(p-V(props.D_)*(.35*min(1,back/.06)))
         M=cast2.thaw(d) if MODE=='redo' else cast2.freeze(d) if MODE=='sim' else None
         if M:
             L+=cast2.stand_in(M)
