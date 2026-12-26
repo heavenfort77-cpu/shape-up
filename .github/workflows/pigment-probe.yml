@@ -1,0 +1,47 @@
+# Can Pigment Studio paint on a GitHub Windows runner (software Direct3D 12)?
+# Paints pictures whose laptop paintings are already in this repo and prints how far the two differ. Uploads nothing.
+name: pigment-probe
+on:
+  push:
+    branches: [claude/project-thread-e0tura]
+    paths: [.github/workflows/pigment-probe.yml]
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env: { REF: bb998be, PICS: "dot_strip_t dot_strip_0 mosaic_strip_t" }
+    steps:
+      - name: get Pigment Studio (official release, checksum checked)
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download v0.5.0 -R becool3000/PigmentStudio -p '*.zip' -D dl; ls -la dl
+          (cd dl && sha256sum *.zip | grep dd277fc4a37017273b7864067a2b0fb5f9068e9729c6e50422c1f020d2078b1a)
+          mkdir ps && unzip -q dl/*.zip -d ps; find ps -name '*.exe'
+      - name: paint and compare
+        shell: bash
+        run: |
+          B=https://raw.githubusercontent.com/${{ github.repository }}/bb998be/tools-ci/fx-paint
+          curl -sSfL $B/attacks-kit.zip -o kit.zip; curl -sSfL $B/attacks1-png.zip -o png.zip
+          mkdir -p kit ref; unzip -q kit.zip -d kit; unzip -qoj png.zip -d ref
+          pip install -q pillow numpy
+          export EXE="$(cygpath -w "$(realpath "$(find ps -name pigment-studio-ink.exe | head -1)")")"
+          python - <<'P'
+          import json, os, subprocess, time
+          import numpy as np
+          from PIL import Image
+          bad = 0
+          for n in os.environ['PICS'].split():
+              json.dump({"format": "pigment-studio-batch-v1", "jobs": [{"recording": f"rec/{n}.json", "out": f"out/transparent/{n}.png", "mode": "transparent"}]}, open('kit/job.json', 'w'))
+              os.makedirs('kit/out/transparent', exist_ok=True)
+              t = time.time()
+              try: r = subprocess.run([os.environ['EXE'], '--batch', 'job.json'], cwd='kit', capture_output=True, text=True, timeout=900)
+              except subprocess.TimeoutExpired: print(n, 'TIMEOUT 900 s', flush=True); bad = 1; break
+              s = time.time() - t; f = f'kit/out/transparent/{n}.png'
+              if r.returncode or not os.path.exists(f): print(n, 'FAIL exit', r.returncode, r.stdout[-800:], r.stderr[-800:], flush=True); bad = 1; break
+              a, b = (np.asarray(Image.open(p).convert('RGBA')).astype(int) for p in (f, f'ref/{n}.png'))
+              if a.shape != b.shape: print(n, 'size differs', a.shape, b.shape); bad = 1; continue
+              d = np.abs(a - b); print(f'::notice::{n}: {s:.0f} s, painted px runner {(a[..., 3] > 40).sum()} laptop {(b[..., 3] > 40).sum()}, mean diff {d.mean():.3f}, max {d.max()}, px off by more than 8: {100 * (d.max(-1) > 8).mean():.3f}%', flush=True)
+          raise SystemExit(bad)
+          P
