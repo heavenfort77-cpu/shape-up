@@ -1,10 +1,10 @@
-03:20.662  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/rest.exr'
-03:21.691  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/cls.exr'
-03:22.726  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/normal.exr'
-03:23.746  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/depth.exr'
-03:38.261  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/key.exr'
-03:51.037  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/rim.exr'
-04:04.244  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/sky.exr'
+02:36.594  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/rest.exr'
+02:37.438  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/cls.exr'
+02:38.278  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/normal.exr'
+02:39.117  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/depth.exr'
+02:51.236  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/key.exr'
+03:01.795  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/rim.exr'
+03:12.390  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superIn/sky.exr'
 POSE howl stance PASS
 POSE howl superIn PASS
 POSE howl superWind PASS
@@ -14,45 +14,45 @@ POSE howl superFall PASS
 POSE howl superRec PASS
 GATE howl super bad 0
 FLOOR 0.032
-SHOT howl superIn 1220 1500 133
-04:24.769  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/rest.exr'
-04:25.834  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/cls.exr'
-04:26.901  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/normal.exr'
-04:27.957  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/depth.exr'
-04:43.902  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/key.exr'
-04:57.808  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/rim.exr'
-05:11.774  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/sky.exr'
-SHOT howl superWind 1270 1570 201
-05:19.296  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/rest.exr'
-05:20.364  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/cls.exr'
-05:21.442  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/normal.exr'
-05:22.508  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/depth.exr'
-05:39.184  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/key.exr'
-05:53.480  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/rim.exr'
-06:07.928  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/sky.exr'
-SHOT howl superSwing 1290 1600 257
-06:15.244  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/rest.exr'
-06:16.325  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/cls.exr'
-06:17.399  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/normal.exr'
-06:18.475  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/depth.exr'
-06:35.651  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/key.exr'
-06:50.552  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/rim.exr'
-07:05.666  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/sky.exr'
-SHOT howl superHit 1350 1610 315
-07:16.365  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/rest.exr'
-07:17.426  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/cls.exr'
-07:18.506  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/normal.exr'
-07:19.549  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/depth.exr'
-07:35.036  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/key.exr'
-07:48.468  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/rim.exr'
-08:02.097  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/sky.exr'
-SHOT howl superFall 1280 1500 371
-08:12.643  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/rest.exr'
-08:13.706  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/cls.exr'
-08:14.763  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/normal.exr'
-08:15.800  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/depth.exr'
-08:31.243  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/key.exr'
-08:44.706  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/rim.exr'
-08:58.653  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/sky.exr'
-SHOT howl superRec 1290 1500 428
-DONE howl super 428
+SHOT howl superIn 1220 1500 106
+03:28.594  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/rest.exr'
+03:29.477  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/cls.exr'
+03:30.349  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/normal.exr'
+03:31.252  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/depth.exr'
+03:44.490  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/key.exr'
+03:56.038  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/rim.exr'
+04:07.502  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superWind/sky.exr'
+SHOT howl superWind 1270 1570 161
+04:13.422  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/rest.exr'
+04:14.294  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/cls.exr'
+04:15.163  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/normal.exr'
+04:16.018  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/depth.exr'
+04:29.862  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/key.exr'
+04:41.827  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/rim.exr'
+04:53.909  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superSwing/sky.exr'
+SHOT howl superSwing 1290 1600 207
+04:59.644  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/rest.exr'
+05:00.553  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/cls.exr'
+05:01.475  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/normal.exr'
+05:02.382  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/depth.exr'
+05:18.207  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/key.exr'
+05:32.488  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/rim.exr'
+05:46.703  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superHit/sky.exr'
+SHOT howl superHit 1570 1610 260
+05:54.491  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/rest.exr'
+05:55.387  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/cls.exr'
+05:56.272  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/normal.exr'
+05:57.155  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/depth.exr'
+06:10.207  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/key.exr'
+06:21.301  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/rim.exr'
+06:32.702  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superFall/sky.exr'
+SHOT howl superFall 1280 1500 306
+06:41.740  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/rest.exr'
+06:42.641  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/cls.exr'
+06:43.529  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/normal.exr'
+06:44.411  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/depth.exr'
+06:57.528  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/key.exr'
+07:08.763  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/rim.exr'
+07:20.026  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/superRec/sky.exr'
+SHOT howl superRec 1290 1500 353
+DONE howl super 353
