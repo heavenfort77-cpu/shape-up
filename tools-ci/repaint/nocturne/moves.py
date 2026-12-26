@@ -14,7 +14,7 @@ FREE=((-.1,-.95,.1),(.75,.2,.5))
 K={
 'stance':ST,
 'lightWind':P(12,-36,(70,70,-22,22),(-.85,.05,.45),(-.55,.65,.45),(-.85,.55,0),(.82,-.35,.3),(.8,.45,.35),(.4,.9,.1)),
-'lightHit':P(30,30,(92,74,-27,4),(.86,-.05,.5),(.98,.06,.12),(.97,.24,0),(.1,-.95,-.2),(.7,.5,.2),(.5,.8,.1)),
+'lightHit':P(30,30,(92,74,-27,4),(.86,-.05,.5),(.98,.06,.12),(.80,.60,0),(.1,-.95,-.2),(.7,.5,.2),(.5,.8,.1)),
 'heavyWind':P(-6,-42,(48,40,-8,46),(-.82,.35,.45),(-.78,.58,.2),(-.55,.83,0),(.8,.1,.25),(.85,.5,.1),(.5,.85,0)),
 'heavySwing':P(12,-4,(70,62,-24,20),(-.15,.9,.42),(.3,.94,.15),(-.1,1,0),(.6,-.6,.2),(.75,.35,.4)),
 'heavyHit':P(34,36,(94,74,-27,3),(.88,-.02,.48),(.86,-.5,.15),(1,.12,0),(-.35,-.8,-.3),(-.6,-.55,-.4)),
@@ -63,7 +63,9 @@ def foot(p):
     if p<.5: x=half*(1-4*p); return x,WALK_H-.045*max(0,-x/half)**2
     q=(p-.5)*2; q2=q*q*(3-2*q); return -half+2*half*q2,WALK_H-.045*(1-q)-WALK_LIFT*math.sin(math.pi*q)**.8
 for i,n in enumerate(WO):
-    s=math.sin(2*math.pi*i/8+.6); K[n]=dict(ST,legs=ik(*foot(i/8))+ik(*foot(i/8+.5)),lean=21+1.2*s,hips=12+7*s,tw=-27-5*s,ru=(-.97,-.18+.07*s,.12),rl=(-.98,-.05+.09*s,.1),lu=(.84,-.5-.07*s,.24),ll=(.68,.55-.08*s,.44))
+    # shoulders turn against the hips, the arms swing against the legs and the hands follow a moment later; two small nods of the body in a stride
+    c=math.cos(2*math.pi*i/8); l=math.cos(2*math.pi*i/8-.4); s=math.sin(2*math.pi*i/8+.6); d2=math.cos(4*math.pi*i/8)
+    K[n]=dict(ST,legs=ik(*foot(i/8))+ik(*foot(i/8+.5)),lean=21+1.8*d2,hips=12+9*s,tw=-25+13*c,head=1.2*d2,ru=(-.95+.10*c,-.22-.17*c,.14+.12*c),rl=(-.96+.08*l,min(-.05-(.24 if l>0 else .06)*l,-.22-.17*c+.12),.12+.12*l),br=(-.35-.16*l,1,.03),lu=(.80-.12*c,-.52-.14*c,.24),ll=(.70-.14*l,.50-(.20 if l>0 else .10)*l,.44),lh=(.34+.05*l,.90,.22+.06*l))
 def mix(a,b,t):
     f=lambda x,y:tuple(p+(q-p)*t for p,q in zip(x,y)) if isinstance(x,tuple) else x+(y-x)*t
     return {k:f(a[k],b[k]) for k in a}
@@ -101,14 +103,14 @@ K.update({
 # ---- MOTION (leo 2026-12-26 "but touch on movement"): feet stay where they stand, the hips carry the weight ----
 # metres along his path against the stance: front foot step, back foot step, hips forward, hips up (minus = down), front foot lifted
 STEP={'stance':(0,0,0,0),
-'lightWind':(0,0,-.08,-.01),'lightSwing':(.06,0,.05,-.01,.035),'lightHit':(.12,0,.17,-.035),'lightRec':(.12,0,.09,-.02),'lightEnd':(.0,0,-.025,.0),
+'lightWind':(0,0,-.08,-.01),'lightSwing':(.06,0,.05,-.01,.035),'lightHit':(.12,0,.14,-.035),'lightRec':(.12,0,.09,-.02),'lightEnd':(.0,0,-.025,.0),
 'heavyWind':(-.10,0,-.17,.03,.05),'heavySwing':(.06,0,.02,.03,.07),'heavyHit':(.22,.05,.23,-.07),'heavyRec':(.22,0,.13,-.03),
 'specWind':(0,0,-.12,-.02),'specSwing':(.06,0,.05,-.03,.03),'specHit':(.12,.06,.13,-.02),'specRec':(.12,0,.08,0),
 'backWind':(-.05,0,-.15,.01),'backSwing':(.08,0,.05,-.01,.05),'backHit':(.20,.05,.21,-.05),'backRec':(.20,0,.11,-.02),
 'riseWind':(.02,0,.02,-.22),'riseSwing':(.05,0,.10,-.07),'riseHit':(.05,.10,.09,.03),'riseRec':(.05,.05,.05,.03),
 'superIn':(0,0,-.08,.02),'superWind':(-.08,0,-.15,.05,.03),'superSwing':(.08,0,.04,.02,.06),'superHit':(.26,.09,.27,-.07),'superFall':(.26,.09,.22,-.06),'superRec':(.26,.05,.14,-.03),
 'def':(0,0,-.07,0),'washSoak':(0,0,-.12,.01),'guardIn':(0,0,-.04,-.01),'block':(0,0,-.09,-.03),'hit':(0,0,-.19,.02,.05),'hitRec':(0,0,-.10,.01),
-'crouch':(0,0,0,-.25),'land':(0,0,.02,-.24),'sweepWind':(0,0,-.05,-.22),'sweepSwing':(.10,0,-.04,-.20,.02),'sweepHit':(.24,0,.0,-.25),'sweepRec':(.12,0,0,-.25),'lowHit':(.22,0,.02,-.22),
+'crouch':(0,0,0,-.25),'land':(0,0,.02,-.24),'sweepWind':(0,0,-.05,-.22),'sweepSwing':(.24,.05,.02,-.20,.03),'sweepHit':(.54,.12,.13,-.22,.02),'sweepRec':(.24,.06,.05,-.24),'lowHit':(.52,.10,.11,-.19,.02),
 'throwGrab':(.14,0,.17,-.03),'throwToss':(.0,0,-.10,.02),
 'sp2Wind':(0,0,-.06,-.10),'sp2Swing':(.05,0,.04,.0),'sp2Hit':(.05,0,-.02,.05),'sp2Rec':(.05,0,.0,.03),
 'rise2Wind':(0,0,0,-.24),'rise2Swing':(.03,0,.05,-.05),'rise2Hit':(.03,.09,.04,.03),'rise2Rec':(.03,.05,.02,.03),
@@ -143,8 +145,9 @@ def legs3(sf,arm,name):
     import pose_check as pc
     while True:
         solve('R',q(e),-.18); sf._aim(arm,'J_Bip_R_Foot','J_Bip_R_ToeBase',(t-q(e)).normalized()); bpy.context.view_layer.update()
-        if e>=64 or not any(x.startswith(('R hip hip_flex','R ankle ankle_flex')) for x in pc.judge(pc.measure(arm))): break
-        e+=3
+        if e>=66 or not any(x.startswith(('R hip hip_flex','R ankle ankle_flex')) for x in pc.judge(pc.measure(arm))): break
+        e+=2
+    solve('R',q(e+2),-.18); sf._aim(arm,'J_Bip_R_Foot','J_Bip_R_ToeBase',(t-q(e+2)).normalized())
 NEW=['sp2Wind','sp2Swing','sp2Hit','sp2Rec','rise2Wind','rise2Swing','rise2Hit','rise2Rec','back2Wind','back2Hit','back2Rec','sup1Wind','sup1Swing','sup1Hit','sup1Rec','sup3Wind','sup3Swing','sup3Hit','sup3Rec']
 MORE=['idle2','idle3','idle4','idle5','lightSwing','lightEnd']
 ORDER=['stance','idle1']+[f'walk{i}' for i in(0,4,1,5,2,6,3,7)]+['lightWind','lightHit','lightRec','heavyWind','heavySwing','heavyHit','heavyRec','specWind','specSwing','specHit','specRec','backWind','backSwing','backHit','backRec',

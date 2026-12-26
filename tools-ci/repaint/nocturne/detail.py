@@ -88,7 +88,10 @@ def marks(g,name):
         for p in placed(g,q,how): g['put'](st,'round',c,w,curve(p) if len(p)>1 else p,(.75,1,.4))
 def curve(pts,n=16):
     from scipy.interpolate import splprep,splev
-    a=np.array(pts,float); k=min(3,len(a)-1); t,_=splprep(a.T,k=k,s=0); return list(zip(*splev(np.linspace(0,1,n),t)))
+    a=np.array(pts,float); a=a[np.r_[True,np.hypot(*np.diff(a,axis=0).T)>.05]]
+    # a mark seen edge-on folds onto one point
+    if len(a)<2: return [tuple(a[0])]
+    k=min(3,len(a)-1); t,_=splprep(a.T,k=k,s=0); return list(zip(*splev(np.linspace(0,1,n),t)))
 def face(g):
     R,put,seeds,trace,FM,key,rim,sky=[g[k] for k in('R','put','seeds','trace','FACEM','key','rim','sky')]
     v=nd.gaussian_filter(np.where(FM,key*1.3+rim*.6+sky*.25,.4),2.5); e=nd.distance_transform_edt(FM)

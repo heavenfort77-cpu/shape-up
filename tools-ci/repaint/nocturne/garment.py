@@ -11,6 +11,8 @@ SIM_POSE=52          # frames from rest to pose
 SIM_END=260          # longest run
 # the movement is run in slow motion with small steps, or a fast knee tears through the cloth
 SLOW=4
+# wind strength while he walks or dashes (55 when he stands)
+AIR_WALK=170
 SETTLE=70            # the cloth is still by then; the movement starts here
 WIND=(.0,1.0,.25)    # trailing wind (the fighter faces -y)
 # ---------------------------------------------------------------
@@ -196,6 +198,9 @@ def simulate(sc,end):
     w=bpy.data.objects.new('wind',None); sc.collection.objects.link(w)
     bpy.context.view_layer.objects.active=w; w.location=(0,-2,1); w.rotation_euler=V((WIND)).to_track_quat('Z','Y').to_euler()
     w.select_set(True); bpy.ops.object.forcefield_toggle(); w.field.type='WIND'; w.field.strength=55; w.field.noise=1.5; w.field.seed=4
+    # walking forward is air against the front of the coat: the flaps press on the legs instead of flying up
+    v=dict(walk=AIR_WALK,dash=AIR_WALK).get(str(bpy.data.objects['Arm'].get('pose',''))[:4],0)
+    if v: w.field.keyframe_insert('strength',frame=SETTLE-15); w.field.strength=v; w.field.keyframe_insert('strength',frame=SETTLE)
     import time
     t=time.time()
     for f in range(1,end+1):
