@@ -40,8 +40,10 @@ function still(u, p) {
 }
 // the white silhouette of a picture. The picture itself is drawn as it was decoded (CARD2: a canvas copy of each of the 80 to 90 pictures was a second drawing job for the VS card and a
 // texture of its own for the whole fight)
+// painted by the processor: on the graphics chip these two draws had a program of their own to build, a 45 to 55 ms frame under the VS card (laptop trace 2026-12-26)
+const CPU_2D = { willReadFrequently: true };
 function flashOf(im) {
-  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d'); k.drawImage(im, 0, 0);
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d', CPU_2D); k.drawImage(im, 0, 0);
   k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height); return c;
 }
 // decoded off the main thread (an Image may decode again when first drawn); old browsers take the Image way
@@ -56,8 +58,11 @@ async function decoded(u, p) {
 function picture(src, ok, fail) {
   const plain = () => { const im = new Image(); im.onload = () => { const go = () => ok(im); im.decode().then(go, go); }; im.onerror = fail; im.src = src; };
   if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') { plain(); return; }
-  fetch(src).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => createImageBitmap(b)).then(im => { im.complete = true; im.naturalWidth = im.width; return im; }).then(ok, plain);
+  fetch(src).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(inTurn).then(im => { im.complete = true; im.naturalWidth = im.width; return im; }).then(ok, plain);
 }
+// one arena or attack picture is decoded at a time: ten at once kept every core busy, and the VS card's own frames waited for them
+let turn = Promise.resolve();
+function inTurn(blob) { const p = turn.then(() => createImageBitmap(blob)); turn = p.catch(() => 0); return p; }
 // opts: { meta, painters, poses (index order), flash (poses that get a white hit silhouette), bodyH, small (120 px art), hd (LOOK1: double-size art where the table has it), warm(canvas), next() (painter index to fetch first) }
 function create(o) {
   const M = o.meta, ids = o.painters.map(p => p.id), size = o.small ? 120 : 200, st = [];

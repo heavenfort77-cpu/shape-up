@@ -63,13 +63,15 @@ function reset(round) {
 
 // ---------- each painter's shape (a strip of GROW steps, spreading the way that painter paints) and brushwork, made once on first use ----------
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// painted by the processor: these one-time pictures would each make the graphics chip build drawing programs of their own first (laptop trace 2026-12-26)
+const CPU_2D = { willReadFrequently: true };
 function art(pid, fx) {
   if (ART[pid]) return ART[pid];
   return (ART[pid] = { brush: brush(pid, fx), mask: shape(pid), edge: null });
 }
 // the outline of every step, in the painter's brightest colour (Quadra: the black line)
 function edge(m, pid, fx) {
-  const c = canvas(m.width, m.height), k = c.getContext('2d'), lum = h => { const v = parseInt(h.slice(1), 16); return (v >> 16) * 0.3 + (v >> 8 & 255) * 0.59 + (v & 255) * 0.11; };
+  const c = canvas(m.width, m.height), k = c.getContext('2d', CPU_2D), lum = h => { const v = parseInt(h.slice(1), 16); return (v >> 16) * 0.3 + (v >> 8 & 255) * 0.59 + (v & 255) * 0.11; };
   let b = fx[1]; for (let i = 2; i < 4; i++) if (lum(fx[i]) > lum(b)) b = fx[i];
   // the rim just inside the shape = the shape minus itself moved a little to its four corners
   k.drawImage(m, 0, 0); k.globalCompositeOperation = 'destination-in'; for (let a = 0.7854; a < 6.28; a += 1.5708) k.drawImage(m, Math.cos(a) * K.EDGE * 1.3, Math.sin(a) * K.EDGE * 1.3);
@@ -79,7 +81,7 @@ function edge(m, pid, fx) {
   return c;
 }
 function shape(pid) {
-  const w = Math.round(K.W * K.ART), h = Math.round(K.H * K.ART), G = K.GROW, m = canvas(w * G, h), k = m.getContext('2d');
+  const w = Math.round(K.W * K.ART), h = Math.round(K.H * K.ART), G = K.GROW, m = canvas(w * G, h), k = m.getContext('2d', CPU_2D);
   k.fillStyle = k.strokeStyle = '#fff'; k.lineCap = k.lineJoin = 'round';
   for (let s = 0; s < G; s++) {
     const t = (s + 1) / G; seed = 7; const R = (a, z) => a + (z - a) * rnd();
@@ -117,7 +119,7 @@ function shape(pid) {
   return m;
 }
 function brush(pid, fx) {
-  seed = 7; const w = K.W * K.ART, h = K.H * K.ART, b = canvas(w, h), c = b.getContext('2d'), R = (a, z) => a + (z - a) * rnd(), pick = () => fx[1 + ((rnd() * 3) | 0)];
+  seed = 7; const w = K.W * K.ART, h = K.H * K.ART, b = canvas(w, h), c = b.getContext('2d', CPU_2D), R = (a, z) => a + (z - a) * rnd(), pick = () => fx[1 + ((rnd() * 3) | 0)];
   c.lineCap = 'round';
   if (pid === 'grid') {
     for (let y = 0; y < h; y += 54) for (let x = 0; x < w; x += 76) { c.fillStyle = rnd() < 0.4 ? '#f2f0e8' : pick(); c.fillRect(x, y, 76, 54); }

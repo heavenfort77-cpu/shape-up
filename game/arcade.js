@@ -61,6 +61,8 @@ const AR_CONFIG = {
   WARM_FONTS: ['58px ' + root.LOOK.FONT, '46px ' + root.LOOK.FONT, '44px ' + root.LOOK.FONT, '26px ' + root.LOOK.FONT, '22px ' + root.LOOK.FONT, '14px system-ui', 'bold 22px system-ui', 'bold 15px system-ui', 'bold 19px system-ui', 'bold 18px system-ui', 'bold 30px system-ui', '28px system-ui', '12px system-ui', '15px system-ui'],
   // draw-state warm items done per VS card frame (8 = the W2 laptop run; 1 brought the post-banner freezes back, W3 runs)
   WARM_PER_FRAME: 8,
+  // of the items that draw a whole alphabet: this many per frame (8 made two frames of 49 to 73 ms on the laptop, 2026-12-26)
+  WARM_TEXT_PER_FRAME: 2,
   // W4 dress rehearsal under the VS card (laptop W3: single-state warm-ups miss the GPU work, which depends on the frame's mix of draws):
   // two expert bots fight REH_FRAMES sim frames on the real match state, drawn with the real drawFight every REH_STEPS frames,
   // through each look a fight has (banner, open fight, supers, KO, winner colour fading in and out); then the state is restored exactly
@@ -149,6 +151,7 @@ for (const al of AR_CONFIG.WARM_ALPHAS) for (const r of AR_CONFIG.WARM_ROTS) {
   for (const k of ['canvas', 'img']) WS.push(() => { const im = warmImg(k); if (!im) return; pre(); cx.drawImage(im, 0, 0, 2, 2); });
   WS.push(() => { const f = STG.winC[0]; if (!f) return; pre(); cx.globalCompositeOperation = 'color'; cx.drawImage(f, 0, 0, 2, 2); cx.globalCompositeOperation = 'source-over'; });
 }
+const WS_TEXT = WS.length;
 for (const f of AR_CONFIG.WARM_FONTS) WS.push(() => { warmTf(0); cx.globalAlpha = 1; cx.fillStyle = '#fff'; cx.font = f; cx.fillText(WARM_CH, 0, 40); });
 WS.push(() => { warmTf(0); cx.globalAlpha = 0.5; cx.fillStyle = '#fff'; cx.font = AR_CONFIG.WARM_FONTS[0]; cx.fillText(WARM_CH, 0, 40); });
 // W4: rehearsal state (snapshot made once per page, reused; bots made once)
@@ -181,7 +184,8 @@ function loadStep(dt) {
 function warmStates() {
   if (FR.busy() || WARM.i !== WARM.n) return false;
   if (LW.ws >= WS.length) return rehearse();
-  for (let n = 0; n < AR_CONFIG.WARM_PER_FRAME && LW.ws < WS.length; n++) { WS[LW.ws++](); LW.stateDrawn++; }
+  // a whole alphabet at double size takes 3 to 5 ms to draw and as long again to hand over, so those items come a few per frame
+  for (let n = LW.ws < WS_TEXT ? AR_CONFIG.WARM_PER_FRAME : AR_CONFIG.WARM_TEXT_PER_FRAME; n > 0 && LW.ws < WS.length; n--) { WS[LW.ws++](); LW.stateDrawn++; if (LW.ws === WS_TEXT) break; }
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.lineCap = 'butt'; cx.setLineDash(NO_DASH);
   return false;
 }

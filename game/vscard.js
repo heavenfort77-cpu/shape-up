@@ -54,7 +54,7 @@ const VS_CONFIG = {
 const K = VS_CONFIG, W = 960, H = 540;
 // width of the slash layer (px), centred on the screen
 const CLASH_W = 480;
-let O = null, bands = null, half = null, clash = null, letters = null, flat = null, fcx = null, flatFor = '', used = '', started = false;
+let O = null, bands = null, half = null, clash = null, letters = null, used = '', started = false;
 const PIC = [];
 
 // fixed random, so a pairing always looks the same
@@ -74,8 +74,6 @@ function init(o) {
 function ensure() {
   if (half) return;
   half = [canvas(K.PIC_W, H), canvas(K.PIC_W, H)]; bands = [canvas(K.CUT_W, K.CUT_H * 3), canvas(K.CUT_W, K.CUT_H * 3)]; clash = canvas(CLASH_W, H); letters = drawLetters();
-  // the finished card as one opaque picture: from the moment all is still, a frame is one drawImage
-  flat = canvas(W, H); fcx = flat.getContext('2d', { alpha: false });
 }
 // called once all fighters are in (after FR.background): the pictures download, decode and get their first draw in the menus only,
 // one at a time; one that arrives in a fight waits for the next menu, and the card keeps the small copy
@@ -125,7 +123,7 @@ function mark(k, id, fx, r, f) {
 }
 // ---------- one painter's canvas, drawn as the left half; side 1 is mirrored, so the two always face each other ----------
 function drawHalf(side, i) {
-  const c = half[side], k = c.getContext('2d'), p = O.painters[i], fx = O.fx(p.id), im = PIC[i].im || O.card(i), cut = (O.own(p.id) && K.NEW_CUT[p.id]) || K.CUT[p.id] || 0;
+  const c = half[side], k = c.getContext('2d', CPU_2D), p = O.painters[i], fx = O.fx(p.id), im = PIC[i].im || O.card(i), cut = (O.own(p.id) && K.NEW_CUT[p.id]) || K.CUT[p.id] || 0;
   base(k); k.globalAlpha = 1; k.clearRect(0, 0, K.PIC_W, H); k.save();
   // local x = screen x for the left half; the right half is its mirror image
   if (side) { k.translate(K.PIC_W, 0); k.scale(-1, 1); }
@@ -141,7 +139,7 @@ function drawHalf(side, i) {
 }
 // the name on a brushed plate of ink, in its corner of the screen
 function drawName(side, i) {
-  const k = half[side].getContext('2d'), p = O.painters[i], fx = O.fx(p.id), x0 = side ? K.PIC_W : 0, f = side ? -1 : 1;
+  const k = half[side].getContext('2d', CPU_2D), p = O.painters[i], fx = O.fx(p.id), x0 = side ? K.PIC_W : 0, f = side ? -1 : 1;
   k.save(); let px = K.NAME_PX; k.font = '900 ' + px + 'px ' + K.FONT; const w0 = k.measureText(p.name).width;
   if (w0 > K.NAME_MAX_W) { px = px * K.NAME_MAX_W / w0; k.font = '900 ' + px + 'px ' + K.FONT; }
   const w = Math.min(w0, K.NAME_MAX_W), y = K.NAME_Y - px * 0.36, len = K.NAME_X + w + 26; seed = 5 + i;
@@ -186,7 +184,7 @@ function begin(i, j) {
   if (!K.ON || !O) return; ensure();
   // a rematch with the same pictures keeps the finished card
   const key = i + '|' + j + '|' + srcOf(i) + srcOf(j); if (key === used) return; used = key;
-  flatFor = ''; drawHalf(0, i); drawHalf(1, j); drawName(0, i); drawName(1, j); drawClash(i, j); drawBands(0, i); drawBands(1, j);
+  drawHalf(0, i); drawHalf(1, j); drawName(0, i); drawName(1, j); drawClash(i, j); drawBands(0, i); drawBands(1, j);
 }
 // KO1: the band that slides in while a super freezes the fight: ink, the painter's marks, his VS picture and the move's name. Side 1 is its mirror image
 function drawBands(side, i) { const p = O.painters[i], c = bands[side]; c.width = c.width;  drawBand(side, i, 0, p.sup1.name); drawBand(side, i, 1, p.sup.name); drawBand(side, i, 2, p.sup3.name); }
@@ -222,11 +220,7 @@ function out(t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) * (1 - t) * (1 - 
 // per frame, covers the whole canvas; t = seconds since the card came up; bar = -1 or the share downloaded, text under it
 function draw(cx, t, bar, text) {
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
-  if (O.still() || t >= STILL) {
-    if (flatFor !== used) { flatFor = used; base(fcx); scene(fcx, 9); }
-    // two halves, never one opaque picture over the whole canvas (see draw() in index.html)
-    cx.drawImage(flat, 0, 0, W / 2 * X, H * X, 0, 0, W / 2, H); cx.drawImage(flat, W / 2 * X, 0, W / 2 * X, H * X, W / 2, 0, W / 2, H);
-  } else scene(cx, t);
+  scene(cx, O.still() ? STILL : t);
   if (bar >= 0) {
     cx.fillStyle = K.INK; cx.fillRect(0, K.BAR_Y, W, K.BAR_H); cx.fillStyle = K.BAR_COL; cx.fillRect(0, K.BAR_Y + 3, W * bar, K.BAR_H - 3);
     cx.font = barFont; cx.textAlign = 'center'; cx.fillStyle = K.INK; cx.fillRect(W / 2 - 130, 8, 260, 36); cx.fillStyle = '#fff'; cx.fillText(text, W / 2, 34); cx.textAlign = 'left';
