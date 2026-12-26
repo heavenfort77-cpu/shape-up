@@ -10,9 +10,9 @@ Two files per fighter:
 | Nocturne (night swirls, deep adult baritone) | Spiral Comet, Swirling Starfall | Falling Moon! | Cypress Flame! | Whirl Away! | Crescent Stroke! | Endless Night! |
 | Quadra (straight lines, clipped and exact) | Ruler Rush, Composition | Black Line! | Yellow Square! | Blue Block! | Three Panels! | Full Grid! |
 | Vektor (sharp geometry, tense) | Shard Storm, Convergence | Circle Return! | Acute Angle! | Falling Wedge! | Tangent Line! | Point Of Origin! |
-| Gilda (gold mosaic, regal) | Golden Tile, Tree of Life | Mosaic March! | Gilded Snatch! | Gold Leaf! | Tile Fall! | Golden Age! |
-| Namiko (woodblock wave, surging) | Wave Claw, Great Wave | Breaker Kick! | Foam Burst! | Rip Current! | Twin Crest! | Mountain Of Water! |
-| Wail (warped anguish, raw) | Howling Ripple, The Howl | Bridge Kick! | Hollow Cry! | Swallowed Echo! | Silent Scream! | Blood Red Sky! |
+| Gilda (gold mosaic, regal) | Golden Tile, Tree of Life | Mosaic March! | Gilded Snatch! | Gold Leaf! | Falling Gold! | Golden Age! |
+| Namiko (woodblock wave, surging) | Wave Claw, Great Wave | Breaker Kick! | Water Spout! | Rip Current! | Twin Crest! | Mountain Of Water! |
+| Wail (warped anguish, raw) | Howling Ripple, The Howl | Bridge Kick! | Broken Cry! | Swallowed Echo! | Silent Scream! | Blood Red Sky! |
 | Pointelle (dots, precise, stabbing) | Dot Rush, Thousand Dots | Scatter Step! | Parasol Drop! | Dot Decoy! | Colour Spray! | Every Dot At Once! |
 
 Listen fresh. First write down the words you hear in every new clip, before you compare them with the table. Then say for each new clip:

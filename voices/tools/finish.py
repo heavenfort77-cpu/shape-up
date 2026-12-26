@@ -59,6 +59,7 @@ def trim2(w, sr):
     e = librosa.feature.rms(y=w, frame_length=512, hop_length=128)[0]; a = np.where(e > e.max() * 10 ** (-32 / 20))[0][0]; b = np.where(e > e.max() * 10 ** (-46 / 20))[0][-1]
     return w[max(0, a * 128 - int(.008 * sr)):min(len(w), b * 128 + int(.03 * sr))]
 def tighten(w, sr, most=.11, keep=.08):
+    # new names use .17/.14: at .08 the closed lips of "Rip" and the t of "Silent" were cut out (Rip Current heard as Recurrent, 13 of 13 takes)
     # a halting pause between the two words is shortened: any quiet stretch over 0.11 s becomes 0.08 s, cut in its quietest part with short fades
     h = int(.005 * sr); e = np.array([np.sqrt((w[i:i + 2 * h] ** 2).mean()) for i in range(0, len(w) - 2 * h, h)]); q = 20 * np.log10(e / e.max() + 1e-6) < -24; out, i, last = [], 0, 0
     while i < len(q):
@@ -70,7 +71,7 @@ def tighten(w, sr, most=.11, keep=.08):
         i = j
     return np.concatenate(out + [w[last:]])
 def finish(w, sr, f, sl, big=None):
-    big = SIZE.get(f, 1) if big is None else big; w = trim2(w, sr); w = tighten(w, sr) if f in NEW or sl in NEW_SLOTS else w; x = librosa.resample(w.astype(np.float64), orig_sr=int(sr * big), target_sr=SR); k = max(len(x) / SR / MAX_S[sl], 1 / big)
+    big = SIZE.get(f, 1) if big is None else big; w = trim2(w, sr); w = tighten(w, sr, .17, .14) if sl in NEW_SLOTS else tighten(w, sr) if f in NEW else w; x = librosa.resample(w.astype(np.float64), orig_sr=int(sr * big), target_sr=SR); k = max(len(x) / SR / MAX_S[sl], 1 / big)
     if k > 1.001: x = tempo(x, k)
     x = hp(x / np.abs(x).max(), 120)
     x = comp(x); x = x + (10 ** (PRES_F.get(f, PRES) / 20) - 1) * band(x, 1800, 4500, 1) + WARM.get(f, 0) * band(x, 180, 450, 1); x = STYLE[f](x); m = int(.03 * SR)

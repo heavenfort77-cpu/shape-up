@@ -9,7 +9,8 @@ KEEP, TRY = 3, 40
 def ending(x, t):
     p = [a for a, b in phones(x, SR)]; want = ENDS.get(t.rstrip('!'), '').split(); return ' '.join(p), not want or any(w in p[-3:] for w in want)
 def pick(D, O, f, sl):
-    os.makedirs(O, exist_ok=True); t = FIGHTERS[f]['lines'][SLOTS.index(sl)]; mix = librosa.load(f"voices/mixes/{FIGHTERS[f]['name'].lower()}_fight_mix.mp3", sr=SR, mono=True)[0]
+    # NAME: try another name for the slot without editing (a rename is agreed with the thread that owns sim.js first)
+    os.makedirs(O, exist_ok=True); t = os.environ.get('NAME') or FIGHTERS[f]['lines'][SLOTS.index(sl)]; mix = librosa.load(f"voices/mixes/{FIGHTERS[f]['name'].lower()}_fight_mix.mp3", sr=SR, mono=True)[0]
     R = [dict(r, p=os.path.dirname(p) + '/' + r['file']) for p in glob.glob(D + '/**/judge.json', recursive=True) for r in json.load(open(p)) if r['f'] == f and r['slot'] == sl and r['src'] == VOICE[f][0]]
     J = lambda s: ''.join(words(s)); ok = lambda r: J(r['heard']) == J(t) and MIN_S[sl] <= r['dur'] <= MAX_S[sl] * MAX_TEMPO
     # takes with the shout in them first
