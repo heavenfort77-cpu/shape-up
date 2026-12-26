@@ -1,65 +1,30 @@
 {
-"n": 16,
+"n": 24,
 "prev": [
 51898498042,
 51902346797
 ],
 "jobs": [
 {
-"f": "dot",
-"src": "pick1",
-"slot": "sp4",
-"arg": "sp4",
+"f": "howl",
+"src": "a2s0",
+"slot": "su1",
+"arg": "su1",
 "first": 300
 },
 {
-"f": "dot",
-"src": "pick1",
-"slot": "sp4",
-"arg": "sp4=SCATTER STEP!",
+"f": "howl",
+"src": "a2s0",
+"slot": "su1",
+"arg": "su1=Silent-scream!",
 "first": 320
 },
 {
-"f": "dot",
-"src": "pick1",
-"slot": "sp4",
-"arg": "sp4=Scatterstep!",
+"f": "howl",
+"src": "a2s0",
+"slot": "su1",
+"arg": "su1=SILENT-SCREAM!",
 "first": 340
-},
-{
-"f": "dot",
-"src": "pick1",
-"slot": "sp4",
-"arg": "sp4=Scatter-step!",
-"first": 360
-},
-{
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "sp5",
-"arg": "sp5",
-"first": 300
-},
-{
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "sp5",
-"arg": "sp5=GILDED SNATCH!",
-"first": 320
-},
-{
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "sp5",
-"arg": "sp5=Guilded snatch!",
-"first": 340
-},
-{
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "sp5",
-"arg": "sp5=Gilded-snatch!",
-"first": 360
 },
 {
 "f": "mosaic",
@@ -83,11 +48,67 @@
 "first": 340
 },
 {
+"f": "wave",
+"src": "a4s2",
+"slot": "sp5",
+"arg": "sp5",
+"first": 300
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "sp5",
+"arg": "sp5=Foam-burst!",
+"first": 320
+},
+{
+"f": "wave",
+"src": "a4s2",
+"slot": "sp5",
+"arg": "sp5=FOAMBURST!",
+"first": 340
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp4",
+"arg": "sp4=SCATTER STEP!",
+"first": 300
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp4",
+"arg": "sp4=Scatterstep!",
+"first": 320
+},
+{
+"f": "dot",
+"src": "pick1",
+"slot": "sp4",
+"arg": "sp4=Scatter-step!",
+"first": 340
+},
+{
 "f": "mosaic",
 "src": "qwen_ref0",
-"slot": "su1",
-"arg": "su1=Tyle fall!",
-"first": 360
+"slot": "sp5",
+"arg": "sp5",
+"first": 300
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "sp5",
+"arg": "sp5=GILDED SNATCH!",
+"first": 320
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "sp5",
+"arg": "sp5=Guilded snatch!",
+"first": 340
 }
 ]
 }
