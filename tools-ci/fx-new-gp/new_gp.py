@@ -26,7 +26,7 @@ def inside(P, m, x, y):
 # gold by light: shade, half light, full light
 GOLD = ([("amber", .34), ("rust", .30), ("gold", .14), ("red_dk", .09), ("teal", .06), ("black", .07)],
         [("amber", .58), ("gold_lt", .16), ("gold", .08), ("foamw", .05), ("rust", .06), ("teal", .04), ("red_dk", .03)],
-        [("gold_lt", .56), ("amber", .24), ("foamw", .18), ("teal", .02)])
+        [("gold_lt", .36), ("amber", .42), ("foamw", .20), ("teal", .02)])
 def gmix(l): return wpick(GOLD[0 if l < .33 else 1 if l < .68 else 2])
 def free(P, x, y, pad=0.): return all(math.hypot(x - a, y - b) > c + pad for a, b, c in getattr(P, 'holes', ()))
 def clear(P, m):
@@ -36,10 +36,10 @@ def tile(P, x, y, w, h, a, mix, z=1, joint=.45):
     """one laid tile: two coats of strokes side by side along its long edge, then its thin dark joint"""
     if h > w: w, h, a = h, w, a + math.pi / 2
     if not free(P, x, y, h * .2): return
-    n = 2 if h > 3.4 else 1; d = h * .98 / n; c, s = math.cos(a), math.sin(a); e = max(.2, w / 2 - d * .42)
+    n = max(1, round(h / 2.6)); d = h * .98 / n; c, s = math.cos(a), math.sin(a); e = max(.2, w / 2 - d * .42)
     for coat in range(2):
         for k in range(n):
-            o = (k - (n - 1) / 2) * d; P.line([(x - c * e - s * o, y - s * e + c * o), (x + c * e - s * o, y + s * e + c * o)], mix, d * 1.04, z + coat * .01, brush='flat', thick=True)
+            o = (k - (n - 1) / 2) * d; P.line([(x - c * e - s * o, y - s * e + c * o), (x + c * e - s * o, y + s * e + c * o)], mix, d * 1.12, z + coat * .01, thick=True)
     q = [(x + c * u * (w / 2 + joint) - s * v * (h / 2 + joint), y + s * u * (w / 2 + joint) + c * v * (h / 2 + joint)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]
     P.line(q, "hair_brn", .8, z + .5, thick=True)
 def coil(P, x, y, r, z, turns=1.9, rot=.5, k=1, ink="rust"):
@@ -128,10 +128,9 @@ def mosaic_fall(P):
             w = R.choice((7, 9.5, 12, 15)); w = min(w, P.hw + 1 - x); cx, cy, a = warp(x + w / 2, y + h / 2); t = (P.hh - cy) / P.h; fr = (x + w / 2) / P.hw; loose = max(0, fr - .35) * t * 1.5
             l = .25 + .55 * t + .25 * fr + R.uniform(-.2, .2); mix = gmix(l)
             if R.random() < .10: mix = wpick([("black", .3), ("foamw", .45), ("teal", .25)])
-            if w > 5: tile(P, cx + loose * 5, cy + loose * R.uniform(-3, 4), w - 1.1 - loose, h - 1.1 - loose, a + loose * R.uniform(-.35, .5), mix, 1)
+            if w > 5 and cx < P.hw - 5: tile(P, cx + loose * 3, cy + loose * R.uniform(-3, 4), w - 1.1 - loose, h - 1.1 - loose, a + loose * R.uniform(-.35, .5), mix, 1)
             x += w
-    for i in range(9):
-        t = R.random(); px, py = P.hw + R.uniform(0, 5), -P.hh + 8 + t * 74; tile(P, px, py, R.uniform(4, 7), R.uniform(3.5, 6), R.uniform(-1, 1), ("gold_lt", "amber", "foamw")[i % 3], 1)
+    for i in range(5): tile(P, P.hw + 3.5 + (i % 2) * 3, -P.hh + 10 + i * 15 + P.ph * 4, 7 - i * .5, 6 - i * .4, .5 - i * .37 + P.ph * .5, ("gold_lt", "amber", "foamw")[i % 3], 1)
     for i, (x, y, r) in enumerate(EY): cx, cy, _ = warp(x, y); coil(P, cx, cy, r, 3, k=1 if i % 2 == 0 else -1, turns=2.1)
     ribbon(P, [(warp(P.hw - 5, y)[0] + 1, warp(P.hw - 5, y)[1]) for y in np.linspace(-P.hh + 40, P.hh, 12)], 2.6, 2)
 def mosaic_age(P):
@@ -163,16 +162,16 @@ def mosaic_age(P):
 # one layer of dots side by side, no ground under open dots (see-through paint turns dark on dark); shade is a cooler, deeper hue, never a dark ground
 # local colours: shade, half light, full light. Dots stay unmixed; opposites sit in every group as accents
 LOC = {
-    'blue': ([("mblue", .60), ("violet", .20), ("indigo_lt", .10), ("coral", .10)], [("indigo_lt", .36), ("mblue", .28), ("lilac", .22), ("yellow", .14)], [("foamw", .44), ("indigo_lt", .26), ("lilac", .14), ("yellow", .16)]),
-    'warm': ([("coral", .42), ("violet", .30), ("mblue", .18), ("orange", .10)], [("orange", .46), ("coral", .32), ("yellow", .16), ("mblue", .06)], [("yellow", .56), ("foamw", .24), ("coral", .14), ("lilac", .06)]),
-    'gold': ([("orange", .52), ("coral", .26), ("violet", .22)], [("yellow", .60), ("orange", .24), ("coral", .10), ("lilac", .06)], [("yellow", .54), ("foamw", .42), ("indigo_lt", .04)]),
-    'rose': ([("violet", .44), ("coral", .26), ("mblue", .30)], [("coral", .54), ("lilac", .26), ("orange", .12), ("indigo_lt", .08)], [("pink", .42), ("foamw", .34), ("yellow", .16), ("lilac", .08)]),
-    'lawn': ([("leafdk", .54), ("mblue", .30), ("violet", .16)], [("grass", .60), ("yellow", .20), ("leafdk", .10), ("orange", .10)], [("yellow", .52), ("grass", .32), ("foamw", .12), ("coral", .04)]),
+    'blue': ([("mblue", .74), ("violet", .20), ("coral", .06)], [("indigo_lt", .62), ("lilac", .18), ("mblue", .12), ("yellow", .08)], [("foamw", .50), ("yellow", .30), ("indigo_lt", .20)]),
+    'warm': ([("coral", .48), ("violet", .38), ("mblue", .14)], [("orange", .60), ("coral", .24), ("yellow", .16)], [("yellow", .66), ("foamw", .26), ("coral", .08)]),
+    'gold': ([("orange", .60), ("coral", .22), ("violet", .18)], [("yellow", .66), ("orange", .28), ("lilac", .06)], [("yellow", .52), ("foamw", .48)]),
+    'rose': ([("violet", .62), ("mblue", .28), ("coral", .10)], [("coral", .62), ("lilac", .26), ("orange", .12)], [("pink", .46), ("foamw", .38), ("yellow", .16)]),
+    'lawn': ([("leafdk", .58), ("mblue", .30), ("violet", .12)], [("grass", .70), ("yellow", .18), ("leafdk", .12)], [("yellow", .62), ("grass", .26), ("foamw", .12)]),
 }
-# bright ground for the small solid figures only (parasol, stand-in)
-BASE = {'warm': ("coral", "orange", "yellow"), 'gold': ("orange", "yellow", "yellow")}
+# white ground for the small solid figures only (parasol, stand-in), so their dots stay clean
+BASE = {'warm': ("foamw",) * 3, 'gold': ("foamw",) * 3}
 def lv(l): return 0 if l < .34 else 1 if l < .68 else 2
-def dab(P, x, y, d, g, l, z): P.dot(x, y, d * R.uniform(.86, 1.12), wpick(LOC[g][lv(l + R.uniform(-.13, .13))]), z, True)
+def dab(P, x, y, d, g, l, z): P.dot(x, y, d * R.uniform(.98, 1.24), wpick(LOC[g][lv(l + R.uniform(-.08, .08))]), z, True)
 def row(P, pts, pit, d, g, L, z, off=0., keep=None, dl=None):
     """dabs laid one after another along a line that follows the form; g = colour group (or function), L = light at (x, y)"""
     q = np.array(pts, float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; t = off * pit
@@ -223,7 +222,7 @@ def dot_drop(P):
         a = i * tau / 18 + P.ph * .2
         for k in range(1 + i % 2): P.dot((r + 2.5 + 4.4 * k) * math.cos(a), (r + 2.5 + 4.4 * k) * math.sin(a), 4 - k, ("mblue", "yellow", "coral")[i % 3], 1, True)
     for c in range(2): P.line(crook, "orange", 3.4, 2 + c * .01, thick=True)
-    Lc = lambda x, y: .74 - .034 * ((x - tip[0]) * ca - (y - tip[1]) * sa)
+    Lc = lambda x, y: .58 - .034 * ((x - tip[0]) * ca - (y - tip[1]) * sa)
     P.line(cone + [cone[0]], "navy", 1.3, 7, thick=True); under2(P, cm, P.flat(math.pi / 2 + .5), 'gold', Lc, 4.5)
     u = 57
     while u > 3: h = wd(u); row(P, [at(u + 1.8, -h), at(u - 2, 0), at(u + 1.8, h)], 4.0, 4.4, 'gold', Lc, 5, (int(u) % 2) * .4); u -= 3.5
@@ -254,7 +253,7 @@ def dot_decoy(P):
     no = grow(P, P.poly(sc(canopy)) | P.poly(sc(bell)) | P.poly(sc(chest)) | (np.hypot(P.X - 1, P.Y + 22) < 6), 2.2)
     for j in range(2, 10): q = r * j / 9.3; row(P, A.circ(0, 0, q, .13 * j, tau + .13 * j - 4.6 / q, m=60), 5.0, 5.0, G, La, 1, 0, lambda x, y: not inside(P, no, x, y))
     P.line(sc([(9, -30), (11, -8)]), "foamw", 2, 3, thick=True); P.line(sc([(5, -14), (11, -9)]), "coral", 4, 3, thick=True)
-    for g, sh, y0, y1, c0, L in (('gold', bell, -5, 36, 0, lambda x, y: .84 - .026 * x - .004 * y), ('warm', chest, -17, -5, 1, lambda x, y: .60 - .05 * x), ('gold', canopy, -44, -28, -2, lambda x, y: .78 - .022 * (x + 2))):
+    for g, sh, y0, y1, c0, L in (('gold', bell, -5, 36, 0, lambda x, y: .60 - .026 * x - .004 * y), ('warm', chest, -17, -5, 1, lambda x, y: .60 - .05 * x), ('gold', canopy, -44, -28, -2, lambda x, y: .58 - .022 * (x + 2))):
         q = sc(sh); m = P.poly(q); P.line(q + [q[0]], "navy", 1.3, 7, thick=True); under2(P, m, P.flat(), g, L, 4.6); y = y0 * e + 1
         while y < y1 * e:
             row(P, [(x, y + 2.2 * (1 - ((x - c0) / 26) ** 2)) for x in np.linspace(-34, 32, 30)], 4.3, 4.5, g, L, 4, (int(y) % 2) * .5, lambda x, y: inside(P, m, x, y)); y += 3.8
