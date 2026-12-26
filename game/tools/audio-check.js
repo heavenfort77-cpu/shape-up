@@ -92,10 +92,11 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
     // 4: live bot fights, every painter on each side, prepared per fight (the loading card's work), music off (fight-band covers it)
     made = 0; other = 0;
     const c = { mark: 0, hit: 0, acc: 0, tell: 0, dash: 0, crouch: 0, land: 0, grab: 0, brk: 0, getup: 0, ko: 0, toss: 0, air: 0, heavy: 0, low: 0, sweep: 0, rise: 0, back: 0, counter: 0, hv: 0 };
-    const isSp = mv => mv === MV.SPECIAL || mv === MV.RISE || mv === MV.BACK;
+    // MORE1: the second specials and the other two supers sound like the first ones
+    const isSp = mv => S.isSpec(mv) && !S.isSuper(mv), isSup = mv => S.isSuper(mv);
     g.onHit = (gg, att, def, mv, d, blocked) => {
       c.hit++; if (mv === MV.THROW) c.toss++; if (mv === MV.AIR) c.air++; if (mv === MV.HEAVY) c.heavy++; if (mv === MV.LOW) c.low++; if (mv === MV.SWEEP) c.sweep++;
-      if (!blocked) { if (att.combo) c.acc++; if (att.hv !== undefined ? att.hv && isSp(mv) : att.motion && (isSp(mv) || mv === MV.SUPER)) { c.acc++; c.hv++; } }
+      if (!blocked) { if (att.combo) c.acc++; if (att.hv !== undefined ? att.hv && isSp(mv) : att.motion && (isSp(mv) || isSup(mv))) { c.acc++; c.hv++; } }
     };
     AU.attach(g, S, () => 480);
     const i0 = S.makeInput(), i1 = S.makeInput(), pv = [{}, {}];
@@ -115,12 +116,12 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
           const start = x.st === ST.MOVE && x.mf === 1, held = start && heldMv[k] === x.mv; heldMv[k] = start ? x.mv : -1;
           if (start && !held) {
             if (x.mv === MV.RISE) c.rise++; if (x.mv === MV.BACK) { c.back++; if (x.p.back.kind === 'counter') c.counter++; }
-            if (isSp(x.mv) || x.mv === MV.SUPER || x.mv === MV.DEFENCE || x.mv === MV.AIR || x.mv === MV.THROW || ((x.mv === MV.HEAVY || x.mv === MV.SWEEP) && !x.chain)) c.tell++;
+            if (isSp(x.mv) || isSup(x.mv) || x.mv === MV.DEFENCE || x.mv === MV.AIR || x.mv === MV.THROW || ((x.mv === MV.HEAVY || x.mv === MV.SWEEP) && !x.chain)) c.tell++;
           }
           if (x.st === ST.DASH && q.st !== ST.DASH) c.dash++;
           if (x.crouch && !q.cr) c.crouch++;
           if (x.landed && !q.ld) c.land++;
-          if (x.grab && !q.gr && x.mv !== MV.SUPER) c.grab++;
+          if (x.grab && !q.gr && !isSup(x.mv)) c.grab++;
           if (x.superMark > 0 && !q.mk && AU.buffers[x.p.aud][AU.EV.SUPER_MARK]) c.mark++;
           if (q.st === ST.GRABBED && x.st === ST.HITSTUN) c.brk++;
           else if (k === 0 && x.st === ST.HITSTUN && o.st === ST.HITSTUN && q.st === ST.MOVE && q.mv === MV.THROW && pv[1].st === ST.MOVE && pv[1].mv === MV.THROW) c.brk++;

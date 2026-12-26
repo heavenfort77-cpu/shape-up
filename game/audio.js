@@ -89,6 +89,8 @@ const AUD_CONFIG = {
   VOICE_SETS: ['swirl', 'constellation', 'mosaic', 'dot', 'grid', 'howl', 'wave'],
   // shout files per painter: VOICE_URL + '-' + id + .mp3/.json, loaded by preparePainters() for the two fighters only
   VOICE_URL: 'audio-voices',
+  // the shouts of the second specials and the level 1 and 3 supers: a second file per painter (the first one is unchanged)
+  VOICE_MORE: '-2',
   // shout level (the clips are already levelled to sit between the music and the hits)
   VOICE_GAIN: 1,
   // seconds before the same fighter shouts another special; a super always shouts
@@ -495,12 +497,12 @@ function attach(g, sim, camRef) {
   SIM = sim; CAMX = camRef || null;
   A.lastSt[0] = A.lastSt[1] = 0; A.lastMv[0] = A.lastMv[1] = 0; A.lastCr[0] = A.lastCr[1] = 0; A.lastLd[0] = A.lastLd[1] = 0; A.lastGr[0] = A.lastGr[1] = 0;
   for (const p of sim.PAINTERS) { const i = PAINTER_IDS.indexOf(p.id); p.aud = i < 0 ? 0 : i; }
-  resetShouts();
+  resetShouts(); mapShouts();
   const prev = g.onHit;
   g.onHit = prev ? function (a, b, c, d, e, f, h, i) { prev(a, b, c, d, e, f, h, i); onHit(a, b, c, d, e, f, h, i); } : onHit;
 }
 // ---------- shouted move names: one shout per fighter at a time, on its own bus. Two strips per fighter, so a cut shout can fade while the next one starts.
-const VO = { bus: null, strip: [], pan: [], src: [null, null, null, null], cur: [0, 0], cool: new Float64Array(2), done: new Int8Array(2), held: new Int8Array(2), buf: [], slots: ['sp1', 'sp2', 'sp3', 'sup'] };
+const VO = { bus: null, strip: [], pan: [], src: [null, null, null, null], cur: [0, 0], cool: new Float64Array(2), done: new Int8Array(2), held: new Int8Array(2), buf: [], slots: ['sp1', 'sp2', 'sp3', 'sup', 'sp4', 'sp5', 'sp6', 'su1', 'su3'], at: new Int8Array(32).fill(-1) };
 function buildVoiceBus(c) {
   VO.bus = c.createGain(); VO.bus.gain.value = AUD_CONFIG.VOICE_GAIN; VO.bus.connect(A.master);
   for (let i = 0; i < 4; i++) { const g = c.createGain(), p = c.createStereoPanner(); g.connect(p); p.connect(VO.bus); VO.strip.push(g); VO.pan.push(p); }
@@ -509,22 +511,22 @@ function buildVoiceBus(c) {
 async function loadVoices(id) {
   const p = PAINTER_IDS.indexOf(id), u = AUD_CONFIG.VOICE_URL + '-' + id;
   if (VO.buf[p] || AUD_CONFIG.VOICE_SETS.indexOf(id) < 0) return;
-  for (let k = 0; k < 2; k++) {
-    try {
-      const map = await (await fetch(u + '.json')).json(), ab = await (await fetch(u + '.mp3')).arrayBuffer(), b = await decodeKit(map, ab);
-      VO.buf[p] = VO.slots.map(s => b[id + '_' + s]); return;
-    } catch (e) { KIT.err = String(e); }
-  }
+  const get = async f => {
+    for (let k = 0; k < 2; k++) try { const [map, ab] = await Promise.all([fetch(f + '.json').then(r => r.json()), fetch(f + '.mp3').then(r => r.arrayBuffer())]); return await decodeKit(map, ab); } catch (e) { KIT.err = String(e); }
+    return null;
+  };
+  const [one, two] = await Promise.all([get(u), get(u + AUD_CONFIG.VOICE_MORE)]);
+  if (one || two) VO.buf[p] = VO.slots.map(s => (one && one[id + '_' + s]) || (two && two[id + '_' + s]) || null);
 }
 function stopShout(i, fade) {
   const k = i * 2 + VO.cur[i], s = VO.src[k]; if (!s) return;
   const t = A.ctx.currentTime, g = VO.strip[k].gain;
   g.cancelScheduledValues(t); g.setValueAtTime(1, t); g.linearRampToValueAtTime(0, t + fade); s.stop(t + fade + 0.01); VO.src[k] = null;
 }
-// i: fighter side, slot: 0 special, 1 rising, 2 third, 3 super
+// i: fighter side, slot: index in VO.slots (0 special, 1 rising, 2 third, 3 super, 4 to 6 the second specials, 7 and 8 the level 1 and 3 supers)
 function shout(i, slot, p, pan, mirror) {
   const set = VO.buf[p], C = AUD_CONFIG, t = A.ctx.currentTime; if (!set || !set[slot]) return;
-  if (slot < 3 && t < VO.cool[i]) return;
+  if (slot !== 3 && slot < 7 && t < VO.cool[i]) return;
   stopShout(i, C.VOICE_CUT); VO.cur[i] = 1 - VO.cur[i]; VO.cool[i] = t + C.VOICE_COOLDOWN;
   const k = i * 2 + VO.cur[i], g = VO.strip[k].gain, s = A.ctx.createBufferSource();
   if (VO.src[k]) { VO.src[k].stop(t); VO.src[k] = null; }
@@ -533,20 +535,23 @@ function shout(i, slot, p, pan, mirror) {
   if (FM.on) { const d = FM.fduck.gain; d.cancelScheduledValues(t); d.setTargetAtTime(C.VOICE_DUCK, t, 0.02); d.setTargetAtTime(1, t + s.buffer.duration * 0.7, C.FIGHT_DUCK_S / 3); }
 }
 function resetShouts() { if (!A.ready) return; for (let i = 0; i < 2; i++) { stopShout(i, AUD_CONFIG.VOICE_CUT); VO.cool[i] = 0; VO.done[i] = 0; } }
-// MORE1: the second specials and the other two supers have no shout yet, so they stay silent (slot -1).
-// once per sim step. The name starts on the move's first frame; a counter (Wail's Scream Counter) shouts when it catches a strike
+// shout slot of each move number, set once per match from the sim (a sim without the new moves leaves them at -1)
+function mapShouts() {
+  const M = SIM.MV, n = [M.SPECIAL, M.RISE, M.BACK, M.SUPER, M.SPECIAL2, M.RISE2, M.BACK2, M.SUPER1, M.SUPER3];
+  VO.at.fill(-1); for (let k = 0; k < n.length; k++) if (n[k] !== undefined) VO.at[n[k]] = k;
+}
+// once per sim step. The name starts on the move's first frame; a counter (Wail's Scream Counter, Swallowed Echo and Silent Scream) shouts when it catches a strike
 function stepShouts(g) {
   if (g.over) { stopShout(0, AUD_CONFIG.VOICE_HIT_CUT); stopShout(1, AUD_CONFIG.VOICE_HIT_CUT); return; }
-  const ST = SIM.ST, MV = SIM.MV, p0 = painterIndex(g.f[0]), p1 = painterIndex(g.f[1]);
+  const ST = SIM.ST, p0 = painterIndex(g.f[0]), p1 = painterIndex(g.f[1]);
   for (let i = 0; i < 2; i++) {
-    const a = g.f[i], p = i ? p1 : p0, back = MV.BACK !== undefined && a.st === ST.MOVE && a.mv === MV.BACK, counter = back && a.p.back.kind === 'counter';
+    const a = g.f[i], p = i ? p1 : p0, slot = a.st === ST.MOVE ? VO.at[a.mv] : -1, counter = slot >= 0 && SIM.specOf(a, a.mv).kind === 'counter';
     if (a.st === ST.MOVE && a.mf === 1 && !counter) {
-      const slot = a.mv === MV.SPECIAL ? 0 : MV.RISE !== undefined && a.mv === MV.RISE ? 1 : back ? 2 : a.mv === MV.SUPER ? 3 : -1;
       if (slot >= 0 && !VO.held[i]) shout(i, slot, p, panOf(a.x, CAMX ? CAMX() : a.x), p0 === p1);
       VO.held[i] = 1;
     } else if (a.st !== ST.MOVE || a.mf !== 1) VO.held[i] = 0;
     const caught = counter && a.hitDone ? 1 : 0;
-    if (caught && !VO.done[i]) shout(i, 2, p, panOf(a.x, CAMX ? CAMX() : a.x), p0 === p1);
+    if (caught && !VO.done[i]) shout(i, slot, p, panOf(a.x, CAMX ? CAMX() : a.x), p0 === p1);
     VO.done[i] = caught;
     if (a.st === ST.KO) { stopShout(0, AUD_CONFIG.VOICE_HIT_CUT); stopShout(1, AUD_CONFIG.VOICE_HIT_CUT); }
     else if (a.st === ST.HITSTUN || a.st === ST.GRABBED) stopShout(i, AUD_CONFIG.VOICE_HIT_CUT);

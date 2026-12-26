@@ -270,7 +270,7 @@ const PAINTERS = [
     rise2: { name: 'Gilded Snatch', btn: 'k', kind: 'grab', air: 1, startup: 24, active: 10, recovery: 30, reach: 80, dmg: 14, cd: 75 },
     back2: { name: 'Gold Leaf', btn: 'k', kind: 'paint', startup: 20, active: 1, recovery: 26, tiles: 2, cd: 200 },
     // level 1: a slab of tiles pushed over. level 3: a grab that covers the rival in gold
-    sup1: { name: 'Tile Fall', btn: 'k', kind: 'melee', shape: 'rect', startup: 26, active: 8, recovery: 32, reach: 100, h: 130, y: 65, dmg: 15, lunge: 80 },
+    sup1: { name: 'Falling Gold', btn: 'k', kind: 'melee', shape: 'rect', startup: 26, active: 8, recovery: 32, reach: 100, h: 130, y: 65, dmg: 15, lunge: 80 },
     sup3: { name: 'Golden Age', kind: 'grab', startup: 40, active: 8, recovery: 44, reach: 110, dmg: 38 },
     defence: { kind: 'armor', soak: 'gild' },
     air: { shape: 'rect', dx: 43, dy: 10, w: 54, h: 54 }, dash: 'slow' },
@@ -288,7 +288,7 @@ const PAINTERS = [
     sup: { name: 'Great Wave', btn: 'k', kind: 'proj', shape: 'circle', startup: 30, recovery: 26, speed: 480, size: 56, y: 56, dmg: 30 },
     // MORE1 236 K: she rides a breaker over and down (overhead: stand to block). 623 P: foam bursts upward (3 hits). 214 P: a hooked current drags the rival to her
     special2: { name: 'Breaker Kick', btn: 'k', kind: 'melee', shape: 'circle', startup: 26, active: 8, recovery: 18, reach: 76, h: 90, y: 30, dmg: 10, lunge: 140, hop: 560, hl: 2, cd: 50, blockRecover: 13 },
-    rise2: { name: 'Foam Burst', kind: 'melee', shape: 'circle', startup: 24, active: 10, recovery: 26, reach: 70, h: 150, y: 115, dmg: 3.4, multi: 3, cd: 50 },
+    rise2: { name: 'Water Spout', kind: 'melee', shape: 'circle', startup: 24, active: 10, recovery: 26, reach: 70, h: 150, y: 115, dmg: 3.4, multi: 3, cd: 50 },
     back2: { name: 'Rip Current', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 22, reach: 170, h: 40, y: 50, dmg: 8, pull: 1, cd: 60, blockRecover: 16 },
     // level 1: a double crest she runs in with. level 3: a wall of water falls in front of her
     sup1: { name: 'Twin Crest', kind: 'melee', shape: 'circle', startup: 26, active: 8, recovery: 30, reach: 110, h: 120, y: 62, dmg: 15, lunge: 120 },
@@ -306,7 +306,7 @@ const PAINTERS = [
     sup: { name: 'The Howl', kind: 'melee', shape: 'rect', startup: 34, active: 12, recovery: 34, reach: 170, h: 136, y: 68, dmg: 24 },
     // MORE1 236 K: a long railing kick that steps in. 623 P: bands burst all round her. 214 K: a stance that swallows a shot and lets it out again along the floor
     special2: { name: 'Bridge Kick', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 110, h: 30, y: 62, dmg: 10, lunge: 80, cd: 85, blockRecover: 15 },
-    rise2: { name: 'Hollow Cry', kind: 'melee', shape: 'rect', around: 1, startup: 24, active: 8, recovery: 28, reach: 180, h: 120, y: 62, dmg: 9, cd: 80 },
+    rise2: { name: 'Broken Cry', kind: 'melee', shape: 'rect', around: 1, startup: 24, active: 8, recovery: 28, reach: 180, h: 120, y: 62, dmg: 9, cd: 80 },
     back2: { name: 'Swallowed Echo', btn: 'k', kind: 'counter', shots: 1, startup: 10, active: 34, recovery: 20, dmg: 9, cd: 100 },
     // level 1: a counter; the strike that lands on it is answered by a scream. level 3: the whole sky shakes round her
     sup1: { name: 'Silent Scream', btn: 'k', kind: 'counter', startup: 24, active: 36, recovery: 30, dmg: 18 },

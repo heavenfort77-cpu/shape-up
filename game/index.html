@@ -1060,7 +1060,7 @@ function fxBox(K, x, y, hw, hh, circ, f, on) {
     cx.beginPath(); cx.moveTo(x - f * hw, y); cx.lineTo(tip + f * 6, y); cx.stroke();
     cx.strokeStyle = F[2]; cx.beginPath(); cx.arc(x - f * hw, y, hh, 0, 6.2832); cx.stroke();
   } else if (st === 'mosaic' && hh >= 40 && hh <= 70) {
-    // a wall of small gold tiles (Gilda's march and Tile Fall), here and there a coloured one
+    // a wall of small gold tiles (Gilda's march and Falling Gold), here and there a coloured one
     const nx = Math.round(2 * hw / 15), ny = Math.round(2 * hh / 15), cw = 2 * hw / nx, ch = 2 * hh / ny;
     cx.fillStyle = F[0]; if (on) cx.fillRect(x0, y0, 2 * hw, 2 * hh);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = (i * 5 + j * 3) % 11; cx.fillStyle = F[c === 0 ? 3 : 1 + (c & 1)]; cx.fillRect(x0 + i * cw + 1.5, y0 + j * ch + 1.5, cw - 3, ch - 3); }
