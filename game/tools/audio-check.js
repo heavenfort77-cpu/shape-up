@@ -99,7 +99,7 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
     };
     AU.attach(g, S, () => 480);
     const i0 = S.makeInput(), i1 = S.makeInput(), pv = [{}, {}];
-    let prepMade = 0;
+    let prepMade = 0; const heldMv = [-1, -1];
     for (let round = 0; round < 28 && (round < 7 || !(c.grab && c.toss && c.getup && c.air && c.dash && c.land && c.crouch && c.ko && c.heavy && c.low && c.sweep && c.rise && c.back)); round++) {
       const a = round % 7, bb = (round + 3) % 7; const m0 = made, o0 = other; await AU.preparePainters([ids[a], ids[bb]]); prepMade += made - m0; other = o0; made = m0;
       S.resetRound(g, a, bb);
@@ -111,7 +111,9 @@ if (!SIMD || !KITDIR) { console.log('FAIL usage: SIM2=<sim folder> KITDIR=<kit f
         for (let k = 0; k < 2; k++) {
           const x = g.f[k], o = g.f[1 - k], q = pv[k];
           // tells: specials (incl. rising and third), super, defence, air and throw starts, heavy and sweep wind-ups unless chained; a counter stance sounds as defence
-          if (x.st === ST.MOVE && x.mf === 1) {
+          // KO1: a super's freeze shows a move's first frame many times; it is one start and must sound once
+          const start = x.st === ST.MOVE && x.mf === 1, held = start && heldMv[k] === x.mv; heldMv[k] = start ? x.mv : -1;
+          if (start && !held) {
             if (x.mv === MV.RISE) c.rise++; if (x.mv === MV.BACK) { c.back++; if (x.p.back.kind === 'counter') c.counter++; }
             if (isSp(x.mv) || x.mv === MV.SUPER || x.mv === MV.DEFENCE || x.mv === MV.AIR || x.mv === MV.THROW || ((x.mv === MV.HEAVY || x.mv === MV.SWEEP) && !x.chain)) c.tell++;
           }

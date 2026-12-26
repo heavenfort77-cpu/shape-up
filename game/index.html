@@ -794,6 +794,8 @@ function camUpdate(dt) {
   // the loser's whole body stays inside the picture, and the picture inside the arena
   if (ko) { const lx = F.kx[1 - g.winner], room = half - F.koRoom; if (camX < lx - room) camX = lx - room; else if (camX > lx + room) camX = lx + room; }
   if (camX < half) camX = half; else if (camX > C.ARENA_W - half) camX = C.ARENA_W - half;
+  // the arena pictures are only painted for the unzoomed camera range, so a zoom in the corner grows from the arena's edge
+  const wide = 480 / z; stgX = camX < wide ? wide : camX > C.ARENA_W - wide ? C.ARENA_W - wide : camX;
 }
 // KO1: how dark the arena is behind a super (0 = not at all), from the fighter's own state, so both online players see the same
 function superDark(a) {
@@ -810,8 +812,7 @@ function drawFight() {
   const fs = FEEL.F, ks = 1 + Math.max(Math.abs(fs.sx) / 480, Math.abs(fs.sy) / 270) * (fs.sx || fs.sy ? 1.05 : 0);
   const kz = fs.zoom, zk = z * kz, gy0 = VIEW.GROUND_SCREEN + camY;
   if (art) {
-    // KO1: the arena zooms with the fighters. It is only painted for the unzoomed camera range (stgX), so a zoom in the corner grows from the arena's edge
-    stgX = camX < 480 / z ? 480 / z : camX > C.ARENA_W - 480 / z ? C.ARENA_W - 480 / z : camX;
+    // KO1: the arena zooms with the fighters
     const px = kz > 1.0001 ? 480 + kz * z * (stgX - camX) / (1 - kz) : 480;
     cx.setTransform(ks * kz, 0, 0, ks * kz, 480 * (1 - ks) + fs.sx + ks * px * (1 - kz), 270 * (1 - ks) + fs.sy + ks * gy0 * (1 - kz)); drawStage(); cx.setTransform(1, 0, 0, 1, 0, 0);
   }
