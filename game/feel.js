@@ -46,7 +46,7 @@ const FEEL_CONFIG = {
   // KO1 (leo 2026-12-26): seconds the killing hit stands still, seconds the loser then takes to fall, share of the fall that still shows the hit pose
   KO_HOLD: 0.2, KO_FALL: 0.5, KO_HIT_TO: 0.36,
   // KO1: the loser flies this far away from the winner and this high (world px), and comes to rest at least this far from the arena's edge, so the body lies inside it
-  KO_FLY: 70, KO_HOP: 26, KO_EDGE: 85,
+  KO_FLY: 70, KO_HOP: 26, KO_EDGE: 95,
   // KO1: a winner closer than this to where the loser comes to rest hops back that far while the loser falls (world px), and the hop's height
   KO_CLEAR: 128, KO_STEP: 16,
   // KO1: seconds after the KO when the winner's pose starts; when the camera opens again so both are seen, and how long that takes

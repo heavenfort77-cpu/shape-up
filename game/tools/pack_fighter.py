@@ -12,6 +12,8 @@ src = open(ns['__file__']).read(); exec(src[:src.index('def save(')], ns)
 Q = {400: (80, 90), 200: (90, 95), 120: (90, 95)}
 # picture px per body height (sim BODY_H) at each size
 U = {400: 400, 200: 200, 120: 120}
+# drawn this much smaller: Vektor's spikes made him a head taller than everyone and than his hit area
+SMALLER = {'constellation': 1.07}
 CARD_Q = 88; VS_Q = 90
 def webp(im, q):
     b = io.BytesIO(); im.save(b, 'WEBP', quality=q[0], alpha_quality=q[1], method=6); b = b.getvalue(); assert b[12:16] == b'VP8X', 'a picture without see-through parts'; return b
@@ -40,7 +42,7 @@ def main():
                 b2 = A[p]['200']; a = [round(b2[0] * .6), round(b2[1] * .6), round(b2[2] * .6), round(b2[3] * .6)]; im = shrink(Image.open(f'{D}/{p}/g400.png').convert('RGBA'), a[0], a[1])
             else: im = Image.open(f).convert('RGBA')
             assert [im.width, im.height] == a[:2], (p, z, im.size, a); pics.append(webp(im, Q[z])); t += [meta['poses'].index(p)] + a
-        b = ns['pack']([pics[0]] + pics); o[str(z)] = {'src': save('frames', f'{pid}_n{z}', 'webp', b), 'bytes': len(b), 'u': U[z], 't': t}
+        b = ns['pack']([pics[0]] + pics); o[str(z)] = {'src': save('frames', f'{pid}_n{z}', 'webp', b), 'bytes': len(b), 'u': round(U[z] * SMALLER.get(pid, 1), 2), 't': t}
     was = meta.setdefault('n', {}).get(pid, {})
     if len(sys.argv) > 3:
         im = Image.open(sys.argv[3]).convert('RGB'); assert im.size == (1280, 1120), im.size

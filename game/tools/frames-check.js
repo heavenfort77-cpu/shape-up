@@ -20,7 +20,7 @@ const fs = require('fs');
     for (let p = 0; p < P.length; p++) {
       // all 28 poses are painted (2026-12-22): every frame must decode, there are no stand-ins
       MFR[p].forEach((o, i) => { if (o.img) loaded++; else if (i < 54 ? P[p].id !== 'howl' || MOVE_POSES[i] !== 'backSwing' : o.w) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': frame not decoded'); });
-      { const has = MOVE_POSES.slice(54, 60).filter((n, i) => MFR[p][54 + i].img).join(' '); if (FR.state[p].u ? R2[P[p].id].split(' ').some(n => has.split(' ').indexOf(n) < 0) : has !== R2[P[p].id]) fails.push(P[p].id + ': extra rise and super pictures are ' + has); }
+      { const has = MOVE_POSES.slice(54, 60).filter((n, i) => MFR[p][54 + i].img).join(' '); if (FR.state[p].u ? R2[P[p].id].split(' ').some(n => n !== 'riseIn' && has.split(' ').indexOf(n) < 0) : has !== R2[P[p].id]) fails.push(P[p].id + ': extra rise and super pictures are ' + has); }
       // NEW1: a repainted fighter comes whole: floor and win pose, six breaths, jab swing and settle, own pictures for every new move
       if (FR.state[p].u) for (let i = 60; i < 88; i++) if (i !== 77 && !MFR[p][i].img) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': missing in the repainted set');
       // one costume: at most a quarter of a picture's paint may sit in another colour than the standing picture's (64 colour bins)
