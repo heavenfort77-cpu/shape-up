@@ -99,7 +99,7 @@ def disc(P, x, y, r, a, b, z):
     rr = np.hypot(P.X - x, P.Y - y); F = P.turn(x, y, 0); P.fill(rr < r, F, 2.6, 14, 4, a, z); P.fill(rr < r * .58, F, 2.4, 10, 3.4, b, z + 1); P.line(circ(x, y, r), "black", 1.5, z + 2, thick=True)
 def constellation_strip(P):
     T = [(P.hw, 0), (-P.hw, -P.hh), (-P.hw, P.hh)]
-    if P.t: P.line(T + [T[0]], "yellow", 1.7, 0, thick=True); P.line([(-P.hw - 8, 0), (P.hw + 8, 0)], "lilac", 1.3, 0, thick=True); P.line(circ(-P.hw + 6, 0, P.hh * .8), "lilac", 1.4, 0, thick=True); return
+    if P.t: P.line(T + [T[0]], "yellow", 1.5, 0, thick=True); P.line([(-P.hw - 8, 0), (-P.hw + 22, 0)], "lilac", 1.2, 0, thick=True); return
     tri(P, T, ("red", "orange")); T2 = [(P.hw - 22, 0), (-P.hw + 14, -7.5), (-P.hw + 14, 7.5)]; m = P.poly(T2); P.fill(m, P.flat(), 2.6, 16, 3.4, "yellow", 3, brush='flat')
     disc(P, -P.hw + 6, 0, 9.5 + P.ph, "violet", "yellow", 4); P.line([(-P.hw - 10, 0 + P.ph), (P.hw + 11, 0)], "black", 1.4, 8, thick=True); P.line([(-14, -P.hh - 4), (4, P.hh + 4)], "black", 1.2, 8, thick=True)
 def constellation_tri(P):
