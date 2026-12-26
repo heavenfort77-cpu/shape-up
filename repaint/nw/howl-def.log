@@ -1,21 +1,22 @@
-01:58.415  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/rest.exr'
-01:59.466  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/cls.exr'
-02:00.523  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/normal.exr'
-02:01.561  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/depth.exr'
-02:18.112  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/key.exr'
-02:32.835  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/rim.exr'
-02:47.713  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/sky.exr'
+01:45.438  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/rest.exr'
+01:46.368  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/cls.exr'
+01:47.284  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/normal.exr'
+01:48.198  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/depth.exr'
+02:02.893  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/key.exr'
+02:15.702  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/rim.exr'
+02:28.434  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/sky.exr'
 POSE howl stance PASS
 POSE howl def PASS
 POSE howl washSoak PASS
 GATE howl def bad 0
-SHOT howl def 1350 1560 132
-02:56.383  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/rest.exr'
-02:57.428  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/cls.exr'
-02:58.481  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/normal.exr'
-02:59.526  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/depth.exr'
-03:15.861  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/key.exr'
-03:30.417  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/rim.exr'
-03:45.158  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/sky.exr'
-SHOT howl washSoak 1320 1560 190
-DONE howl def 190
+FLOOR 0.032
+SHOT howl def 1350 1560 115
+02:36.414  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/rest.exr'
+02:37.359  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/cls.exr'
+02:38.324  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/normal.exr'
+02:39.271  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/depth.exr'
+02:53.835  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/key.exr'
+03:06.453  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/rim.exr'
+03:19.146  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/sky.exr'
+SHOT howl washSoak 1320 1560 166
+DONE howl def 166
