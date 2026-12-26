@@ -1,1 +1,1 @@
-{"batch": 10, "fighter": "nocturne", "poses": ["lightRec", "backRec", "specRec", "superRec", "sp2Hit", "land"]}
+{"batch": 11, "fighter": "nocturne", "poses": ["heavyHit","backHit","airHit","superHit","sup1Hit","specHit","riseHit","heavyRec","sweepSwing","dash","lightEnd"]}
