@@ -143,6 +143,8 @@ DO={'stance':d(),
 'superWind':d(l=-8,t=10,h=-10,hp=(-.06,.035),la=((.55,.80,.12),(.35,.93,.08),(.3,.95,.05)),ra=((-.30,.85,.42),(-.05,.98,.15),(-.05,.99,.05)),pa=(-.08,.995,0)),
 'superSwing':d(l=-8,t=4,h=-3,hp=(.0,.02),L=(.30,.30,-.1),la=((.80,.50,.18),(.80,.58,.10),(.8,.58,0)),ra=((-.60,.55,.55),(-.35,.90,.20),(-.3,.95,.05)),pa=(-.45,.88,-.10)),
 'superHit':d(l=-17,t=-4,h=4,hp=(.10,.03),L=(.70,.52,.30),R=(.03,0,0),la=((.85,.45,-.20),(.88,.45,-.05),(.9,.4,0)),ra=((-.80,.35,.45),(-.72,.65,.20),(-.6,.8,.1)),pa=(-.70,.70,-.12)),
+# select and VS painting: the kick with the parasol swept back level, so all of it fits
+'card':d(l=-17,t=-4,h=4,hp=(.10,.03),L=(.70,.52,.30),R=(.03,0,0),la=((.85,.45,-.20),(.88,.45,-.05),(.9,.4,0)),ra=((-.92,-.05,.32),(-.90,.22,.34),(-.9,.3,.2)),pa=(-.95,.28,.08)),
 'superFall':d(l=-6,t=0,h=2,hp=(.12,.0),L=(.50,.26,.1),la=((.88,.12,.10),(.90,.22,.12),(.9,.1,.1)),ra=((-.72,.0,.65),(-.30,.88,.35),(-.2,.95,.15)),pa=(-.68,.70,-.20)),
 'superRec':d(l=11,t=-4,h=4,hp=(.10,-.07),L=(.20,0,0),la=((.85,-.42,.28),(.86,-.15,.45),(.8,-.5,.3)),pa=(-.66,.68,-.30)),
 'crouch':d(l=19,t=0,h=6,hp=(-.03,-.20),L=(.15,0,0),R=(-.05,0,0),la=((.88,-.32,.32),(.74,.28,.60),(.75,-.1,.6)),pa=(-.62,.70,-.32)),
@@ -197,7 +199,7 @@ DO={'stance':d(),
 K={'mosaic':GI,'dot':DO}
 W4=lambda n:[n+e for e in('Wind','Swing','Hit','Rec')]
 LINES={'light':['stance','lightWind','lightSwing','lightHit','lightRec','lightEnd'],'heavy':['stance']+W4('heavy'),'spec':['stance']+W4('spec'),'back':['stance']+W4('back'),'rise':['stance','riseWind','riseSwing','riseUp','riseHit','riseRec'],
- 'super':['stance','superIn','superWind','superSwing','superHit','superFall','superRec'],'sweep':['stance','crouch']+W4('sweep'),'low':['stance','crouch','lowHit'],'guard':['stance','guardIn','block'],'def':['stance','def','washSoak'],
+ 'super':['stance','superIn','superWind','superSwing','superHit','superFall','superRec'],'card':['stance','superWind','superSwing','card'],'sweep':['stance','crouch']+W4('sweep'),'low':['stance','crouch','lowHit'],'guard':['stance','guardIn','block'],'def':['stance','def','washSoak'],
  'hurt':['stance','hit','hitRec'],'fall':['stance','hit','knockdown'],'dash':['stance','dash'],'jump':['stance','crouch','jumpUp','jumpTop','jumpDown','land'],'air':['jumpTop','airWind','airHit'],'throw':['stance','throwGrab','throwToss'],
  'sp2':['stance']+W4('sp2'),'rise2':['stance']+W4('rise2'),'back2':['stance']+W4('back2'),'sup1':['stance']+W4('sup1'),'sup3':['stance']+W4('sup3')}
 # pictures a line hands over (the others are only run through)

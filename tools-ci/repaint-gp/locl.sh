@@ -1,0 +1,4 @@
+# locl.sh "fid_line .." : cloth run + all pictures of these moves here -> loc/fid_line_k/{fig.png,crop.json,meta.json}
+cd /home/user/gp; for P in $1; do IFS=_ read f l <<< $P; [ -f stop ] && break
+[ -f l_${f}_$l.done ] || { python3.11 line.py $f $l > ln_$P.log 2>&1 && touch l_${f}_$l.done; }; n=$(python3 -c "import numpy as np;print(len(np.load('l_$P.npz')['names']))")
+for k in $(seq 0 $((n-1))); do o=loc/${P}_$k; [ -f $o/fig.png ] && continue; mkdir -p $o; python3.11 pasl.py $f $l $k $o > $o/g.log 2>&1 && FACEPTS=old_ps_$f/body.npz python3.11 gpaint.py $f $o $o >> $o/g.log 2>&1 && bash /mnt/project-files/tools/pigment-linux/pig.sh --render $o/rec.json --out "$o/p_{mode}.png" --mode color,transparent,albedo >$o/pig.log 2>&1 && python3.11 cut.py $o >/dev/null && rm -f $o/*.exr $o/p_*.png && echo OK ${P}_$k $(date +%T) || echo FAILED ${P}_$k; done; done; echo END
