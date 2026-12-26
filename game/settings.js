@@ -59,9 +59,9 @@ function save() { try { localStorage.setItem(CFG.STORE, JSON.stringify(V)); st.s
 function applyVolume(ch) { root.ShapeAudio.setVolume(V.mus / 100, V.fx / 100, ch); }
 function applyShake() {
   const F = root.FEEL.FEEL_CONFIG;
-  if (!st.feel) st.feel = { SHAKE_ON: F.SHAKE_ON, JOLT_ON: F.JOLT_ON, KO_ZOOM: F.KO_ZOOM, KO_FLASH: F.KO_FLASH };
+  if (!st.feel) st.feel = { SHAKE_ON: F.SHAKE_ON, JOLT_ON: F.JOLT_ON, KO_ZOOM: F.KO_ZOOM, SUP_ZOOM: F.SUP_ZOOM, KO_FLASH: F.KO_FLASH };
   F.SHAKE_ON = V.shake && st.feel.SHAKE_ON; F.JOLT_ON = V.shake && st.feel.JOLT_ON;
-  F.KO_ZOOM = V.shake ? st.feel.KO_ZOOM : 1; F.KO_FLASH = V.shake ? st.feel.KO_FLASH : 0;
+  F.KO_ZOOM = V.shake ? st.feel.KO_ZOOM : 1; F.SUP_ZOOM = V.shake ? st.feel.SUP_ZOOM : 1; F.KO_FLASH = V.shake ? st.feel.KO_FLASH : 0;
 }
 function applyMarks() { if (STG.cctx) stageRebake(); root.HUD.refresh(); }
 // the side this device plays
