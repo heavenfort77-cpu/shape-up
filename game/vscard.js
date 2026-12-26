@@ -41,6 +41,8 @@ const VS_CONFIG = {
   CUT_W: 372, CUT_WS: [262, 372, 372], CUT_H: 78, CUT_HS: [46, 78, 78], CUT_Y: 136, CUT_LEAN: 22, CUT_RIM: 3,
   // picture part: width, size of the painting in it, and the middle of the face per painter (px of the 640 x 560 painting)
   CUT_PIC: 138, CUT_Z: 0.5, FACE: { swirl: [425, 130], grid: [350, 110], wave: [425, 140], mosaic: [325, 120], howl: [390, 95], dot: [370, 105], constellation: [415, 105] },
+  // NEW1: the repainted pictures (leo 2026-12-26 "Yes, use both", "Yes to both"): their own cut and face where they differ
+  NEW_CUT: { dot: 12 }, NEW_FACE: { grid: [345, 115], mosaic: [330, 130], dot: [372, 120], constellation: [415, 110] },
   // move name: size, longest width, baseline from the plate's top, distance from its inner end; ink outline
   CUT_PX: 27, CUT_NAME_W: 186, CUT_NAME_Y: [32, 49, 49], CUT_NAME_X: 32, CUT_LINE: 6,
   // shares of the freeze it takes to slide in and out, by level (level 3 stays until the freeze ends)
@@ -123,7 +125,7 @@ function mark(k, id, fx, r, f) {
 }
 // ---------- one painter's canvas, drawn as the left half; side 1 is mirrored, so the two always face each other ----------
 function drawHalf(side, i) {
-  const c = half[side], k = c.getContext('2d'), p = O.painters[i], fx = O.fx(p.id), im = PIC[i].im || O.card(i), cut = K.CUT[p.id] || 0;
+  const c = half[side], k = c.getContext('2d'), p = O.painters[i], fx = O.fx(p.id), im = PIC[i].im || O.card(i), cut = (O.own(p.id) && K.NEW_CUT[p.id]) || K.CUT[p.id] || 0;
   base(k); k.globalAlpha = 1; k.clearRect(0, 0, K.PIC_W, H); k.save();
   // local x = screen x for the left half; the right half is its mirror image
   if (side) { k.translate(K.PIC_W, 0); k.scale(-1, 1); }
@@ -199,7 +201,7 @@ function drawBand(side, i, lv, name) {
   for (let j = 0; j < 16; j++) { const y = R(0, h), x = R(110, W); k.globalAlpha = R(0.25, 0.7); k.strokeStyle = fx[1 + (j % 3)]; k.lineWidth = R(1.5, 5); k.beginPath(); k.moveTo(x, y); k.lineTo(x + R(50, 170), y - 2); k.stroke(); }
   k.globalAlpha = 1;
   if (lv && im && im.width) {
-    const z = im.width / 640, w = K.CUT_PIC, sw = w / K.CUT_Z, sh = h / K.CUT_Z, c = K.FACE[p.id]; k.save(); k.beginPath(); k.moveTo(0, 0); k.lineTo(w, 0); k.lineTo(w - e, h); k.lineTo(0, h); k.closePath(); k.clip();
+    const z = im.width / 640, w = K.CUT_PIC, sw = w / K.CUT_Z, sh = h / K.CUT_Z, c = (O.own(p.id) && K.NEW_FACE[p.id]) || K.FACE[p.id]; k.save(); k.beginPath(); k.moveTo(0, 0); k.lineTo(w, 0); k.lineTo(w - e, h); k.lineTo(0, h); k.closePath(); k.clip();
     k.drawImage(im, (c[0] - sw / 2) * z, (c[1] - sh / 2) * z, sw * z, sh * z, 0, 0, w, h); k.restore();
     k.strokeStyle = K.RIM; k.lineWidth = r; k.beginPath(); k.moveTo(w, 0); k.lineTo(w - e, h); k.stroke();
   }

@@ -20,7 +20,9 @@ const fs = require('fs');
     for (let p = 0; p < P.length; p++) {
       // all 28 poses are painted (2026-12-22): every frame must decode, there are no stand-ins
       MFR[p].forEach((o, i) => { if (o.img) loaded++; else if (i < 54 ? P[p].id !== 'howl' || MOVE_POSES[i] !== 'backSwing' : o.w) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': frame not decoded'); });
-      { const has = MOVE_POSES.slice(54, 60).filter((n, i) => MFR[p][54 + i].img).join(' '); if (has !== R2[P[p].id]) fails.push(P[p].id + ': extra rise and super pictures are ' + has); }
+      { const has = MOVE_POSES.slice(54, 60).filter((n, i) => MFR[p][54 + i].img).join(' '); if (FR.state[p].u ? R2[P[p].id].split(' ').some(n => has.split(' ').indexOf(n) < 0) : has !== R2[P[p].id]) fails.push(P[p].id + ': extra rise and super pictures are ' + has); }
+      // NEW1: a repainted fighter comes whole: floor and win pose, six breaths, jab swing and settle, own pictures for every new move
+      if (FR.state[p].u) for (let i = 60; i < 88; i++) if (i !== 77 && !MFR[p][i].img) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': missing in the repainted set');
       // one costume: at most a quarter of a picture's paint may sit in another colour than the standing picture's (64 colour bins)
       { const hist = o => { const q = o.img.getContext('2d').getImageData(0, 0, o.w, o.h).data, t = new Float64Array(64); let n = 0; for (let j = 0; j < q.length; j += 4) if (q[j + 3] > 200) { t[(q[j] >> 6) * 16 + (q[j + 1] >> 6) * 4 + (q[j + 2] >> 6)]++; n++; } return t.map(v => v / n); };
         const h0 = hist(MFR[p][0]); MFR[p].forEach((o, i) => { if (!o.img) return; const d = hist(o).reduce((t, v, j) => t + Math.abs(v - h0[j]), 0) / 2; if (d > 0.25) fails.push(P[p].id + ' ' + MOVE_POSES[i] + ': colours differ from stance ' + d.toFixed(2)); }); }
