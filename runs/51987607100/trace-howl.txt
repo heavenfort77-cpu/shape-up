@@ -1,0 +1,11 @@
+howl: 482 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 4.5 ms
+howl rAF events 971 gaps>30ms 3
+  gap 39.6 ms: CrRendererMain:RunTask 19.6, CrRendererMain:Commit 19.2, CrRendererMain:Decode LazyPixelRef 16.0, CrRendererMain:Decode Image 16.0, ThreadPoolForegroundWorker:ImageDecodeTask 13.6, ThreadPoolForegroundWorker:Decode LazyPixelRef 13.3, ThreadPoolForegroundWorker:Decode Image 13.3, Compositor:RunTask 6.1
+  gap 30.8 ms: OfflineAudioRender thread:RunTask 282.8, CrRendererMain:RunTask 31.5, CrRendererMain:Commit 3.2
+  gap 30.5 ms: OfflineAudioRender thread:RunTask 282.8, CrRendererMain:RunTask 30.8, CrRendererMain:Commit 3.0
+JOB SECONDS 9
+92c6af71c2611e94aac395b5c363e717  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+426e058ecd350d3a39fe827986f886b7  arcade.js
+6f11a44a7e03b16aeba759156842ffbc  build/shape-up.html

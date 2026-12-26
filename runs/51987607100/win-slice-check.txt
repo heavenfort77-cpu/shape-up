@@ -1,0 +1,58 @@
+size     stage          built  steps  worst-step-ms  frames  worst-frame-ms  >40ms
+desktop  swirl off          0         0           0.0     232           100.0  2
+desktop  swirl win          4         4           0.0     233            49.9  1
+         first draws of winner pictures: 115, worst 0.1 ms
+note desktop swirl: 1 long frame(s) with no build step in them (swap off run: 2)
+desktop  grid off           0         0           0.0     233            83.3  1
+desktop  grid win           4         4           0.1     233            66.7  1
+         first draws of winner pictures: 105, worst 0.1 ms
+note desktop grid: 1 long frame(s) with no build step in them (swap off run: 1)
+desktop  constellation off  0         0           0.0     237            50.0  1
+desktop  constellation win  4         4           0.1     236            66.6  1
+         first draws of winner pictures: 117, worst 0.1 ms
+note desktop constellation: 1 long frame(s) with no build step in them (swap off run: 1)
+desktop  mosaic off         0         0           0.0     238            50.0  1
+desktop  mosaic win         4         4           0.0     231            50.0  2
+         first draws of winner pictures: 111, worst 0.1 ms
+note desktop mosaic: 2 long frame(s) with no build step in them (swap off run: 1)
+desktop  wave off           0         0           0.0     229            66.7  2
+desktop  wave win           4         4           0.1     232            66.7  2
+         first draws of winner pictures: 113, worst 0.1 ms
+note desktop wave: 2 long frame(s) with no build step in them (swap off run: 2)
+desktop  howl off           0         0           0.0     231            83.3  1
+desktop  howl win           4         4           0.0     231            83.2  3
+         first draws of winner pictures: 94, worst 0.1 ms
+FAIL desktop howl: 1 long frames contain a build step
+desktop  dot off            0         0           0.0     231            83.3  1
+desktop  dot win            4         4           0.1     226            83.2  3
+         first draws of winner pictures: 113, worst 0.1 ms
+note desktop dot: 3 long frame(s) with no build step in them (swap off run: 1)
+phone    swirl off          0         0           0.0     238            50.0  1
+phone    swirl win          4         4           0.0     238            49.9  1
+         first draws of winner pictures: 115, worst 0.1 ms
+note phone swirl: 1 long frame(s) with no build step in them (swap off run: 1)
+phone    grid off           0         0           0.0     238            50.0  1
+phone    grid win           4         4           0.1     238            50.0  2
+         first draws of winner pictures: 119, worst 0.1 ms
+note phone grid: 2 long frame(s) with no build step in them (swap off run: 1)
+phone    constellation off  0         0           0.0     238            33.4  0
+phone    constellation win  4         4           0.0     238            49.9  1
+         first draws of winner pictures: 102, worst 0.1 ms
+note phone constellation: 1 long frame(s) with no build step in them (swap off run: 0)
+phone    mosaic off         0         0           0.0     239            50.0  1
+phone    mosaic win         4         4           0.0     237            50.1  1
+         first draws of winner pictures: 105, worst 0.1 ms
+note phone mosaic: 1 long frame(s) with no build step in them (swap off run: 1)
+phone    wave off           0         0           0.0     240            49.9  1
+phone    wave win           4         4           0.0     236            66.7  2
+         first draws of winner pictures: 107, worst 0.1 ms
+note phone wave: 2 long frame(s) with no build step in them (swap off run: 1)
+phone    howl off           0         0           0.0     239            50.1  1
+phone    howl win           4         4           0.1     238            50.1  1
+         first draws of winner pictures: 92, worst 0.1 ms
+note phone howl: 1 long frame(s) with no build step in them (swap off run: 1)
+phone    dot off            0         0           0.0     239            50.1  1
+phone    dot win            4         4           0.0     237            50.0  1
+         first draws of winner pictures: 118, worst 0.1 ms
+note phone dot: 1 long frame(s) with no build step in them (swap off run: 1)
+WIN SLICE: FAIL 1

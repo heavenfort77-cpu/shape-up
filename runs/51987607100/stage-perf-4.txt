@@ -1,0 +1,10 @@
+stage          art  p50ms p95ms worst  draws/f  heapMB start>end  decoded
+dot            off   16.7  16.7    17      8.0  27.4>19.3  - fight
+dot            on    16.7  16.7    17     11.2  27.3>19.1  4 fight
+STAGE PERF: PASS (1 stages, art on vs off)
+JOB SECONDS 53
+92c6af71c2611e94aac395b5c363e717  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+426e058ecd350d3a39fe827986f886b7  arcade.js
+6f11a44a7e03b16aeba759156842ffbc  build/shape-up.html

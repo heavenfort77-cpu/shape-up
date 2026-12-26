@@ -1,0 +1,11 @@
+constellation: 482 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.9 ms
+constellation rAF events 971 gaps>30ms 3
+  gap 48.6 ms: CrRendererMain:RunTask 37.2, CrRendererMain:Commit 37.0, CrRendererMain:Decode LazyPixelRef 34.2, CrRendererMain:Decode Image 34.2, ThreadPoolForegroundWorker:ImageDecodeTask 14.9, ThreadPoolForegroundWorker:Decode LazyPixelRef 14.7, ThreadPoolForegroundWorker:Decode Image 14.7, Compositor:RunTask 3.6
+  gap 32.7 ms: OfflineAudioRender thread:RunTask 283.9, CrRendererMain:RunTask 33.5, CrRendererMain:Commit 3.4
+  gap 32.6 ms: OfflineAudioRender thread:RunTask 283.9, CrRendererMain:RunTask 32.7, CrRendererMain:Commit 3.5
+JOB SECONDS 10
+92c6af71c2611e94aac395b5c363e717  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+426e058ecd350d3a39fe827986f886b7  arcade.js
+6f11a44a7e03b16aeba759156842ffbc  build/shape-up.html

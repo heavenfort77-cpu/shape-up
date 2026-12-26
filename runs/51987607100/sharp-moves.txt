@@ -1,0 +1,10 @@
+PASS 267 of 267 picture tests over 63 skills and supers (35 with their own pictures)
+PASS moves: page errors 0 
+SHARP CHECK: PASS
+SELF-TEST PASS: planted fault found
+JOB SECONDS 13
+92c6af71c2611e94aac395b5c363e717  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+426e058ecd350d3a39fe827986f886b7  arcade.js
+6f11a44a7e03b16aeba759156842ffbc  build/shape-up.html
