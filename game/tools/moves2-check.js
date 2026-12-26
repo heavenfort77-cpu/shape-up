@@ -91,7 +91,8 @@ for (let pi = 0; pi < P.length; pi++) {
   ok(motionRun(14, bs, false, false) === MV.LIGHT, `${id} slow motion (14 frames a step) still read as motion`);
   ok(motionRun(1, bu, true, true) === MV.SUPER, `${id} motion super not read`);
   ok(motionRun(1, bs, false, true) === MV.SPECIAL, `${id} single motion with a full bar gave the super`);
-  ok(motionRun(1, bo, false, false) === MV.LIGHT, `${id} the other button after the motion fired the special (it has its own button)`);
+  // MORE1 2026-12-26: the other button after the same motion is the motion's second skill (it was a plain normal before)
+  ok(motionRun(1, bo, false, false) === MV.SPECIAL2, `${id} the other button after the motion did not give the second special`);
   ok(!('sp' in S.makeInput()), `${id}: the input still has a special button`);
 }
 // 8 rollback safety: the same inputs give the same bits twice; input bit for down round-trips

@@ -93,7 +93,7 @@ for (let pi = 0; pi < N; pi++) {
     r = run(pi, q, 300, need - 1, roll(pi, s), none, 12); ok(r.moves[0] !== m, `${what}: started with ${need - 1} tiles`);
     ok(data(pi, m)[0] >= C.TELL_MIN, `${what}: wind-up ${data(pi, m)[0]}`);
     const gap = d.kind === 'grab' ? C.BODY_W + d.reach - 20 : d.kind === 'counter' ? 90 : d.kind === 'melee' ? Math.min(200, d.reach * 0.7 + 20) : 200;
-    r = run(pi, q, gap, need, roll(pi, s), d.kind === 'counter' ? (f, i) => { i.hp = f === 8 + C.SUPER_FREEZE + 20; } : none, 200); const h = mine(r, m)[0];
+    r = run(pi, q, gap, need, roll(pi, s), d.kind === 'counter' ? (f, i) => { i.hp = f === 8 + S.superFreeze(m) + 20; } : none, 200); const h = mine(r, m)[0];
     ok(h && !h.blocked, `${what}: did not land at ${gap} px`); dmg.push(h ? h.dmg : 0);
     if (h && d.kind !== 'grab' && d.kind !== 'counter') { r = run(pi, q, gap, need, roll(pi, s), (f, i) => { i.right = true; }, 200); const b = mine(r, m)[0]; ok(!b || b.blocked, `${what}: went through a guard`); }
   }
@@ -126,5 +126,23 @@ for (let p = 0; p < N; p++) for (let s = 0; s < 12; s++) { const q = (p + 1 + s 
 chance('mosaic', 'jump'); chance('howl', 'shot');
 for (const p of P) for (const m of [MV.SPECIAL2, MV.RISE2, MV.BACK2]) ok(seen.has(p.id + m), `${p.id}: bots never used ${S.specOf({ p }, m).name}`);
 for (const m of [MV.SUPER1, MV.SUPER3]) ok(P.some(p => seen.has(p.id + m)), `bots never used ${S.MOVE_NAMES[m]}`);
+// 7. SIZE1 (leo 2026-12-26 "super should not take up such large space"): no attack takes more room at one moment than ATTACK_W x ATTACK_H, light or heavy, and a strike still gets to its full reach
+{
+  if (process.env.MUT) C.ATTACK_W = 400;
+  const LW = 132, LH = 138;
+  for (let i = 0; i < N; i++) for (const m of [MV.SPECIAL, MV.RISE, MV.BACK, MV.SPECIAL2, MV.RISE2, MV.BACK2, MV.SUPER1, MV.SUPER, MV.SUPER3]) for (const hv of S.isSuper(m) ? [0] : [0, 1]) {
+    const g = S.makeGame(); S.resetRound(g, i, (i + 1) % N); const a = g.f[0], d = S.specOf({ p: P[i], hv }, m), what = `${P[i].id} ${d.name}${hv ? ' heavy' : ''}`; g.f[1].x = a.x + 260;
+    a.st = ST.MOVE; a.mv = m; a.hv = hv; a.mf = 0; a.hitDone = 0; a.moveStart = g.frame; a.multiLeft = d.multi || 1;
+    const i0 = S.makeInput(), i1 = S.makeInput(), md = S.moveData(a); let w = 0, h = 0, far = 0;
+    for (let f = 0; f < 200; f++) {
+      S.step(g, i0, i1); let lo = 1e9, hi = -1e9;
+      for (const q of g.proj) if (q.on && q.owner === 0) { const r = q.shape === 'rect' || q.shape === 'field' ? q.size / 2 : q.size; lo = Math.min(lo, q.x - r); hi = Math.max(hi, q.x + r); h = Math.max(h, q.shape === 'field' ? 16 : 2 * r); }
+      if (hi > lo) w = Math.max(w, hi - lo);
+      if (d.kind === 'melee' && a.st === ST.MOVE && a.mv === m && a.mf > md[0] && a.mf <= md[0] + md[1]) { const b = S.meleeBox(a); w = Math.max(w, 2 * b[2] * (b[5] ? 2 : 1)); h = Math.max(h, 2 * b[3]); far = Math.max(far, Math.abs(b[0] - a.x) + b[2]); }
+    }
+    ok(w <= LW && h <= LH, `${what} takes ${Math.round(w)} x ${Math.round(h)} px at once (at most ${LW} x ${LH})`);
+    if (d.kind === 'melee') ok(Math.abs(far - (d.around ? d.reach / 2 : C.BODY_W / 2 + d.reach)) < 1, `${what} gets ${Math.round(far)} px far, its reach is ${d.reach}`);
+  }
+}
 console.log(`MOVES MORE CHECK: ${fail ? 'FAIL ' + fail : 'PASS'} (${pass} of ${pass + fail})`);
 process.exitCode = fail ? 1 : 0;

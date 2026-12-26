@@ -76,7 +76,10 @@ function specRange(C, s) {
   if (s.kind === 'grab') return C.BODY_W + s.reach - Q.R_THROW_IN;
   if (s.kind === 'counter' || s.kind === 'step') return Q.R_STANCE;
   if (s.kind === 'paint') return Q.R_SHOT;
-  if (s.at) return s.at;
+  // a trap set while hopping back lies that much nearer; a returning shot must reach before it turns; a strike all round reaches half its width
+  if (s.at) return s.at + Math.min(0, s.lunge || 0);
+  if (s.turn) return s.speed * s.turn / C.HZ - s.size;
+  if (s.around) return s.reach / 2;
   if (s.kind === 'proj') return s.rise ? Q.R_RISE_SHOT : Q.R_SHOT;
   return Math.min(Q.R_MAX, half + (s.reach || 0) + (s.lunge || 0) * 0.7);
 }

@@ -27,7 +27,7 @@ function actionableBot(a) { return a.st === ST.IDLE && a.y === 0; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 function makeBot(prof, R) {
-  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, wasDown: false, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99, aaJump: -1, zoneMs: -1, zoneOn: false, zoneAt: 0 };
+  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, same: 0, sameMv: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, wasDown: false, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99, aaJump: -1, zoneMs: -1, zoneOn: false, zoneAt: 0 };
 }
 
 function sampleReactN(pr, R) { return Math.max(6, Math.round(pr.react + (R() * 2 - 1) * pr.spread)); }
@@ -106,6 +106,8 @@ const MORE_RATE = 0.08, SUPER1_RATE = 0.012, SUPER3_RATE = 0.05;
 // a long strike is used near its tip, not in the rival's face (share of its reach a bot keeps)
 const NEAR_K = 0.7;
 const PICK = ['special2', 'rise2', 'back2'];
+// MORE1: against a rival who does one move this many times in a row a bot keeps to its best skill
+const SAME_MAX = 2;
 // MORE1: share of the shots Wail's bot answers with Swallowed Echo; share of a bot's 236 skills that turn into another one, and the ones it picks from
 const ECHO_RATE = 0.3, MIX_RATE = 0.45, MIX = ['special2', 'rise2', 'back2', 'back'];
 // would this skill reach a rival d px away (up = the rival is in the air)?
@@ -122,7 +124,7 @@ function fits(me, slot, d, opp, g, f, bot) {
 }
 // MORE1: a rival that knows its whole list: a share of its 236 skills becomes another skill whose range fits (tried from a random one on)
 function mixed(g, me, opp, bot) {
-  if (!C.MORE_MOVES || !bot.prof.b214 || bot.R() >= MIX_RATE) return 'special';
+  if (!C.MORE_MOVES || !bot.prof.b214 || bot.same >= SAME_MAX || bot.R() >= MIX_RATE) return 'special';
   const n = MIX.length, k0 = Math.floor(bot.R() * n), d = Math.abs(opp.x - me.x);
   for (let i = 0; i < n; i++) if (fits(me, MIX[(k0 + i) % n], d, opp, g, g.frame, bot)) return MIX[(k0 + i) % n];
   return 'special';
@@ -195,6 +197,8 @@ function botCore(g, me, opp, bot, inp) {
   // notice opponent move starts
   if (opp.st === ST.MOVE && opp.moveStart !== bot.lastOppMoveStart && opp.mv !== MV.DEFENCE) {
     bot.lastOppMoveStart = opp.moveStart;
+    // MORE1: how often in a row the rival did the same skill (the normals between them do not count)
+    if (S.isSpec(opp.mv)) { bot.same = opp.mv === bot.sameMv ? bot.same + 1 : 0; bot.sameMv = opp.mv; }
     if (R() >= pr.skip) bot.notices.push({ at: f + sampleReact(), kind: 'move', ms: opp.moveStart });
   }
   // notice projectiles flying at me
@@ -362,7 +366,7 @@ function botCore(g, me, opp, bot, inp) {
     if (b4.kind === 'counter' && dist < C.HEAVY.reach + C.BODY_W + 40 && f - bot.oppAtkAt < 60) { inp.back = true; return; }
   }
   // MORE1: a second special where its range fits, then the supers (a bot with half the bar sometimes waits for level 3)
-  if (C.MORE_MOVES && actionableBot(me)) {
+  if (C.MORE_MOVES && bot.same < SAME_MAX && actionableBot(me)) {
     if (me.cd === 0 && R() < (pr.b214 || 0) * MORE_RATE) { const k = PICK[Math.floor(R() * 3)]; if (fits(me, k, dist, opp, g, f, bot)) { inp.x = k; return; } }
     const sh = S.shareOf(g, me.side), sm = pr.b214 ? 1 : 0.3;
     if (sh >= C.SUPER3_SHARE && R() < SUPER3_RATE * sm && fits(me, 'sup3', dist, opp, g, f, bot)) { inp.x = 'sup3'; return; }

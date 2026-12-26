@@ -150,6 +150,11 @@ const CONFIG = {
   // KO1 (leo 2026-12-26 "Add a short freeze"): the whole fight freezes on the first frame of a super, then the wind-up runs in full, so the rival gets
   // this much more warning. Inside the sim, so both online players freeze on the same frame. Frames (24 = 0.4 s); 0 = no freeze
   SUPER_FREEZE: 24,
+  // SIZE1: the same freeze for a level 1 super (a short stop) and a level 3 super (the longest)
+  SUPER1_FREEZE: 14, SUPER3_FREEZE: 38,
+  // SIZE1 (leo 2026-12-26 "super should not take up such large space"): the most room any attack takes at one moment, px: width (a quarter of the 528 px
+  // screen) and height (1.25 fighters). A strike whose reach or height is larger is a shape of this size that runs through it while it is active
+  ATTACK_W: 132, ATTACK_H: 138,
   // per-move knockback on/off (off = KNOCK for every hit)
   KNOCK_MV_ON: true,
   // knockback factor on KNOCK per move kind (a poke nudges, a special shoves)
@@ -201,18 +206,18 @@ const PAINTERS = [
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 11 -> 10 (59% with combos: its point-blank comet always lands the follow-up)
   // B2 623 Rising Swirl (renamed from Rising Whorl 12-22: clearer when shouted): a yellow spiral stroke climbs in front (2 hits). 214 Night Flame: a dark flame stroke lunges low (crouch to block)
   { id: 'swirl', name: 'Nocturne', cls: 'circle', color: '#386c9f', accent: '#dddc8e',
-    special: { name: 'Spiral Comet', kind: 'proj', shape: 'circle', startup: 16, recovery: 20, speed: 480, size: 22, dmg: 10, y: 60 },
+    special: { name: 'Spiral Comet', kind: 'proj', shape: 'circle', startup: 16, recovery: 19, speed: 480, size: 22, dmg: 9.5, y: 60 },
     rise: { name: 'Rising Swirl', kind: 'melee', shape: 'circle', startup: 24, active: 10, recovery: 26, reach: 60, h: 150, y: 120, dmg: 5, multi: 2, cd: 60 },
     back: { name: 'Night Flame', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 24, reach: 90, h: 30, y: 15, dmg: 10, lunge: 110, hl: 1, cd: 75, blockRecover: 16 },
     // B4 super Swirling Starfall: five swirling stars gather over the rival's spot, then fall (70 px apart; one lands)
-    sup: { name: 'Swirling Starfall', kind: 'proj', shape: 'circle', startup: 34, recovery: 30, onFoe: 1, fall: 1, count: 5, gap: 70, speed: 480, size: 24, y: 300, dmg: 26 },
+    sup: { name: 'Swirling Starfall', kind: 'proj', shape: 'circle', startup: 34, recovery: 30, onFoe: 1, fall: 1, count: 3, gap: 41, speed: 480, size: 24, y: 300, dmg: 22 },
     // MORE1 236 K: a yellow moon thrown high that drops (over a crouch, onto a shooter). 623 K: a dark cypress flame grows out of the floor ahead. 214 P: she whirls back; shots pass through her
     special2: { name: 'Falling Moon', btn: 'k', kind: 'proj', shape: 'circle', startup: 24, recovery: 24, speed: 230, up: 420, grav: 900, size: 24, dmg: 10, y: 80, cd: 100 },
-    rise2: { name: 'Cypress Flame', btn: 'k', kind: 'mine', shape: 'circle', startup: 24, recovery: 26, at: 130, size: 46, dmg: 10, y: 70, fuse: 8, life: 10, cd: 90 },
+    rise2: { name: 'Cypress Flame', btn: 'k', kind: 'mine', shape: 'circle', startup: 24, recovery: 26, at: 130, size: 46, dmg: 10, y: 70, fuse: 8, life: 10, cd: 130 },
     back2: { name: 'Whirl Away', kind: 'step', startup: 10, active: 12, recovery: 12, dist: -150, cd: 60 },
     // level 1: a yellow crescent cut all in one stroke. level 3: a vortex opens under the rival and drags them in
     sup1: { name: 'Crescent Stroke', btn: 'k', kind: 'melee', shape: 'circle', startup: 26, active: 8, recovery: 30, reach: 130, h: 130, y: 65, dmg: 15 },
-    sup3: { name: 'Endless Night', kind: 'mine', shape: 'circle', startup: 40, recovery: 34, onFoe: 1, size: 90, y: 60, fuse: 24, life: 10, dmg: 38 },
+    sup3: { name: 'Endless Night', kind: 'mine', shape: 'circle', startup: 40, recovery: 34, onFoe: 1, size: 65, y: 66, fuse: 24, life: 10, dmg: 38 },
     defence: { kind: 'reflect', soak: 'reflect' },
     air: { shape: 'circle', dx: 40, dy: 14, w: 60, h: 60 }, dash: 'smooth' },
   // leo 2026-12-20 "Quadra spams K and wins": bar reach 380 -> 320 (380 covered the whole camera view), -4 on block (blockRecover 14 vs BLOCKSTUN 10), cooldown 85; dmg stays 10 (12 won 70% once the CPU counters blocked hits)
@@ -224,30 +229,30 @@ const PAINTERS = [
     // B4 super Composition: grid lines close on the rival's spot (at most SUPER_RANGE away) for 0.47 s after its 0.57 s wind-up (fuse 40 -> 28 in B4 tuning; a back dash still gets out), then the cells fill red, yellow, blue
     sup: { name: 'Composition', kind: 'mine', shape: 'rect', startup: 34, recovery: 30, onFoe: 1, size: 100, y: 0, fuse: 28, life: 8, dmg: 28 },
     // MORE1 236 K: a black line ruled along the floor (low). 623 P: a yellow square carried up in a short hop. 214 K: a blue block stands in the way for 1.5 s and stops shots
-    special2: { name: 'Black Line', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 20, reach: 190, h: 18, y: 9, dmg: 9, hl: 1, kd: 1, cd: 50, blockRecover: 12 },
+    special2: { name: 'Black Line', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 20, reach: 190, h: 18, y: 9, dmg: 10, hl: 1, kd: 1, cd: 85, blockRecover: 18 },
     rise2: { name: 'Yellow Square', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 24, reach: 70, h: 70, y: 70, dmg: 10, lunge: 70, hop: 620, cd: 50 },
     back2: { name: 'Blue Block', btn: 'k', kind: 'mine', shape: 'rect', startup: 24, recovery: 18, at: 110, size: 70, dmg: 7, y: 0, fuse: 0, life: 90, cd: 90 },
     // level 1: three flat panels slammed in line. level 3: every cell of the grid in front of her fills at once
     sup1: { name: 'Three Panels', btn: 'k', kind: 'melee', shape: 'rect', startup: 26, active: 8, recovery: 32, reach: 180, h: 70, y: 60, dmg: 15, lunge: 60 },
-    sup3: { name: 'Full Grid', kind: 'melee', shape: 'rect', startup: 40, active: 10, recovery: 38, reach: 300, h: 200, y: 100, dmg: 38 },
+    sup3: { name: 'Full Grid', kind: 'melee', shape: 'rect', startup: 40, active: 10, recovery: 38, reach: 300, h: 136, y: 68, dmg: 38 },
     defence: { kind: 'wall', soak: 'stop' },
     air: { shape: 'rect', dx: 56, dy: -10, w: 28, h: 100 }, dash: 'step' },
   // leo 2026-12-20 "Vektor spams K and wins": startup 16 -> 20 and speed 560 -> 500 (41% of hits came under 0.4 s warning), cooldown 80; K4: the fan lands once (first triangle), so dmg per volley 12
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 12 -> 11, cooldown 80 -> 85 (54-55% with combos and motion specials)
   // B2 623 Diagonal Snap: one shard flies up at 45 degrees. 214 Orbit Mine: a circle hangs 200 px ahead and bursts after 1 s
   { id: 'constellation', name: 'Vektor', cls: 'point', color: '#a34928', accent: '#bf974d',
-    special: { name: 'Shard Storm', kind: 'proj', shape: 'tri', startup: 20, recovery: 22, speed: 500, size: 14, dmg: 11, y: 60, count: 3, spread: 120, cd: 85 },
+    special: { name: 'Shard Storm', kind: 'proj', shape: 'tri', startup: 20, recovery: 18, speed: 500, size: 14, dmg: 11, y: 60, count: 3, spread: 120, cd: 85 },
     rise: { name: 'Diagonal Snap', btn: 'k', kind: 'proj', shape: 'tri', startup: 24, recovery: 26, speed: 420, rise: 1, size: 18, dmg: 9, y: 90, cd: 60 },
     back: { name: 'Orbit Mine', kind: 'mine', shape: 'circle', startup: 24, recovery: 24, at: 200, size: 40, dmg: 9, y: 100, fuse: 60, life: 8, cd: 120 },
     // B4 super Convergence: triangles fly in from every edge to the rival's spot, meeting 0.47 s after its 0.57 s wind-up (fuse 40 -> 28)
     sup: { name: 'Convergence', kind: 'mine', shape: 'circle', startup: 34, recovery: 30, onFoe: 1, size: 50, y: 70, fuse: 28, life: 8, dmg: 26 },
     // MORE1 236 K: a circle flies out and comes back. 623 P: a sharp triangle thrust straight up beside him. 214 K: a wedge drops from the sky 200 px ahead
-    special2: { name: 'Circle Return', btn: 'k', kind: 'proj', shape: 'circle', startup: 24, recovery: 26, speed: 330, size: 22, dmg: 9, y: 60, turn: 42, cd: 140 },
+    special2: { name: 'Circle Return', btn: 'k', kind: 'proj', shape: 'circle', startup: 24, recovery: 36, speed: 330, size: 22, dmg: 9, y: 60, turn: 42, cd: 140 },
     rise2: { name: 'Acute Angle', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 28, reach: 70, h: 170, y: 115, dmg: 10, cd: 60 },
-    back2: { name: 'Falling Wedge', btn: 'k', kind: 'proj', shape: 'tri', startup: 24, recovery: 26, at: 200, fall: 1, speed: 420, size: 34, dmg: 9, y: 260, cd: 110 },
+    back2: { name: 'Falling Wedge', btn: 'k', kind: 'proj', shape: 'tri', startup: 24, recovery: 26, at: 200, fall: 1, speed: 420, size: 34, dmg: 9, y: 260, cd: 80 },
     // level 1: one long straight line. level 3: the point where every line meets, over the rival
     sup1: { name: 'Tangent Line', btn: 'k', kind: 'melee', shape: 'rect', startup: 26, active: 6, recovery: 32, reach: 240, h: 22, y: 66, dmg: 14 },
-    sup3: { name: 'Point Of Origin', kind: 'mine', shape: 'circle', startup: 40, recovery: 34, onFoe: 1, size: 84, y: 60, fuse: 24, life: 10, dmg: 38 },
+    sup3: { name: 'Point Of Origin', kind: 'mine', shape: 'circle', startup: 40, recovery: 34, onFoe: 1, size: 65, y: 66, fuse: 24, life: 10, dmg: 38 },
     defence: { kind: 'reflect', soak: 'glance' },
     air: { shape: 'circle', dx: 40, dy: 0, w: 60, h: 60 }, dash: 'sharp' },
   // K4 2026-12-20: cooldown 110 (hold back + K beat the in-game CPU 38% at 90, 32 seeds)
@@ -255,11 +260,11 @@ const PAINTERS = [
   // B2 623 Golden Branch: spiral branches rise in front (3 hits). 214 Golden Embrace: command grab, tiles close around the foe (no block, no wash)
   { id: 'mosaic', name: 'Gilda', cls: 'block', color: '#c9962b', accent: '#3b6e4a',
     // leo 12-22 motions only: cd 110 -> 122, as a 236 + HP loop won 36% vs the average CPU (spam gate 35%); botpanel mosaic 54 -> 53
-    special: { name: 'Golden Tile', kind: 'proj', shape: 'circle', startup: 20, recovery: 20, speed: 260, size: 30, dmg: 11, y: 60, cd: 122 },
+    special: { name: 'Golden Tile', kind: 'proj', shape: 'circle', startup: 20, recovery: 24, speed: 260, size: 30, dmg: 11, y: 60, cd: 135 },
     rise: { name: 'Golden Branch', kind: 'melee', shape: 'rect', startup: 24, active: 12, recovery: 26, reach: 90, h: 160, y: 110, dmg: 3.5, multi: 3, cd: 60 },
     back: { name: 'Golden Embrace', kind: 'grab', startup: 24, active: 4, recovery: 34, reach: 70, dmg: 14, cd: 90 },
     // B4 super Tree of Life: a grab super; a gold tree wraps the rival (no block, no wash). dmg 30 -> 26: Gilda 54-55 with 30
-    sup: { name: 'Tree of Life', kind: 'grab', startup: 34, active: 6, recovery: 40, reach: 90, dmg: 26 },
+    sup: { name: 'Tree of Life', kind: 'grab', startup: 34, active: 6, recovery: 40, reach: 90, dmg: 24 },
     // MORE1 236 K: a wall of gold tiles walked forward; light pokes do not stop it. 623 K: she snatches a jumper out of the air. 214 K: gold leaf laid on the floor, 2 tiles, no hit
     special2: { name: 'Mosaic March', btn: 'k', kind: 'melee', shape: 'rect', startup: 26, active: 8, recovery: 24, reach: 60, h: 90, y: 60, dmg: 11, lunge: 150, armor: 1, cd: 95, blockRecover: 15 },
     rise2: { name: 'Gilded Snatch', btn: 'k', kind: 'grab', air: 1, startup: 24, active: 10, recovery: 30, reach: 80, dmg: 14, cd: 75 },
@@ -275,19 +280,19 @@ const PAINTERS = [
   // B2 623 Rising Crest: a curl rises like a breaking wave. 214 Undertow: a long low sliding wave (crouch to block)
   { id: 'wave', name: 'Namiko', cls: 'circle', color: '#1e2a43', accent: '#d9d4b3',
     // B4 2026-12-23 (leo "do all": even the fighters): Namiko won 43-46; Wave Claw recovery 22 -> 21, dmg 12 -> 13, cd 100 -> 85 (48-53 all, 96 seeds)
-    special: { name: 'Wave Claw', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 19, reach: 140, h: 120, dmg: 13, y: 100, lunge: 120, blockRecover: 15, cd: 85 },
+    special: { name: 'Wave Claw', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 19, reach: 140, h: 120, dmg: 12, y: 100, lunge: 120, blockRecover: 15, cd: 92 },
     rise: { name: 'Rising Crest', btn: 'k', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 26, reach: 80, h: 170, y: 120, dmg: 10, lunge: 40, cd: 60 },
     back: { name: 'Undertow', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 10, recovery: 24, reach: 80, h: 26, y: 13, dmg: 11, lunge: 150, hl: 1, cd: 75, blockRecover: 16 },
     // B4 super Great Wave: one tall curl crosses the whole screen (too tall to jump: wash or guard it)
     // startup 34 -> 30, recovery 30 -> 26, speed 420 -> 480 (B4 tuning: Namiko 44 with the slower wave)
-    sup: { name: 'Great Wave', btn: 'k', kind: 'proj', shape: 'circle', startup: 30, recovery: 26, speed: 480, size: 140, y: 70, dmg: 30 },
+    sup: { name: 'Great Wave', btn: 'k', kind: 'proj', shape: 'circle', startup: 30, recovery: 26, speed: 480, size: 65, y: 70, dmg: 30 },
     // MORE1 236 K: she rides a breaker over and down (overhead: stand to block). 623 P: foam bursts upward (3 hits). 214 P: a hooked current drags the rival to her
     special2: { name: 'Breaker Kick', btn: 'k', kind: 'melee', shape: 'circle', startup: 26, active: 8, recovery: 18, reach: 76, h: 90, y: 30, dmg: 10, lunge: 140, hop: 560, hl: 2, cd: 50, blockRecover: 13 },
     rise2: { name: 'Foam Burst', kind: 'melee', shape: 'circle', startup: 24, active: 10, recovery: 26, reach: 70, h: 150, y: 115, dmg: 3.4, multi: 3, cd: 50 },
     back2: { name: 'Rip Current', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 22, reach: 170, h: 40, y: 50, dmg: 8, pull: 1, cd: 60, blockRecover: 16 },
     // level 1: a double crest she runs in with. level 3: a wall of water falls in front of her
     sup1: { name: 'Twin Crest', kind: 'melee', shape: 'circle', startup: 26, active: 8, recovery: 30, reach: 110, h: 120, y: 62, dmg: 15, lunge: 120 },
-    sup3: { name: 'Mountain Of Water', btn: 'k', kind: 'melee', shape: 'rect', startup: 40, active: 12, recovery: 38, reach: 260, h: 220, y: 110, dmg: 38 },
+    sup3: { name: 'Mountain Of Water', btn: 'k', kind: 'melee', shape: 'rect', startup: 40, active: 12, recovery: 38, reach: 260, h: 136, y: 68, dmg: 38 },
     defence: { kind: 'wall', soak: 'carry' },
     air: { shape: 'circle', dx: 40, dy: 20, w: 60, h: 60 }, dash: 'surge' },
   // K4 2026-12-20: cooldown 90, dmg 12 -> 11 (59% after the K4 fixes)
@@ -298,14 +303,14 @@ const PAINTERS = [
     rise: { name: 'Bending Rail', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 26, reach: 110, h: 120, y: 140, dmg: 10, cd: 60 },
     back: { name: 'Scream Counter', kind: 'counter', startup: 24, active: 24, recovery: 26, dmg: 9, cd: 90 },
     // B4 super The Howl: the sky bands warp and a wide ring of bands bursts round her
-    sup: { name: 'The Howl', kind: 'melee', shape: 'rect', startup: 34, active: 12, recovery: 34, reach: 170, h: 140, y: 70, dmg: 26 },
+    sup: { name: 'The Howl', kind: 'melee', shape: 'rect', startup: 34, active: 12, recovery: 34, reach: 170, h: 136, y: 68, dmg: 26 },
     // MORE1 236 K: a long railing kick that steps in. 623 P: bands burst all round her. 214 K: a stance that swallows a shot and lets it out again along the floor
     special2: { name: 'Bridge Kick', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 110, h: 30, y: 62, dmg: 10, lunge: 80, cd: 85, blockRecover: 15 },
-    rise2: { name: 'Hollow Cry', kind: 'melee', shape: 'circle', around: 1, startup: 24, active: 8, recovery: 28, reach: 170, h: 170, y: 70, dmg: 9, cd: 80 },
+    rise2: { name: 'Hollow Cry', kind: 'melee', shape: 'rect', around: 1, startup: 24, active: 8, recovery: 28, reach: 180, h: 120, y: 62, dmg: 9, cd: 80 },
     back2: { name: 'Swallowed Echo', btn: 'k', kind: 'counter', shots: 1, startup: 10, active: 34, recovery: 20, dmg: 9, cd: 100 },
     // level 1: a counter; the strike that lands on it is answered by a scream. level 3: the whole sky shakes round her
     sup1: { name: 'Silent Scream', btn: 'k', kind: 'counter', startup: 24, active: 36, recovery: 30, dmg: 18 },
-    sup3: { name: 'Blood Red Sky', kind: 'melee', shape: 'rect', around: 1, startup: 40, active: 12, recovery: 38, reach: 440, h: 180, y: 90, dmg: 38 },
+    sup3: { name: 'Blood Red Sky', kind: 'melee', shape: 'rect', around: 1, startup: 40, active: 12, recovery: 38, reach: 440, h: 136, y: 68, dmg: 38 },
     defence: { kind: 'wall', soak: 'wrap' },
     air: { shape: 'rect', dx: 30, dy: 10, w: 80, h: 35 }, dash: 'smooth' },
   // leo 2026-12-20 (option A follow-up): dot rush -5 on block (blockRecover 15), cooldown 90
@@ -316,18 +321,18 @@ const PAINTERS = [
     // recovery 20 -> 16, cd 90 -> 80 brought her to 47 with every painter 46-54
     // 2026-12-23 (after the 3 tile cap): Dot Rush cooldown 80 -> 105; with fewer supers she won 58% of expert rounds, 55% at 105 (tiles were 51%)
     // B4 2026-12-23 (leo "do all": even the fighters, 47-53): Pointelle won 55-56 with or without supers; recovery 16 -> 19, lunge 100 -> 70
-    special: { name: 'Dot Rush', btn: 'k', kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 19, reach: 150, h: 90, dmg: 2.4, y: 55, multi: 6, lunge: 70, cd: 105, blockRecover: 14 },
+    special: { name: 'Dot Rush', btn: 'k', kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 19, reach: 150, h: 90, dmg: 2.3, y: 55, multi: 6, lunge: 70, cd: 105, blockRecover: 14 },
     rise: { name: 'Parasol Rise', kind: 'melee', shape: 'circle', startup: 24, active: 12, recovery: 26, reach: 70, h: 140, y: 130, dmg: 2.5, multi: 4, cd: 60 },
     back: { name: 'Dot Field', kind: 'field', shape: 'field', startup: 24, recovery: 24, at: 160, size: 120, dmg: 3, y: 0, life: 120, rehit: 30, hl: 1, cd: 210 },
     // B4 super Thousand Dots: a storm of dots bursts in front of her, one box (the old super's first dot launched, so it dealt 4.8). dmg 26 -> 22 (Pointelle 58 at 26)
-    sup: { name: 'Thousand Dots', btn: 'k', kind: 'melee', shape: 'rect', startup: 34, active: 10, recovery: 34, reach: 140, h: 150, y: 75, dmg: 22 },
+    sup: { name: 'Thousand Dots', btn: 'k', kind: 'melee', shape: 'rect', startup: 34, active: 10, recovery: 34, reach: 140, h: 136, y: 68, dmg: 22 },
     // MORE1 236 P: she breaks into dots and comes together 170 px on, past the rival. 623 K: she floats up on the parasol and drops (overhead). 214 K: she leaves a cloud of dots behind her that bursts
     special2: { name: 'Scatter Step', kind: 'step', startup: 12, active: 12, recovery: 12, dist: 170, cd: 75 },
     rise2: { name: 'Parasol Drop', btn: 'k', kind: 'melee', shape: 'circle', startup: 28, active: 8, recovery: 24, reach: 70, h: 90, y: 30, dmg: 9, lunge: 90, hop: 600, hl: 2, cd: 85, blockRecover: 16 },
     back2: { name: 'Dot Decoy', btn: 'k', kind: 'mine', shape: 'circle', startup: 24, recovery: 18, at: 120, size: 44, dmg: 8, y: 55, fuse: 14, life: 10, lunge: -100, cd: 130 },
     // level 1: one wide spray of the brush. level 3: the whole picture comes together in front of her
     sup1: { name: 'Colour Spray', kind: 'melee', shape: 'rect', startup: 26, active: 8, recovery: 32, reach: 120, h: 100, y: 60, dmg: 14, lunge: 40 },
-    sup3: { name: 'Every Dot At Once', btn: 'k', kind: 'melee', shape: 'rect', startup: 40, active: 12, recovery: 38, reach: 240, h: 200, y: 100, dmg: 36 },
+    sup3: { name: 'Every Dot At Once', btn: 'k', kind: 'melee', shape: 'rect', startup: 40, active: 12, recovery: 38, reach: 240, h: 136, y: 68, dmg: 36 },
     defence: { kind: 'reflect', soak: 'scatter' },
     air: { shape: 'rect', dx: 43, dy: 6, w: 54, h: 54 }, dash: 'stipple' },
 ];
@@ -360,6 +365,8 @@ function specOf(a, mv) { const k = SLOT[mv] || 'special'; return a.hv && !isSupe
 function isSuper(mv) { return mv === MV.SUPER || mv === MV.SUPER1 || mv === MV.SUPER3; }
 // share of the stage each super needs, and wipes
 function superNeed(mv) { return mv === MV.SUPER1 ? CONFIG.SUPER1_SHARE : mv === MV.SUPER3 ? CONFIG.SUPER3_SHARE : CONFIG.SUPER_SHARE; }
+// frames the fight stands still when a super starts, by level
+function superFreeze(mv) { return mv === MV.SUPER1 ? CONFIG.SUPER1_FREEZE : mv === MV.SUPER3 ? CONFIG.SUPER3_FREEZE : CONFIG.SUPER_FREEZE; }
 function superWipe(mv) { return mv === MV.SUPER ? CONFIG.SUPER_WIPE : superNeed(mv); }
 // KO1: frames left of the freeze that opens a super (0 = not in it); read from the fighter's own state, so a rolled back frame shows the same
 function superStop(a) { return a.st === ST.MOVE && isSuper(a.mv) && a.mf === 1 ? a.hs : 0; }
@@ -516,9 +523,10 @@ function projHits(pr, b) {
   return hurtCircle(b, pr.x, pr.y, pr.shape === 'tri' ? pr.size * 0.5 : pr.size);
 }
 
-// melee hitbox of the current active move, written into _box: [cx, cy, halfW, halfH, isCircle]
-const _box = [0, 0, 0, 0, 0];
+// melee hitbox of the current active move, written into _box: [cx, cy, halfW, halfH, isCircle, both sides]
+const _box = [0, 0, 0, 0, 0, 0];
 function meleeBox(a) {
+  _box[5] = 0;
   if (a.mv === MV.AIR) {
     const A = a.p.air;
     _box[0] = a.x + a.face * A.dx; _box[1] = a.y + A.dy; _box[2] = A.w / 2; _box[3] = A.h / 2; _box[4] = A.shape === 'circle' ? 1 : 0;
@@ -536,8 +544,16 @@ function meleeBox(a) {
     return _box;
   }
   const s = specOf(a, a.mv);
-  // around: the shape is centred on the painter (reach = its full width)
-  _box[0] = s.around ? a.x : a.x + a.face * (CONFIG.BODY_W / 2 + s.reach / 2); _box[1] = a.y + s.y; _box[2] = s.reach / 2; _box[3] = s.h / 2;
+  // SIZE1: a strike longer or taller than ATTACK_W / ATTACK_H is a shape of that size which runs out to its reach (and up to its height) while active
+  const md = moveData(a), t = md[1] > 1 ? Math.max(0, Math.min(1, (a.mf - md[0] - 1) / (md[1] - 1))) : 0, h = Math.min(s.h, CONFIG.ATTACK_H);
+  _box[1] = a.y + s.y - (s.h - h) / 2 + (s.h - h) * t; _box[3] = h / 2;
+  if (s.around && s.reach > CONFIG.ATTACK_W) {
+    // around and wide: one half on each side of the painter, both running outwards (_box holds the front one, _box[5] = 1 says there is a mirrored one)
+    const w = CONFIG.ATTACK_W / 2; _box[0] = a.x + a.face * (w / 2 + (s.reach / 2 - w) * t); _box[2] = w / 2; _box[5] = 1;
+  } else {
+    // around: the shape is centred on the painter (reach = its full width)
+    const w = Math.min(s.reach, CONFIG.ATTACK_W); _box[0] = s.around ? a.x : a.x + a.face * (CONFIG.BODY_W / 2 + w / 2 + (s.reach - w) * t); _box[2] = w / 2;
+  }
   _box[4] = s.shape === 'circle' ? 1 : 0;
   return _box;
 }
@@ -745,7 +761,7 @@ function stepFighter(g, a, b, inp) {
   } else if (a.st === ST.MOVE) {
     const md = moveData(a), su = md[0], ac = md[1], re = md[2];
     a.mf++;
-    if (isSuper(a.mv) && a.mf === 1) { const n = CONFIG.SUPER_FREEZE; if (a.hs < n) a.hs = n; if (b.hs < n) b.hs = n; }
+    if (isSuper(a.mv) && a.mf === 1) { const n = superFreeze(a.mv); if (a.hs < n) a.hs = n; if (b.hs < n) b.hs = n; }
     const activeNow = a.mf > su && a.mf <= su + ac;
     const sp = isSpec(a.mv) ? specOf(a, a.mv) : null;
     if (sp && sp.hop && a.mf === 1) { a.vy = sp.hop; a.y = 0.01; a.airT = 0; }
@@ -770,7 +786,8 @@ function stepFighter(g, a, b, inp) {
       } else if (a.hitDone < a.multiLeft && (a.mv === MV.LIGHT || (a.mv >= MV.HEAVY && a.mv <= MV.SWEEP) || a.mf - su - 1 >= a.hitDone * 2)) {
         const bx = meleeBox(a);
         if (a.mv !== MV.LIGHT) cutProj(g, a, bx);
-        const hit = bx[4] ? hurtCircle(b, bx[0], bx[1], Math.min(bx[2], bx[3])) : hurtOverlap(b, bx[0], bx[1], bx[2], bx[3]);
+        let hit = bx[4] ? hurtCircle(b, bx[0], bx[1], Math.min(bx[2], bx[3])) : hurtOverlap(b, bx[0], bx[1], bx[2], bx[3]);
+        if (bx[5]) { bx[0] = 2 * a.x - bx[0]; cutProj(g, a, bx); hit = hit || hurtOverlap(b, bx[0], bx[1], bx[2], bx[3]); }
         if (hit) {
           const dmg = normalDmg(a.mv) || s.dmg * (isSuper(a.mv) || a.combo ? 1 : CONFIG.SPECIAL_K) * (a.combo ? comboScale(a.p) : 1) * easyK(a);
           if (applyHit(g, a, b, dmg, a.mv, b.x, false, a.moveStart, sp ? s.hl || 0 : 0)) a.hitDone++;
@@ -1090,6 +1107,6 @@ function step(g, in0, in1) {
   if (!g.over && g.frame >= CONFIG.ROUND_FRAMES) { g.over = true; g.winner = a.hp > b.hp ? 0 : b.hp > a.hp ? 1 : -1; }
 }
 
-const API = { CONFIG, PAINTERS, ST, MV, MOVE_NAMES, specOf, superSpot, superStop, isSpec, isSuper, superNeed, superWipe, SLOT, makeGame, resetRound, makeInput, step, shareOf, meleeBox, moveData, bodyH, DASH_E, BACK_E, DT };
+const API = { CONFIG, PAINTERS, ST, MV, MOVE_NAMES, specOf, superSpot, superStop, isSpec, isSuper, superNeed, superWipe, superFreeze, SLOT, makeGame, resetRound, makeInput, step, shareOf, meleeBox, moveData, bodyH, DASH_E, BACK_E, DT };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ShapeSim = API;
 })(this);

@@ -42,9 +42,9 @@ for (let pi = 0; pi < P.length; pi++) {
     const slot = mv === MV.RISE ? 'rise' : 'back', own = t.btn === 'k' ? 'lk' : 'lp', other = t.btn === 'k' ? 'lp' : 'lk';
     let r = run(pi, q, 300, press(pi, slot), none, 30);
     ok(r.moves.length && r.moves[0].mv === mv, `${id} ${name}: motion + ${own} did not start (got ${r.moves.map(m => m.mv)})`);
-    // its own button only: the other family after the same motion is a normal, never this move
+    // its own button only: the other family after the same motion is the motion's second skill (MORE1), never this move
     r = run(pi, q, 300, press(pi, slot, other), none, 30);
-    ok(r.moves.length && r.moves[0].mv !== mv, `${id} ${name}: motion + ${other} started it (its button is ${own})`);
+    ok(r.moves.length && r.moves[0].mv === (mv === MV.RISE ? MV.RISE2 : MV.BACK2), `${id} ${name}: motion + ${other} started it (its button is ${own})`);
     // the tell floor: no strike before TELL_MIN frames
     { const g = S.makeGame(); S.resetRound(g, pi, q); g.f[0].mv = mv; g.f[0].st = ST.MOVE; const md = S.moveData(g.f[0]);
       ok(md[0] >= C.TELL_MIN, `${id} ${name}: startup ${md[0]} under the ${C.TELL_MIN}-frame tell`); }
@@ -112,7 +112,8 @@ for (let pi = 0; pi < P.length; pi++) for (const [slot, mv] of [['special', MV.S
   ok(hd.startup === t.startup + C.HEAVY_V.startup && hd.dmg > t.dmg && hd.name === t.name, `${id} ${slot}: heavy version data ${hd.startup} ${hd.dmg}`);
 }
 // B4 supers: each painter's own move, started by 236236 + its button (or the Easy button alone) with half the stage painted
-const fill = g => { for (let i = 0; i < C.TILES; i++) g.tiles[i] = 0; };
+// (MORE1: exactly the level 2 price: with more tiles the Easy button gives the level 3 super, see moves-more-check)
+const fill = g => { for (let i = 0; i < C.TILES * C.SUPER_SHARE; i++) g.tiles[i] = 0; };
 function runSup(pi, qi, gap, def, frames, how) {
   return run(pi, qi, gap, (f, i, g) => {
     if (f === 0) fill(g);

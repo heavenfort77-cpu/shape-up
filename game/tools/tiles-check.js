@@ -19,30 +19,34 @@ function use(p, mv, hv, ez, d, guard) {
   for (let f = 0; f < 240; f++) S.step(g, i0, i1);
   return [Math.round(S.shareOf(g, 0) * C.TILES), C.HP - b.hp];
 }
-for (let p = 0; p < P.length; p++) for (const mv of [MV.SPECIAL, MV.RISE, MV.BACK]) {
+for (let p = 0; p < P.length; p++) for (const mv of [MV.SPECIAL, MV.RISE, MV.BACK, MV.SPECIAL2, MV.RISE2, MV.BACK2]) {
   let best = 0;
   for (const hv of [0, 1]) for (const ez of [0, 1]) for (const guard of [0, 1, 2]) for (let d = 60; d <= 360; d += 20) {
     if (hv && ez) continue;
     const r = use(p, mv, hv, ez, d, guard); if (r[0] > best) best = r[0];
   }
-  const slot = mv === MV.SPECIAL ? 'special' : mv === MV.RISE ? 'rise' : 'back', name = P[p].name + ' ' + P[p][slot].name;
+  const slot = S.SLOT[mv], kind = P[p][slot].kind, name = P[p].name + ' ' + P[p][slot].name;
   check(best <= 3, `${name} paints ${best} tiles in one use (at most 3)`);
-  // a counter stance strikes nothing by itself; every other skill must still paint its 3, or the check above proves nothing
-  check(P[p][slot].kind === 'counter' || best === 3, `${name} paints ${best} tiles at best (3 expected)`);
+  // a counter stance strikes nothing by itself (MORE1: nor does a step or a grab for jumpers, and Gold Leaf paints its 2); every other skill must still paint its 3, or the check above proves nothing
+  check(kind === 'counter' || kind === 'step' || P[p][slot].air || (kind === 'paint' ? best === P[p][slot].tiles : best === 3), `${name} paints ${best} tiles at best (3 expected)`);
 }
 // B4 supers: one super paints at most CONFIG.SUPER_TILES (3) in all, however many of its hits land
 for (let p = 0; p < P.length; p++) {
+  for (const mv of [MV.SUPER1, MV.SUPER, MV.SUPER3]) {
   let best = 0;
-  for (const guard of [0, 1]) for (let d = 60; d <= 360; d += 20) { const r = use(p, MV.SUPER, 0, 0, d, guard); if (r[0] > best) best = r[0]; }
-  check(best <= 3, `${P[p].name} ${P[p].sup.name} paints ${best} tiles in one use (at most 3)`);
+  for (const guard of [0, 1]) for (let d = 60; d <= 360; d += 20) { const r = use(p, mv, 0, 0, d, guard); if (r[0] > best) best = r[0]; }
+  check(best <= 3, `${P[p].name} ${P[p][S.SLOT[mv]].name} paints ${best} tiles in one use (at most 3)`);
+  }
 }
 // leo's card: Quadra's super (and the other supers set on the rival's spot) reaches about 60% of the screen, not all of it
 for (let p = 0; p < P.length; p++) {
-  if (!P[p].sup.onFoe) continue;
-  const nm = P[p].name + ' ' + P[p].sup.name;
+  for (const mv of [MV.SUPER1, MV.SUPER, MV.SUPER3]) {
+  const d = P[p][S.SLOT[mv]]; if (!d.onFoe) continue;
+  const nm = P[p].name + ' ' + d.name;
   check(C.SUPER_RANGE <= SCREEN * MAX_SHARE, `${nm} lands up to ${C.SUPER_RANGE} px, ${Math.round(100 * C.SUPER_RANGE / SCREEN)}% of the screen (at most 66%)`);
-  check(use(p, MV.SUPER, 0, 0, 200, 0)[1] > 0, `${nm} hits at 200 px`);
-  check(use(p, MV.SUPER, 0, 0, 420, 0)[1] === 0, `${nm} misses at 420 px`);
+  check(use(p, mv, 0, 0, 200, 0)[1] > 0, `${nm} hits at 200 px`);
+  check(use(p, mv, 0, 0, 420, 0)[1] === 0, `${nm} misses at 420 px`);
+  }
 }
 console.log(fails ? `TILES CHECK: FAIL ${fails} of ${n}` : `TILES CHECK: PASS (${n} of ${n})`);
 process.exitCode = fails ? 1 : 0;
