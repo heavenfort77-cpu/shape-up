@@ -1,0 +1,95 @@
+# itch.io package of the commit named in tools-ci/itch/build.json, as it is: zip, itch-style serve tests, five store screenshots, cover.
+# Started by tools-ci/itch/make.sh (a push of build.json). Publishes nothing. Results: ci-out branch, runs/itch-<run id>/.
+name: itch-pack
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tools-ci/itch/build.json']
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: { mode: "${{ steps.b.outputs.mode }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: b
+        run: |
+          node -e 'const b=require("./tools-ci/itch/build.json");console.log("sha="+b.sha+"\nmode="+b.mode)' >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with: { ref: "${{ steps.b.outputs.sha }}", path: build }
+      - run: |
+          mkdir -p out; bash tools-ci/itch/pack.sh build out || echo "pack has FAIL lines"
+          { node tools-ci/itch/claims-check.js build || true; } | tee out/claims.txt
+          cp build/game/title.js out/title.js
+      - uses: actions/upload-artifact@v4
+        with: { name: pkg, path: out/ }
+  run:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      # leaves runners free for the painting jobs
+      max-parallel: 6
+      matrix:
+        include:
+          - { name: shots-1, cmd: "MENUS=1 node tools-ci/itch/itch.js shots swirl" }
+          - { name: shots-2, cmd: "node tools-ci/itch/itch.js shots grid,constellation" }
+          - { name: shots-3, cmd: "node tools-ci/itch/itch.js shots mosaic,wave" }
+          - { name: shots-4, cmd: "node tools-ci/itch/itch.js shots howl,dot" }
+          - { name: journey, cmd: "node tools-ci/itch/itch.js journey" }
+          - { name: test-page, cmd: "node tools-ci/itch/itch.js test && VIEW=sharp node tools-ci/itch/itch.js test" }
+          - { name: test-phone, cmd: "VIEW=phone node tools-ci/itch/itch.js test && node tools-ci/itch/itch.js test 'first:/stages/[a-z]+_c_far(_2x|_p)?\\.webp$'" }
+          - { name: test-blocked, cmd: "node tools-ci/itch/itch.js test 'first:/frames/[a-z]+_n?200_' && node tools-ci/itch/itch.js test 'first:/fx/[a-z]+_sheet0'" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: pkg, path: out/ }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: run
+        env: { PKG: out/pkg, OUT: res, SECS: "100", NODE_PATH: "${{ github.workspace }}/node_modules" }
+        run: |
+          mkdir -p res; set -o pipefail; T0=$(date +%s); R=0
+          ( ${{ matrix.cmd }} ) 2>&1 | tee res/${{ matrix.name }}.log || R=1
+          echo "JOB SECONDS $(( $(date +%s) - T0 ))" >> res/${{ matrix.name }}.log; exit $R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "res-${{ matrix.name }}", path: res/ }
+  collect:
+    needs: [pack, run]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: pkg, path: out/ }
+      - uses: actions/download-artifact@v4
+        with: { path: res, pattern: "res-*", merge-multiple: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Arial Black for the cover render
+        run: |
+          echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ttf-mscorefonts-installer >/dev/null 2>&1 || true
+          fc-list | grep -qi "arial black" && echo "INFO Arial Black installed" || echo "WARN no Arial Black: the cover check will fail"
+          pip install pillow >/dev/null; npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: pictures
+        run: |
+          mkdir -p media res/cand
+          node tools-ci/itch/cover.js out/title.js res/cand/cover-render.png && cp res/cand/cover-render.png media/cover-render-check.png || echo "FAIL cover render"
+          python3 tools-ci/itch/sheet.py res/cand media/candidates.jpg vs,plate1,plate2,plate3,super1,super2,super3,special,ko,select 4
+          python3 tools-ci/itch/pick.py res/cand media/store "${{ needs.pack.outputs.mode }}" tools-ci/itch/picks.json 2>&1 | tee media/pick.log || true
+      - name: results to ci-out
+        run: |
+          R=runs/itch-${{ github.run_id }}; mkdir -p /tmp/r; cp out/pack.txt out/claims.txt res/*.log /tmp/r/; cp -r media /tmp/r/
+          MODE=${{ needs.pack.outputs.mode }}; [ "$MODE" = final ] && cp out/shape-up-itch.zip /tmp/r/ || cp out/shape-up-itch.zip /tmp/r/TEST-ONLY-shape-up-itch.zip
+          { echo "itch-pack run ${{ github.run_id }}, $MODE, game $(grep -h '^game commit' out/pack.txt)"; grep -hE '^(PASS|FAIL|RESULT|INFO|WARN|ZIP|JOB)' /tmp/r/pack.txt /tmp/r/claims.txt /tmp/r/*.log /tmp/r/media/pick.log; } > /tmp/r/SUMMARY.txt
+          echo "TOTAL $(grep -c '^PASS' /tmp/r/SUMMARY.txt) PASS, $(grep -c '^FAIL' /tmp/r/SUMMARY.txt) FAIL; logs $(ls /tmp/r/*.log | wc -l) of 8" >> /tmp/r/SUMMARY.txt
+          git config user.name "heavenfort77-cpu"; git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
+          git fetch origin ci-out --depth 1; git checkout -f -B ci-out origin/ci-out; mkdir -p $R; cp -r /tmp/r/* $R/
+          git add runs && git commit -qm "itch-pack run ${{ github.run_id }}"; for i in 1 2 3; do git push origin ci-out && break; git pull --rebase origin ci-out; done

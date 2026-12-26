@@ -1,0 +1,26 @@
+// Every number and feature the store text and devlog state (release/itch/next-update/*.md), read from the build itself.
+// Usage: node claims-check.js <repo clone at the build's commit>. A FAIL means: change the text or wait for the build, never the check.
+'use strict';
+const fs = require('fs'), path = require('path'), G = path.resolve(process.argv[2] || '.', 'game');
+const S = require(G + '/sim.js'), C = S.CONFIG, P = S.PAINTERS, rd = f => fs.readFileSync(path.join(G, f), 'utf8'), html = rd('index.html'); let bad = 0;
+const ok = (v, t) => { if (!v) bad++; console.log((v ? 'PASS ' : 'FAIL ') + t); };
+const M = JSON.parse((s => s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1))(rd('frames-meta.js')));
+const SP = ['special', 'special2', 'rise', 'rise2', 'back', 'back2'], SU = ['sup1', 'sup', 'sup3'];
+ok(P.length === 7 && P.map(p => p.name).join() === 'Nocturne,Quadra,Vektor,Gilda,Namiko,Wail,Pointelle', 'seven painters, names as in the text');
+ok(P.every(p => SP.concat(SU).every(k => p[k] && p[k].name)) && new Set(P.flatMap(p => SP.concat(SU).map(k => p[k].name))).size === 63, 'six specials and three supers per painter, 63 different names');
+ok(C.MORE_MOVES === true, 'the new moves are switched on');
+ok(SP.every((k, i) => i % 2 || P.every(p => (p[k].btn || 'p') !== (p[SP[i + 1]].btn || 'p'))), 'each roll gives one special on a punch and another on a kick');
+ok(P.every(p => (p.sup1.btn || 'p') !== (p.sup.btn || 'p')), 'small and middle super share a roll, on punch and kick');
+ok([C.SUPER1_SHARE, C.SUPER_SHARE, C.SUPER3_SHARE].map(v => v * C.TILES).join() === '8,16,24' && C.TILES === 32, 'supers need 8, 16 and 24 of the 32 floor tiles');
+ok(C.EASY_DMG === 0.8, 'Easy specials and supers do 20% less damage');
+ok(C.SUPER_FREEZE > 0 && /SUPER_DARK: 0\.[1-9]/.test(html) && /SUPER_CUTIN: true/.test(html), 'a super stops the fight, darkens the arena and shows its name');
+ok(/SHARP: true/.test(rd('look.js')) && /MAX_W: 1920/.test(rd('look.js')), 'sharp picture up to 1920 pixels wide');
+ok(/STAGE_2X: true/.test(html) && P.every(p => fs.existsSync(`${G}/stages/${p.id}_c_far_2x.webp`)), 'double-size arenas for all seven');
+ok(/ON: true/.test(rd('fxart.js')) && P.every(p => fs.readdirSync(G + '/fx').some(f => f.startsWith(p.id + '_sheet'))), 'painted attacks for all seven');
+ok(P.every(p => JSON.parse(rd(`audio-voices-${p.id}-2.json`)).s.length === 5), 'five new shouts per painter, 35 in all');
+ok(/KO_FRAMES: 120/.test(rd('modes.js')), 'two seconds of knockout before the next round');
+ok(/Tab: 1/.test(html) && html.includes("AWAY_TEXT: 'Click the game to use your keys'"), 'Tab stays in the game, a line tells when the keyboard is outside');
+const rep = P.filter(p => M.n && M.n[p.id]), at = k => rep.filter(p => { const t = M.n[p.id][200].t, i = M.poses.indexOf(k); return t.some((v, j) => j % 5 === 0 && v === i); }).length;
+ok(rep.length === 7 && /FIGHTER_ART: 'new'/.test(html), `all seven fighters repainted (in this build: ${rep.map(p => p.name).join(', ') || 'none'})`);
+ok(at('koFloor') === 7 && at('win') === 7, `floor and win picture for all seven (${at('koFloor')} and ${at('win')} of 7)`);
+console.log(bad ? `RESULT FAIL ${bad}` : 'RESULT PASS'); process.exit(bad ? 1 : 0);
