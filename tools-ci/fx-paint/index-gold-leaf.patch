@@ -1,0 +1,18 @@
+diff --git a/game/index.html b/game/index.html
+index 6935452..2ebacfe 100644
+--- a/game/index.html
++++ b/game/index.html
+@@ -927,8 +927,11 @@ function drawMove(a) {
+   }
+   // MORE1: a step leaves a wide low smear of the painter's paint where the body was; Gold Leaf lays its paint along the floor under him
+   if (s.kind === 'step' || s.kind === 'paint') {
+-    if (!K.style || a.mf > su + ac + VIEW.SMEAR_F) return;
+-    const on = a.mf > su, st = s.kind === 'step', dir = st && s.dist < 0 ? -a.face : a.face;
++    // a step's smear is gone after SMEAR_F frames; Gold Leaf's sheets fly and settle for the whole recovery
++    const st = s.kind === 'step', on = a.mf > su, end = st ? VIEW.SMEAR_F : md[2];
++    if (!K.style || a.mf > su + ac + end) return;
++    FXART.at = on ? (a.mf - su) / (ac + end + 1) : 0;
++    const dir = st && s.dist < 0 ? -a.face : a.face;
+     const hw = st ? VIEW.SMEAR_W * (on ? 1 : a.mf / su) : (s.tiles + 1) * C.ARENA_W / C.TILES / 2, hh = st ? VIEW.SMEAR_H : 7;
+     cx.globalAlpha = on ? VIEW.COLOR_ACTIVE : VIEW.COLOR_TELL; fxBox(K, st ? x - dir * hw * 0.7 : x, sy(st ? VIEW.SMEAR_Y : 7), hw, hh, 0, dir, on); cx.globalAlpha = 1;
+     return;

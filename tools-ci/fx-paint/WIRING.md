@@ -1,6 +1,12 @@
 # FXART: attack shapes painted in Pigment Studio
 State 2026-12-26 12:35 Brunei: all current attacks of all 7 painters are painted, in Pigment's own colours (leo's card). fxart-check PASS on 0395109 with the wave at 56/56. Real speed on the laptop: not measured. New moves are merged next and come as a second drop of the same files.
 
+## Third drop: Gold Leaf and 8 of the new moves redrawn (base d85600f)
+- fxart.js + all of fx/ (delete the older sheets), index-gold-leaf.patch in the same commit: Gold Leaf stays on screen for its whole recovery and sets FXART.at (0..1), which picks one of its four pictures.
+- static-check: add 'leaf' to FXART_HOT. fxart-check PASS and static-check PASS on d85600f + this drop.
+- Redrawn: Gold Leaf, Mosaic March, Tile Fall (tools/second_gp.py), Colour Spray, Every Dot At Once (same file; it spins now), Yellow Square, Blue Block, Three Panels, Full Grid (tools/second_grid.py). Raw: render-second/. The first versions stay in fixes/fx-new-gilda-pointelle/painted and fixes/fx-new-gv/painted.
+- Hit shapes, damage and frames are unchanged. Sheet: proof/second-pass.jpg.
+
 ## Second drop: the 35 new moves (base 2927129)
 - fxart.js + all of fx/ (7 painters, sheet 0 = the same pictures as the first drop, sheets 1 and 2 = new moves). CF.MOVES picks the picture by move number.
 - Apply index-behind-body.patch (made on 2927129) in the same commit: moveBehind also takes steps, floor paint, counters and strikes to both sides; set-down shots go behind both fighters; FXART.shown(p, i, frame, rival state) keeps a landed set-down shot's picture (at most KEEP 12 frames, plus the hit freeze). Hits don't change.
