@@ -17,6 +17,8 @@ CROP=(150,36,1290,1480)
 LEG_N,LEG_SWAY,STRIPE=9,.30,.26
 # foam claw size px
 CLAW=66
+# extra dark coats under the hair: 2 made it greyer (thick dark paint catches the light), so none
+HAIR_COATS=0
 # ----------------------------------------
 def build(P,OUT,ref=None):
     s=Painter(P,'wave',MIX,RAMP,CLS,STEPS,CROP,7); s.refer(ref,(884,404,978,572)) if ref else None; gx,gy=s.gx-s.D[0],s.gy-s.D[1]; R=s.R; x,y,z=[s.rest[...,i] for i in range(3)]; ax=np.abs(x); c=s.cls; put=s.put
@@ -40,9 +42,9 @@ def build(P,OUT,ref=None):
     s.ready(); stripe=np.where(np.isin(s.mat,('indigo','crest')),STRIPE*np.tanh(band*2.2),0)
     for mn,(a,b) in {'indigo':(.86,0),'crest':(.95,.06),'vest':(1.0,.12),'sash':(1,.06),'hair':(.50,0),'skin':(1,.05),'tabi':(1.0,.12)}.items(): q=s.mat==mn; s.vs[q]=(s.mblur(s.V+stripe,2.5,q)*a+b)[q]
     # lying down her face turns away from the light: lift it, or it reads as red
-    if 'koFloor' in P: q=s.mat=='skin'; s.vs[q]=np.clip(s.vs[q]*.62+.36,0,1)
+    if 'koFloor' in P: q=s.mat=='skin'; s.key[q]=np.clip(s.key[q]*.55+.38,0,1); s.V[q]=np.clip(s.V[q]*.55+.44,.45,1); s.vs[q]=np.clip(s.vs[q]*.62+.36,s.steps[2]+.06,1); s.ramp=dict(s.ramp,skin=['sk_mid','sk_mid','sk_mid','sk_mid','sk_lite','sk_lite'])
     # ---- masses and middle tones: long flat strokes
-    s.base('indigo',40,19,(5,11)); s.base('crest',36,17,(6,13)); s.base('vest',36,22,(3,6)); s.base('sash',26,15,(4,8)); s.base('tabi',24,15,(3,5)); s.base('hair',26,12,(8,16)); s.base('skin',14,10,(3,5))
+    s.base('indigo',40,19,(5,11)); s.base('crest',36,17,(6,13)); s.base('vest',36,22,(3,6)); s.base('sash',26,15,(4,8)); s.base('tabi',24,15,(3,5)); kc=s.calls; [s.base('hair',18,11,(5,10)) for _ in range(HAIR_COATS)]; s.calls=kc; s.base('hair',26,12,(8,16)); s.base('skin',14,10,(3,5))
     # ---- currents: a clean light line on each crest, a dark one in each trough
     ind=np.isin(s.mat,('indigo','crest')); e=nd.distance_transform_edt(ind)
     s.rides(2,'',ind&(band<-.90),ind&(band<-.62)&(e>3),lambda a,b:'key' if s.V[b,a]<.55 else 'prus',9,15,(120,300))

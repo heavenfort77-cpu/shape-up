@@ -43,7 +43,7 @@ jobs:
       - run: |
           chmod +x pig/*; W=${S%%-*}
           for d in o/*/; do d=${d%/}
-            pig/pig.sh --render $d/rec.json --out "$d/p_{mode}.png" --mode color,transparent | tail -1
+            pig/pig.sh --render $d/rec.json --out "$d/p_{mode}.png" --mode color,transparent,albedo | tail -1
             python tools-ci/repaint-nw/view3.py $W $d; rm -f $d/rec.json $d/p_*.png $d/prev.png; test -s $d/fig.png || exit 1
           done
           cp tools-ci/repaint-nw/kit/g/log o/$S.log; ls o
