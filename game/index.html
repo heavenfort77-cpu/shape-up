@@ -287,7 +287,7 @@ const STYLE = {
     superHit:  [30, 14, 50, 40, -45, 0, 135, 0, 45, 0, 10, 0] },
   // Gilda: gold-leaf mosaic. Column-like, frontal, hands framed at the chest like an icon; slow stately motion.
   // Muybridge: light = 47 removing a mantle (palm out), special = 25 two-hand heave, defence = 56 sitting down (armour crouch), super = 65 raising hands.
-  mosaic: { hand: [36, 10, 36, -9], ease: 'slow', walk: [15, 4, 1], sway: 0, stipple: 0, fx: ['#2a1d0e', '#c9962b', '#f4e3a1', '#3b6e4a'],
+  mosaic: { hand: [36, 0, 36, 0], ease: 'slow', walk: [15, 4, 1], sway: 0, stipple: 0, fx: ['#2a1d0e', '#c9962b', '#f4e3a1', '#3b6e4a'],
     stance:    [0, 2, 4, 0, -4, 0, 30, 110, 30, 110, 0, 0],
     lightWind: [-4, 3, 6, 4, -6, 0, 0, 120, 30, 110, 0, 0],
     lightHit:  [8, 4, 10, 6, -10, 0, 95, 0, 30, 110, 0, 0],
@@ -320,7 +320,7 @@ const STYLE = {
     superHit:  [28, 14, 40, 30, -34, 8, 160, 30, -50, 20, 18, 0] },
   // Pointelle: pointillist dots. Poised promenade figure with a brush and parasol; moves in short dabs, the dot burst is six stabs.
   // Muybridge: light = 75 stooping (short reach), special = 53 skipping rope (rapid repeats), defence = 59 walking with a fan (parasol up).
-  dot: { hand: [30, 2, 30, -5], ease: 'stipple', walk: [20, 4, 1], sway: 0, stipple: 16, fx: ['#1a2540', '#2d4f8a', '#e8d26a', '#d0603a'],
+  dot: { hand: [30, 0, 30, 0], ease: 'stipple', walk: [20, 4, 1], sway: 0, stipple: 16, fx: ['#1a2540', '#2d4f8a', '#e8d26a', '#d0603a'],
     stance:    [-2, 2, 8, 4, -8, 2, 10, 40, 20, 60, 2, 0],
     lightWind: [-4, 3, 10, 6, -10, 2, 60, 80, 20, 60, 0, 1],
     lightHit:  [6, 3, 14, 6, -12, 2, 90, 0, 20, 60, 2, 1],
@@ -955,7 +955,7 @@ function drawMove(a) {
   const s = S.isSpec(a.mv) ? S.specOf(a, a.mv) : a.p.special, melee = a.mv === S.MV.LIGHT || a.mv === S.MV.AIR || (a.mv >= S.MV.HEAVY && a.mv <= S.MV.SWEEP) || s.kind === 'melee';
   if (s.kind === 'grab' || s.kind === 'counter') {
     const on = a.mf > su && a.mf <= su + ac, gr = s.kind === 'grab', r = gr ? (C.BODY_W + s.reach) * (on ? 0.45 : 1 - 0.45 * Math.min(1, a.mf / su)) : 70;
-    if (K.style && a.mf <= su + ac) fxDefence(K, a.p.defence.kind, x + (gr ? a.face * s.reach * 0.6 : 0), sy(a.y + (s.air ? VIEW.AIR_GRAB_Y : 55)), Math.min(r, VIEW.RING_MAX), a.face, on);
+    if (K.style && a.mf <= su + ac) fxDefence(K, a.p.defence.kind, x + (gr ? a.face * (a.mv === S.MV.BACK || a.mv === S.MV.SUPER ? C.BODY_W / 2 + s.reach - FXART.FXART_CONFIG.GRAB[0] / 2 : s.reach * 0.6) : 0), sy(a.y + (s.air ? VIEW.AIR_GRAB_Y : 55)), Math.min(r, VIEW.RING_MAX), a.face, on);
     return;
   }
   // MORE1: a step leaves a wide low smear of the painter's paint where the body was; Gold Leaf lays its paint along the floor under him

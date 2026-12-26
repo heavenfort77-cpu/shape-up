@@ -258,7 +258,7 @@ const PAINTERS = [
   // K4 2026-12-20: cooldown 110 (hold back + K beat the in-game CPU 38% at 90, 32 seeds)
   // leo 2026-12-21 (F2 card, "go on"): special dmg 13 -> 12 (Gilda 56% overall, 65 vs Namiko; run-F2-fairness-120seeds)
   // B2 623 Golden Branch: spiral branches rise in front (3 hits). 214 Golden Embrace: command grab, tiles close around the foe (no block, no wash)
-  { id: 'mosaic', name: 'Gilda', cls: 'block', color: '#c9962b', accent: '#3b6e4a',
+  { id: 'mosaic', lightUp: 10, name: 'Gilda', cls: 'block', color: '#c9962b', accent: '#3b6e4a',
     // leo 12-22 motions only: cd 110 -> 122, as a 236 + HP loop won 36% vs the average CPU (spam gate 35%); botpanel mosaic 54 -> 53
     special: { name: 'Golden Tile', kind: 'proj', shape: 'circle', startup: 20, recovery: 24, speed: 260, size: 30, dmg: 11, y: 60, cd: 100 },
     rise: { name: 'Golden Branch', kind: 'melee', shape: 'rect', startup: 24, active: 12, recovery: 26, reach: 90, h: 160, y: 110, dmg: 3.5, multi: 3, cd: 60 },
@@ -316,7 +316,7 @@ const PAINTERS = [
   // leo 2026-12-20 (option A follow-up): dot rush -5 on block (blockRecover 15), cooldown 90
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): cooldown 110 -> 90, blockRecover 15 -> 14 (-4 on block; 40-46% once the CPU ducks pokes)
   // B2 623 Parasol Rise: the parasol opens and dots rise (4 hits). 214 Dot Field: a 120 px patch of dots on the floor, 2 s (gone about 1 s before the next can be set), hurts the foe who stands in it (crouch to block)
-  { id: 'dot', name: 'Pointelle', cls: 'point', color: '#2d4f8a', accent: '#e8d26a',
+  { id: 'dot', lightUp: 2, name: 'Pointelle', cls: 'point', color: '#2d4f8a', accent: '#e8d26a',
     // leo 12-22 motions only: rolled motions cost Pointelle most (botpanel 96 seeds: 41%, combined build 44%); Dot Rush dmg 2 -> 2.4,
     // recovery 20 -> 16, cd 90 -> 80 brought her to 47 with every painter 46-54
     // 2026-12-23 (after the 3 tile cap): Dot Rush cooldown 80 -> 105; with fewer supers she won 58% of expert rounds, 55% at 105 (tiles were 51%)
@@ -332,7 +332,7 @@ const PAINTERS = [
     back2: { name: 'Dot Decoy', btn: 'k', kind: 'mine', shape: 'circle', startup: 24, recovery: 18, at: 120, size: 44, dmg: 8, y: 55, fuse: 14, life: 10, lunge: -100, cd: 130 },
     // level 1: one wide spray of the brush. level 3: the whole picture comes together in front of her
     sup1: { name: 'Colour Spray', kind: 'melee', shape: 'rect', startup: 26, active: 8, recovery: 32, reach: 120, h: 100, y: 60, dmg: 14, lunge: 40 },
-    sup3: { name: 'Every Dot At Once', btn: 'k', kind: 'melee', shape: 'rect', startup: 40, active: 12, recovery: 38, reach: 240, h: 136, y: 68, dmg: 36 },
+    sup3: { name: 'Every Dot At Once', btn: 'k', kind: 'melee', shape: 'circle', startup: 40, active: 12, recovery: 38, reach: 240, h: 136, y: 68, dmg: 36 },
     defence: { kind: 'reflect', soak: 'scatter' },
     air: { shape: 'rect', dx: 43, dy: 6, w: 54, h: 54 }, dash: 'stipple' },
 ];
@@ -540,7 +540,7 @@ function meleeBox(a) {
   }
   if (a.mv === MV.LIGHT) {
     const L = CONFIG.LIGHT;
-    _box[0] = a.x + a.face * (CONFIG.BODY_W / 2 + L.reach / 2); _box[1] = a.y + 70; _box[2] = L.reach / 2; _box[3] = 14; _box[4] = 0;
+    _box[0] = a.x + a.face * (CONFIG.BODY_W / 2 + L.reach / 2); _box[1] = a.y + 70 + (a.p.lightUp || 0); _box[2] = L.reach / 2; _box[3] = 14; _box[4] = 0;
     return _box;
   }
   const s = specOf(a, a.mv);
@@ -774,7 +774,7 @@ function stepFighter(g, a, b, inp) {
       if (sp && (s.kind === 'proj' || s.kind === 'mine' || s.kind === 'field')) {
         if (a.mf === su + 1) spawnProj(g, a);
       } else if (sp && s.kind === 'grab') {
-        if (!a.hitDone && Math.abs(b.x - a.x) <= CONFIG.BODY_W + s.reach && (s.air ? canSnatch(b) : canGrab(b))) commandGrab(g, a, b, s);
+        if (!a.hitDone && (b.x - a.x) * a.face >= 0 && Math.abs(b.x - a.x) <= CONFIG.BODY_W + s.reach && (s.air ? canSnatch(b) : canGrab(b))) commandGrab(g, a, b, s);
       } else if (sp && s.kind === 'step') {
         // Whirl Away, Scatter Step: the body is paint while it moves, so shots pass (stepProj) and it slides past the rival (step)
         a.x += a.face * s.dist / ac;
