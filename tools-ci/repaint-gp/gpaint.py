@@ -209,7 +209,7 @@ if FID=='dot': DRY.update({2:220,3:220,4:220})
 S.sort(key=lambda s:s['stage']); ev=[{'type':'clear','surface':'canvas'}]; load={}; st=None; c_=0
 for i,s in enumerate(S):
     c_+=1; k=int(s['stage']) if s['stage'] not in(1.5,1.7) else s['stage']
-    if st is not None and (s['stage']!=st or c_>=DRY[k]): ev.append({'type':'dry_canvas'}); c_=0
+    if st is not None and (s['stage']!=st or c_>=DRY[k] and not s.get('wet')): ev.append({'type':'dry_canvas'}); c_=0
     st=s['stage']; b=s['brush']
     if load.get(b)!=s['mix']: ev+=[{'type':'set_mix','brush':b,'recipe':MIX[s['mix']][0],'clean':True},{'type':'auto_flow','brush':b,'enabled':True}]; load[b]=s['mix']
     pk,ld=XF[k]; e={'type':'stroke','id':f's{i}','group':f'f{st}','surface':'canvas','brush':b,'diameter':round(s['d'],1),'transfer':{'pickup':pk,'laydown':ld},'samples':[{'x':round(a-CROP[0],1),'y':round(c-CROP[1],1),'pressure':round(p,3),'timestamp_ms':16*k2} for k2,(a,c,p) in enumerate(s['pts'])]}
