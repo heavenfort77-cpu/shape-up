@@ -241,7 +241,7 @@ const PAINTERS = [
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 12 -> 11, cooldown 80 -> 85 (54-55% with combos and motion specials)
   // B2 623 Diagonal Snap: one shard flies up at 45 degrees. 214 Orbit Mine: a circle hangs 200 px ahead and bursts after 1 s
   { id: 'constellation', name: 'Vektor', cls: 'point', color: '#a34928', accent: '#bf974d',
-    special: { name: 'Shard Storm', kind: 'proj', shape: 'tri', startup: 20, recovery: 18, speed: 500, size: 14, dmg: 11.8, y: 60, count: 3, spread: 120, cd: 85 },
+    special: { name: 'Shard Storm', kind: 'proj', shape: 'tri', startup: 20, recovery: 18, speed: 500, size: 14, dmg: 10.2, y: 60, count: 3, spread: 120, cd: 85 },
     rise: { name: 'Diagonal Snap', btn: 'k', kind: 'proj', shape: 'tri', startup: 24, recovery: 26, speed: 420, rise: 1, size: 18, dmg: 9, y: 90, cd: 60 },
     back: { name: 'Orbit Mine', kind: 'mine', shape: 'circle', startup: 24, recovery: 24, at: 200, size: 40, dmg: 9, y: 100, fuse: 60, life: 8, cd: 120 },
     // B4 super Convergence: triangles fly in from every edge to the rival's spot, meeting 0.47 s after its 0.57 s wind-up (fuse 40 -> 28)
@@ -260,11 +260,11 @@ const PAINTERS = [
   // B2 623 Golden Branch: spiral branches rise in front (3 hits). 214 Golden Embrace: command grab, tiles close around the foe (no block, no wash)
   { id: 'mosaic', name: 'Gilda', cls: 'block', color: '#c9962b', accent: '#3b6e4a',
     // leo 12-22 motions only: cd 110 -> 122, as a 236 + HP loop won 36% vs the average CPU (spam gate 35%); botpanel mosaic 54 -> 53
-    special: { name: 'Golden Tile', kind: 'proj', shape: 'circle', startup: 20, recovery: 24, speed: 260, size: 30, dmg: 11, y: 60, cd: 105 },
+    special: { name: 'Golden Tile', kind: 'proj', shape: 'circle', startup: 20, recovery: 24, speed: 260, size: 30, dmg: 11, y: 60, cd: 100 },
     rise: { name: 'Golden Branch', kind: 'melee', shape: 'rect', startup: 24, active: 12, recovery: 26, reach: 90, h: 160, y: 110, dmg: 3.5, multi: 3, cd: 60 },
     back: { name: 'Golden Embrace', kind: 'grab', startup: 24, active: 4, recovery: 34, reach: 70, dmg: 14, cd: 90 },
     // B4 super Tree of Life: a grab super; a gold tree wraps the rival (no block, no wash). dmg 30 -> 26: Gilda 54-55 with 30
-    sup: { name: 'Tree of Life', kind: 'grab', startup: 34, active: 6, recovery: 40, reach: 90, dmg: 24 },
+    sup: { name: 'Tree of Life', kind: 'grab', startup: 34, active: 6, recovery: 40, reach: 90, dmg: 26 },
     // MORE1 236 K: a wall of gold tiles walked forward; light pokes do not stop it. 623 K: she snatches a jumper out of the air. 214 K: gold leaf laid on the floor, 2 tiles, no hit
     special2: { name: 'Mosaic March', btn: 'k', kind: 'melee', shape: 'rect', startup: 26, active: 8, recovery: 24, reach: 60, h: 90, y: 60, dmg: 11, lunge: 150, armor: 1, cd: 95, blockRecover: 15 },
     rise2: { name: 'Gilded Snatch', btn: 'k', kind: 'grab', air: 1, startup: 24, active: 10, recovery: 30, reach: 80, dmg: 14, cd: 75 },
@@ -280,12 +280,12 @@ const PAINTERS = [
   // B2 623 Rising Crest: a curl rises like a breaking wave. 214 Undertow: a long low sliding wave (crouch to block)
   { id: 'wave', name: 'Namiko', cls: 'circle', color: '#1e2a43', accent: '#d9d4b3',
     // B4 2026-12-23 (leo "do all": even the fighters): Namiko won 43-46; Wave Claw recovery 22 -> 21, dmg 12 -> 13, cd 100 -> 85 (48-53 all, 96 seeds)
-    special: { name: 'Wave Claw', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 19, reach: 140, h: 120, dmg: 12, y: 100, lunge: 120, blockRecover: 15, cd: 92 },
+    special: { name: 'Wave Claw', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 19, reach: 140, h: 120, dmg: 12, y: 100, lunge: 120, blockRecover: 15, cd: 95 },
     rise: { name: 'Rising Crest', btn: 'k', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 26, reach: 80, h: 170, y: 120, dmg: 10, lunge: 40, cd: 60 },
     back: { name: 'Undertow', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 10, recovery: 24, reach: 80, h: 26, y: 13, dmg: 11, lunge: 150, hl: 1, cd: 75, blockRecover: 16 },
     // B4 super Great Wave: one tall curl crosses the whole screen (too tall to jump: wash or guard it)
     // startup 34 -> 30, recovery 30 -> 26, speed 420 -> 480 (B4 tuning: Namiko 44 with the slower wave)
-    sup: { name: 'Great Wave', btn: 'k', kind: 'proj', shape: 'circle', startup: 30, recovery: 26, speed: 480, size: 65, y: 70, dmg: 30 },
+    sup: { name: 'Great Wave', btn: 'k', kind: 'proj', shape: 'circle', startup: 30, recovery: 26, speed: 480, size: 56, y: 56, dmg: 30 },
     // MORE1 236 K: she rides a breaker over and down (overhead: stand to block). 623 P: foam bursts upward (3 hits). 214 P: a hooked current drags the rival to her
     special2: { name: 'Breaker Kick', btn: 'k', kind: 'melee', shape: 'circle', startup: 26, active: 8, recovery: 18, reach: 76, h: 90, y: 30, dmg: 10, lunge: 140, hop: 560, hl: 2, cd: 50, blockRecover: 13 },
     rise2: { name: 'Foam Burst', kind: 'melee', shape: 'circle', startup: 24, active: 10, recovery: 26, reach: 70, h: 150, y: 115, dmg: 3.4, multi: 3, cd: 50 },
@@ -321,7 +321,7 @@ const PAINTERS = [
     // recovery 20 -> 16, cd 90 -> 80 brought her to 47 with every painter 46-54
     // 2026-12-23 (after the 3 tile cap): Dot Rush cooldown 80 -> 105; with fewer supers she won 58% of expert rounds, 55% at 105 (tiles were 51%)
     // B4 2026-12-23 (leo "do all": even the fighters, 47-53): Pointelle won 55-56 with or without supers; recovery 16 -> 19, lunge 100 -> 70
-    special: { name: 'Dot Rush', btn: 'k', kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 19, reach: 150, h: 90, dmg: 2.3, y: 55, multi: 6, lunge: 70, cd: 105, blockRecover: 14 },
+    special: { name: 'Dot Rush', btn: 'k', kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 19, reach: 150, h: 90, dmg: 2.3, y: 55, multi: 6, lunge: 70, cd: 112, blockRecover: 14 },
     rise: { name: 'Parasol Rise', kind: 'melee', shape: 'circle', startup: 24, active: 12, recovery: 26, reach: 70, h: 140, y: 130, dmg: 2.5, multi: 4, cd: 60 },
     back: { name: 'Dot Field', kind: 'field', shape: 'field', startup: 24, recovery: 24, at: 160, size: 120, dmg: 3, y: 0, life: 120, rehit: 30, hl: 1, cd: 210 },
     // B4 super Thousand Dots: a storm of dots bursts in front of her, one box (the old super's first dot launched, so it dealt 4.8). dmg 26 -> 22 (Pointelle 58 at 26)

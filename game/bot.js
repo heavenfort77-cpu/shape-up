@@ -108,8 +108,8 @@ const NEAR_K = 0.7;
 const PICK = ['special2', 'rise2', 'back2'];
 // MORE1: against a rival who does one move this many times in a row a bot keeps to its best skill
 const SAME_MAX = 2;
-// MORE1: share of the shots Wail's bot answers with Swallowed Echo; share of a bot's 236 skills that turn into another one, and the ones it picks from
-const ECHO_RATE = 0.3, MIX_RATE = 0.45, MIX = ['special2', 'rise2', 'back2', 'back'];
+// MORE1: share of the shots Wail's bot answers with Swallowed Echo; share of a bot's 236 skills that turn into another one (times the profile's b214), and the ones it picks from
+const ECHO_RATE = 0.3, MIX_RATE = 0.6, MIX = ['special2', 'rise2', 'back2', 'back'];
 // would this skill reach a rival d px away (up = the rival is in the air)?
 function fits(me, slot, d, opp, g, f, bot) {
   const s = me.p[slot], up = opp.y > 0;
@@ -124,7 +124,7 @@ function fits(me, slot, d, opp, g, f, bot) {
 }
 // MORE1: a rival that knows its whole list: a share of its 236 skills becomes another skill whose range fits (tried from a random one on)
 function mixed(g, me, opp, bot) {
-  if (!C.MORE_MOVES || !bot.prof.b214 || bot.same >= SAME_MAX || bot.mash >= SAME_MAX || bot.R() >= MIX_RATE) return 'special';
+  if (!C.MORE_MOVES || !bot.prof.b214 || bot.same >= SAME_MAX || bot.mash >= SAME_MAX || bot.R() >= MIX_RATE * bot.prof.b214) return 'special';
   const n = MIX.length, k0 = Math.floor(bot.R() * n), d = Math.abs(opp.x - me.x);
   for (let i = 0; i < n; i++) if (fits(me, MIX[(k0 + i) % n], d, opp, g, g.frame, bot)) return MIX[(k0 + i) % n];
   return 'special';
