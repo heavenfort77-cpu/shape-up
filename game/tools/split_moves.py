@@ -31,12 +31,15 @@ def save(d, name, ext, b):
 def main():
     for d in ('frames', 'cards'):
         os.makedirs(f'{G}/{d}', exist_ok=True)
-        for f in glob.glob(f'{G}/{d}/*'): os.remove(f)
+        # the double-size files are made elsewhere (fixes/poses-2x) and stay
+        for f in glob.glob(f'{G}/{d}/*'):
+            if '_400_' not in f: os.remove(f)
     mv, sp, cd = (open(f'{G}/{f}').read() for f in ('moves7.js', 'sprites.js', 'cards.js'))
     b64 = lambda s: base64.b64decode(s, validate=True)
     sprites = {m[1]: (float(m[2]), b64(m[3]), b64(m[4])) for m in re.finditer(r"^  (\w+): \{ ax: ([\d.]+), h200: 'data:image/webp;base64,([^']+)', h120: 'data:image/webp;base64,([^']+)' \}", sp, re.M)}
     cards = {m[1]: b64(m[2]) for m in re.finditer(r"^  (\w+): 'data:image/jpeg;base64,([^']+)'", cd, re.M)}
     meta = {'poses': [], 'f': {}, 'spare': '', 'cards': {k: save('cards', k, 'jpg', v) for k, v in cards.items()}}
+    big = json.load(open(f'{G}/tools/frames-400.json'))
     parts = re.split(r'(?m)^  (\w+): \{$', mv); total = 0
     for k in range(1, len(parts), 2):
         pid = parts[k]; o = {'ax': sprites[pid][0]}
@@ -50,6 +53,10 @@ def main():
                 b = b64(m[5]); w, hh, _ = picture(b); assert (w, hh) == (int(m[1]), int(m[2])), (pid, name, h)
                 pics.append(b); table += [meta['poses'].index(name), w, hh, float(m[3]) if '.' in m[3] else int(m[3]), float(m[4]) if '.' in m[4] else int(m[4])]
             b = pack(pics); o[h] = {'src': save('frames', f'{pid}_{h}', 'webp', b), 'bytes': len(b), 't': table}
+        # LOOK1: the double-size file, only while it is exactly twice today's pictures (after new art it waits for its own new file)
+        b = big.get(pid)
+        if b and len(b['t']) == len(o[200]['t']) and all(y == (x if j % 5 == 0 else 2 * x) for j, (x, y) in enumerate(zip(o[200]['t'], b['t']))) and os.path.getsize(f"{G}/{b['src']}") == b['bytes']: o[400] = b
+        else: print('no double-size file for', pid)
         meta['f'][pid] = o
     assert set(meta['f']) == set(sprites) == set(cards) and total * 2 == mv.count('data:image/webp'), 'a picture was missed'
     meta['ids'] = list(sprites); sb = pack([v[2] for v in sprites.values()]); meta['spare'] = save('frames', 'spare', 'webp', sb); meta['spareBytes'] = len(sb)
