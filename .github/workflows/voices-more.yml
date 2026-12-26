@@ -21,9 +21,10 @@ jobs:
       - id: p
         run: |
           J=voices/more/JOBS.json
-          { echo "m=$(jq -c .jobs $J)"; echo "s=$(jq -c '[.jobs[]|{f,slot}]|unique' $J)"; echo "n=$(jq -r .n $J)"; echo "prev=$(jq -r '.prev|join(" ")' $J)"; } >> $GITHUB_OUTPUT
+          { echo "m=$(jq -c .jobs $J)"; echo "s=$(jq -c '[.jobs[],(.pick//[])[]|{f,slot}]|unique' $J)"; echo "n=$(jq -r .n $J)"; echo "prev=$(jq -r '.prev|join(" ")' $J)"; } >> $GITHUB_OUTPUT
   shout:
     needs: plan
+    if: needs.plan.outputs.m != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy: { fail-fast: false, matrix: { j: '${{ fromJSON(needs.plan.outputs.m) }}' } }
@@ -54,9 +55,10 @@ jobs:
         with: { pattern: 'm-${{ matrix.j.f }}-${{ matrix.j.slot }}-*', path: s, merge-multiple: true }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
+          set -o pipefail; sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg > /dev/null; ffmpeg -version | head -1
           for r in ${{ needs.plan.outputs.prev }}; do gh run download $r -p 'm-${{ matrix.j.f }}-${{ matrix.j.slot }}-*' -D s/p$r || true; done
           pip install -q uv; uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python $KDEPS
-          k/bin/python voices/tools/more.py pick s p ${{ matrix.j.f }} ${{ matrix.j.slot }} 2>&1 | grep -v Warning | tail -45
+          k/bin/python voices/tools/more.py pick s p ${{ matrix.j.f }} ${{ matrix.j.slot }} 2>&1 | grep -v Warning | tail -45; test -f p/${{ matrix.j.f }}_${{ matrix.j.slot }}.json
       - uses: actions/upload-artifact@v4
         with: { name: 'p-${{ matrix.j.f }}-${{ matrix.j.slot }}', path: p, retention-days: 7 }
   baseline:

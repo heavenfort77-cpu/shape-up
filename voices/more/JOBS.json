@@ -1,197 +1,150 @@
 {
 "n": 16,
 "prev": [
-51898498042
+51898498042,
+51902346797
 ],
-"jobs": [
+"pick": [
 {
 "f": "swirl",
-"src": "qwen_ref0",
-"slot": "su1",
-"arg": "su1",
-"first": 20
-},
-{
-"f": "swirl",
-"src": "qwen_ref0",
-"slot": "su1",
-"arg": "su1=CRESCENT STROKE!",
-"first": 120
-},
-{
-"f": "swirl",
-"src": "qwen_ref0",
-"slot": "su1",
-"arg": "su1=Cressent Stroke!",
-"first": 200
-},
-{
-"f": "swirl",
-"src": "qwen_ref0",
-"slot": "sp5",
-"arg": "sp5",
-"first": 20
-},
-{
-"f": "swirl",
-"src": "qwen_ref0",
-"slot": "sp5",
-"arg": "sp5=CYPRESS FLAME!",
-"first": 120
-},
-{
-"f": "swirl",
-"src": "qwen_ref0",
-"slot": "sp5",
-"arg": "sp5=Sypress Flame!",
-"first": 200
-},
-{
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "sp4",
-"arg": "sp4",
-"first": 20
-},
-{
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "sp4",
-"arg": "sp4=MOSAIC MARCH!",
-"first": 120
-},
-{
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "sp4",
-"arg": "sp4=Mozaic March!",
-"first": 200
-},
-{
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "su1",
-"arg": "su1",
-"first": 20
-},
-{
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "su1",
-"arg": "su1=TILE FALL!",
-"first": 120
-},
-{
-"f": "mosaic",
-"src": "qwen_ref0",
-"slot": "su1",
-"arg": "su1=Tyle Fall!",
-"first": 200
-},
-{
-"f": "howl",
-"src": "a2s0",
-"slot": "sp5",
-"arg": "sp5",
-"first": 20
-},
-{
-"f": "howl",
-"src": "a2s0",
-"slot": "sp5",
-"arg": "sp5=HOLLOW CRY!",
-"first": 120
-},
-{
-"f": "howl",
-"src": "a2s0",
-"slot": "sp5",
-"arg": "sp5=Hollow cry!",
-"first": 200
-},
-{
-"f": "howl",
-"src": "a2s0",
-"slot": "su1",
-"arg": "su1",
-"first": 20
-},
-{
-"f": "howl",
-"src": "a2s0",
-"slot": "su1",
-"arg": "su1=SILENT SCREAM!",
-"first": 120
-},
-{
-"f": "howl",
-"src": "a2s0",
-"slot": "su1",
-"arg": "su1=Silent scream!",
-"first": 200
-},
-{
-"f": "howl",
-"src": "a2s0",
-"slot": "su3",
-"arg": "su3",
-"first": 20
-},
-{
-"f": "howl",
-"src": "a2s0",
-"slot": "su3",
-"arg": "su3=BLOOD RED SKY!",
-"first": 120
-},
-{
-"f": "howl",
-"src": "a2s0",
-"slot": "su3",
-"arg": "su3=Blood red sky!",
-"first": 200
+"slot": "su1"
 },
 {
 "f": "grid",
-"src": "pick0",
-"slot": "sp5",
-"arg": "sp5",
-"first": 20
+"slot": "su1"
+},
+{
+"f": "constellation",
+"slot": "su1"
+},
+{
+"f": "mosaic",
+"slot": "su1"
+},
+{
+"f": "wave",
+"slot": "su1"
+},
+{
+"f": "howl",
+"slot": "su1"
+},
+{
+"f": "dot",
+"slot": "su1"
+},
+{
+"f": "swirl",
+"slot": "su3"
 },
 {
 "f": "grid",
-"src": "pick0",
-"slot": "sp5",
-"arg": "sp5=YELLOW SQUARE!",
-"first": 120
+"slot": "su3"
+},
+{
+"f": "constellation",
+"slot": "su3"
+},
+{
+"f": "mosaic",
+"slot": "su3"
+},
+{
+"f": "wave",
+"slot": "su3"
+},
+{
+"f": "howl",
+"slot": "su3"
+},
+{
+"f": "dot",
+"slot": "su3"
+},
+{
+"f": "swirl",
+"slot": "sp4"
 },
 {
 "f": "grid",
-"src": "pick0",
-"slot": "sp5",
-"arg": "sp5=Yellow square!",
-"first": 200
+"slot": "sp4"
+},
+{
+"f": "constellation",
+"slot": "sp4"
+},
+{
+"f": "mosaic",
+"slot": "sp4"
 },
 {
 "f": "wave",
-"src": "a4s2",
-"slot": "sp5",
-"arg": "sp5",
-"first": 20
+"slot": "sp4"
+},
+{
+"f": "howl",
+"slot": "sp4"
+},
+{
+"f": "dot",
+"slot": "sp4"
+},
+{
+"f": "swirl",
+"slot": "sp5"
+},
+{
+"f": "grid",
+"slot": "sp5"
+},
+{
+"f": "constellation",
+"slot": "sp5"
+},
+{
+"f": "mosaic",
+"slot": "sp5"
 },
 {
 "f": "wave",
-"src": "a4s2",
-"slot": "sp5",
-"arg": "sp5=FOAM BURST!",
-"first": 120
+"slot": "sp5"
+},
+{
+"f": "howl",
+"slot": "sp5"
+},
+{
+"f": "dot",
+"slot": "sp5"
+},
+{
+"f": "swirl",
+"slot": "sp6"
+},
+{
+"f": "grid",
+"slot": "sp6"
+},
+{
+"f": "constellation",
+"slot": "sp6"
+},
+{
+"f": "mosaic",
+"slot": "sp6"
 },
 {
 "f": "wave",
-"src": "a4s2",
-"slot": "sp5",
-"arg": "sp5=Foam burst!",
-"first": 200
+"slot": "sp6"
+},
+{
+"f": "howl",
+"slot": "sp6"
+},
+{
+"f": "dot",
+"slot": "sp6"
 }
-]
+],
+"jobs": []
 }
