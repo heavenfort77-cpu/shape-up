@@ -4,147 +4,90 @@
 51898498042,
 51902346797
 ],
-"pick": [
+"jobs": [
 {
-"f": "swirl",
-"slot": "su1"
-},
-{
-"f": "grid",
-"slot": "su1"
-},
-{
-"f": "constellation",
-"slot": "su1"
-},
-{
-"f": "mosaic",
-"slot": "su1"
-},
-{
-"f": "wave",
-"slot": "su1"
-},
-{
-"f": "howl",
-"slot": "su1"
+"f": "dot",
+"src": "pick1",
+"slot": "sp4",
+"arg": "sp4",
+"first": 300
 },
 {
 "f": "dot",
-"slot": "su1"
-},
-{
-"f": "swirl",
-"slot": "su3"
-},
-{
-"f": "grid",
-"slot": "su3"
-},
-{
-"f": "constellation",
-"slot": "su3"
-},
-{
-"f": "mosaic",
-"slot": "su3"
-},
-{
-"f": "wave",
-"slot": "su3"
-},
-{
-"f": "howl",
-"slot": "su3"
+"src": "pick1",
+"slot": "sp4",
+"arg": "sp4=SCATTER STEP!",
+"first": 320
 },
 {
 "f": "dot",
-"slot": "su3"
-},
-{
-"f": "swirl",
-"slot": "sp4"
-},
-{
-"f": "grid",
-"slot": "sp4"
-},
-{
-"f": "constellation",
-"slot": "sp4"
-},
-{
-"f": "mosaic",
-"slot": "sp4"
-},
-{
-"f": "wave",
-"slot": "sp4"
-},
-{
-"f": "howl",
-"slot": "sp4"
+"src": "pick1",
+"slot": "sp4",
+"arg": "sp4=Scatterstep!",
+"first": 340
 },
 {
 "f": "dot",
-"slot": "sp4"
-},
-{
-"f": "swirl",
-"slot": "sp5"
-},
-{
-"f": "grid",
-"slot": "sp5"
-},
-{
-"f": "constellation",
-"slot": "sp5"
+"src": "pick1",
+"slot": "sp4",
+"arg": "sp4=Scatter-step!",
+"first": 360
 },
 {
 "f": "mosaic",
-"slot": "sp5"
-},
-{
-"f": "wave",
-"slot": "sp5"
-},
-{
-"f": "howl",
-"slot": "sp5"
-},
-{
-"f": "dot",
-"slot": "sp5"
-},
-{
-"f": "swirl",
-"slot": "sp6"
-},
-{
-"f": "grid",
-"slot": "sp6"
-},
-{
-"f": "constellation",
-"slot": "sp6"
+"src": "qwen_ref0",
+"slot": "sp5",
+"arg": "sp5",
+"first": 300
 },
 {
 "f": "mosaic",
-"slot": "sp6"
+"src": "qwen_ref0",
+"slot": "sp5",
+"arg": "sp5=GILDED SNATCH!",
+"first": 320
 },
 {
-"f": "wave",
-"slot": "sp6"
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "sp5",
+"arg": "sp5=Guilded snatch!",
+"first": 340
 },
 {
-"f": "howl",
-"slot": "sp6"
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "sp5",
+"arg": "sp5=Gilded-snatch!",
+"first": 360
 },
 {
-"f": "dot",
-"slot": "sp6"
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "su1",
+"arg": "su1",
+"first": 300
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "su1",
+"arg": "su1=Tile-fall!",
+"first": 320
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "su1",
+"arg": "su1=Tilefall!",
+"first": 340
+},
+{
+"f": "mosaic",
+"src": "qwen_ref0",
+"slot": "su1",
+"arg": "su1=Tyle fall!",
+"first": 360
 }
-],
-"jobs": []
+]
 }
