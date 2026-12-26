@@ -18,13 +18,13 @@ jobs:
         run: |
           gh release download v0.5.0 -R becool3000/PigmentStudio -p '*.zip' -D dl; ls -la dl
           (cd dl && sha256sum *.zip | grep dd277fc4a37017273b7864067a2b0fb5f9068e9729c6e50422c1f020d2078b1a)
-          mkdir ps && unzip -q dl/*.zip -d ps; find ps -name '*.exe'
+          python -m zipfile -e dl/*.zip ps; find ps -name '*.exe'
       - name: paint and compare
         shell: bash
         run: |
           B=https://raw.githubusercontent.com/${{ github.repository }}/bb998be/tools-ci/fx-paint
           curl -sSfL $B/attacks-kit.zip -o kit.zip; curl -sSfL $B/attacks1-png.zip -o png.zip
-          mkdir -p kit ref; unzip -q kit.zip -d kit; unzip -qoj png.zip -d ref
+          python -m zipfile -e kit.zip kit; python -m zipfile -e png.zip refz; mkdir ref; find refz -name '*.png' -exec cp {} ref/ ';'
           pip install -q pillow numpy
           export EXE="$(cygpath -w "$(realpath "$(find ps -name pigment-studio-ink.exe | head -1)")")"
           python - <<'P'
