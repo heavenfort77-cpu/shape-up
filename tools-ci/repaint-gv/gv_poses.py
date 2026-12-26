@@ -1,21 +1,25 @@
 """Stances. Quadra: a square: upright spine, right angles in knee and elbows, staff upright at arm's length. Vektor: a triangle: long back leg, spine on the same diagonal, one hand high."""
-import mathutils
+import mathutils,math
+from props import R_,U_,D_
 V=mathutils.Vector
+# Quadra's staff leans this many degrees toward the rival
+TILT=16
+STAFF=U_*math.cos(math.radians(TILT))+R_*math.sin(math.radians(TILT))
 def stance(sf,arm,fid):
     R=lambda b,ax,d: sf.rot_world(arm,'J_Bip_'+b,ax,d); A=lambda b,n,d: sf._aim(arm,'J_Bip_'+b,'J_Bip_'+n,V(d).normalized())
     for b in arm.pose.bones: b.matrix_basis.identity()
     if fid=='grid':
-        for b,ax,d in [('L_UpperLeg','X',-50),('L_LowerLeg','X',50),('L_UpperLeg','Y',8),('R_UpperLeg','X',27),('R_LowerLeg','X',8),('R_UpperLeg','Y',-9),('R_Foot','X',-24),
-            ('C_Spine','X',1),('C_Chest','Z',-8),('C_Spine','Z',-6),('C_Neck','Z',6),('C_Head','Z',10),('C_Neck','X',2),('C_Head','X',-2)]: R(b,ax,d)
-        A('L_UpperArm','L_LowerArm',(.30,-.60,-.78)); A('L_LowerArm','L_Hand',(.02,-1,.02)); A('L_Hand','L_Middle1',(.0,-1,.02))
+        for b,ax,d in [('L_UpperLeg','X',-66),('L_LowerLeg','X',62),('L_UpperLeg','Y',10),('L_Foot','X',4),('R_UpperLeg','X',29),('R_LowerLeg','X',8),('R_UpperLeg','Y',-9),('R_Foot','X',-24),
+            ('C_Hips','X',5),('C_Spine','X',6),('C_Chest','X',4),('C_Chest','Z',-8),('C_Spine','Z',-6),('C_Neck','Z',6),('C_Head','Z',10),('C_Neck','X',-7),('C_Head','X',-7)]: R(b,ax,d)
+        A('L_UpperArm','L_LowerArm',(.34,-.50,-.80)); A('L_LowerArm','L_Hand',(.0,-1,.16)); A('L_Hand','L_Middle1',(.0,-1,.10))
         A('R_UpperArm','R_LowerArm',(-.42,.18,-1)); A('R_LowerArm','R_Hand',(-.02,-1,.02)); A('R_Hand','R_Middle1',(-.0,-1,.02))
-        want,prop={'L':(0,0,1),'R':(0,-.05,1)},'L'
+        want,prop={'L':tuple(STAFF),'R':(0,-.05,1)},'L'
     else:
-        for b,ax,d in [('L_UpperLeg','X',-42),('L_LowerLeg','X',34),('L_UpperLeg','Y',10),('L_Foot','X',4),('R_UpperLeg','X',27),('R_LowerLeg','X',7),('R_UpperLeg','Y',-12),('R_Foot','X',14),
+        for b,ax,d in [('L_UpperLeg','X',-56),('L_LowerLeg','X',50),('L_UpperLeg','Y',12),('L_Foot','X',4),('R_UpperLeg','X',26),('R_LowerLeg','X',7),('R_UpperLeg','Y',-12),('R_Foot','X',14),
             ('C_Hips','X',8),('C_Spine','X',7),('C_Chest','X',6),('C_Spine','Z',-8),('C_Chest','Z',-9),('C_UpperChest','Z',-6),('C_Neck','Z',8),('C_Head','Z',10),('C_Neck','X',-12),('C_Head','X',-10)]: R(b,ax,d)
-        A('L_UpperArm','L_LowerArm',(.40,-.85,.10)); A('L_LowerArm','L_Hand',(.10,-.55,.84)); A('L_Hand','L_Middle1',(.05,-.75,.65))
-        A('R_UpperArm','R_LowerArm',(-.72,.62,-.45)); A('R_LowerArm','R_Hand',(-.72,.60,-.52)); A('R_Hand','R_Middle1',(-.72,.60,-.52))
-        want,prop={'R':(-.75,.45,-.45)},'R'
+        A('L_UpperArm','L_LowerArm',(.40,-.85,-.35)); A('L_LowerArm','L_Hand',(.10,-.90,.36)); A('L_Hand','L_Middle1',(.05,-.85,.50))
+        A('R_UpperArm','R_LowerArm',(-.50,.62,-.80)); A('R_LowerArm','R_Hand',(-.50,.52,-.80)); A('R_Hand','R_Middle1',(-.50,.52,-.80))
+        want,prop={'R':(-.45,.45,-.80)},'R'
     sf.fix_all_hinges(arm)
     for S in 'LR': sf.untwist_forearm(arm,S)
     if fid=='constellation': sf.untwist_upper(arm,'R'); sf.untwist_forearm(arm,'R')

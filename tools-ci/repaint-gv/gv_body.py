@@ -1,19 +1,19 @@
 """Quadra's and Vektor's own body mix and face on the shared MakeHuman base."""
 import body
 CFG={
- # Quadra: calm, square: broad straight jaw, straight nose, level brows, wide even mouth
+ # Quadra: calm, young: soft oval, small straight nose, large level eyes
  'grid':dict(macro={'macrodetails/caucasian-female-young':.45,'macrodetails/asian-female-young':.55,
   'macrodetails/universal-female-young-averagemuscle-averageweight':.75,'macrodetails/universal-female-young-averagemuscle-minweight':.25,
   'macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions':.8},
-  face={'head/head-square':.55,'head/head-rectangular':.25,'chin/chin-width-incr':.40,'chin/chin-bones-incr':.35,'chin/chin-height-incr':.10,'nose/nose-greek-incr':.35,'nose/nose-hump-decr':.4,'nose/nose-width3-decr':.25,
-  'eyebrows/eyebrows-angle-up':.15,'cheek/l-cheek-bones-incr':.25,'cheek/r-cheek-bones-incr':.25,'mouth/mouth-scale-horiz-incr':.15,'mouth/mouth-scale-vert-decr':.2,'eyes/l-eye-height2-decr':.15,'eyes/r-eye-height2-decr':.15}),
- # Vektor: a wedge: high temples, pointed chin, sharp upturned nose, raised brows, grin
+  face={'head/head-oval':.60,'head/head-age-decr':.25,'cheek/l-cheek-bones-incr':.15,'cheek/r-cheek-bones-incr':.15,'chin/chin-width-incr':.10,'chin/chin-height-decr':.05,
+  'nose/nose-greek-incr':.25,'nose/nose-scale-depth-decr':.10,'nose/nose-scale-vert-decr':.15,'nose/nose-scale-horiz-decr':.30,'nose/nose-hump-decr':.6,'nose/nose-width3-decr':.35,'mouth/mouth-scale-horiz-decr':.15,'mouth/mouth-lowerlip-volume-incr':.3,
+  'eyes/l-eye-scale-incr':.85,'eyes/r-eye-scale-incr':.85,'eyes/l-eye-height2-incr':.45,'eyes/r-eye-height2-incr':.45}),
+ # Vektor: young, a soft wedge: small pointed chin, small upturned nose, large slanted eyes
  'constellation':dict(macro={'macrodetails/african-female-young':.40,'macrodetails/caucasian-female-young':.60,
   'macrodetails/universal-female-young-averagemuscle-minweight':.60,'macrodetails/universal-female-young-maxmuscle-minweight':.40,
   'macrodetails/proportions/female-young-averagemuscle-minweight-idealproportions':.8},
-  face={'head/head-invertedtriangular':.75,'chin/chin-triangle':.8,'chin/chin-prominent-incr':.5,'chin/chin-height-incr':.25,'chin/chin-width-decr':.3,'nose/nose-point-up':.45,'nose/nose-scale-depth-incr':.55,'nose/nose-width3-decr':.4,'nose/nose-scale-vert-incr':.2,
-  'eyebrows/eyebrows-angle-up':.5,'eyebrows/eyebrows-trans-up':.4,'cheek/l-cheek-bones-incr':.6,'cheek/r-cheek-bones-incr':.6,'cheek/l-cheek-volume-decr':.5,'cheek/r-cheek-volume-decr':.5,
-  'mouth/mouth-angles-up':.7,'mouth/mouth-scale-horiz-incr':.45,'eyes/l-eye-corner2-up':.7,'eyes/r-eye-corner2-up':.7,'eyes/l-eye-scale-incr':.2,'eyes/r-eye-scale-incr':.2}),
+  face={'head/head-oval':.3,'head/head-invertedtriangular':.35,'head/head-age-decr':.5,'chin/chin-triangle':.45,'chin/chin-height-decr':.15,'chin/chin-width-decr':.25,'nose/nose-point-up':.40,'nose/nose-scale-depth-decr':.15,'nose/nose-width3-decr':.45,'nose/nose-scale-horiz-decr':.3,'nose/nose-hump-decr':.6,
+  'cheek/l-cheek-bones-incr':.15,'cheek/r-cheek-bones-incr':.15,'cheek/l-cheek-volume-incr':.15,'cheek/r-cheek-volume-incr':.15,'mouth/mouth-scale-horiz-decr':.15,'mouth/mouth-angles-up':.25,'eyes/l-eye-corner2-up':.6,'eyes/r-eye-corner2-up':.6,'eyes/l-eye-scale-incr':.85,'eyes/r-eye-scale-incr':.85,'eyes/l-eye-height2-incr':.3,'eyes/r-eye-height2-incr':.3}),
 }
 def build(fid):
     body.MACRO.clear(); body.MACRO.update(CFG[fid]['macro']); body.FACES[fid]=CFG[fid]['face']; return body.build(fid)

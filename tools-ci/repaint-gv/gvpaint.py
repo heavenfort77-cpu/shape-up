@@ -11,15 +11,17 @@ W_KEY,W_RIM,W_SKY=1.25,1.0,.30
 # share of the facet's flat value against the soft light
 FACET=.72
 # edge light px and share painted; drawing line px
-RIM_W=(12,1.0); LINE_W={'grid':9,'constellation':7}
+RIM_W=(11,.80); LINE_W={'grid':9,'constellation':7}
+# lighter paint on the cloth beside the rim: amount, width px
+EDGE_LIFT=(.40,20)
 # warm and cool edge light
 EDGE={'grid':(('paper',),('gr_lt','mb_lt')),'constellation':(('yel','yel','lemon'),('vi_lt','sky'))}
 RAMP={'red':['red_dk','red_dk','red_md','red','red','red_lt'],'yel':['gold_dk','yel_md','yel','yel','yel','lemon'],'blue':['mb_dk','mb_dk','mb','mb','mb_lt','sky'],
- 'white':['wh_dk','wh_md','wh_md','wh','paper','paper'],'bar':['blk','blk','blk','blk','gr_dk','gr_md'],'sleeve':['mb_dk','mb','mb','mb_lt','mb_lt','sky'],'grey':['gr_dk','gr_md','gr_md','gr','gr_lt','wh'],
+ 'white':['wh_dk','wh_md','wh_md','wh','paper','paper'],'bar':['blk','blk','blk','blk','gr_dk','gr_md'],'sleeve':['mb_dk','mb','mb','mb_lt','mb_lt','sky'],'legw':['gr_md','wh_dk','wh_md','wh','paper','paper'],'grey':['gr_dk','gr_md','gr_md','gr','gr_lt','wh'],
  'dark':['blk','blk','gr_dk','gr_dk','gr_md','gr'],'char':['blk','gr_dk','gr_dk','gr_md','gr','gr_lt'],'steel':['gr_dk','gr_dk','gr_md','gr_md','gr','gr_lt'],
  'violet':['vi_dk','vi_dk','vi_md','vi_md','vi','vi_lt'],'cream':['wh_dk','wh_md','linen','cream','paper','paper'],'night':['blk','vi_dk','vi_dk','night','vi_md','vi'],'vboot':['blk','blk','vi_dk','night','gr_md','vi_lt'],
  'skin':['sk_deep','sk_deep','sk_dark','sk_mid','sk_lite','sk_lite']}
-SHIFT={'char':(.80,-.04),'night':(.80,-.04),'dark':(.8,0),'vboot':(.8,0),'white':(.98,-.05),'cream':(.98,-.08),'yel':(.80,.03),'red':(.80,-.02),'blue':(.80,-.02),'skin':(.95,.10),'grey':(.95,.10),'violet':(.95,.12),'sleeve':(1,.05)}
+SHIFT={'legw':(1.0,.02),'char':(.80,-.04),'night':(.80,-.04),'dark':(.8,0),'vboot':(.8,0),'white':(.98,-.05),'cream':(.98,-.08),'yel':(.80,.03),'red':(.80,-.02),'blue':(.80,-.02),'skin':(.95,.10),'grey':(.95,.10),'violet':(.95,.12),'sleeve':(1,.05)}
 if len(__import__('sys').argv)>1 and __import__('sys').argv[1]!='grid': SHIFT['blue']=(.92,.10)
 # ----------------------------------------
 fid=sys.argv[1]; P=sys.argv[2]; OUT=sys.argv[3]; os.makedirs(OUT,exist_ok=True); GRID=fid=='grid'
@@ -56,17 +58,28 @@ if GRID:
     for a0,a1,zc in rows: bm|=TUN&(aT>a0-3)&(aT<a1+3)&(np.abs(z-zc)<b)
     lowest=np.where(TUN,z,9).min(); bm|=TUN&(z<lowest+.017)|(cls==2)
     sm(cls==2,'white'); sm(bm,'bar'); BM=bm
-    sm(SLV,'sleeve'); sm(cls==3,'bar'); sm(LEG,'grey'); sm(BOOT,'dark'); sm(HAIR,'char'); sm(cls==11,'steel'); sm(cls==12,'red'); sm(cls==13,'yel'); sm(cls==14,'bar')
+    sm(SLV,'sleeve'); sm(cls==3,'bar'); sm(LEG,'legw'); sm(BOOT,'dark'); sm(HAIR,'char'); sm(cls==11,'steel'); sm(cls==12,'red'); sm(cls==13,'yel'); sm(cls==14,'bar')
     # ruled planes on the limbs: six flats round, blocks along
-    for m,n,L,o in((LEG,(aL+180)//52,.155,100),(SLV,(aA+180)//60,.105,400),(BOOT,(aL+180)//60,.07,700)): fac[m]=o+(n*20+(v+.03*(n%2))//L)[m].astype(int)
-    k=LEG&(np.abs(z-.36)<.011)|LEG&(z<.135); sm(k,'bar'); k=LEG&(z>.36)&(z<.47)&(x>0)&(aL>-60)&(aL<8); sm(k,'red'); fac[k]=990; k=LEG&(x>0)&(((np.abs(aL+60)*.0014<.006)|(np.abs(aL-8)*.0014<.006))&(z>.36)&(z<.47)|(np.abs(z-.47)<.008)&(aL>-64)&(aL<12)); sm(k,'bar')
+    for m,n,L,o in((SLV,(aA+180)//60,.105,400),(BOOT,(aL+180)//60,.07,700)): fac[m]=o+(n*20+(v+.03*(n%2))//L)[m].astype(int)
+    # trousers like the tunic: columns -150 -60 20 100 degrees round each leg, cross bars per column, a red and a yellow block in front, a blue one behind
+    LC=[-150,-60,20,100]; col=np.digitize(aL,LC)%4                 # 1 = -150..-60, 2 = -60..20, 3 = 20..100, 0 = back
+    LZ={(1,0):(.70,.34),(1,1):(.62,.27),(1,2):(.56,.40,.24),(1,3):(.66,.33),(-1,0):(.58,.30),(-1,1):(.64,.42,.24),(-1,2):(.50,.30),(-1,3):(.60,.36)}
+    BL={(1,2,1):'red',(1,1,2):'blue',(-1,1,1):'yel',(-1,2,2):'blue'}; lb=LEG&(z<.135); sm(lb,'bar'); LB=lb.copy()
+    for (sd,c),zs in LZ.items():
+        m=LEG&(np.sign(x)==sd)&(col==c); row=sum((z<q).astype(int) for q in zs)
+        for r_ in range(len(zs)+1):
+            k=m&(row==r_)&~lb; fac[k]=100+(0 if sd>0 else 40)+c*8+r_; FLD[k]=(c+r_)%2; n_=BL.get((sd,c,r_)); n_ and sm(k,n_)
+        for q in zs: LB|=m&(np.abs(z-q)<.0085)
+    for a_ in LC: LB|=LEG&(np.abs(aL-a_)*.0014<.0075)
+    sm(LB&LEG,'bar')
     fac[HAIR]=800+(np.floor(x*0+np.where(rest[...,0]>=0,rest[...,0],0)/3)%90)[HAIR].astype(int); FLD[HAIR]=2; OWN[HAIR]=0
 else:
     sm(TUN|(cls==2),'cream'); sm(SLV&(x>0),'violet'); sm(SLV&(x<=0),'blue'); sm(LEG&(x>0),'blue'); sm(LEG&(x<=0),'violet'); sm(cls==3,'yel'); sm(BOOT,'vboot'); sm(HAIR,'night')
     # hard facets: diamonds cut by the two diagonals
     for m,s,o in((TUN|(cls==2),.19,1000),(LEG,.17,3000),(SLV,.135,5000),(BOOT,.14,7000)):
         p,q=np.floor((v+u*1.3)/s),np.floor((v-u*2.1)/s*.9+.3); fac[m]=(o+(p%30)*30+q%30)[m].astype(int); FLD[m]=2; OWN[m]=np.where((p+q)%2==0,v+u*1.4,v-u*1.4)[m]
-    nz=np.round(nrm*6); fac[HAIR]=(9000+nz[...,0]*169+nz[...,1]*13+nz[...,2])[HAIR].astype(int); FLD[HAIR]=2
+    LOCK=HAIR&(rest[...,1]>=0)&(rest[...,1]<=1)&(np.abs(rest[...,0]-np.round(rest[...,0]))<1e-3)
+    nz=np.round(nrm*6); fac[HAIR]=(9000+nz[...,0]*169+nz[...,1]*13+nz[...,2])[HAIR].astype(int); FLD[HAIR]=2; fac[LOCK]=(12000+rest[...,0])[LOCK].round().astype(int)
     DISC=[ # group, side, u, v, rings outer to inner (radius m, colour)
      ('T',0,-.075,1.175,((.074,'bar'),(.064,'red'),(.040,'yel'),(.014,'bar'))),('T',0,-.205,1.015,((.060,'bar'),(.052,'violet'),(.026,'yel'))),('T',0,.035,.985,((.044,'bar'),(.036,'blue'),(.016,'cream'))),
      ('T',0,-.085,.835,((.056,'bar'),(.048,'red'),(.022,'bar'))),('T',0,.085,1.14,((.032,'bar'),(.025,'yel'))),('T',0,-.27,.80,((.046,'bar'),(.038,'yel'),(.018,'red'))),
@@ -95,8 +108,9 @@ for mi,mn in enumerate(mats):
     a,b_=SHIFT.get(mn,(1,0)); VS[m]=(mblur(V,3,m)*a+b_)[m]
 k=(fac!=0)&(mat>=0)&(mat!=mats.index('skin')); ids,inv=np.unique(fac[k]*40+mat[k],return_inverse=True); mean=np.bincount(inv,VS[k])/np.bincount(inv)
 # neighbouring facets get a small step so each plane reads
-jit=np.random.RandomState(3).uniform(-.09,.09,len(ids)); w_=np.where(np.isin(mat[k],[mats.index(n) for n in('white','red','yel','blue')])&TUN[k],.35,FACET) if GRID else FACET
+jit=np.random.RandomState(3).uniform(-.09,.09,len(ids)); w_=np.where(np.isin(mat[k],[mats.index(n) for n in('white','legw','red','yel','blue')])&(TUN|LEG)[k],.35,FACET) if GRID else FACET
 VS[k]=w_*(mean[inv]+jit[inv])+(1-w_)*VS[k]
+ef=nd.distance_transform_edt(cls>0); VS=np.where(~np.isin(mat,[mats.index('skin'),mats.index('bar')])&~((cls>=11)&(cls<=14)),VS+EDGE_LIFT[0]*np.where(np.isin(mat,[mats.index(n) for n in('dark','vboot','char','night')]),1.6,1)*np.exp(-(ef/EDGE_LIFT[1])**2),VS)
 # ---- stroke direction
 def grad(a): return nd.sobel(a,1)/8,nd.sobel(a,0)/8
 def tensor(chs,m,s):
@@ -110,8 +124,16 @@ def lines(J):
     # double-angle vector of the direction of least change, with strength
     a,b,c=J; t=np.sqrt((a-b)**2+4*c*c)+1e-12; return -(a-b)/t-1j*(2*c)/t, t/(a+b+1e-9)
 
-FACEM=np.zeros((H,W),bool); FB=json.load(open('face_'+fid+'.json')) if os.path.exists('face_'+fid+'.json') else None
-if FB: x0,y0,x1,y1=FB['box']; FACEM[y0:y1,x0:x1]=True; FACEM&=mat==mats.index('skin')
+FB=json.load(open('marks_'+fid+'.json')); CAM=json.load(open(P+'/cam.json')); R3,U3,D3=[np.array(CAM[k]) for k in 'RUD']; HM=np.array(CAM['head']); HI=np.linalg.inv(HM); SKIN=mat==mats.index('skin')
+def unproj(x,y,d): return R3*((x-W/2)/CAM['K']+CAM['cx'])[:,None]+U3*((H/2-y)/CAM['K']+CAM['cz'])[:,None]+D3*(6-d)[:,None]
+def project(p):
+    # head marks into this picture; None where hair or a hand is in front
+    o=[]
+    for q in p:
+        w=HM[:3,:3]@np.array(q)+HM[:3,3]; a,b_=(w@R3-CAM['cx'])*CAM['K']+W/2,H/2-(w@U3-CAM['cz'])*CAM['K']; i_,j_=int(min(H-1,max(0,b_))),int(min(W-1,max(0,a))); o.append((a,b_) if SKIN[i_,j_] and abs(6-w@D3-dep[i_,j_])<.03 else None)
+    return o
+# the face = skin of the head above the chin, on the head bone, so it follows any pose
+ys,xs=np.where(SKIN); lc=unproj(xs,ys,dep[ys,xs])@HI[:3,:3].T+HI[:3,3]; ch=np.array(FB['chin']); k=(np.abs(lc[:,0])<.10)&(lc[:,2]>ch[2]-.004+.45*np.maximum(0,lc[:,1]-ch[1]))&(lc[:,2]<ch[2]+.30)&(np.abs(lc[:,1]-ch[1])<.22); FACEM=np.zeros((H,W),bool); FACEM[ys[k],xs[k]]=True
 Q=np.zeros((H,W),complex)
 for mi,mn in enumerate(mats):
     m=mat==mi
@@ -161,7 +183,7 @@ for mi,mn in enumerate(mats):
     if m.sum()<30: continue
     small=mn=='skin'; edt=nd.distance_transform_edt(m)
     # stage 0: solid ground of the shape in its middle tone, then one ruled pass along the edge
-    d0=14 if small else 24; base=lambda q:RAMP[mn][min(3,max(1,sum(q>t for t in STEPS)))] if mn in('white','cream','yel','red') else RAMP[mn][0 if q<.18 else 1 if q<.5 else 2]
+    d0=14 if small else 24; base=lambda q:RAMP[mn][min(3,max(1,sum(q>t for t in STEPS)))] if mn in('white','legw','cream','yel','red') else RAMP[mn][0 if q<.18 else 1 if q<.5 else 2]
     for px,py in seeds(m,int(d0*.40)):
         dd=min(d0,max(6,edt[py,px]*1.7)); put(0,'round',base(VS[py,px]),dd,trace(px,py,d0*2.6,edt>dd*.42),(.9,1,.85))
     de=min(12,d0*.6); E=(edt>de*.42)&(edt<=de*.42+2.2)
@@ -184,9 +206,9 @@ for mi,mn in enumerate(mats):
         q=detail.smooth(p,3)
         for i in range(0,len(q)-1,12): sg=q[i:i+15]; a,b_=sg[len(sg)//2]; put(1.7,'round',rampmix(mn,VS[min(H-1,int(b_)),min(W-1,int(a))],.01),6,sg,(.9,1,.8))
     # stage 3: lights and darks where the cloth folds
-    big=np.isin(mn,('white','cream','grey','blue','violet','sleeve','char','night','red','yel')); rg=V-mblur(V,16,m)
+    big=np.isin(mn,('white','legw','cream','grey','blue','violet','sleeve','char','night','red','yel')); rg=V-mblur(V,16,m)
     if big:
-        gk=1.6 if mn in('grey','white','cream') else 1
+        gk=1.6 if mn in('grey','legw','white','cream') else 1
         for sgn,off,gap in((1,.20,int(17*gk)),(-1,-.20,int(19*gk))):
             for px,py in seeds(m&(rg*sgn>.05)&(edt>5),gap): put(3,'flat',rampmix(mn,VS[py,px]+off,.03),8*R.uniform(.8,1.2),trace(px,py,R.uniform(30,80),m&(edt>4)&(rg*sgn>.0)),(.7,1,.4))
 # ---- black bars: one ruled stroke of full width along the middle, then a thin light where the lamp hits
@@ -222,7 +244,7 @@ e=nd.distance_transform_edt(fig); E=(e>RIM_W[0]*.35)&(e<RIM_W[0]*.35+3); warm,co
 for p in detail.chains(E,40):
     q=detail.smooth(p); i=0
     while i<len(q)-5:
-        n=R.randint(26,60); seg=q[i:i+n]; i+=n+R.randint(0,3)
+        n=R.randint(22,56); seg=q[i:i+n]; i+=n+max(1,round(n*(1/RIM_W[1]-1)*R.uniform(.5,1.5)))
         # keep the edge light off the skin: cut the piece where it runs onto face or hand
         run=[]
         for pt in seg+[None]:
@@ -237,14 +259,19 @@ for p in detail.chains(E,40):
             else: run.append(pt)
 # ---- face and hands
 g=globals(); g['mix']=MIX
-hm=(mat==mats.index('skin'))&~FACEM; hm[:int(H*.33),W//2-140:W//2+160]=False if FB is None else hm[:int(H*.33),W//2-140:W//2+160]
+hm=SKIN&~FACEM
 L_=(dep-nd.minimum_filter(np.where(fig,dep,99),3)>.0055)&nd.binary_erosion(hm,iterations=2)
 for p in detail.chains(nd.binary_dilation(L_),12): put(5,'round','sk_deep',4.6,detail.smooth(p,5),(.6,1,.4))
 if FB:
     v_=nd.gaussian_filter(np.where(FACEM,key*1.2+rim*.6+sky*FB.get('sky',.4),.4),2.5); e=nd.distance_transform_edt(FACEM); T=FB['T']; C=('sk_deep','sk_dark','sk_mid','sk_lite','cream')
     for gap,dd,st,L in((7,13,1,34),(6,8.5,3,30)):
         for px,py in seeds(FACEM,gap): q=v_[py,px]+R.gauss(0,.03); put(st,'round',C[sum(q>t for t in T)],dd*R.uniform(.8,1.1),trace(px,py,L*R.uniform(.7,1.3),e>dd*.25),(.6,1,.5))
-    for st,c,w,p in FB['strokes']: put(st,'round',c,w,detail.curve(p),(.75,1,.4))
+    lost=0
+    for st,c,w,p in FB['strokes']:
+        q=project(p)
+        if None in q: lost+=1; continue
+        put(st,'round',c,w,detail.curve(q),(.8,1,.6))
+    print('face marks hidden',lost,'of',len(FB['strokes']))
 # ---- write recording
 S.sort(key=lambda s:s['stage'])
 # medium: how much old paint the brush picks up and how thick it lays, per stage
