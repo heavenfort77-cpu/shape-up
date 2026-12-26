@@ -118,7 +118,7 @@ function ensureMatch() { if (!A.m) { A.m = MO.makeMatch(S, g); MO.MODES_CONFIG.R
 // round length of a normal fight, kept to restore after training
 const ROUND_F0 = root.ShapeSim.CONFIG.ROUND_FRAMES;
 function startFight(p0, p1, stageOf) {
-  const m = ensureMatch();
+  const m = ensureMatch(); rehearseEnd();
   root.ShapeSim.CONFIG.ROUND_FRAMES = A.mode === 'training' ? AR_CONFIG.TRAIN_ROUND_FRAMES : ROUND_F0;
   pick = p0; cpu = p1;
   loadStage(P[stageOf].id, P[p0].id, P[p1].id);
@@ -217,7 +217,7 @@ function steps(dt) {
     const ok = loadStep(dt) && root.FXART.ready() && A.prep && endingPrep();
     // LOAD1: the cap counts from the moment the art is in (frames.js gives up on its own)
     if (FR.busy()) LW.artT = LW.t;
-    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t - LW.artT >= AR_CONFIG.LOAD_CAP_S) { if (!ok) LW.capped++; scene = 'fight'; acc = 0; }
+    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t - LW.artT >= AR_CONFIG.LOAD_CAP_S) { if (!ok) { LW.capped++; rehearseEnd(); } scene = 'fight'; acc = 0; }
     return;
   }
   if (scene === 'champion' || scene === 'end') { endStep(dt); return; }
@@ -323,6 +323,7 @@ addEventListener('gamepadconnected', () => { A.pads = true; });
 
 // leave any fight or screen for the menu (touch pause overlay, Esc in training): the match is dropped, a new one starts fresh
 function toMenu() {
+  rehearseEnd();
   const m = A.m; if (m) { m.done = true; m.banner = 0; m.ko = 0; }
   A.cpu = null; A.endState = ''; acc = 0;
   root.ShapeSim.CONFIG.ROUND_FRAMES = ROUND_F0;
@@ -483,11 +484,17 @@ function rehearse() {
   // KO1: both super pictures, whether or not a bot used its super
   if (VIEW.SUPER_CUTIN && r >= K.REH_SUPER0 && r < K.REH_KO) for (let lv = 0; lv < 3; lv++) { root.ShapeVs.cutIn(cx, 0, 0.5, lv); root.ShapeVs.cutIn(cx, 1, 0.5, lv); }
   if (r < K.REH_FRAMES) return false;
+  rehearseEnd(); return true;
+}
+// ends the rehearsal, finished or cut short (card time cap, back to the menu, a new fight): a fight never starts from the rehearsal's own state
+function rehearseEnd() {
+  if (RH.done || RH.r === 0) return;
+  const m = A.m;
   // restore: the match exactly as saved (checked by checksum), view state and the hit hook (SIM_STEP above skips the sound wrapper)
   NET.loadSnap(RH.L, m, RH.snap); if (NET.checksum(RH.L, m) === RH.sum) RH.ok++; else RH.bad++;
   camX = RH.cam[0]; camY = RH.cam[1]; VS[0].dist = RH.vs[0]; VS[0].lastX = RH.vs[1]; VS[1].dist = RH.vs[2]; VS[1].lastX = RH.vs[3];
   g.onHit = RH.hit; STG.win = -1; STG.winA = 0; bannerT = m.banner; stageResetTiles(); root.FEEL.reset();
-  RH.done = true; return true;
+  RH.done = true;
 }
 // W1 VS card: opaque, both painters' names in their colours (nothing of the fight is drawn behind it)
 function drawLoad() {

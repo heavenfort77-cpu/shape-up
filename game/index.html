@@ -137,6 +137,7 @@ const VIEW = {
   // I1 (leo: "i dont see them defend or jump"): guard shape drawn in front of a blocking painted fighter (style colour), alpha
   GUARD_ALPHA: 0.55,
   // I3 perf: pixels of queued images (fighter frames, stage layers) given their first draw per frame, from load on, so no first draw lands in a fight
+  // (times 4 for the double-size pictures, so the VS card warms as many pictures a frame as at normal size and does not run into its time cap)
   WARM_PX_PER_FRAME: 150000,
   // N1: px a held (thrown) fighter shakes, and the tell text over them in the 0.4 s break window ({key} = the defence key)
   GRAB_SHAKE: 3,
@@ -697,7 +698,7 @@ function warmStep() {
   if (WARM.i === WARM.n) return;
   let px = 0;
   cx.setTransform(1, 0, 0, 1, 0, 0);
-  while (WARM.i < WARM.n && (px === 0 || px < VIEW.WARM_PX_PER_FRAME)) {
+  while (WARM.i < WARM.n && (px === 0 || px < VIEW.WARM_PX_PER_FRAME * LOOK.s * LOOK.s)) {
     const im = WARM.q[WARM.i]; WARM.q[WARM.i++] = null;
     // LOAD1: a fighter let go before its warm-up draw has an empty canvas
     if (!im.width) continue;
