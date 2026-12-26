@@ -1,0 +1,23 @@
+02:21.992  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/rest.exr'
+02:22.698  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/cls.exr'
+02:23.409  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/normal.exr'
+02:24.080  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/depth.exr'
+02:39.636  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/key.exr'
+02:53.365  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/rim.exr'
+03:07.107  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hit/sky.exr'
+POSE wave stance PASS
+POSE wave hit PASS
+POSE wave hitRec PASS
+GATE wave hit bad 0
+SKIRT lifted at most cm 1.7
+SHOT wave hit 1150 1490 130
+03:18.799  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/rest.exr'
+03:19.454  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/cls.exr'
+03:20.132  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/normal.exr'
+03:20.800  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/depth.exr'
+03:37.862  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/key.exr'
+03:52.772  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/rim.exr'
+04:07.728  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/hitRec/sky.exr'
+SKIRT lifted at most cm 6.1
+SHOT wave hitRec 1260 1510 191
+DONE wave hit 191
