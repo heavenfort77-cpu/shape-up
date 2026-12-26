@@ -3,7 +3,7 @@
 import bpy,sys,math,os,json,time
 mode,fid,clip=sys.argv[1:4]
 # trousers in motion: cloth time per picture time, how strongly they follow the leg (the free cloth of the still picture tears at the knee)
-TROUSER_TIME,TROUSER_PIN=2,.55
+TROUSER_TIME,TROUSER_PIN=2,.55; FRONT=.2
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import gv_body,garment,gv_garment as gg,gv_motion as mo,swirl_fighter as sf,gv_props
 from props import R_,U_,D_
@@ -23,7 +23,7 @@ if mode=='look':
             [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o not in keep and o.name.split('.')[0] in('Hair','Locks','Staff','Orbit')]; gv_props.hang(fid,ob,arm)
         cam.rotation_euler=(math.radians(90),0,-a); cam.data.ortho_scale=2.1; cam.location=R_*0+U_*.93+D_*6; sc.render.resolution_x=sc.render.resolution_y=420; sc.render.filepath=os.path.abspath(f'{out}/{clip}{i}.png'); bpy.ops.render.render(write_still=True)
 else:
-    I=[int(k) for k in sys.argv[4].split(',')]; out=sys.argv[5]; sc.render.fps=mo.SIM_FPS; F=mo.key(arm,P,clip,garment.SIM_POSE+20,40); garment.SIM_END=F[max(I)]
+    clip=='walk' and gg.hold_front(FRONT); I=[int(k) for k in sys.argv[4].split(',')]; out=sys.argv[5]; sc.render.fps=mo.SIM_FPS; F=mo.key(arm,P,clip,garment.SIM_POSE+20,40); garment.SIM_END=F[max(I)]
     for o in objs:
         if 'cloth' in o.modifiers: o.modifiers['cloth'].point_cache.frame_end=garment.SIM_END
     # at real speed the bending knee tears through free trousers

@@ -80,6 +80,14 @@ def dress(ob,sh,arm,fid):
     for v in ob.data.vertices:
         if v.co.z>1.27 and abs(v.co.x)<.12 or abs(v.co.x)>.55: g.add([v.index],1,'REPLACE')
     m=ob.modifiers.new('mask','MASK'); m.vertex_group='SHOW'; G.WIND=(0,1.,.2); return C,S,T,B
+def hold_front(k):
+    """the coat front follows the body more strongly, so a knee does not throw it out; the back stays free"""
+    o=bpy.data.objects['Coat']; g=o.vertex_groups['PIN']; a=o.data.attributes['rest'].data
+    for v in o.data.vertices:
+        if a[v.index].vector.y<-.02:
+            try: w=g.weight(v.index)
+            except RuntimeError: w=0
+            if w<k: g.add([v.index],k,'REPLACE')
 def simulate(sc,fid):
     import time; w=CFG[fid]['wind']
     if w:

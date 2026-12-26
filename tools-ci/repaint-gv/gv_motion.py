@@ -9,7 +9,7 @@ STEP_M=.1695
 # pictures per loop, and how long each stays on screen in 60ths of a second
 from gv_const import CLIPS
 # simulated frames per picture, at SIM_FPS
-SUB={'idle':5,'walk':3}; SIM_FPS=48
+SUB={'idle':13,'walk':3}; SIM_FPS=48
 # share of the walk loop a foot stays on the floor
 DUTY=.56
 # stance feet: place along the picture, place in depth, heel lift, turn-out in degrees (0 = toward the rival)
@@ -35,7 +35,7 @@ def body(fid,clip,t):
             r,u,a=corner(t,[(-.040,.016,0),(-.040,-.040,0),(.045,-.040,1),(.045,.016,1)]); return dict(r=r,d=0,u=u,tilt=0,twist=-4*a,head=0,look=4*a,front=(0,9*a),back=(0,-9*a),heel=(0,10*a))
         return dict(r=.055*s(),d=.02*c(),u=.045*c(1,.04)-.020,tilt=6*s(1,-.08),twist=7*s(1,-.12),head=-7*s(1,-.20),look=-5*s(1,-.14),front=(9*s(1,-.22),10*c(1,-.18)),back=(-8*s(1,-.25),9*c(1,-.2)),heel=(9*max(0,c(1,.04)),10*c(1,.04)))
     if fid=='grid':
-        q=1 if (t%1)<.5 else -1; e=sm(min(1,(t%.5)/.12)); a=q*(2*e-1); return dict(r=0,d=.012*a,u=.012*(1-abs(1-4*((t%.5)))),tilt=0,twist=5*a,head=0,look=-5*a,front=(0,3*a),back=(0,-6*a),heel=(0,0))
+        q=1 if (t%1)<.5 else -1; e=sm(min(1,(t%.5)/.12)); a=q*(2*e-1); return dict(r=0,d=.012*a,u=.012*(1-abs(1-4*((t%.5)))),tilt=0,twist=13*a,head=0,look=-11*a,front=(-4*a,9*a),back=(5*a,-15*a),heel=(0,0))
     return dict(r=.012*s(2),d=.045*s(1,.0),u=.030*s(2,-.12),tilt=-7*s(1,.02),twist=13*c(1,-.02),head=8*s(1,-.08),look=-9*c(1,-.08),front=(-7*s(1,-.12),14*c(1,-.14)),back=(6*s(1,-.14),-15*c(1,-.12)),heel=(0,0))
 def foot(fid,clip,S,t,b):
     """ball of the foot (along, depth, up), heel pitch, yaw"""

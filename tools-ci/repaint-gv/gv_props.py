@@ -4,6 +4,8 @@ from props import tube,R_,U_,D_
 V=mathutils.Vector
 # how far hair and floating shapes trail behind (set per picture by gvclip), and (clip, phase)
 LAG={}; PHASE=('still',0)
+# set per picture by gv_moves.props: staff slid through the hand, wand direction, floating shapes at the palm and the knee moved
+GRIP=0; WAND=None; FLY=(0,0); KF=(0,0)
 trail=lambda n:LAG.get(n,V())
 def solid(name,parts,smooth=False):
     """parts: (verts, faces, class); rest = own local place"""
@@ -42,7 +44,7 @@ def bob(ob,arm):
     return tube('Hair',paths,9,6)
 def staff(arm):
     P=arm.pose.bones; H=lambda n:P['J_Bip_L_'+n].head.copy(); T=lambda n:P['J_Bip_L_'+n].tail.copy()
-    c=(H('Middle1')+H('Middle2')+H('Middle3')+T('Middle3'))/4; import gv_poses; ax=gv_poses.STAFF.normalized(); X=ax.cross(D_).normalized(); s,d=X*.011,D_*.011; lo,hi=c-ax*.52,c+ax*.50; parts=[box(lo,hi,s,d,11)]
+    c=(H('Middle1')+H('Middle2')+H('Middle3')+T('Middle3'))/4; import gv_poses; ax=gv_poses.STAFF.normalized(); X=ax.cross(D_).normalized(); s,d=X*.011,D_*.011; slide=GRIP; low=min((c+ax*(slide-.52)).z,(c+ax*(slide+.50)).z)-.02; slide+=(-low/ax.z if low<0 and abs(ax.z)>.5 else 0); lo,hi=c+ax*(slide-.52),c+ax*(slide+.50); parts=[box(lo,hi,s,d,11)]
     S,D=X*.028,D_*.028
     parts+=[box(hi-ax*.13,hi,S,D,12),box(lo,lo+ax*.10,S,D,13)]
     for z,h in((hi-ax*.142,.012),(hi,.012),(lo-ax*.012,.012),(lo+ax*.10,.012)): parts.append(box(z,z+ax*h,S*1.12,D*1.12,14))
@@ -95,11 +97,11 @@ def orbit(arm):
     """classes: 30 red 31 yellow 32 blue 33 violet 34 black 35 cream"""
     P=arm.pose.bones; H=lambda S,n:P[f'J_Bip_{S}_{n}'].head.copy(); at=lambda c,x,y,z=0:c+R_*x+U_*y+D_*z; parts=[]
     # wand in the back hand: a long line with three discs round its end
-    g=(H('R','Middle1')+H('R','Middle2')+H('R','Middle3'))/3; d=(-R_*.60-U_*.80)+trail('wand')*1.2; d.normalize(); a,b=g-d*.05,g+d*.32
+    g=(H('R','Middle1')+H('R','Middle2')+H('R','Middle3'))/3; d=(WAND or (-R_*.60-U_*.80).normalized())+trail('wand')*1.2; d.normalize(); a,b=g-d*.05,g+d*.32
     parts+=[bar(a,b,.0085,34)]; parts+=ringed(b,.062,((1,34),(.86,30),(.45,31)))+ringed(at(b,-.10,.075),.036,((1,34),(.82,33)))+ringed(at(b,.075,-.09),.040,((1,34),(.82,31),(.4,34)))
     parts.append(bar(at(b,-.10,.075),at(b,.075,-.09),.005,34))
     # hover group over the front palm
-    p=P['J_Bip_L_Middle1'].head.copy()+trail('hand')*1.1+U_*(.012*math.sin(2*math.pi*PHASE[1])); q=at(p,-.015,.15)
+    p=P['J_Bip_L_Middle1'].head.copy()+trail('hand')*1.1+U_*(.012*math.sin(2*math.pi*PHASE[1])); q=at(p,-.015+FLY[0],.15+FLY[1])
     parts+=[tri(at(q,.0,-.055),at(q,.155,-.02),at(q,.085,.115),31),tri(at(q,.012,-.05,-.012),at(q,.166,-.03,-.012),at(q,.088,.130,-.012),34)]+ringed(at(q,-.045,.045,.02),.056,((1,34),(.86,30),(.42,31)))+ringed(at(q,.13,-.075,.02),.034,((1,34),(.8,33)))
     parts.append(bar(at(q,-.12,.10),at(q,.20,-.11),.005,34))
     # wing on the back: red wedge, yellow disc, blue wedge
@@ -113,7 +115,7 @@ def orbit(arm):
     k=P['J_Bip_L_LowerLeg'].head.copy()
     if PHASE[0]=='walk': h=P['J_Bip_C_Hips'].head; k=h+R_*.27+U_*(k.dot(U_)-h.dot(U_))*.6-U_*.12+trail('back')*1.5      # walking: they float ahead of the hips, so no leg passes through them
     else: k+=trail('knee')*.9
-    k=at(k,.185,.0,.05)
+    k=at(k,.185+KF[0],KF[1],.05)
     parts+=[tri(at(k,-.045,.0),at(k,.055,.065),at(k,.050,-.060),30),tri(at(k,-.066,.0,-.012),at(k,.067,.086,-.012),at(k,.062,-.081,-.012),34)]+ringed(at(k,.125,.004,.0),.052,((1,34),(.86,33),(.42,31)))+ringed(at(k,.045,-.115),.026,((1,34),(.8,31)))
     return solid('Orbit',parts)
 def scalp(ob,arm,lims):
