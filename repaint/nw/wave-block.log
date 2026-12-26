@@ -1,0 +1,23 @@
+02:15.222  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/guardIn/rest.exr'
+02:15.920  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/guardIn/cls.exr'
+02:16.577  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/guardIn/normal.exr'
+02:17.226  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/guardIn/depth.exr'
+02:31.862  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/guardIn/key.exr'
+02:44.866  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/guardIn/rim.exr'
+02:58.060  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/guardIn/sky.exr'
+POSE wave stance PASS
+POSE wave guardIn PASS
+POSE wave block PASS
+GATE wave block bad 0
+SKIRT lifted at most cm 6.6
+SHOT wave guardIn 1140 1440 127
+03:06.239  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/block/rest.exr'
+03:06.940  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/block/cls.exr'
+03:07.607  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/block/normal.exr'
+03:08.235  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/block/depth.exr'
+03:21.617  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/block/key.exr'
+03:33.449  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/block/rim.exr'
+03:45.228  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/block/sky.exr'
+SKIRT lifted at most cm 6.2
+SHOT wave block 1000 1430 174
+DONE wave block 174
