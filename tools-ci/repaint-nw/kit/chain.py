@@ -11,6 +11,8 @@ SETTLE=84
 TAUS=(.04,.09,.15)
 # furthest the tip may trail behind (m)
 FAR=.26
+# how much Wail's hair and scarf sink per metre behind her head in low moves (m)
+DROOP=.42
 # air round the picture (m)
 AIR=.06
 # ----------------------------------------
@@ -66,6 +68,13 @@ def main():
         bpy.context.view_layer.update(); ph=2*math.pi*(f-SETTLE)/(FPS*SLOW)/1.1; d=f'{OUT}/{n}'; os.makedirs(d,exist_ok=True); hd=H('C_Head'); nk=H('C_Neck'); cast2.LAG=LAGS[f]
         with quiet(): L=[cast2.bob(ob,arm,ph,.4),cast2.crest(ob,arm,ph,.4),O['Tie']] if WHO=='wave' else [cast2.howl_hair(ob,arm,ph,.4),cast2.howl_scarf(arm,ph,.4)]
         for o,k in zip(L,((.10,.34,.30),(.12,.55,1.0),(9,10,0)) if WHO=='wave' else ((.12,.50,.9),(.13,.80,1.0))): cast2.trail(o,hd if o.name!='Scarf' else nk,*k)
+        # low moves: Wail's hair and scarf sink behind her, so the crouch stays low in the picture
+        if WHO=='howl' and CHAIN in('sweep','low'):
+            for o in L:
+                iv=o.matrix_world.inverted()
+                for v in o.data.vertices:
+                    p=o.matrix_world@v.co; back=-(p-hd).dot(props.R_)-.10
+                    if back>0: p.z-=DROOP*back; v.co=iv@p
         M=cast2.thaw(d) if MODE=='redo' else cast2.freeze(d) if MODE=='sim' else None
         if M:
             L+=cast2.stand_in(M)
