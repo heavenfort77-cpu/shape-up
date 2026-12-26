@@ -298,7 +298,7 @@ const STYLE = {
     superHit:  [10, 6, 12, 8, -12, 0, 90, 60, 60, 60, 6, 0] },
   // Namiko: woodblock wave. Low boatman crouch with claw hands; attacks rise, curl over and crash down.
   // Muybridge: light = 20 catching at a ball (claw), special = 37 blacksmith hammering (rise then crash), super = 38 long-handled shovel.
-  wave: { hand: [36, -13, 36, -14], ease: 'surge', walk: [40, 18, 4], sway: 0, stipple: 0, fx: ['#0c1626', '#1e2a43', '#d9d4b3', '#4a7aa0'],
+  wave: { hand: [36, -4, 36, 0], ease: 'surge', walk: [40, 18, 4], sway: 0, stipple: 0, fx: ['#0c1626', '#1e2a43', '#d9d4b3', '#4a7aa0'],
     stance:    [12, 14, 34, 50, -20, 30, 70, 70, 50, 80, 6, 0],
     lightWind: [-4, 14, 34, 50, -20, 30, 150, 40, 60, 80, -4, 0],
     lightHit:  [20, 16, 40, 50, -26, 20, 60, 60, 40, 80, 10, 0],
@@ -891,7 +891,7 @@ function drawFight() {
   // KO1: the loser lies behind the winner; a punch or kick on the ground puts its attacker in front (see moveUnder)
   if (ko ? g.winner === 0 : moveUnder(g.f[0]) && !moveUnder(g.f[1])) { drawFighter(g.f[1]); drawFighter(g.f[0]); } else { drawFighter(g.f[0]); drawFighter(g.f[1]); }
   // KO1: once the freeze of a knockout is over nothing of the attack stays on screen
-  if (!calm) for (const p of g.proj) if (p.on && p.life < 0 && !S.isSuper(p.mv)) drawShot(p);
+  if (!calm) for (let i = 0; i < g.proj.length; i++) { const p = g.proj[i]; if (p.life < 0 && !S.isSuper(p.mv) && FXART.shown(p, i, g.frame, g.f[1 - p.owner].st)) drawShot(p); }
   FEEL.draw(cx, sy);
   cx.setTransform(1, 0, 0, 1, 0, 0);
   if (VIEW.SUPER_CUTIN) {

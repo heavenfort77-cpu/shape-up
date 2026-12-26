@@ -7,6 +7,8 @@
     ON: true,
     // most game frames a landed set-down attack keeps its picture (its own live frames when they are fewer)
     KEEP: 12,
+    // most game frames a thrown shot keeps its picture when it lands in the same step it was made (point blank): it was never drawn before that
+    KEEP_NEAR: 4,
     // game frames each painted picture stays on screen
     HOLD: 7,
     // phones (small sprites) use the half-size pictures below this window width in px
@@ -134,7 +136,7 @@
     if (p.born !== BORN[i]) { BORN[i] = p.born; SEEN[i] = t; LANDED[i] = t - p.born < 4 ? 0 : -1; }
     // a new round starts the clock again: forget the last one's shots
     if (t < SEEN[i]) LANDED[i] = -1;
-    if (!LANDED[i]) { LANDED[i] = p.life >= 0 && p.fuse === 0 && ((st >= 2 && st <= 4) || st === 7) ? 1 : -1; END[i] = t + Math.min(CF.KEEP, p.life + 1); }
+    if (!LANDED[i]) { LANDED[i] = (p.life >= 0 || t - p.born < 2) && p.fuse === 0 && ((st >= 2 && st <= 4) || st === 7) ? 1 : -1; END[i] = t + (p.life < 0 ? CF.KEEP_NEAR : Math.min(CF.KEEP, p.life + 1)); }
     return LANDED[i] === 1 && t < END[i];
   }
   // defence, grab and counter: middle (x, y), radius r
