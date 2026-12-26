@@ -37,8 +37,8 @@ def main():
         pics, t = [], []
         for p in names:
             f = f'{D}/{p}/g{z}.png'; a = A[p].get(str(z))
-            if z == 120 and not os.path.exists(f):
-                # the phone picture is made here from the 200 one when the kit left it out
+            if z == 120 and (a is None or not os.path.exists(f)):
+                # the phone picture is made here from the 200 one when the kit left it or its foot point out
                 b2 = A[p]['200']; a = [round(b2[0] * .6), round(b2[1] * .6), round(b2[2] * .6), round(b2[3] * .6)]; im = shrink(Image.open(f'{D}/{p}/g400.png').convert('RGBA'), a[0], a[1])
             else: im = Image.open(f).convert('RGBA')
             assert [im.width, im.height] == a[:2], (p, z, im.size, a); pics.append(webp(im, Q[z])); t += [meta['poses'].index(p)] + a
