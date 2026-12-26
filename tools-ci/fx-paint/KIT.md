@@ -10,6 +10,6 @@ Look approved by leo: the painter's own brushwork in Pigment's own colours. fxar
    8 px per unit up to about 90 units, less for bigger ones; canvas max 1024.
 3. Three pictures each: _0 and _1 (painted, small change between them) and _t (warning: a few thin lines or sparse dots only, `if P.t:`). The warning must show the full extent of the hit.
 4. Look at OUT/preview with tools/sheet_attacks.py before the laptop. Traps met: Wail's orange bands in a rounded box read as a sandwich; clean parallel lanes read as stripes.
-5. Laptop: zip manifest.json, rec/, expect/ plus paint-attacks.ps1 (in tools/), one batch at a time, one after another. Whites come out see-through: finish_attacks.py fixes that, don't repaint.
+5. Paint in the cloud: tools/paint_cloud.sh OUT '*' (Pigment on Linux, matches the laptop). Keep `transparent` mode so all attacks share one look. Whites come out see-through: finish_attacks.py fixes that. Paint is see-through over dark paint: bright ground, no dark layer under light colours. Look at the real paint, not only the preview.
 6. Hand over to me: folder with the raw PNGs, OUT/meta.json, and a list "move -> picture name, spin or not". I merge and send one fxart.js.
 7. In sim data give the move `art: '<picture name>'`. The view calls `FXART.named(cx, K.style, art, x, y, hw, hh, f, on, g.frame)` first; false = draw the old way.

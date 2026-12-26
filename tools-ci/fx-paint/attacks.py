@@ -240,10 +240,15 @@ def howl_wall(P):
     bands(P, (np.abs(P.X) < P.hw - 2 + 2.5 * np.sin(P.Y * .25)) & (np.abs(P.Y) < P.hh), w, 8)
     for q in rail: P.line(q, "fjord_dk", 6.4, 3, brush='flat', thick=True); P.line([(x, y - 1.6) for x, y in q], "scream_och", 1.3, 4, thick=True)
 # ---------------- Pointelle: unmixed dots side by side ----------------
-# one layer of dots side by side, nothing dark under them: paint over dark paint dried dull and mostly blue in batch 1
-DT = [("yellow", .25), ("coral", .21), ("mblue", .19), ("foamw", .13), ("lilac", .12), ("orange", .10)]
+# one layer of dots side by side, nothing dark under them (paint over dark paint dried dull and mostly blue in batch 1).
+# Small dots sorted by light, warm in the middle and cool at the rim: large evenly mixed ones looked like sweets
+DW = [("yellow", .40), ("foamw", .18), ("orange", .22), ("coral", .20)]
+DC = [("mblue", .46), ("lilac", .24), ("sky", .14), ("coral", .10), ("yellow", .06)]
+def lit(hot):
+    w, c = pick(DW), pick(DC)
+    return lambda x, y: (w if R.random() < hot(x, y) else c)(x, y)
 def dots(P, mask, pit, d, mixes, z, jit=.28):
-    f = pick(mixes); y = -P.hh - pit; r = 0
+    f = mixes if callable(mixes) else pick(mixes); y = -P.hh - pit; r = 0
     while y < P.hh + pit:
         x = -P.hw - pit + (pit / 2 if r % 2 else 0)
         while x < P.hw + pit:
@@ -251,14 +256,14 @@ def dots(P, mask, pit, d, mixes, z, jit=.28):
             if 0 <= i < P.H and 0 <= j < P.W and mask[i, j]: P.dot(a, b, d * R.uniform(.8, 1.15), f(a, b), z, True)
             x += pit
         y += pit * .87; r += 1
-def dset(P, mask, pit=4.6, d=4.4, edge=None):
+def dset(P, mask, pit=4.6, d=4.4, edge=None, hot=None):
     if P.t: dots(P, edge if edge is not None else mask, pit * 1.7, d * .7, [("yellow", .5), ("white", .5)], 0, .1); return
-    dots(P, mask, pit * 1.16, d * 1.2, DT, 0, .13)
-def dot_strip(P): dset(P, capsule(P, -P.hw, P.hw, P.hh + 1, .5))
+    k = 3.5 if P.w * P.h > 9000 else 3.1; dots(P, mask, k, k, lit(hot or (lambda x, y: min(.95, max(.04, 1.25 - 1.3 * math.hypot(x / P.hw, y / P.hh))))), 0, .16)
+def dot_strip(P): dset(P, capsule(P, -P.hw, P.hw, P.hh + 1, .5), hot=lambda x, y: min(.95, max(.04, .5 + x / P.w * 1.1 - (y / P.hh) ** 2 * .3)))
 def dot_cloud(P): a = np.arctan2(P.Y / P.hh, P.X / P.hw); rr = np.hypot(P.X / P.hw, P.Y / P.hh); m = (np.abs(P.X / P.hw) ** 3 + np.abs(P.Y / P.hh) ** 3) < 1 + .1 * np.sin(5 * a); dset(P, m, 6, 5.6)
-def dot_field(P): dset(P, (np.abs(P.Y) < P.hh) & (np.abs(P.X) < P.hw), 4.8, 4.6)
+def dot_field(P): dset(P, (np.abs(P.Y) < P.hh) & (np.abs(P.X) < P.hw), 4.8, 4.6, hot=lambda x, y: .5 - .45 * y / P.hh)
 def dot_dome(P): rr = np.hypot(P.X, P.Y); a = np.arctan2(P.Y, P.X); dset(P, rr < P.hw * (1 + .06 * np.cos(8 * a)), 5, 4.8)
-def dot_ring(P): rr = np.hypot(P.X, P.Y); dset(P, (np.abs(rr - P.hw + 6) < 7) | ((rr < P.hw) & (P.Y < -P.hh * .55)), 5.2, 5)
+def dot_ring(P): rr = np.hypot(P.X, P.Y); dset(P, (np.abs(rr - P.hw + 6) < 7) | ((rr < P.hw) & (P.Y < -P.hh * .55)), 5.2, 5, hot=lambda x, y: min(.95, max(.05, .4 - .6 * y / P.hh)))
 def main(out, only):
     for d in ("rec", "expect", "preview"): os.makedirs(f"{out}/{d}", exist_ok=True)
     jobs = []; meta = {}; MIX = dict(mcp.MIX, foamw=[.004, 0, 0, .986, .01, 0, 0, 0], amber=[.84, 0, 0, .02, 0, .14, 0, 0]); pn.MIX = pf.MIX = MIX; pn.REAL['foamw'] = [230, 236, 232]; pn.REAL['amber'] = [228, 160, 20]
