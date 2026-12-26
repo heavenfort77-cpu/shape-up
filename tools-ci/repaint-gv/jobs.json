@@ -1,0 +1,21 @@
+{
+"batch": 1,
+"jobs": [
+"grid walk 0,1",
+"grid walk 2,3",
+"grid walk 4,5",
+"grid walk 6,7",
+"constellation walk 0,1",
+"constellation walk 2,3",
+"constellation walk 4,5",
+"constellation walk 6,7",
+"grid idle 0,1",
+"grid idle 2,3",
+"grid idle 4,5",
+"grid idle 6,7",
+"constellation idle 0,1",
+"constellation idle 2,3",
+"constellation idle 4,5",
+"constellation idle 6,7"
+]
+}

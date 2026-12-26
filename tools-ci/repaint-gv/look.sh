@@ -1,0 +1,1 @@
+export MPFB_DATA=/home/user/r/mpfb/; for j in "grid idle" "grid walk" "constellation idle" "constellation walk"; do set -- $j; python3.11 gvclip.py look $1 $2 lk_$1 > lk_$1_$2.log 2>&1 & done; wait; grep -h "GATE [gc]\|Error\|error" lk_*.log; python3.11 strip.py grid/idle grid/walk constellation/idle constellation/walk

@@ -162,7 +162,20 @@ def trace(px,py,L,ok,step=5):
             dx,dy=.5*dx+.5*nx,.5*dy+.5*ny; n=math.hypot(dx,dy)+1e-9;dx/=n;dy/=n;q.append((cx,cy))
         return q
     return go(-1)[::-1]+[(px,py)]+go(1)
-def seeds(m,gap):
+# place on the cloth in picture pixels; hair ribbons count along and around the strand
+RP=rest*CAM['K']; tb=HAIR&(np.abs(rest[...,0]-np.round(rest[...,0]))<1e-3)&(rest[...,1]>=0)&(rest[...,1]<=1)&(rest[...,2]<=1)&(rest[...,2]>=0)
+RP[tb]=np.stack([rest[...,0]*1000,rest[...,1]*(300 if GRID else 480),rest[...,2]*70],-1)[tb]; RP=RP+(cls*7777)[...,None]*np.array([1,0,0])
+def hsh(c,k):
+    c=c.astype(np.int64); h=(c[...,0]*73856093)^(c[...,1]*19349663)^(c[...,2]*83492791)^(int(k)*2654435761%2147483647); h=(h^(h>>13))*1274126177&0x7fffffff; h=(h^(h>>16))*668265263&0x7fffffff; return (h^(h>>11))&0x7fffffff
+def seeds(m,gap,_n=[0]):
+    _n[0]+=1; g=gap*1.6; ys,xs=np.where(m)
+    if not len(ys): return []
+    q=RP[ys,xs]/g; c=np.floor(q); j=np.stack([hsh(c,k+3)%1000/1000 for k in(1,2,3)],-1)*.7+.15; d=((q-c-j)**2).sum(-1); h=hsh(c,gap+_n[0]*31)
+    _,g_=np.unique(c.astype(np.int64),axis=0,return_inverse=True); g_=g_.ravel(); o=np.lexsort((d,g_)); first=np.r_[True,g_[o][1:]!=g_[o][:-1]]; o=o[first]; o=o[np.argsort(h[o],kind='stable')]
+    def it():
+        for i in o: R.seed(int(h[i])); yield int(xs[i]),int(ys[i])
+    return it()
+def seeds_old(m,gap):
     ys,xs=np.mgrid[0:H:gap,0:W:gap]; ys=(ys+RN.randint(0,gap,ys.shape)).ravel(); xs=(xs+RN.randint(0,gap,xs.shape)).ravel()
     k=(ys<H)&(xs<W); ys,xs=ys[k],xs[k]; k=m[ys,xs]; p=list(zip(xs[k].tolist(),ys[k].tolist())); R.shuffle(p); return p
 def put(stage,brush,mix,d,pts,pr=(.55,1,.45),**ex):
@@ -244,7 +257,12 @@ e=nd.distance_transform_edt(fig); E=(e>RIM_W[0]*.35)&(e<RIM_W[0]*.35+3); warm,co
 for p in detail.chains(E,40):
     q=detail.smooth(p); i=0
     while i<len(q)-5:
-        n=R.randint(22,56); seg=q[i:i+n]; i+=n+max(1,round(n*(1/RIM_W[1]-1)*R.uniform(.5,1.5)))
+        # gaps and colours sit on the cloth too: 1 in 5 patches of the edge stays bare
+        def ck(pt): xx,yy=min(W-1,int(pt[0])),min(H-1,int(pt[1])); return hsh(np.floor(RP[yy,xx]/46),5)
+        h0=ck(q[i]); n=1
+        while i+n<len(q) and n<56 and ck(q[i+n])==h0: n+=1
+        seg=q[i:i+n+2]; i+=n; R.seed(int(h0))
+        if h0%1000<(1-RIM_W[1])*1000: continue
         # keep the edge light off the skin: cut the piece where it runs onto face or hand
         run=[]
         for pt in seg+[None]:

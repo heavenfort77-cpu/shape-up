@@ -2,6 +2,9 @@
 import bpy,math,random,mathutils,numpy as np
 from props import tube,R_,U_,D_
 V=mathutils.Vector
+# how far hair and floating shapes trail behind (set per picture by gvclip), and (clip, phase)
+LAG={}; PHASE=('still',0)
+trail=lambda n:LAG.get(n,V())
 def solid(name,parts,smooth=False):
     """parts: (verts, faces, class); rest = own local place"""
     vs,fs,cl,rs=[],[],[],[]
@@ -32,7 +35,7 @@ def bob(ob,arm):
                 a=t*math.pi/2; P.append(V((c.x+math.sin(az)*math.sin(a)*(ax.x+off),c.y-math.cos(az)*math.sin(a)*(ax.y+off),c.z+math.cos(a)*(ax.z+off))))
             e=P[-1]; P=[p for p in P if p.z>end]
             if not front:
-                for z in np.linspace(c.z,end,7)[1:]: k=(c.z-z)/.13; P.append(V((e.x*(1+.04*k),c.y+(e.y-c.y)*(1+.02*k),z)))
+                for z in np.linspace(c.z,end,7)[1:]: k=(c.z-z)/.13; P.append(V((e.x*(1+.04*k),c.y+(e.y-c.y)*(1+.02*k),z))+M.to_3x3().inverted()@(trail('head')*.9*k*k))
             else: P.append(V((P[-1].x*1.0,P[-1].y-.004,end)))
             A=[M@p for p in P]; hc=M@c; n=len(A); w=2*math.pi*(ax.y+off)/N*.62
             paths.append((A,[w*min(1,.25+s*.2) for s in range(n)],.22,[(p-hc).normalized() if s<8 else ((p-hc)-(M.to_3x3()@V((0,0,1)))*((p-hc).dot(M.to_3x3()@V((0,0,1))))).normalized() for s,p in enumerate(A)]))
@@ -74,7 +77,7 @@ def locks(ob,arm,M,c,ax,top):
             for t in np.linspace(.2,1,6): a=t*math.pi/2; P.append(M@V((c.x+math.sin(az)*math.sin(a)*(ax.x+off),c.y-math.cos(az)*math.sin(a)*(ax.y+off),c.z+math.cos(a)*(ax.z+off))))
             p=P[-1].copy(); out=(p-hc); out.z=0; out.normalize(); n=14; ph=rnd.uniform(0,6.3); bl=.10 if side else .42
             for k in range(1,n+1):
-                s=k/n; v=V((0,0,-1))+back*(bl*s**1.3)+out*(.12*math.sin(s*5+ph)); p=p+v.normalized()*L/n
+                s=k/n; v=V((0,0,-1))+back*(bl*s**1.3)+out*(.12*math.sin(s*5+ph)); p=p+v.normalized()*L/n+trail('head')*(1.5*(s*s-((k-1)/n)**2))
                 for b in T:
                     q,nr,_,ds=b.find_nearest(p,.12)
                     if q is not None and (p-q).dot(nr)<.016: p=q+nr*.016
@@ -92,22 +95,22 @@ def orbit(arm):
     """classes: 30 red 31 yellow 32 blue 33 violet 34 black 35 cream"""
     P=arm.pose.bones; H=lambda S,n:P[f'J_Bip_{S}_{n}'].head.copy(); at=lambda c,x,y,z=0:c+R_*x+U_*y+D_*z; parts=[]
     # wand in the back hand: a long line with three discs round its end
-    g=(H('R','Middle1')+H('R','Middle2')+H('R','Middle3'))/3; d=(-R_*.60-U_*.80); a,b=g-d*.05,g+d*.32
+    g=(H('R','Middle1')+H('R','Middle2')+H('R','Middle3'))/3; d=(-R_*.60-U_*.80)+trail('wand')*1.2; d.normalize(); a,b=g-d*.05,g+d*.32
     parts+=[bar(a,b,.0085,34)]; parts+=ringed(b,.062,((1,34),(.86,30),(.45,31)))+ringed(at(b,-.10,.075),.036,((1,34),(.82,33)))+ringed(at(b,.075,-.09),.040,((1,34),(.82,31),(.4,34)))
     parts.append(bar(at(b,-.10,.075),at(b,.075,-.09),.005,34))
     # hover group over the front palm
-    p=P['J_Bip_L_Middle1'].head.copy(); q=at(p,-.015,.15)
+    p=P['J_Bip_L_Middle1'].head.copy()+trail('hand')*1.1+U_*(.012*math.sin(2*math.pi*PHASE[1])); q=at(p,-.015,.15)
     parts+=[tri(at(q,.0,-.055),at(q,.155,-.02),at(q,.085,.115),31),tri(at(q,.012,-.05,-.012),at(q,.166,-.03,-.012),at(q,.088,.130,-.012),34)]+ringed(at(q,-.045,.045,.02),.056,((1,34),(.86,30),(.42,31)))+ringed(at(q,.13,-.075,.02),.034,((1,34),(.8,33)))
     parts.append(bar(at(q,-.12,.10),at(q,.20,-.11),.005,34))
     # wing on the back: red wedge, yellow disc, blue wedge
-    s=P['J_Bip_C_UpperChest'].head.copy()+V((0,.17,.02)); s=at(s,-.02,.0,-.10)
+    s=P['J_Bip_C_UpperChest'].head.copy()+V((0,.17,.02))+trail('back')*1.3; s=at(s,-.02,.0,-.10)
     parts+=[tri(at(s,.02,-.02),at(s,-.36,.20),at(s,-.20,-.05),30),tri(at(s,.03,-.035,-.012),at(s,-.39,.215,-.012),at(s,-.21,-.068,-.012),34),
             tri(at(s,.02,-.06),at(s,-.31,-.16),at(s,-.17,-.26),31),tri(at(s,.03,-.05,-.012),at(s,-.337,-.158,-.012),at(s,-.168,-.283,-.012),34)]
     parts+=ringed(at(s,-.17,.19,.015),.074,((1,34),(.88,31),(.5,30),(.2,34)))+ringed(at(s,-.33,.02,.015),.044,((1,34),(.84,33),(.4,31)))
     parts.append(bar(at(s,-.42,-.14,.01),at(s,-.05,.30,.01),.006,34))
     # ring on the lower back wedge, and the small group in front of the front knee
     parts+=ringed(at(s,-.18,-.165,.015),.036,((1,34),(.84,33),(.40,31)))
-    k=P['J_Bip_L_LowerLeg'].head.copy(); k=at(k,.155,.0)
+    k=P['J_Bip_L_LowerLeg'].head.copy()+trail('knee')*(.9 if PHASE[0]!='walk' else .75); k=at(k,.155,.0)
     parts+=[tri(at(k,-.045,.0),at(k,.055,.065),at(k,.050,-.060),30),tri(at(k,-.066,.0,-.012),at(k,.067,.086,-.012),at(k,.062,-.081,-.012),34)]+ringed(at(k,.125,.004,.0),.052,((1,34),(.86,33),(.42,31)))+ringed(at(k,.045,-.115),.026,((1,34),(.8,31)))
     return solid('Orbit',parts)
 def scalp(ob,arm,lims):
@@ -127,6 +130,7 @@ def finish(fid,quick=False):
     if fid=='grid': fix.fist(arm,'L'); fix.fist(arm,'R')
     else: fix.fist(arm,'R')
     if not quick: fix.SMOOTH.update({'Coat':3,'Trousers':5,'Shirt':4}); fix.smooth()
-    scalp(ob,arm,[44,40,24,-2,-14,-34,-46] if fid=='grid' else [38,33,14,-8,-18,-36,-46]); C=ob.data
+    scalp(ob,arm,[44,40,24,-2,-14,-34,-46] if fid=='grid' else [38,33,14,-8,-18,-36,-46]); hang(fid,ob,arm)
+def hang(fid,ob,arm):
     if fid=='grid': bob(ob,arm); staff(arm)
     else: spikes(ob,arm); orbit(arm)

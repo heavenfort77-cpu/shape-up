@@ -1,0 +1,60 @@
+name: repaint-gv
+# Quadra and Vektor motion test: each job = one cloth run through the loop, then guide pictures, strokes and paint for two pictures
+on:
+  push:
+    paths: ['tools-ci/repaint-gv/jobs.json']
+permissions: { contents: write }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.a.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: echo "m=$(jq -c .jobs tools-ci/repaint-gv/jobs.json)" >> $GITHUB_OUTPUT
+  pigment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        uses: actions/cache@v4
+        with: { path: pig, key: "pigment-${{ hashFiles('tools-ci/repaint-gv/build_pigment.sh', 'tools-ci/repaint-gv/stub.c') }}" }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: bash tools-ci/repaint-gv/build_pigment.sh "$GITHUB_WORKSPACE/pig"
+      - uses: actions/upload-artifact@v4
+        with: { name: pigment-tool, path: pig, retention-days: 1 }
+  picture:
+    needs: [list, pigment]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { j: "${{ fromJson(needs.list.outputs.m) }}" }
+    env: { J: "${{ matrix.j }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/download-artifact@v4
+        with: { name: pigment-tool, path: pig }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 > /dev/null
+          pip install -q bpy==5.0.1 "numpy<2.3" pillow scipy scikit-image opencv-python-headless
+          mkdir -p data && tar xzf tools-ci/repaint-gv/body-cc0.tgz -C data; chmod +x pig/*
+          export MPFB_DATA=$PWD/data/ PIG=$PWD/pig/pig.sh; set -- $J; o=$PWD/o/$1; cd tools-ci/repaint-gv
+          bash one.sh $1 $2 $3 $o
+          cd $o; rm -f *.blend; for d in */; do gzip -f $d/rec.json; rm -rf $d/ps $d/prev.png $d/p_*.png $d/top.png $d/big.png $d/manifest.json; done; find . -type f
+      - uses: actions/upload-artifact@v4
+        with: { name: "pic-${{ strategy.job-index }}", path: o, retention-days: 3 }
+  collect:
+    needs: picture
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: arts, pattern: 'pic-*', merge-multiple: true }
+      - run: |
+          git clone -q --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
+          d=co/repaint/gv-motion; mkdir -p $d && cp -r arts/. $d/; echo "${{ github.run_id }} ${{ github.sha }} $(find arts -name fig.png | wc -l) pictures" >> $d/runs.txt
+          cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add repaint && git commit -qm "Quadra and Vektor motion pictures (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6; do git pull -q --rebase origin ci-out && git push -q origin ci-out && exit 0; sleep $((i * 5)); done; exit 1
