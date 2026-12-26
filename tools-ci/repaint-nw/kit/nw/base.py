@@ -110,6 +110,9 @@ class Painter:
     def turned(s,lim=.17):
         """has the head turned or tipped away from the approved view? then the face is placed on the head itself"""
         if 'head' not in (getattr(s,'ref',None) or {}): return False
+        # a hand in front of the face: only marks that are really in sight may be painted
+        w=np.round(s.warp(s.ref['head'][1][::7])).astype(int); w=w[(w[:,0]>=0)&(w[:,0]<s.Wd)&(w[:,1]>=0)&(w[:,1]<s.H)]
+        if (np.isin(s.cls[w[:,1],w[:,0]],(1,3,15,20))&(np.abs(s.rest[w[:,1],w[:,0],0])>.3)).mean()>.12: return True
         A1,A0=s.ref['head'][3:5]; return np.abs(A1[:3]-A0[:3]).max()/930>lim
     def spots(s,pts,kind):
         """stance marks as places on the head: near = as they are, far = mirrored to the other side, mid = corner, middle, other corner, ridge = on the middle line"""

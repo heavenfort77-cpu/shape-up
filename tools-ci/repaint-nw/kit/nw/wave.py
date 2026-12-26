@@ -39,6 +39,8 @@ def build(P,OUT,ref=None):
     s.setq(s.mat=='hair',np.where(gy<440,np.exp(2j*np.arctan2(gy-330,(gx-860)*1.0)),np.exp(2j*(np.pi/2))),8)
     s.ready(); stripe=np.where(np.isin(s.mat,('indigo','crest')),STRIPE*np.tanh(band*2.2),0)
     for mn,(a,b) in {'indigo':(.86,0),'crest':(.95,.06),'vest':(1.0,.12),'sash':(1,.06),'hair':(.50,0),'skin':(1,.05),'tabi':(1.0,.12)}.items(): q=s.mat==mn; s.vs[q]=(s.mblur(s.V+stripe,2.5,q)*a+b)[q]
+    # lying down her face turns away from the light: lift it, or it reads as red
+    if 'koFloor' in P: q=s.mat=='skin'; s.vs[q]=np.clip(s.vs[q]*.62+.36,0,1)
     # ---- masses and middle tones: long flat strokes
     s.base('indigo',40,19,(5,11)); s.base('crest',36,17,(6,13)); s.base('vest',36,22,(3,6)); s.base('sash',26,15,(4,8)); s.base('tabi',24,15,(3,5)); s.base('hair',26,12,(8,16)); s.base('skin',14,10,(3,5))
     # ---- currents: a clean light line on each crest, a dark one in each trough
