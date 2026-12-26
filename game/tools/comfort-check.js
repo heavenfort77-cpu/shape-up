@@ -98,7 +98,7 @@ const PAD = () => { const b = Array.from({ length: 16 }, () => ({ pressed: false
   chk(clock.every(d => d === 0), 'a bar redraw changed the clock (pixels, left and right side)', clock);
 
   // ---- command list and super prompt: arrows follow the side
-  const cmd = await p.evaluate(() => { const r = [], P2 = CanvasRenderingContext2D.prototype, f = P2.fillText, seen = []; for (const s of [1, -1]) { g.f[0].face = s; g.tiles.fill(0); seen.length = 0; P2.fillText = function (t) { if (/^READY:/.test(t)) seen.push(t); return f.apply(this, arguments); }; draw(); P2.fillText = f;
+  const cmd = await p.evaluate(() => { const r = [], P2 = CanvasRenderingContext2D.prototype, f = P2.fillText, seen = []; for (const s of [1, -1]) { g.f[0].face = s; g.tiles.fill(-1); g.tiles.fill(0, 0, ShapeSim.CONFIG.TILES * ShapeSim.CONFIG.SUPER_SHARE); seen.length = 0; P2.fillText = function (t) { if (/^READY:/.test(t)) seen.push(t); return f.apply(this, arguments); }; draw(); P2.fillText = f;
     CTL.show(myPainter()); const k = CTL.shownCmd; r.push({ sp: k.find(t => /^special:/.test(t)), bk: k.find(t => /^back:/.test(t)), foot: k.find(t => /^Arrows/.test(t)), hud: seen[0] || '' }); CTL.open = false; } g.tiles.fill(-1); return r; });
   chk(/\u2193\|\u2198\|\u2192/.test(cmd[0].sp) && /\u2193\|\u2199\|\u2190/.test(cmd[0].bk) && /on the right/.test(cmd[0].foot) && /\u2192/.test(cmd[0].hud) && !/\u2190/.test(cmd[0].hud), 'command list, rival on the right', cmd[0]);
   chk(/\u2193\|\u2199\|\u2190/.test(cmd[1].sp) && /\u2193\|\u2198\|\u2192/.test(cmd[1].bk) && /on the left/.test(cmd[1].foot) && /\u2190/.test(cmd[1].hud) && !/\u2192/.test(cmd[1].hud), 'command list, rival on the left', cmd[1]);
