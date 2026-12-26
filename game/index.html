@@ -712,7 +712,9 @@ function warmStep() {
     const im = WARM.q[WARM.i]; WARM.q[WARM.i++] = null;
     // LOAD1: a fighter let go before its warm-up draw has an empty canvas
     if (!im.width) continue;
-    cx.drawImage(im, 0, 0, 2, 2); px += im.width * im.height; WARM.drawn++;
+    // 2 px of it at its own size, not the whole picture squeezed into 2 px: squeezed, the browser hands a tiny copy to the graphics chip,
+    // and the full one (15 to 18 MB for an arena layer, 17 to 21 ms twice) followed at the first real draw (laptop trace 2026-12-26)
+    cx.drawImage(im, 0, 0, 2, 2, 0, 0, 2, 2); px += im.width * im.height; WARM.drawn++;
     if (im === STG.far || im === STG.near || im === STG.tiles[0] || im === STG.tiles[1]) STG.ready++;
     else if (im === STG.winIm[0] || im === STG.winIm[1] || im === STG.winIm[2] || im === STG.winIm[3]) STG.winReady++;
   }

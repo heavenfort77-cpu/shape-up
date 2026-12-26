@@ -167,12 +167,12 @@ function loadStep(dt) {
     const im = ims[i];
     if (LW.img[i] === im) continue;
     if (!im || !im.complete || !im.naturalWidth) return false;
-    cx.drawImage(im, 0, 0, 2, 2); LW.img[i] = im; LW.drawn++; return false;
+    cx.drawImage(im, 0, 0, 2, 2, 0, 0, 2, 2); LW.img[i] = im; LW.drawn++; return false;
   }
   if (VIEW.STAGE_WIN_SWAP && STG.winReady >= 4) {
     if (STG.winBuilt < 4) { stageBuildStep(); return false; }
     if (LW.win < 4) {
-      cx.globalCompositeOperation = 'color'; cx.drawImage(STG.winC[LW.win], 0, 0, 2, 2); cx.globalCompositeOperation = 'source-over';
+      cx.globalCompositeOperation = 'color'; cx.drawImage(STG.winC[LW.win], 0, 0, 2, 2, 0, 0, 2, 2); cx.globalCompositeOperation = 'source-over';
       LW.win++; LW.winDrawn++; return false;
     }
   } else if (VIEW.STAGE_WIN_SWAP && !STG.winFail) return false;

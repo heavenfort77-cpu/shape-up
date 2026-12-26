@@ -84,12 +84,10 @@ function next() {
   let i = 0; while (i < PIC.length && (PIC[i].im || PIC[i].tries >= K.TRIES)) i++;
   if (i === PIC.length) return;
   if (O.busy()) { setTimeout(next, K.NEXT_MS * 4); return; }
-  const p = PIC[i], im = new Image(); p.tries++;
-  const ok = () => { p.im = im; O.warm(im); setTimeout(next, K.NEXT_MS); };
-  const menu = () => { if (O.busy()) setTimeout(menu, K.NEXT_MS * 4); else im.decode().then(ok, ok); };
-  im.onload = menu;
-  im.onerror = () => setTimeout(next, K.RETRY_MS);
-  im.src = O.own(O.painters[i].id) || K.DIR + K.FILES[O.painters[i].id];
+  const p = PIC[i]; p.tries++;
+  const menu = im => { if (O.busy()) { setTimeout(menu, K.NEXT_MS * 4, im); return; } p.im = im; O.warm(im); setTimeout(next, K.NEXT_MS); };
+  // CARD3: decoded off the main thread (an Image decoded again, 5 to 7 ms each, in the card's first frame)
+  root.ShapeFrames.picture(O.own(O.painters[i].id) || K.DIR + K.FILES[O.painters[i].id], menu, () => setTimeout(next, K.RETRY_MS));
 }
 
 // ---------- one mark in a painter's own shape, at 0,0, radius r; f = flight direction (1 right, -1 left) ----------
