@@ -76,9 +76,11 @@ def build(P,OUT,ref=None):
             L+=np.linalg.norm(con[i]-con[i-1])
             if L-last>=gap and cond(con[i],n[i]): last=L; d=n[i]+np.array([0,.45]); claw(tuple(con[i]-n[i]*7),math.atan2(d[1],d[0]),sz*R.choice((.72,.95,1.2)),sgf)
     slv=(c==1)|((c==3)&(ax>.3)); lab,_=nd.label(nd.binary_closing(slv,iterations=2)); big_=lambda q:(lambda l:l==np.bincount(l[l>0]).argmax())(nd.label(q)[0]); L1=big_(slv&(x<0)); L2=big_(slv&(x>0)); axat=lambda p,n:ax[int(np.clip(p[1]-9*n[1],0,s.H-1)),int(np.clip(p[0]-9*n[0],0,s.Wd-1))]
+    # no claws beside the face or on the collar: they read as a beard
+    hd=nd.distance_transform_edt(~((c==9)|(c==2))); far_=lambda p:hd[int(np.clip(p[1],0,s.H-1)),int(np.clip(p[0],0,s.Wd-1))]>55
     y1_,y2_=[np.percentile(np.argwhere(q)[:,0],35) for q in(L1,L2)]
-    hem(L1,62,CLAW,lambda p,n:axat(p,n)>.335 and p[1]>y1_ and (n[1]>.25 or n[0]<-.8),-1)
-    hem(L2,62,CLAW,lambda p,n:axat(p,n)>.335 and p[1]>y2_ and (n[1]>.2 or n[0]>.6),1)
+    hem(L1,62,CLAW,lambda p,n:far_(p) and axat(p,n)>.335 and p[1]>y1_ and (n[1]>.25 or n[0]<-.8),-1)
+    hem(L2,62,CLAW,lambda p,n:far_(p) and axat(p,n)>.335 and p[1]>y2_ and (n[1]>.2 or n[0]>.6),1)
     # scalloped foam where the jacket turns to sea
     fz=nd.binary_dilation(sea,iterations=3)&tor
     for p in chains(fz,20):

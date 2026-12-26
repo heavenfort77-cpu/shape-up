@@ -38,6 +38,8 @@ jobs:
           pip install -q bpy==5.0.1 "numpy<2.3" pillow scipy scikit-image opencv-python-headless
           mkdir -p data && tar xzf tools-ci/repaint-nw/kit/body-cc0.tgz -C data; echo "MPFB_DATA=$PWD/data/" >> $GITHUB_ENV
       - run: bash tools-ci/repaint-nw/kit/set.sh ${S%%-*} ${S#*-} $PWD/o
+      - uses: actions/upload-artifact@v4
+        with: { name: "g-${{ matrix.set }}", path: tools-ci/repaint-nw/kit/g, retention-days: 14 }
       - run: |
           chmod +x pig/*; W=${S%%-*}
           for d in o/*/; do d=${d%/}
