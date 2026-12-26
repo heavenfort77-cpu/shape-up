@@ -7,7 +7,7 @@ sys.path.insert(0, '/mnt/project-files/art-study/fighters/roster/tools')
 import paint_nocturne as pn, paint_styles as ps
 # ---------------- CONFIG ----------------
 # Pigment canvas px, px per game unit, canvas x and y of the wave's foot centre (the shot's x, the floor)
-CW, CH, U, OX, OY = 1024, 832, 2.9, 474, 776
+CW, CH, U, OX, OY = 1024, 832, 2.8, 488, 776
 # flight pictures in the loop
 FRAMES = 4
 # water streak lanes across the body and the hollow, dash length and gap as a share of the lane, brush px
@@ -71,7 +71,7 @@ def paint(k):
         for i, q in order:
             m = pick(M); o = R.random(); wd = R.uniform(.6, 1.3); ln = PDASH * R.uniform(.7, 1.4); sj = (i + R.random()) / L
             t0 = ((q + o + ph * 1.0) / n) % 1.0; a, b = t0, min(1, t0 + ln)
-            if b - a > .02: out.append(S("flat", m, PD * wd, lane(A, B, sj, a, b, 10), .5, lambda t: .95 - .65 * t))
+            if b - a > .02: out.append(S("filbert", m, PD * wd * 1.15, lane(A, B, sj, a, b, 10), .5, lambda t: .95 - .65 * t))
     # coat 1: streaks that run up the face and into the curl; one loop moves each dash by one period
     per = DASH + GAP
     for A, B, L, mixes, fr in ((HIN, HOUT, HLANES, ["mblue", "indigo", "mblue", "indigo_lt"], 1),
@@ -114,7 +114,7 @@ def paint(k):
     # foam boiling at the foot: overlapping scallops of uneven size, small claws leaning forward out of them
     FT = [(-150 + 304 * (i + .5 * (R.random() - .5)) / 15, R.uniform(8, 15) * (1 + .16 * math.sin(tau * (ph + i * .31))), i) for i in range(16)]
     for x, r, i in FT:
-        z = 6 + i * .1; x = min(152, max(-136, x)); arc = [(x + r * math.cos(b), max(-4, r * .85 * math.sin(b) - 2)) for b in np.linspace(math.pi, 0, 9)]
+        z = 6 + i * .1; x = min(152, max(-149, x)); arc = [(x + r * math.cos(b), max(-4, r * .85 * math.sin(b) - 2)) for b in np.linspace(math.pi, 0, 9)]
         out.append(S("round", "indigo_dk", r * 1.15 * U + 11, arc, z, full)); out.append(S("round", "foamw", r * 1.15 * U, arc, z + .02, full))
         out.append(S("round", "indigo_lt", 6.5, [(x + r * .62 * math.cos(b), r * .75 * math.sin(b)) for b in np.linspace(2.7, 1.0, 7)], z + .04, lambda t: .9 - .4 * t))
         if i % 3 == 1:
@@ -132,7 +132,14 @@ def main(out, tag="wave_super"):
     for d in ("rec", "expect", "preview"): os.makedirs(f"{out}/{d}", exist_ok=True)
     pn.MIX = dict(ps.MIX, foamw=FOAM_MIX); pn.REAL['foamw'] = [250, 250, 246]; pn.W, pn.H = CW, CH; pn.MEDIUM = ps.MEDIUM['wave']; jobs = []
     for k in range(FRAMES):
-        st = sorted(paint(k), key=lambda s: s['frame']); n = f"{tag}_{k}"
+        st = []
+        for q in paint(k):
+            # ink and foam lie thick (no pickup, laydown 1.8 as the fighters' outlines); foam gets a second coat: one coat dried 40% see-through (round 2)
+            if q["mix"] == "foamw" or q["frame"] >= 2: q["outline"] = True
+            st.append(q)
+            if q["mix"] == "foamw":
+                for j in (.003, .006): st.append(dict(q, frame=q["frame"] + j))
+        st = sorted(st, key=lambda s: s['frame']); n = f"{tag}_{k}"
         rec = {"format": "pigment-studio-recording-v3", "canvas_width": CW, "canvas_height": CH, "lighting": pn.lighting(), "events": pn.events_for(st)}
         json.dump(rec, open(f"{out}/rec/{n}.json", "w")); pn.write_expect(st, 99, f"{out}/expect/{n}.txt"); pn.preview(st, f"{out}/preview/{n}.png")
         jobs.append({"recording": f"rec/{n}.json", "out": f"out/transparent/{n}.png", "mode": "transparent"}); print(n, len(st), "strokes")
