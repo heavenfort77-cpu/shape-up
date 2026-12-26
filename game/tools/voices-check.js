@@ -41,7 +41,7 @@ let fails = 0, block = false, block2 = false; const say = (ok, m) => { console.l
       g = G('swirl', 'howl'); move(g, 0, 4); g.over = true; AU.step(g); out.overCuts = cur(0);
       await AU.preparePainters(['howl', 'howl']); out.released = n(); g = G('howl', 'howl'); move(g, 1, 2); out.mirror = V.src[2 + V.cur[1]].playbackRate.value;
       const c0 = performance.now(); g = G('howl', 'howl'); for (let k = 0; k < 400; k++) { move(g, k % 2, 4); } out.spam = V.src.filter(Boolean).length; out.ms = (performance.now() - c0) / 800;
-      for (let k = 0; k < 14; k++) await AU.preparePainters([ids[k % 7], ids[(k + 3) % 7]]); out.flat = n();
+      out.dull = []; for (let k = 0; k < 14; k++) { const two = [k % 7, (k + 3) % 7]; await AU.preparePainters(two.map(i => ids[i])); if (k < 7) for (const i of two) for (let c = 0; c < 9; c++) { const b = V.buf[i] && V.buf[i][c]; let m = 0; if (b) for (const x of b.getChannelData(0)) if (Math.abs(x) > m) m = Math.abs(x); if (m < 0.2 || m > 0.95) out.dull.push(ids[i] + ' clip ' + c + (b ? ' peak ' + m.toFixed(2) : ' missing')); } } out.flat = n();
       let fr = 0, pk = 0; for (const p of V.buf) if (p) for (const b of p) { fr++; const d = b.getChannelData(0); let m = 0; for (const x of d) if (Math.abs(x) > m) m = Math.abs(x); if (m > pk) pk = m; } out.clips = fr; out.peak = pk;
       return out;
     }, phase);
@@ -54,6 +54,7 @@ let fails = 0, block = false, block2 = false; const say = (ok, m) => { console.l
       say(r.koCuts === -1, 'KO cuts both'); say(r.overCuts === -1, 'round end cuts'); say(r.attachStops === -1, 'a new match cuts');
       say(r.released === 1 && r.flat === 2, 'other painters are released: ' + [r.released, r.flat]); say(Math.abs(r.mirror - 0.96) < 1e-3, 'mirror match side 2 rate ' + r.mirror.toFixed(2));
       say(r.spam <= 2, '400 supers in a row leave at most one shout per fighter: ' + r.spam); say(r.ms < 0.5, 'step cost ms ' + r.ms.toFixed(3)); say(r.clips === 18 && r.peak > 0.2 && r.peak < 0.8, 'decoded clips ' + r.clips + ' peak ' + r.peak.toFixed(2));
+      say(!r.dull.length, 'all 7 painters: 9 shouts each, none missing or silent ' + [...new Set(r.dull)].join(', '));
     } else if (phase === 'no2') say(r.loaded === 2 && r.sp1 === 0 && r.su3 === 0, 'without the second file the first four still shout: ' + [r.loaded, r.sp1, r.su3]);
     else say(r.loaded === 0 && r.sp1 === -1, phase + ': no shouts, no error');
     say(errs.length === 0, phase + ' page errors ' + errs.join(' | ')); await pg.close();
