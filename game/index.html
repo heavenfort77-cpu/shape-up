@@ -247,12 +247,14 @@ const VIEW = {
 // Pose slots per key pose: lean, hip drop, near thigh, near knee, far thigh, far knee, near upper arm, near elbow, far upper arm, far elbow, head tilt, weapon (0/1).
 // ease: how a pose travels to the next. smooth = round arcs, step = stops dead in 3 holds, sharp = fast snap,
 // slow = stately slow-in slow-out, surge = overshoots like a breaking wave, stipple = 4 short holds.
+// hand (leo 2026-12-26 "throwing his color to attack"): where the paint of light and heavy starts, so it comes off the brush or hand of the painted hit pose:
+// [light: units in front of the body's middle (23 = the hit area's own back edge), units up; heavy: the same]. Picture only: the hit area and its front edge stay
 // walk: knee lift mid-step, planted-knee bend, hip bob px. sway: idle lean wave in degrees. stipple: extra arm stab in degrees during active frames.
 // fx: style shape colours [ink, colour 1, colour 2, colour 3]. Sim hitboxes are unchanged; every style shape covers its hitbox.
 const STYLE = {
   // Nocturne: night swirl impasto. Everything travels on round arcs; arms curl like the spiral strokes.
   // Muybridge: light = 32 striking a blow, special = 21 overhand throw, defence = 62-64 pirouette, super = 65 raising hands, turning.
-  swirl: { ease: 'smooth', walk: [50, 12, 3], sway: 0, stipple: 0, fx: ['#0f1c3a', '#386c9f', '#ecb84b', '#dddc8e'],
+  swirl: { hand: [23, 3, 45, -11], ease: 'smooth', walk: [50, 12, 3], sway: 0, stipple: 0, fx: ['#0f1c3a', '#386c9f', '#ecb84b', '#dddc8e'],
     stance:    [6, 6, 18, 18, -12, 12, 40, 100, 25, 110, 4, 0],
     lightWind: [-6, 8, 20, 22, -18, 14, 20, 140, 40, 100, -4, 0],
     lightHit:  [14, 6, 26, 18, -24, 8, 110, 30, 30, 100, 6, 0],
@@ -263,7 +265,7 @@ const STYLE = {
     superHit:  [26, 16, 46, 36, -38, 10, 110, 0, 70, 20, 10, 0] },
   // Quadra: primary grid. Upright, straight legs, right-angle arms; moves stop dead (no easing), like flat dried layers.
   // Muybridge: light = 35 boxing (straight jab), special = 31 fencing (lunge, arm level), defence = 8 soldier on guard.
-  grid: { ease: 'step', walk: [30, 0, 0], sway: 0, stipple: 0, fx: ['#111111', '#e03128', '#f5d10e', '#1f3f99'],
+  grid: { hand: [30, 0, 40, -14], ease: 'step', walk: [30, 0, 0], sway: 0, stipple: 0, fx: ['#111111', '#e03128', '#f5d10e', '#1f3f99'],
     stance:    [0, 3, 10, 0, -10, 0, 0, 90, 0, 90, 0, 0],
     lightWind: [0, 4, 12, 0, -12, 0, -45, 135, 0, 90, 0, 1],
     lightHit:  [0, 4, 14, 0, -14, 0, 90, 0, 0, 90, 0, 1],
@@ -274,7 +276,7 @@ const STYLE = {
     superHit:  [0, 16, 45, 90, -45, 0, 90, 0, 90, 0, 0, 1] },
   // Vektor: geometric abstraction. Limbs on 45-degree diagonals so the body makes triangles; quick snaps.
   // Muybridge: light = 32 striking a blow, special = 21 throwing (sidearm fan of three), defence = 65 raising hands.
-  constellation: { ease: 'sharp', walk: [40, 10, 2], sway: 0, stipple: 0, fx: ['#2b1a2e', '#a34928', '#bf974d', '#6d5a8c'],
+  constellation: { hand: [40, 8, 42, -12], ease: 'sharp', walk: [40, 10, 2], sway: 0, stipple: 0, fx: ['#2b1a2e', '#a34928', '#bf974d', '#6d5a8c'],
     stance:    [10, 8, 30, 30, -30, 0, 45, 90, -45, 90, 0, 0],
     lightWind: [-10, 8, 30, 30, -30, 0, 0, 135, -45, 90, -6, 0],
     lightHit:  [20, 8, 34, 20, -34, 0, 135, 0, -60, 30, 6, 0],
@@ -285,7 +287,7 @@ const STYLE = {
     superHit:  [30, 14, 50, 40, -45, 0, 135, 0, 45, 0, 10, 0] },
   // Gilda: gold-leaf mosaic. Column-like, frontal, hands framed at the chest like an icon; slow stately motion.
   // Muybridge: light = 47 removing a mantle (palm out), special = 25 two-hand heave, defence = 56 sitting down (armour crouch), super = 65 raising hands.
-  mosaic: { ease: 'slow', walk: [15, 4, 1], sway: 0, stipple: 0, fx: ['#2a1d0e', '#c9962b', '#f4e3a1', '#3b6e4a'],
+  mosaic: { hand: [36, 10, 36, -9], ease: 'slow', walk: [15, 4, 1], sway: 0, stipple: 0, fx: ['#2a1d0e', '#c9962b', '#f4e3a1', '#3b6e4a'],
     stance:    [0, 2, 4, 0, -4, 0, 30, 110, 30, 110, 0, 0],
     lightWind: [-4, 3, 6, 4, -6, 0, 0, 120, 30, 110, 0, 0],
     lightHit:  [8, 4, 10, 6, -10, 0, 95, 0, 30, 110, 0, 0],
@@ -296,7 +298,7 @@ const STYLE = {
     superHit:  [10, 6, 12, 8, -12, 0, 90, 60, 60, 60, 6, 0] },
   // Namiko: woodblock wave. Low boatman crouch with claw hands; attacks rise, curl over and crash down.
   // Muybridge: light = 20 catching at a ball (claw), special = 37 blacksmith hammering (rise then crash), super = 38 long-handled shovel.
-  wave: { ease: 'surge', walk: [40, 18, 4], sway: 0, stipple: 0, fx: ['#0c1626', '#1e2a43', '#d9d4b3', '#4a7aa0'],
+  wave: { hand: [36, -13, 36, -14], ease: 'surge', walk: [40, 18, 4], sway: 0, stipple: 0, fx: ['#0c1626', '#1e2a43', '#d9d4b3', '#4a7aa0'],
     stance:    [12, 14, 34, 50, -20, 30, 70, 70, 50, 80, 6, 0],
     lightWind: [-4, 14, 34, 50, -20, 30, 150, 40, 60, 80, -4, 0],
     lightHit:  [20, 16, 40, 50, -26, 20, 60, 60, 40, 80, 10, 0],
@@ -307,7 +309,7 @@ const STYLE = {
     superHit:  [34, 20, 52, 46, -42, 6, 70, 60, 50, 70, 14, 1] },
   // Wail: expressionist wavy bands. The body sways like the bands; hands rise to the face before the howl.
   // Muybridge: light = 53 skipping rope (whip of the arm), special = 51 startle, defence = 8 on guard (railing grip).
-  howl: { ease: 'smooth', walk: [30, 10, 4], sway: 5, stipple: 0, fx: ['#2e372e', '#c3561e', '#e8a33a', '#3b5d7a'],
+  howl: { hand: [30, 0, 30, 0], ease: 'smooth', walk: [30, 10, 4], sway: 5, stipple: 0, fx: ['#2e372e', '#c3561e', '#e8a33a', '#3b5d7a'],
     stance:    [-4, 4, 8, 6, -8, 4, 140, 130, 135, 135, -6, 0],
     lightWind: [-10, 4, 10, 8, -10, 4, 30, 130, 140, 130, -8, 0],
     lightHit:  [14, 4, 14, 8, -12, 4, 100, 20, 140, 130, 6, 0],
@@ -318,7 +320,7 @@ const STYLE = {
     superHit:  [28, 14, 40, 30, -34, 8, 160, 30, -50, 20, 18, 0] },
   // Pointelle: pointillist dots. Poised promenade figure with a brush and parasol; moves in short dabs, the dot burst is six stabs.
   // Muybridge: light = 75 stooping (short reach), special = 53 skipping rope (rapid repeats), defence = 59 walking with a fan (parasol up).
-  dot: { ease: 'stipple', walk: [20, 4, 1], sway: 0, stipple: 16, fx: ['#1a2540', '#2d4f8a', '#e8d26a', '#d0603a'],
+  dot: { hand: [30, 2, 30, -5], ease: 'stipple', walk: [20, 4, 1], sway: 0, stipple: 16, fx: ['#1a2540', '#2d4f8a', '#e8d26a', '#d0603a'],
     stance:    [-2, 2, 8, 4, -8, 2, 10, 40, 20, 60, 2, 0],
     lightWind: [-4, 3, 10, 6, -10, 2, 60, 80, 20, 60, 0, 1],
     lightHit:  [6, 3, 14, 6, -12, 2, 90, 0, 20, 60, 2, 1],
@@ -972,6 +974,10 @@ function drawMove(a) {
     return;
   }
   const bx = S.meleeBox(a), active = a.mf > su && a.mf <= su + ac;
+  if (K.hand && (a.mv === S.MV.LIGHT || a.mv === S.MV.HEAVY)) {
+    const j = a.mv === S.MV.HEAVY ? 2 : 0, cut = (K.hand[j] - C.BODY_W / 2) / 2;
+    bx[0] += a.face * cut; bx[2] -= cut; bx[1] += K.hand[j + 1];
+  }
   if (K.style) { cx.globalAlpha = active ? VIEW.COLOR_ACTIVE : VIEW.COLOR_TELL; fxBox(K, bx[0], sy(bx[1]), bx[2], bx[3], bx[4], a.face, active); if (bx[5]) fxBox(K, 2 * a.x - bx[0], sy(bx[1]), bx[2], bx[3], bx[4], -a.face, active); cx.globalAlpha = 1; return; }
   cx.globalAlpha = active ? 0.85 : 0.35; cx.fillStyle = a.p.color; cx.strokeStyle = a.p.accent; cx.lineWidth = 3;
   if (bx[4]) { cx.beginPath(); cx.arc(bx[0], sy(bx[1]), Math.min(bx[2], bx[3]), 0, Math.PI * 2); }
@@ -1204,6 +1210,7 @@ const KPS = P.map(p => {
   const st = STYLE[p.id], on = !!st, sk = p.special.kind === 'melee', dk = p.defence.kind;
   const k = (n, fb) => on ? Float32Array.from(st[n]) : fb;
   return {
+    hand: on && VIEW.FIGHTER_ART === 'new' ? st.hand : null,
     stance: k('stance', KP.stance), lightWind: k('lightWind', KP.lightWind), lightHit: k('lightHit', KP.lightHit),
     specWind: k('specWind', sk ? KP.meleeWind : KP.projWind), specHit: k('specHit', sk ? KP.meleeHit : KP.projRel),
     def: k('def', dk === 'reflect' ? KP.defReflect : dk === 'wall' ? KP.defWall : KP.defArmor),

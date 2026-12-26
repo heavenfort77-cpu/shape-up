@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image, ImageChops
 G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); ns = {'__file__': f'{G}/tools/split_moves.py'}
 src = open(ns['__file__']).read(); exec(src[:src.index('def save(')], ns)
+chunk, u24 = ns['chunk'], ns['u24']
 # WebP quality of colour and of the edge, per size
 Q = {400: (80, 90), 200: (90, 95), 120: (90, 95)}
 # picture px per body height (sim BODY_H) at each size
@@ -49,7 +50,16 @@ def main():
         b = io.BytesIO(); im.resize((640, 560), Image.LANCZOS).save(b, 'WEBP', quality=VS_Q, method=6); o['vs'] = save('vs', f'{pid}_n', 'webp', b.getvalue())
         b = io.BytesIO(); im.resize((390, 341), Image.LANCZOS).crop((0, 0, 390, 340)).save(b, 'JPEG', quality=CARD_Q); o['card'] = save('cards', f'{pid}_n', 'jpg', b.getvalue())
     else: o.update({k: was[k] for k in ('vs', 'card') if k in was})
-    meta['n'][pid] = o; json.dump({'poses': meta['poses'], 'n': meta['n']}, open(f'{G}/tools/frames-new.json', 'w'), separators=(',', ':'))
+    meta['n'][pid] = o
+    if len(meta['n']) == len(meta['f']):
+        # all repainted: the stand-ins (frames/spare) are the new stances too, copied from each 120 file's first picture without coding them again
+        first = []
+        for i in meta['ids']:
+            b = open(f"{G}/{meta['n'][i]['120']['src']}", 'rb').read(); k = b.index(b'ANMF'); n = int.from_bytes(b[k + 4:k + 8], 'little'); first.append(b[k:k + 8 + n + n % 2])
+        W, H = (max(int.from_bytes(f[j:j + 3], 'little') for f in first) for j in (14, 17))
+        out = chunk(b'VP8X', bytes([0x12, 0, 0, 0]) + u24(W) + u24(H)) + chunk(b'ANIM', b'\0\0\0\0\0\0') + b''.join(first); b = b'RIFF' + (len(out) + 4).to_bytes(4, 'little') + b'WEBP' + out
+        meta['spare'] = save('frames', 'spare', 'webp', b); meta['spareBytes'] = len(b)
+    json.dump({'poses': meta['poses'], 'n': meta['n']}, open(f'{G}/tools/frames-new.json', 'w'), separators=(',', ':'))
     open(mp, 'w').write(head + 'FRAME_META = ' + json.dumps(meta, separators=(',', ':')) + tail)
     print(pid, len(names), 'poses,', ', '.join(f"{z}: {o[str(z)]['bytes'] // 1024} KB" for z in U), '; card' if 'card' in o else '; NO new card picture', '; not painted yet:' if lost else '', *lost)
 main()

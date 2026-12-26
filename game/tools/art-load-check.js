@@ -54,7 +54,9 @@ function serve() {
     },
     async gone() {
       let dead = true; const s = await open(u => dead && /frames\/wave/.test(u) ? '404' : ''), p = s.p; await start(p, 0, 4); let ok = await inFight(p), r = await state(p);
-      say(ok && r.painted[0] === r.need[0] && r.painted[4] === 0 && r.spr[4] === 120 && !s.errs.length, `Namiko's file missing: the fight starts after ${r.t.toFixed(1)} s with her small standing sprite (${r.spr[4]} px), the other fighter painted ${r.painted[0]}/${r.need[0]}, page errors ${s.errs.length}`);
+      // the stand-in is the 120 px stance, as tall as the table says
+      const tall = await p.evaluate(() => { const m = (FRAME_META.n && FRAME_META.n.wave) || FRAME_META.f.wave; return m[120].t[2]; });
+      say(ok && r.painted[0] === r.need[0] && r.painted[4] === 0 && r.spr[4] === tall && !s.errs.length, `Namiko's file missing: the fight starts after ${r.t.toFixed(1)} s with her small standing sprite (${r.spr[4]} px), the other fighter painted ${r.painted[0]}/${r.need[0]}, page errors ${s.errs.length}`);
       await p.waitForTimeout(1500); say(await p.evaluate(() => scene) === 'fight', 'that fight keeps running');
       dead = false; await start(p, 0, 4); ok = await inFight(p); r = await state(p); say(ok && r.painted[4] === r.need[4], `file back: the next fight paints her (${r.painted[4]}/${r.need[4]})`); await s.close();
     },
