@@ -34,9 +34,9 @@ def fig(d, fid, p, J, st, ox, fy):
     if fid == 'dot':
         H, e = np.array(T('Lh')), np.array(T('L_LowerArm')); v = H - e; v = v / np.hypot(*v)
         if p == 'dropWind': v = np.array([.35, .94])
-        if p == 'dropHit': v = np.array([.45, .89])
+        if p in ('dropHit', 'dropRec'): v = np.array([.45, .89])
         if p in ('scatterHit',): v = np.array([1, 0.])
-        if p in ('decoyHit', 'decoyWind', 'sprayWind', 'dropWind', 'dropHit', 'scatterWind'): a, b = H - v * 12 * k, H + v * 34 * k; d.line([tuple(a), tuple(b)], fill=(120, 70, 50), width=int(2 * k)); n = np.array([-v[1], v[0]]); d.polygon([tuple(H + v * 6 * k + n * 5 * k), tuple(b), tuple(H + v * 6 * k - n * 5 * k)], fill=(226, 190, 110))
+        if p in ('decoyHit', 'decoyWind', 'decoySwing', 'decoyRec', 'sprayWind', 'dropWind', 'dropSwing', 'dropHit', 'dropRec', 'scatterWind', 'scatterSwing'): a, b = H - v * 12 * k, H + v * 34 * k; d.line([tuple(a), tuple(b)], fill=(120, 70, 50), width=int(2 * k)); n = np.array([-v[1], v[0]]); d.polygon([tuple(H + v * 6 * k + n * 5 * k), tuple(b), tuple(H + v * 6 * k - n * 5 * k)], fill=(226, 190, 110))
         else:
             b = H + v * 22 * k; d.line([tuple(H - v * 8 * k), tuple(b)], fill=(120, 70, 50), width=int(2 * k)); n = np.array([-v[1], v[0]]); arc = [tuple(b + v * 14 * k * math.sin(t) + n * 27 * k * math.cos(t)) for t in np.linspace(0, math.pi, 20)]; d.polygon(arc, fill=(226, 190, 110)); d.line(arc, fill=(180, 100, 70), width=int(1.5 * k))
 W = Image.new('RGB', (CW * 4, CH * 5), (70, 84, 100))
