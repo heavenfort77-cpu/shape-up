@@ -30,3 +30,10 @@ def smooth():
 def trim_shirt():
     # shirt under the coat shoulders is never seen: cut it so it can not poke through
     import bmesh; o=bpy.data.objects['Shirt']; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if abs(f.calc_center_median().x)>.115],context='FACES'); bm.to_mesh(o.data); bm.free()
+
+# pictures where the coat's far front panel hangs as a loose strip between the legs: its lower part (rest height below the value, metres) is not drawn
+CUT_FLAP={'dash':.80,'sweepSwing':.80}
+def cut_flap(name):
+    if name not in CUT_FLAP: return
+    C=bpy.data.objects['Coat']; g=C.vertex_groups.new(name='FARFLAP'); g.add([v.index for v in C.data.vertices if v.co.x>0 and v.co.y<.03 and v.co.z<CUT_FLAP[name]],1,'REPLACE')
+    m=C.modifiers.new('cut','MASK'); m.vertex_group='FARFLAP'; m.invert_vertex_group=True

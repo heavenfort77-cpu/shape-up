@@ -58,5 +58,5 @@ def run(out):
     bg['Color'].default_value=(1,1,1,1); bg['Strength'].default_value=1; shoot('sky',d,32,1.5,True)
 if __name__=='__main__':
     bpy.ops.wm.open_mainfile(filepath=os.path.abspath(sys.argv[1])); sc=bpy.context.scene; sc.frame_set(sc.frame_current)
-    import props,fix; O=bpy.data.objects; fix.fist(O['Arm']); fix.smooth(); fix.trim_shirt(); props.hair(O['Body'],O['Arm']); props.scarf(O['Arm']); props.brush(O['Arm'])
+    import props,fix; O=bpy.data.objects; fix.fist(O['Arm']); fix.smooth(); fix.trim_shirt(); fix.cut_flap(O['Arm'].get('pose','')); props.hair(O['Body'],O['Arm']); props.scarf(O['Arm']); props.brush(O['Arm'])
     run(sys.argv[2])

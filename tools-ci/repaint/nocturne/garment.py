@@ -21,11 +21,11 @@ HOLD_COAT={'sup1Rec':.55,'rise2Rec':.6,'sup3Rec':.6,'superFall':.55,'superSwing'
 # every picture but these is held
 FREE_COAT=('walk','idle','stance','card','knockdown')
 # trousers held firmer on the legs in these pictures (the cloth tore at the knee), 0 to 1
-HOLD_LEG={'rise2Rec':.3,'sp2Rec':.3,'sup3Rec':.3,'riseRec':.3,'heavyRec':.3,'sup1Rec':.3,'backRec':.3,'specRec':.3}
+HOLD_LEG={'superHit':.3,'rise2Rec':.3,'sp2Rec':.3,'sup3Rec':.3,'riseRec':.3,'heavyRec':.3,'sup1Rec':.3,'backRec':.3,'specRec':.3}
 # the coat's chest and back held firmer in these pictures (it slid off the near side), 0 to 1
 HOLD_TOP={'knockdown':.45}; TOP=.5; LOOSE=('walk','dash','idle','stance','card')
 # sleeves held on the arm in these pictures (a fast arm slipped out or the cuff ran over the hand): upper arm, cuff
-HOLD_SLEEVE=(.45,.85); HOLD_SLEEVE1={'specRec':(.8,.95),'lightRec':(.8,.95)}
+HOLD_SLEEVE=(.45,.85); HOLD_SLEEVE1={'superHit':(.8,.95),'specRec':(.8,.95),'lightRec':(.8,.95)}
 # how firmly the front flaps stay on the legs while he walks (.05 = loose)
 FLAP_WALK=float(__import__('os').environ.get('FLAP',.2))
 SETTLE=70            # the cloth is still by then; the movement starts here
