@@ -38,10 +38,11 @@ function still(u, p) {
   b.set([82, 73, 70, 70, size & 255, size >> 8 & 255, size >> 16 & 255, size >>> 24, 87, 69, 66, 80, 86, 80, 56, 88, 10, 0, 0, 0, 16, 0, 0, 0, w & 255, w >> 8, 0, h & 255, h >> 8, 0]);
   b.set(u.subarray(p[0], p[1]), 30); return new Blob([b], { type: 'image/webp' });
 }
-function canvasOf(im, white) {
+// the white silhouette of a picture. The picture itself is drawn as it was decoded (CARD2: a canvas copy of each of the 80 to 90 pictures was a second drawing job for the VS card and a
+// texture of its own for the whole fight)
+function flashOf(im) {
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d'); k.drawImage(im, 0, 0);
-  if (white) { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height); }
-  return c;
+  k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height); return c;
 }
 // decoded off the main thread (an Image may decode again when first drawn); old browsers take the Image way
 async function decoded(u, p) {
@@ -49,6 +50,13 @@ async function decoded(u, p) {
   const im = new Image(), url = URL.createObjectURL(f); im.src = url;
   try { await im.decode(); } finally { URL.revokeObjectURL(url); }
   return im;
+}
+// one picture file, decoded off the main thread: ok(picture) or fail(). An Image drawn for the first time decodes on the main thread, even after decode()
+// (up to 45 ms for a double-size arena). A page without fetch or createImageBitmap takes the Image way. complete and naturalWidth as on an Image
+function picture(src, ok, fail) {
+  const plain = () => { const im = new Image(); im.onload = () => { const go = () => ok(im); im.decode().then(go, go); }; im.onerror = fail; im.src = src; };
+  if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') { plain(); return; }
+  fetch(src).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => createImageBitmap(b)).then(im => { im.complete = true; im.naturalWidth = im.width; return im; }).then(ok, plain);
 }
 // opts: { meta, painters, poses (index order), flash (poses that get a white hit silhouette), bodyH, small (120 px art), hd (LOOK1: double-size art where the table has it), warm(canvas), next() (painter index to fetch first) }
 function create(o) {
@@ -113,17 +121,16 @@ function create(o) {
         const j = n++, im = await decoded(u, P[j]); if (s.gen !== gen) return;
         await slot(); if (s.gen !== gen) return;
         const t0 = performance.now(), e = j ? x.at[j - 1] : SPR[i]; if (!e) continue;
-        const f = !j || FLASH[MFR[i].indexOf(e)] ? canvasOf(im, true) : null, c = canvasOf(im, false);
-        e.flash = f; e.img = c; o.warm(c); if (f) o.warm(f);
-        if (im.close) im.close();
+        const f = !j || FLASH[MFR[i].indexOf(e)] ? flashOf(im) : null;
+        e.flash = f; e.img = im; o.warm(im); if (f) o.warm(f);
         const ms = performance.now() - t0; SLOT.ms += ms; SLOT.n++; if (ms > SLOT.worst) SLOT.worst = ms;
       }
     };
     try { await Promise.all(Array.from({ length: FR_CONFIG.DECODE_AT_ONCE }, lane)); if (s.gen === gen) s.painted = true; }
     catch (e) { if (s.gen !== gen) return; R.err = x.file + ': ' + e; x.buf = null; s.failed = true; if (big) s.hd = null; }
   }
-  // a canvas let go gives its memory back at once
-  function drop(e) { if (e.img) e.img.width = 0; if (e.flash) e.flash.width = 0; e.img = null; e.flash = null; }
+  // a picture let go gives its memory back at once
+  function drop(e) { if (e.img && e.img.close) e.img.close(); if (e.flash) e.flash.width = 0; e.img = null; e.flash = null; }
   function release(s) {
     const i = st.indexOf(s); s.gen++; s.want = false; s.painted = false; s.failed = false;
     for (const e of MFR[i]) drop(e);
@@ -153,7 +160,7 @@ function create(o) {
     const u = await fetchFile(M.spare, M.spareBytes, M.ids.length, null); if (!u) return;
     const P = pictures(u);
     for (let j = 0; j < P.length; j++) {
-      const i = ids.indexOf(M.ids[j]), im = await decoded(u, P[j]), c = spare[i] = { img: canvasOf(im, false), flash: canvasOf(im, true) };
+      const i = ids.indexOf(M.ids[j]), im = await decoded(u, P[j]), c = spare[i] = { img: im, flash: flashOf(im) };
       if (!SPR[i].img) { SPR[i].img = c.img; SPR[i].flash = c.flash; }
     }
     R.spare = true;
@@ -182,5 +189,5 @@ function create(o) {
   R.all = async function () { WANT.length = 0; for (const s of st) { s.want = true; WANT.push(s); if (!s.painted) await (s.job = paint(s)); s.job = null; } return st.every(s => s.painted); };
   return R;
 }
-root.ShapeFrames = { FR_CONFIG, SLOT, create, pictures, still };
+root.ShapeFrames = { FR_CONFIG, SLOT, create, picture, pictures, still };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

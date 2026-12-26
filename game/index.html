@@ -368,7 +368,8 @@ const WALK_SEQ = [15, 45, 16, 46, 17, 47, 18, 48];
 const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
 // I3 warm-up queue: every image gets its first draw here (2 px, covered), a few per frame in any scene, before a fight draws it
 const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
-function warmPush(im) { if (WARM.n < WARM.q.length) WARM.q[WARM.n++] = im; }
+// grows when more pictures wait than it has room for (all seven repainted fighters at once are over 700): a picture that is left out would never count as ready
+function warmPush(im) { WARM.q[WARM.n++] = im; }
 // LOAD1: painted fighters load as one file per fighter (frames.js): the title waits for none, a fight's VS card for its two.
 // The white hit flash is only ever drawn over stance, jumpUp, jumpTop, jumpDown and hit (held or in hitstun), so only those get a silhouette
 // NEW1: today's art table, with the repainted fighters put over it where there are any (tools/pack_fighter.py)
@@ -391,12 +392,17 @@ const STG = { id: '', bigFail: false, far: null, near: null, sc: 1, ready: 0, ti
   // winner colour pictures of this match (side * 2 + layer), how many are decoded and warm, and whether one failed to load (then the swap stays off)
   winIm: [null, null, null, null], winReady: 0, winFail: false };
 // I3: a stage image counts as ready only after it is decoded and has had its warm-up draw (warmStep adds to STG.ready)
-function stageImg(src) { const im = new Image(); im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); }; im.src = src; return im; }
+// CARD2: picture k of list o, decoded off the main thread; an empty picture (draws nothing) holds the place until it is here, and the one it replaces gives its memory back
+function stagePic(o, k, src, fail) {
+  if (o[k] && o[k].close) o[k].close();
+  const wait = o[k] = new Image();
+  ShapeFrames.picture(src, im => { if (o[k] !== wait) { if (im.close) im.close(); return; } o[k] = im; warmPush(im); }, () => { if (o[k] === wait && fail) fail(); });
+}
 // winner colour picture k of this match: decoded off the main thread and warmed like the stage layers (warmStep adds to STG.winReady)
 function winPic(k, arena, painter) {
-  const im = STG.winIm[k] = stageImg(VIEW.STAGE_DIR + arena + '_c_win_' + painter + (k & 1 ? '_near.webp' : '_far.webp'));
-  im.onerror = () => { if (STG.winIm[k] === im) STG.winFail = true; };
+  stagePic(STG.winIm, k, VIEW.STAGE_DIR + arena + '_c_win_' + painter + (k & 1 ? '_near.webp' : '_far.webp'), winLost);
 }
+function winLost() { STG.winFail = true; }
 // LOAD1: after the opening's sounds (heard first), the other fighters' files come quietly in the background, the highlighted one first.
 // A fight that starts sooner asks for its own files under the VS card
 Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background()).then(() => ShapeVs.warm());
@@ -406,14 +412,14 @@ function loadStage(pid, p0, p1) {
   if (STG.id !== pid + suf) {
     const art = pid + '_c';
     STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : big ? 2 : 1;
-    STG.far = stageImg(VIEW.STAGE_DIR + art + '_far' + suf + '.webp'); STG.near = stageImg(VIEW.STAGE_DIR + art + '_near' + suf + '.webp');
     // a double-size file that does not arrive: the normal pair, for the rest of the visit
-    if (big) STG.far.onerror = STG.near.onerror = () => { if (STG.id !== pid + suf || STG.bigFail) return; STG.bigFail = true; loadStage(pid, p0, p1); };
+    const lost = big ? () => { if (STG.id !== pid + suf || STG.bigFail) return; STG.bigFail = true; loadStage(pid, p0, p1); } : null;
+    stagePic(STG, 'far', VIEW.STAGE_DIR + art + '_far' + suf + '.webp', lost); stagePic(STG, 'near', VIEW.STAGE_DIR + art + '_near' + suf + '.webp', lost);
   }
   STG.pid[0] = p0; STG.pid[1] = p1; STG.winBuilt = 0; STG.drawn = false; STG.win = -1; STG.winA = 0;
   STG.winReady = 0; STG.winFail = false;
   if (VIEW.STAGE_WIN_SWAP) for (let k = 0; k < 4; k++) winPic(k, pid, k < 2 ? p0 : p1);
-  STG.tiles[0] = stageImg(VIEW.STAGE_DIR + COMFORT.tileArt(p0, p1) + '.webp'); STG.tiles[1] = stageImg(VIEW.STAGE_DIR + COMFORT.tileArt(p1, p0) + '.webp');
+  stagePic(STG.tiles, 0, VIEW.STAGE_DIR + COMFORT.tileArt(p0, p1) + '.webp', null); stagePic(STG.tiles, 1, VIEW.STAGE_DIR + COMFORT.tileArt(p1, p0) + '.webp', null);
   if (!STG.cache) {
     STG.cache = document.createElement('canvas'); STG.cache.width = Math.ceil(C.ARENA_W * VIEW.ZOOM); STG.cache.height = VIEW.TILE_PX_H;
     STG.cctx = STG.cache.getContext('2d');
