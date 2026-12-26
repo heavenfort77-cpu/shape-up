@@ -16,6 +16,10 @@ SPEC = {
 CY = [("umber", .24), ("deepblue", .24), ("leafdk", .34), ("leaf", .18)]
 # the night sky super: share of each mix
 SKY = [("deepblue", .20), ("cobalt", .34), ("sky", .28), ("moonsky", .12), ("streakgold", .06)]
+# Namiko's light flecks are foam white: the paper mix dries yellow over blue in Pigment
+WB = [("foamw" if c == "paper" else c, p) for c, p in WB]; WL = [("foamw" if c == "paper" else c, p) for c, p in WL]
+# separate thick strokes over Nocturne's blue skies, share of each mix
+SL = [("sky", .40), ("moonsky", .30), ("deepblue", .30)]
 # ----------------------------------------
 PI = math.pi
 taper = lambda t: .95 - .6 * abs(2 * t - 1)
@@ -76,7 +80,7 @@ def swirl_crescent(P):
     r = P.hw; rr = np.hypot(P.X, P.Y); inn = np.hypot(P.X + 27, P.Y); m = (rr < r + 4) & (inn > r * .86); a0 = 2.02
     out = circ(0, 0, r + 3, -a0, a0, 44); hol = circ(-27, 0, r * .86, -1.42, 1.42, 34)
     if P.t: P.line(out, "chrome", 2.6, 0, thick=True); P.line(hol, "chrome", 2, 0, thick=True); P.line(circ(0, 0, r - 2, a0 + .25, tau - a0 - .25, 16), "moonsky", 1.8, 0, thick=True); P.line(spiral(-20, 0, 20, 1.6, 0), "moonsky", 1.8, 0, thick=True); return
-    h = (rr < r) & ~m; F = P.turn(-22, 0, .12); P.fill(h, F, 3.6, 20, 6.5, "deepblue", 0); P.fill(h, F, 2.7, 17, 3.8, pick([("deepblue", .2), ("cobalt", .36), ("sky", .32), ("moonsky", .12)]), 1)
+    h = (rr < r) & ~m; F = P.turn(-22, 0, .12); P.fill(h, F, 3.6, 20, 6.5, "deepblue", 0); P.fill(h, F, 2.7, 17, 3.8, pick([("deepblue", .2), ("cobalt", .36), ("sky", .32), ("moonsky", .12)]), 1); P.fill(h, F, 6.5, 18, 2.2, pick(SL), 1.5, thick=True)
     P.line(spiral(-22, 0, 28, 1.9, 1 + P.ph), "moonsky", 3.6, 2, thick=True, prs=lambda t: .95 - .4 * t)
     F = P.turn(0, 0, .0); P.fill(m, F, 3.2, 26, 6.5, "streakgold", 3); P.fill(m, F, 2.4, 22, 3.8, pick([("chrome", .62), ("yellow", .26), ("streakgold", .12)]), 4); P.fill(m, F, 8, 20, 2.6, pick([("sky", .5), ("cobalt", .5)]), 5, thick=True)
     P.line(out, "deepblue", 3.6, 6, thick=True, prs=taper); P.line(hol, "deepblue", 3, 6, thick=True, prs=taper)
@@ -93,7 +97,7 @@ def swirl_night(P):
     for i in range(3):
         W = lambda t: (4 + 13 * min(1, t * 5)) * (1 - .62 * t); L, Rr = [], []
         for t in np.linspace(0, 1, 60): q, a = ctr(i, t); L.append(((q + W(t)) * math.cos(a), (q + W(t)) * math.sin(a))); Rr.append(((q - W(t)) * math.cos(a), (q - W(t)) * math.sin(a)))
-        m = P.poly(L + Rr[::-1]); P.fill(m, F, 3.4, 20, 7, "deepblue", 0); P.fill(m, F, 2.5, 17, 3.7, pick(SKY), 1)
+        m = P.poly(L + Rr[::-1]); P.fill(m, F, 3.4, 20, 7, "deepblue", 0); P.fill(m, F, 2.5, 17, 3.7, pick(SKY), 1); P.fill(m, F, 5.5, 15, 2, pick(SL), 1.5, thick=True)
         P.line(L, "deepblue", 3, 2, thick=True); P.line(Rr, "deepblue", 3, 2, thick=True)
         P.line(arm(i, 6, 40, .06, .8), "chrome", 3.4, 3, thick=True, prs=taper); P.line(arm(i, -6, 40, .12, .9), "moonsky", 3.4, 3, thick=True, prs=taper); P.line(arm(i, 0, 40, .2, 1), "sky", 2.8, 3, thick=True, prs=taper)
         for j, (t, q) in enumerate(((.13, 11.5), (.47, 7.5))):
@@ -219,7 +223,7 @@ def howl_silent(P):
     if P.t: [P.line(arc(r, s, a), "skull", 2, 0, thick=True) for r, _, _, _, a in R_[::2] for s in (-1, 1)]; return
     for s in (-1, 1):
         for i, (r, th, c, c2, a) in enumerate(R_):
-            q = arc(r, s, a + .05 * s, o=.05 * s * (i % 2)); pr = lambda t: .95 - .8 * abs(2 * t - 1) ** 2.4; P.line(q, "fjord_dk", th + 3, i * .5, thick=True, prs=pr); [P.line(q, c, th, i * .5 + .2 + j_ * .01, thick=True, prs=pr) for j_ in range(2 if c == 'skull' else 1)]
+            q = arc(r, s, a + .05 * s, o=.05 * s * (i % 2)); pr = lambda t: .95 - .8 * abs(2 * t - 1) ** 2.4; c == "skull" or P.line(q, "fjord_dk", th + 3, i * .5, thick=True, prs=pr); [P.line(q, c, th, i * .5 + .2 + j_ * .01, thick=True, prs=pr) for j_ in range(2 if c == 'skull' else 1)]
             for j in range(5): b = 6 + j * 10 + (i * 3) % 6; P.line([(x + (j % 3 - 1) * th * .24, y) for x, y in q[b:b + 9]], c2, 1.7, 4 + i * .1, thick=True, prs=taper)
         P.line(arc(P.hw - 22.5, s, .85), "blood", 2.8, 6, thick=True, prs=taper)
 def howl_sky(P):
