@@ -1,10 +1,10 @@
-02:09.447  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/rest.exr'
-02:10.242  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/cls.exr'
-02:11.038  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/normal.exr'
-02:11.827  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/depth.exr'
-02:22.974  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/key.exr'
-02:32.607  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/rim.exr'
-02:42.274  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/sky.exr'
+02:19.936  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/rest.exr'
+02:20.767  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/cls.exr'
+02:21.710  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/normal.exr'
+02:22.522  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/depth.exr'
+02:33.707  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/key.exr'
+02:43.461  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/rim.exr'
+02:53.308  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/crouch/sky.exr'
 POSE howl stance PASS
 POSE howl crouch PASS
 POSE howl sweepWind PASS
@@ -13,37 +13,37 @@ POSE howl sweepHit PASS
 POSE howl sweepRec PASS
 GATE howl sweep bad 0
 FLOOR 0.032
-SHOT howl crouch 1310 1380 99
-02:48.931  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/rest.exr'
-02:49.686  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/cls.exr'
-02:50.436  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/normal.exr'
-02:51.177  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/depth.exr'
-03:01.440  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/key.exr'
-03:10.364  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/rim.exr'
-03:19.245  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/sky.exr'
-SHOT howl sweepWind 1200 1370 136
-03:23.375  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/rest.exr'
-03:24.163  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/cls.exr'
-03:24.944  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/normal.exr'
-03:25.735  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/depth.exr'
-03:37.090  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/key.exr'
-03:46.799  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/rim.exr'
-03:56.618  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/sky.exr'
-SHOT howl sweepSwing 1370 1320 173
-04:00.783  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/rest.exr'
-04:01.601  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/cls.exr'
-04:02.422  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/normal.exr'
-04:03.281  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/depth.exr'
-04:15.738  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/key.exr'
-04:26.638  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/rim.exr'
-04:37.436  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/sky.exr'
-SHOT howl sweepHit 1600 1270 214
-04:46.619  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/rest.exr'
-04:47.418  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/cls.exr'
-04:48.204  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/normal.exr'
-04:48.985  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/depth.exr'
-04:59.947  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/key.exr'
-05:09.398  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/rim.exr'
-05:18.889  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/sky.exr'
-SHOT howl sweepRec 1410 1260 256
-DONE howl sweep 256
+SHOT howl crouch 1310 1250 104
+03:00.676  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/rest.exr'
+03:01.522  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/cls.exr'
+03:02.342  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/normal.exr'
+03:03.158  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/depth.exr'
+03:13.801  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/key.exr'
+03:22.818  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/rim.exr'
+03:31.864  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepWind/sky.exr'
+SHOT howl sweepWind 1200 1290 142
+03:36.317  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/rest.exr'
+03:37.141  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/cls.exr'
+03:37.978  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/normal.exr'
+03:38.798  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/depth.exr'
+03:50.670  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/key.exr'
+04:00.867  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/rim.exr'
+04:11.201  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepSwing/sky.exr'
+SHOT howl sweepSwing 1370 1280 182
+04:15.732  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/rest.exr'
+04:16.551  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/cls.exr'
+04:17.386  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/normal.exr'
+04:18.236  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/depth.exr'
+04:31.304  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/key.exr'
+04:42.597  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/rim.exr'
+04:53.861  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepHit/sky.exr'
+SHOT howl sweepHit 1600 1260 224
+05:03.599  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/rest.exr'
+05:04.418  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/cls.exr'
+05:05.240  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/normal.exr'
+05:06.075  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/depth.exr'
+05:17.416  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/key.exr'
+05:27.337  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/rim.exr'
+05:37.150  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/sweepRec/sky.exr'
+SHOT howl sweepRec 1410 1260 268
+DONE howl sweep 268
