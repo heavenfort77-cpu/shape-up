@@ -773,7 +773,8 @@ function draw() {
   if (scene === 'select') { drawSelect(); ShapeArcade.selectOverlay(); return; }
   if (scene === 'error') { cx.fillStyle = '#f66'; cx.font = '20px system-ui'; cx.fillText('Error: ' + banner, 40, 80); return; }
   drawFight();
-  CTL.hintDraw(cx, ShapeArcade.A.mode === 'training', g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0].face);
+  // the key strip steps aside while a super's name plate is up: both sit under the health bars (in Training the strip is lower)
+  if (ShapeArcade.A.mode === 'training' || !(VIEW.SUPER_CUTIN && (S.superStop(g.f[0]) > 0 || S.superStop(g.f[1]) > 0))) CTL.hintDraw(cx, ShapeArcade.A.mode === 'training', g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0].face);
   lessonDraw();
   if (scene === 'end') ShapeArcade.endText();
   if (paused) { drawPause(); if (!TOUCH) COMFORT.drawPause(cx); }

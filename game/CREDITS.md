@@ -20,3 +20,13 @@ AI voices: the opening narrator (and the shouted move names, when switched on) a
 
 ## Display font (LOOK1, 2026-12-26)
 - Dela Gothic One, copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic), SIL Open Font License 1.1 (commercial use allowed). Latin letters only, inlined in index.html under the family name "Shape Display"; licence text in lib/dela-gothic-one-OFL.txt. Used for menu headings and rows, banners, results and super names.
+
+## Repainted fighters and painted attacks (update 7, 2026-12-26)
+
+| Item | Author | Source | Licence | Used for |
+|---|---|---|---|---|
+| MakeHuman base mesh, body targets and rig, from the MPFB data set | MakeHuman Team | https://github.com/makehumancommunity/mpfb2 (LICENSE.md part C, LICENSE.ASSETS.md), makehumancommunity.org | CC0 1.0, commercial use allowed. Assets only: MPFB's program code (GPL-3.0) is not used or shipped | the bodies under the repainted fighters (frames/*_n*, cards/*_n_*, vs/*_n_*) |
+
+Own work, made for this game: clothes, hair, props, face marks, poses and brush strokes of the repainted fighters; the stroke plans of the painted attacks (fx/).
+Tools, not shipped: Pigment Studio 0.5.0 (becool3000, https://github.com/becool3000/PigmentStudio, desktop app GPL-3.0, engine MIT) painted the fighters and the attacks; Blender 5.0.1 (Blender Foundation, GPL) posed them. A picture made with a GPL program is not covered by the program's licence.
+Shouts of the 35 new moves (audio-voices-*-2.mp3): the same tools as the first shouts, Qwen3-TTS (Apache-2.0) and Chatterbox (MIT), listed above.
