@@ -1,0 +1,25 @@
+PASS [page, blocked first:/frames/[a-z]+_n?200_] game boots inside the cross-origin iframe
+PASS [page, blocked first:/frames/[a-z]+_n?200_] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [page, blocked first:/frames/[a-z]+_n?200_] menu Enter -> arcade select
+PASS [page, blocked first:/frames/[a-z]+_n?200_] pick swirl -> ladder
+PASS [page, blocked first:/frames/[a-z]+_n?200_] ladder -> VS card -> fight (2.2 s)
+PASS [page, blocked first:/frames/[a-z]+_n?200_] fight runs: hp 100,100 -> 87.1,63.05, round 1, scene fight
+PASS [page, blocked first:/frames/[a-z]+_n?200_] no errors (scene fight, 0 errors)
+PASS [page, blocked first:/frames/[a-z]+_n?200_] canvas not blank (luminance spread 59.4)
+PASS [page, blocked first:/frames/[a-z]+_n?200_] a file was blocked: swirl_n200_86f9ef88.webp
+PASS [page, blocked first:/frames/[a-z]+_n?200_] no failed requests (0)
+INFO [page, blocked first:/frames/[a-z]+_n?200_] VS card capped 0, stage far px 1431, near px 1745
+RESULT PASS
+PASS [page, blocked first:/fx/[a-z]+_sheet0] game boots inside the cross-origin iframe
+PASS [page, blocked first:/fx/[a-z]+_sheet0] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [page, blocked first:/fx/[a-z]+_sheet0] menu Enter -> arcade select
+PASS [page, blocked first:/fx/[a-z]+_sheet0] pick swirl -> ladder
+PASS [page, blocked first:/fx/[a-z]+_sheet0] ladder -> VS card -> fight (2.3 s)
+PASS [page, blocked first:/fx/[a-z]+_sheet0] fight runs: hp 100,100 -> 81.1,75, round 1, scene fight
+PASS [page, blocked first:/fx/[a-z]+_sheet0] no errors (scene fight, 0 errors)
+PASS [page, blocked first:/fx/[a-z]+_sheet0] canvas not blank (luminance spread 64.3)
+PASS [page, blocked first:/fx/[a-z]+_sheet0] a file was blocked: swirl_sheet0_7cafe779.webp
+PASS [page, blocked first:/fx/[a-z]+_sheet0] no failed requests (0)
+INFO [page, blocked first:/fx/[a-z]+_sheet0] VS card capped 0, stage far px 1431, near px 1745
+RESULT PASS
+JOB SECONDS 51

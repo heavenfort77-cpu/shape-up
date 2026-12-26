@@ -1,0 +1,158 @@
+itch-pack run 52015200257, final, game game commit 4d1a21f24c941b24e9d89da8ff0489420b10b64d
+PASS no gzip-marked file (itch would unpack it)
+ZIP 57181104 bytes, 284 files, md5 927ddd89f75194c52f6937f0c335d732
+INFO left out 35 old pictures, 28922519 bytes (left-out.txt)
+PASS index.html at the zip root
+PASS the page loads no outside script
+PASS every picture the page names is in the zip or on the left-out list
+INFO frames, cards, vs, fx: 119 files, 71.8 MB; repainted: swirl, grid, constellation, mosaic, wave, howl, dot
+PASS files-check of the build
+PASS itch limits: 284 files, 59617542 bytes unzipped, largest 3544878
+PASS no private mail address or key in the package
+PASS seven painters, names as in the text
+PASS six specials and three supers per painter, 63 different names
+PASS the new moves are switched on
+PASS each roll gives one special on a punch and another on a kick
+PASS small and middle super share a roll, on punch and kick
+PASS supers need 8, 16 and 24 of the 32 floor tiles
+PASS Easy specials and supers do 20% less damage
+PASS a super stops the fight, darkens the arena and shows its name
+PASS sharp picture up to 1920 pixels wide
+PASS double-size arenas for all seven
+PASS painted attacks for all seven
+PASS five new shouts per painter, 35 in all
+PASS two seconds of knockout before the next round
+PASS Tab stays in the game, a line tells when the keyboard is outside
+PASS all seven fighters repainted (in this build: Nocturne, Quadra, Vektor, Gilda, Namiko, Wail, Pointelle)
+PASS floor and win picture for all seven (7 and 7 of 7)
+RESULT PASS
+PASS journey: game boots in the iframe
+PASS journey: opening played to the title card
+PASS journey: opening cue true, narrator true, loudest -18.9 dBFS
+PASS journey: new player menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS journey: Training lessons (easy,floor,guard,combo,crouch,dash,air,throw,roll,heavy); first lesson done with O, S+O, A+O: true
+PASS journey: arcade fight 1 starts
+PASS journey: Easy specials (O) used in the fight: 345 frames
+PASS journey: fight music on true, painters prepared swirl,grid, loudest -14.0 dBFS, hp 92.5,70.1
+PASS journey: ladder of 6 won -> champion
+PASS journey: winner ending starts
+PASS journey: ending narrator true, loudest -20.4 dBFS
+PASS journey: no errors (kit '', page 0)
+PASS journey: no failed requests (0)
+INFO files loaded: audio-kit-constellation.json audio-kit-constellation.mp3 audio-kit-dot.json audio-kit-dot.mp3 audio-kit-grid.json audio-kit-grid.mp3 audio-kit-howl.json audio-kit-howl.mp3 audio-kit-mosaic.json audio-kit-mosaic.mp3 audio-kit-wave.json audio-kit-wave.mp3 audio-kit.json audio-kit.mp3 audio-narrator-ending.json audio-narrator-ending.mp3 audio-narrator.json audio-narrator.mp3 audio-opening.mp3 audio-voices-constellation-2.json audio-voices-constellation-2.mp3 audio-voices-constellation.json audio-voices-constellation.mp3 audio-voices-dot-2.json audio-voices-dot-2.mp3 audio-voices-dot.json audio-voices-dot.mp3 audio-voices-grid-2.json audio-voices-grid-2.mp3 audio-voices-grid.json audio-voices-grid.mp3 audio-voices-howl-2.json audio-voices-howl-2.mp3 audio-voices-howl.json audio-voices-howl.mp3 audio-voices-mosaic-2.json audio-voices-mosaic-2.mp3 audio-voices-mosaic.json audio-voices-mosaic.mp3 audio-voices-swirl-2.json audio-voices-swirl-2.mp3 audio-voices-swirl.json audio-voices-swirl.mp3 audio-voices-wave-2.json audio-voices-wave-2.mp3 audio-voices-wave.json audio-voices-wave.mp3 constellation_c_far.webp constellation_c_near.webp constellation_c_win_constellation_far.webp constellation_c_win_constellation_near.webp constellation_c_win_swirl_far.webp constellation_c_win_swirl_near.webp constellation_n200_d075993b.webp constellation_n_53a1a66d.webp constellation_sheet0_413cca6f.webp constellation_sheet1_c12ce6bc.webp dot_c_far.webp dot_c_near.webp dot_c_win_dot_far.webp dot_c_win_dot_near.webp dot_c_win_swirl_far.webp dot_c_win_swirl_near.webp dot_n200_94bbba8a.webp dot_n_ab482352.webp dot_sheet0_31982ed3.webp dot_sheet1_29c7f654.webp dot_sheet2_2fb3585f.webp grid_c_far.webp grid_c_near.webp grid_c_win_grid_far.webp grid_c_win_grid_near.webp grid_c_win_swirl_far.webp grid_c_win_swirl_near.webp grid_n200_d4945b0c.webp grid_n_4afb28b4.webp grid_sheet0_ac8014b6.webp grid_sheet1_01540cc5.webp howl_c_far.webp howl_c_near.webp howl_c_win_howl_far.webp howl_c_win_howl_near.webp howl_c_win_swirl_far.webp howl_c_win_swirl_near.webp howl_n200_0fd7df4b.webp howl_n_54705013.webp howl_sheet0_057cf38a.webp howl_sheet1_242101b5.webp howl_sheet2_05ca4d97.webp mosaic_c_far.webp mosaic_c_near.webp mosaic_c_win_mosaic_far.webp mosaic_c_win_mosaic_near.webp mosaic_c_win_swirl_far.webp mosaic_c_win_swirl_near.webp mosaic_n200_3e8db2ab.webp mosaic_n_c3e359ee.webp mosaic_sheet0_be760505.webp mosaic_sheet1_90b24470.webp mosaic_sheet2_754605ad.webp spare_9100157d.webp swirl_c_far.webp swirl_c_near.webp swirl_c_win_grid_far.webp swirl_c_win_grid_near.webp swirl_c_win_swirl_far.webp swirl_c_win_swirl_near.webp swirl_n200_86f9ef88.webp swirl_n_82ac6fb8.webp swirl_sheet0_7cafe779.webp swirl_sheet1_49da4ee2.webp swirl_sheet2_f57ff22c.webp tiles_constellation.webp tiles_dot.webp tiles_grid.webp tiles_howl.webp tiles_mosaic.webp tiles_swirl.webp tiles_wave_paper.webp wave_c_far.webp wave_c_near.webp wave_c_win_swirl_far.webp wave_c_win_swirl_near.webp wave_c_win_wave_far.webp wave_c_win_wave_near.webp wave_n200_67b3fd72.webp wave_n_8181e8ac.webp wave_sheet0_8ef6dc67.webp wave_sheet1_ae4d3a67.webp wave_sheet2_368bedd9.webp wave_super0_bb33960e.webp wave_super1_d9263a65.webp wave_super2_6effa8ab.webp wave_super3_7308b3fc.webp wave_superfoot_0856457d.webp
+RESULT PASS
+JOB SECONDS 78
+PASS shots: game boots
+PASS shots: title card reached
+PASS shots: menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS shots: no page errors (0)
+PASS shots: every fight picture is 1920x1080
+INFO kept {"title":1,"menu":1,"select":7,"vs":3,"special":24,"plate2":1,"super2":3,"ko":2,"plate3":1}
+RESULT PASS
+JOB SECONDS 125
+PASS shots: game boots
+PASS shots: menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS shots: no page errors (0)
+PASS shots: every fight picture is 1920x1080
+INFO kept {"vs":6,"special":24,"plate3":3,"ko":3,"plate2":3,"super2":6,"super3":3}
+RESULT PASS
+JOB SECONDS 203
+PASS shots: game boots
+PASS shots: menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS shots: no page errors (0)
+PASS shots: every fight picture is 1920x1080
+INFO kept {"vs":6,"special":24,"plate3":3,"super3":6,"plate2":3,"ko":4,"plate1":1,"super1":3}
+RESULT PASS
+JOB SECONDS 186
+PASS shots: game boots
+PASS shots: menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS shots: no page errors (0)
+PASS shots: every fight picture is 1920x1080
+INFO kept {"vs":6,"special":24,"plate3":4,"super3":7,"ko":3}
+RESULT PASS
+JOB SECONDS 207
+PASS [page, blocked first:/frames/[a-z]+_n?200_] game boots inside the cross-origin iframe
+PASS [page, blocked first:/frames/[a-z]+_n?200_] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [page, blocked first:/frames/[a-z]+_n?200_] menu Enter -> arcade select
+PASS [page, blocked first:/frames/[a-z]+_n?200_] pick swirl -> ladder
+PASS [page, blocked first:/frames/[a-z]+_n?200_] ladder -> VS card -> fight (2.2 s)
+PASS [page, blocked first:/frames/[a-z]+_n?200_] fight runs: hp 100,100 -> 87.1,63.05, round 1, scene fight
+PASS [page, blocked first:/frames/[a-z]+_n?200_] no errors (scene fight, 0 errors)
+PASS [page, blocked first:/frames/[a-z]+_n?200_] canvas not blank (luminance spread 59.4)
+PASS [page, blocked first:/frames/[a-z]+_n?200_] a file was blocked: swirl_n200_86f9ef88.webp
+PASS [page, blocked first:/frames/[a-z]+_n?200_] no failed requests (0)
+INFO [page, blocked first:/frames/[a-z]+_n?200_] VS card capped 0, stage far px 1431, near px 1745
+RESULT PASS
+PASS [page, blocked first:/fx/[a-z]+_sheet0] game boots inside the cross-origin iframe
+PASS [page, blocked first:/fx/[a-z]+_sheet0] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [page, blocked first:/fx/[a-z]+_sheet0] menu Enter -> arcade select
+PASS [page, blocked first:/fx/[a-z]+_sheet0] pick swirl -> ladder
+PASS [page, blocked first:/fx/[a-z]+_sheet0] ladder -> VS card -> fight (2.3 s)
+PASS [page, blocked first:/fx/[a-z]+_sheet0] fight runs: hp 100,100 -> 81.1,75, round 1, scene fight
+PASS [page, blocked first:/fx/[a-z]+_sheet0] no errors (scene fight, 0 errors)
+PASS [page, blocked first:/fx/[a-z]+_sheet0] canvas not blank (luminance spread 64.3)
+PASS [page, blocked first:/fx/[a-z]+_sheet0] a file was blocked: swirl_sheet0_7cafe779.webp
+PASS [page, blocked first:/fx/[a-z]+_sheet0] no failed requests (0)
+INFO [page, blocked first:/fx/[a-z]+_sheet0] VS card capped 0, stage far px 1431, near px 1745
+RESULT PASS
+JOB SECONDS 51
+PASS [page] game boots inside the cross-origin iframe
+PASS [page] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [page] menu Enter -> arcade select
+PASS [page] pick swirl -> ladder
+PASS [page] ladder -> VS card -> fight (2.3 s)
+PASS [page] fight runs: hp 100,100 -> 90.925,72.05, round 1, scene fight
+PASS [page] no errors (scene fight, 0 errors)
+PASS [page] canvas not blank (luminance spread 63.0)
+PASS [page] right picture sizes loaded (double 0,0, normal 7, small 0,0, attack sheets 6)
+PASS [page] no failed requests (0)
+INFO [page] VS card capped 0, stage far px 1431, near px 1745
+RESULT PASS
+PASS [sharp] game boots inside the cross-origin iframe
+PASS [sharp] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [sharp] menu Enter -> arcade select
+PASS [sharp] pick swirl -> ladder
+PASS [sharp] ladder -> VS card -> fight (2.8 s)
+PASS [sharp] fight runs: hp 100,100 -> 82.675,78.8, round 1, scene fight
+PASS [sharp] no errors (scene fight, 0 errors)
+PASS [sharp] canvas not blank (luminance spread 59.2)
+PASS [sharp] right picture sizes loaded (double 7,1, normal 7, small 0,0, attack sheets 6)
+PASS [sharp] no failed requests (0)
+INFO [sharp] VS card capped 0, stage far px 2862, near px 3490
+RESULT PASS
+JOB SECONDS 51
+PASS [phone] game boots inside the cross-origin iframe
+PASS [phone] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [phone] menu Enter -> arcade select
+PASS [phone] pick swirl -> ladder
+PASS [phone] ladder -> VS card -> fight (2.1 s)
+PASS [phone] fight runs: hp 100,100 -> 92,60.8, round 1, scene fight
+PASS [phone] no errors (scene fight, 0 errors)
+PASS [phone] canvas not blank (luminance spread 61.7)
+PASS [phone] right picture sizes loaded (double 0,0, normal 0, small 7,1, attack sheets 11)
+PASS [phone] no failed requests (0)
+INFO [phone] VS card capped 0, stage far px 859, near px 1047
+RESULT PASS
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] game boots inside the cross-origin iframe
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] opening -> controls choice -> card -> menu (controls choice: Enter alone picked nothing true, then Left+Enter -> easy)
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] menu Enter -> arcade select
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] pick swirl -> ladder
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] ladder -> VS card -> fight (4.5 s)
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] fight runs: hp 100,100 -> 100,53.8, round 1, scene fight
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] no errors (scene fight, 0 errors)
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] canvas not blank (luminance spread 52.4)
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] blocked file dot_c_far.webp is this fight's stage layer (dot), drawn without it
+PASS [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] no failed requests (0)
+INFO [page, blocked first:/stages/[a-z]+_c_far(_2x|_p)?\.webp$] VS card capped 1, stage far px 0, near px 1745
+RESULT PASS
+JOB SECONDS 54
+PASS screenshot 1 super: mosaic_super3_014.png 1920x1080
+PASS screenshot 2 vs: grid_vs_000.png 1920x1080
+PASS screenshot 3 special: swirl_special_014.png 1920x1080
+PASS screenshot 4 ko: dot_ko_042.png 1920x1080
+PASS screenshot 5 select: select_wave.png 1920x1080
+PASS 5 of 5 screenshots
+PASS cover 630x500, the picture leo approved 2026-12-23
+PASS cover matches this build's title art (mean difference 0.00 of 255)
+RESULT PASS
+TOTAL 121 PASS, 0 FAIL; logs 8 of 8
