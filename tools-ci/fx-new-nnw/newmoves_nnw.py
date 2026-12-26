@@ -8,9 +8,9 @@ from attacks import pick, spiral, circ, wavy, claws, foam, tau, NB, WB
 # ---------------- CONFIG ----------------
 # picture -> hit box w x h in game units (from movelist2/moves.json), edge margin in units, px per unit
 SPEC = {
-    'swirl_moon': (48, 48, 14, 9), 'swirl_cypress': (92, 92, 26, 6.5), 'swirl_away': (160, 44, 12, 5.4), 'swirl_crescent': (130, 130, 14, 6), 'swirl_night': (180, 180, 26, 4.4),
-    'wave_breaker': (76, 90, 18, 7), 'wave_burst': (70, 150, 18, 5), 'wave_rip': (170, 40, 16, 5), 'wave_twin': (110, 120, 18, 6), 'wave_mountain': (260, 220, 18, 3.4),
-    'howl_rail': (110, 30, 12, 7), 'howl_rings': (170, 170, 10, 5.2), 'howl_echo': (140, 140, 10, 6), 'howl_silent': (140, 140, 10, 6), 'howl_sky': (440, 180, 12, 2.2),
+    'swirl_moon': (48, 48, 14, 9), 'swirl_cypress': (92, 92, 26, 6.5), 'swirl_away': (160, 44, 12, 5.4), 'swirl_crescent': (130, 130, 14, 6), 'swirl_night': (130, 130, 18, 6),
+    'wave_breaker': (76, 90, 18, 7), 'wave_burst': (70, 138, 18, 5.4), 'wave_rip': (132, 40, 16, 6), 'wave_twin': (110, 120, 18, 6), 'wave_mountain': (132, 136, 18, 5.8),
+    'howl_rail': (110, 30, 12, 7), 'howl_rings': (66, 120, 10, 7), 'howl_echo': (132, 132, 10, 6.2), 'howl_silent': (132, 132, 10, 6.2), 'howl_sky': (66, 136, 14, 6.4),
 }
 # dark leaf greens of the cypress, share of each mix
 CY = [("umber", .24), ("deepblue", .24), ("leafdk", .34), ("leaf", .18)]
@@ -51,7 +51,7 @@ def swirl_cypress(P):
             y = foot + (top - foot) * t; b = w * (.80 + .34 * math.sin(PI * t * .9)) * (1 - t) ** .62 * (1 + .13 * math.sin(t * 15 + q)); x = cx + lean * t ** 2 + (2 + 9 * t) * math.sin(t * 7.5 + q + ph * .6) * min(1, t * 3)
             L.append((x - b, y)); C.append((x, y)); Rr.append((x + b, y))
         return L, C, Rr
-    T = [tongue(-25, 23, -36, -14, 0), tongue(27, 22, -24, 15, 2.6), tongue(0, 31, -P.hh - 24, 3, 1.2)]
+    T = [tongue(-25, 23, -36, -14, 0), tongue(27, 22, -24, 15, 2.6), tongue(0, 31, -P.hh - 10, 3, 1.2)]
     if P.t:
         for i, (L, C, r) in enumerate(T): P.line(L + r[::-1], "chrome" if i == 2 else "moonsky", 2, 0, thick=True)
         return
@@ -82,26 +82,27 @@ def swirl_crescent(P):
     P.line(out, "deepblue", 3.6, 6, thick=True, prs=taper); P.line(hol, "deepblue", 3, 6, thick=True, prs=taper)
     for i in range(5): a = -1.5 + i * .7 + P.ph * .5; P.line(circ(0, 0, r + 9, a, a + .42, 8), "moonsky", 3, 6, thick=True, prs=taper)
 def swirl_night(P):
-    # one huge double swirl fills the sky, stars and a sickle moon ride on it, comets are drawn in from outside: the night closes on the rival
-    r = P.hw; rr = np.hypot(P.X, P.Y); V = [(-24, 8, 48, 1), (50, 34, 27, -1)]; ST = [(-50, -54, 15), (-8, -68, 12), (-58, 60, 11), (16, 72, 13), (76, -8, 9)]; MO = (40, -44, 26)
+    # the night closes like a drain: three broad arms of painted sky wind in on the rival, air between them so the body stays in sight; stars and a sickle moon ride the arms
+    r = P.hw; tw = 1.15; a0 = P.ph * .55
+    ctr = lambda i, t: (9 + (r - 14) * (1 - t) ** .9, i * tau / 3 + a0 + tw * tau * .62 * t)
+    arm = lambda i, o=0., n=60, t0=0., t1=1.: [((q + o * (1 - .75 * t)) * math.cos(a), (q + o * (1 - .75 * t)) * math.sin(a)) for t in np.linspace(t0, t1, n) for q, a in (ctr(i, t),)]
     if P.t:
-        P.line(circ(0, 0, r), "chrome", 2.8, 0, thick=True); P.line(spiral(-24, 8, 47, 2, 0), "moonsky", 2.4, 0, thick=True); P.line(spiral(50, 34, 26, 1.8, 2, -1), "moonsky", 2.4, 0, thick=True)
-        for x, y, q in ST + [MO]: P.line(circ(x, y, q), "chrome", 1.8, 0, thick=True)
-        return
-    for i in range(8):
-        q = [((r + 24 - 34 * t) * math.cos(i * tau / 8 + 1.05 * t + P.ph * .4), (r + 24 - 34 * t) * math.sin(i * tau / 8 + 1.05 * t + P.ph * .4)) for t in np.linspace(0, 1, 22)]
-        P.line(q, "deepblue", 12, 0, thick=True, prs=lambda t: .2 + .75 * t); P.line(q, ("sky", "chrome", "moonsky", "cobalt")[i % 4], 7.5, .5, thick=True, prs=lambda t: .15 + .8 * t)
-    m = rr < r * (1 + .025 * np.sin(np.arctan2(P.Y, P.X) * 11 + P.ph * PI)); u, v = P.turn(0, 0, .05); F = vortices(P, (.5 * u, .5 * v), V + [(x, y, q * 1.1, 1) for x, y, q in ST + [MO]])
-    P.fill(m, F, 4.4, 24, 8, "deepblue", 1); P.fill(m, F, 3.3, 22, 4.6, pick(SKY), 2)
-    for x, y, q, k in V:
-        sp = lambda f, o, turns=2.1: spiral(x, y, q * f, turns, P.ph * .8 + o, k, 70)
-        P.line(sp(1, 0), "deepblue", 14, 3, thick=True, prs=lambda t: .5 + .45 * math.sin(PI * min(1, t * 1.2))); P.line(sp(1, 0), "moonsky", 9.5, 3.5, thick=True, prs=lambda t: .5 + .45 * math.sin(PI * min(1, t * 1.2)))
-        P.line(sp(.86, -.45, 1.6), "sky", 6, 4, thick=True, prs=taper); P.line(sp(.80, .30, 1.7), "chrome", 4.6, 4.5, thick=True, prs=lambda t: .95 - .75 * t ** 3)
-    for x, y, q in ST: star(P, x, y, q, 6)
-    for i in range(4): P.line([(-20 + 74 * t, 40 + 5 * i - 26 * math.sin(PI * (t * 1.05)) * (1 - .1 * i) + 9 * t) for t in np.linspace(.12, .92, 24)], ("deepblue", "chrome", "moonsky", "sky")[i], 5, 4.6 + i * .1, thick=True, prs=taper)
-    x, y, q = MO; F = P.turn(x, y, 0); d = np.hypot(P.X - x, P.Y - y); P.fill(d < q, F, 2.8, 12, 5, "cobalt", 6); P.fill((d < q) & (d > q * .74), F, 3, 12, 4, pick([("chrome", .6), ("moonsky", .4)]), 7); mm = (d < q * .7) & (np.hypot(P.X - x + 9, P.Y - y - 5) > q * .52)
-    P.fill(mm, F, 2.4, 12, 4.4, "yellow", 8); P.fill(mm, F, 4, 9, 2.4, "streakgold", 9)
-    for i in range(12): a = i * tau / 12 + P.ph * .26; P.line(circ(0, 0, r - 1, a, a + .38, 9), "chrome" if i % 3 == 0 else "moonsky", 5, 9, thick=True, prs=taper)
+        for i in range(3): P.line(arm(i), ("chrome", "moonsky", "moonsky")[i], 2.4, 0, thick=True)
+        P.line(circ(0, 0, r, 0, tau, 50), "chrome", 1.8, 0, thick=True); return
+    F = P.turn(0, 0, .42, 1)
+    for i in range(3):
+        W = lambda t: (4 + 13 * min(1, t * 5)) * (1 - .62 * t); L, Rr = [], []
+        for t in np.linspace(0, 1, 60): q, a = ctr(i, t); L.append(((q + W(t)) * math.cos(a), (q + W(t)) * math.sin(a))); Rr.append(((q - W(t)) * math.cos(a), (q - W(t)) * math.sin(a)))
+        m = P.poly(L + Rr[::-1]); P.fill(m, F, 3.4, 20, 7, "deepblue", 0); P.fill(m, F, 2.5, 17, 3.7, pick(SKY), 1)
+        P.line(L, "deepblue", 3, 2, thick=True); P.line(Rr, "deepblue", 3, 2, thick=True)
+        P.line(arm(i, 6, 40, .06, .8), "chrome", 3.4, 3, thick=True, prs=taper); P.line(arm(i, -6, 40, .12, .9), "moonsky", 3.4, 3, thick=True, prs=taper); P.line(arm(i, 0, 40, .2, 1), "sky", 2.8, 3, thick=True, prs=taper)
+        for j, (t, q) in enumerate(((.13, 11.5), (.47, 7.5))):
+            c, a = ctr(i, t); x, y = c * math.cos(a), c * math.sin(a)
+            if (i, j) == (0, 0):
+                g = P.turn(x, y, 0); d = np.hypot(P.X - x, P.Y - y); P.fill(d < 15, g, 2.6, 12, 4.4, "cobalt", 5); P.fill((d < 15) & (d > 11.5), g, 3, 10, 3, pick([("chrome", .6), ("moonsky", .4)]), 6); mm = (d < 10.5) & (np.hypot(P.X - x + 5, P.Y - y - 2) > 8); P.fill(mm, g, 2, 10, 3.6, "yellow", 7)
+            else: star(P, x, y, q, 5)
+    # short comets drawn in at the rim
+    for i in range(6): a = i * tau / 6 + .5 + a0; P.line([((r + 8 - 12 * t) * math.cos(a + .55 * t), (r + 8 - 12 * t) * math.sin(a + .55 * t)) for t in np.linspace(0, 1, 14)], ("moonsky", "chrome")[i % 2], 3.6, 4, thick=True, prs=lambda t: .15 + .8 * t)
 # ================= Namiko =================
 def water(P, m, F, z=0, d=1.):
     P.fill(m, F, 3.8, 26, 6.5 * d, "indigo_dk", z, brush='flat'); P.fill(m, F, 2.4, 18, 3.8 * d, pick(WB), z + 1)
@@ -115,13 +116,13 @@ def wave_breaker(P):
     F = P.turn(-6, P.hh * .5, .05); low = (np.abs(P.X) < P.hw) & (P.Y > -P.hh * .1) & (P.Y < P.hh) & (np.hypot(P.X / P.hw, P.Y / P.hh) < 1.06)
     P.fill(low, F, 3.4, 20, 6, "indigo_dk", 0, brush='flat'); P.fill(low, F, 3, 15, 3.4, pick([("indigo_dk", .45), ("indigo", .35), ("mblue", .2)]), .5)
     water(P, P.poly(cr + hol), F, 1); P.line(hol[:28], "indigo_dk", 2.6, 3, thick=True); foam(P, cr[6:], 7, 4)
-    claws(P, [(*cr[i], a) for i, a in ((12, -1.7), (18, -1.1), (24, -.5), (30, .2), (35, .9), (39, 1.4), (43, 1.9))], 15, 6, 4)
+    claws(P, [(*cr[i], a) for i, a in ((12, -1.7), (18, -1.1), (24, -.5), (30, .2), (35, .9))], 15, 6, 4)
     for i, x in enumerate(np.linspace(-P.hw + 6, P.hw - 4, 6)): foam(P, circ(x, P.hh - 2, 6 + 1.6 * math.sin(tau * P.ph + i * 1.9), PI, tau, 8), 5, 7 + i * .1)
     claws(P, [(P.hw - 2, P.hh - 6, -.5), (P.hw * .5, P.hh - 10, -.9)], 12, 5, 8)
 def wave_burst(P):
-    B = [(0, 47, 27), (4, 2, 24), (-2, -44, 21)]
+    B = [(0, 42, 26), (4, 1, 23), (-2, -40, 20)]
     if P.t: P.line([(-P.hw, P.hh)] + [(-P.hw + 3, y) for y in range(60, -70, -20)], "indigo_lt", 1.6, 0, thick=True); [P.line(circ(x, y, r + 6, -PI - .3, .3, 22), "foamw", 2.2, 0, thick=True) for x, y, r in B]; P.line([(P.hw - 3, y) for y in range(-60, 75, 20)], "indigo_lt", 1.6, 0, thick=True); return
-    F = norm(.35 * np.sin(P.Y * .07 + P.ph * PI), -np.ones_like(P.Y)); w = 27 + 5 * np.cos((P.Y - 4) * .134); water(P, (np.abs(P.X - 1) < w) & (P.Y < P.hh) & (P.Y > -P.hh + 24), F)
+    F = norm(.35 * np.sin(P.Y * .07 + P.ph * PI), -np.ones_like(P.Y)); w = 27 + 5 * np.cos((P.Y - 4) * .134); water(P, (np.abs(P.X - 1) < w * np.sqrt(np.clip((P.hh + 3 - P.Y + 2.5 * np.sin(P.X * .8)) / 14, 0, 1))) & (P.Y > -P.hh + 24), F)
     for n, (x, y, r) in enumerate(B):
         z = 3 + n * 3; g = r + 3 * math.sin(tau * (P.ph + n / 3)); m = (np.hypot(P.X - x, P.Y - y) < g); water(P, m, P.turn(x, y, .25, 1 if n % 2 else -1), z, .85)
         foam(P, circ(x, y, g, -PI - .35, .35, 26), 7, z + 1.5); foam(P, spiral(x, y + 2, g * .5, 1.2, n + P.ph), 3.6, z + 1.4)
@@ -134,11 +135,11 @@ def wave_rip(P):
     half = P.hh * (.62 + .38 * np.clip((P.X + P.hw) / P.w, 0, 1)) + 1.5 * np.sin(P.X * .12 + ph); d = .3 * np.cos(P.X * .085 + ph * .5); F = norm(-np.ones_like(P.X), -d)
     water(P, (np.abs(P.Y) < half) & (P.X > -P.hw) & (P.X < P.hw - 4), F, 0, .95)
     for i, y in enumerate((-15, -6, 3, 12)):
-        for k in range(3): x0 = P.hw - 8 - 52 * k - 13 * i % 30 - 10 * P.ph; q = [(x0 - 30 * t, y * (.72 + .28 * (x0 - 30 * t + P.hw) / P.w) + 2.4 * math.sin((x0 - 30 * t) * .085 + ph * .5)) for t in np.linspace(0, 1, 12)]; P.line(q, "foamw", 3.2, 2.5, thick=True, prs=lambda t: .95 - .75 * t)
-    for x, y, k in ((-52, 2, 1), (-4, -4, -1), (40, 3, 1)): P.line(spiral(x, y, 11, 1.5, P.ph + x, k), "indigo_dk", 4.6, 3, thick=True); P.line(spiral(x, y, 10, 1.5, P.ph + x, k), "indigo_lt", 2.6, 3.1, thick=True)
+        for k in range(3): x0 = P.hw - 8 - 52 * k - 13 * i % 30 - 10 * P.ph; q = [(x0 - 30 * t, y * (.72 + .28 * (x0 - 30 * t + P.hw) / P.w) + 2.4 * math.sin((x0 - 30 * t) * .085 + ph * .5)) for t in np.linspace(0, 1, 12)]; q = [p for p in q if p[0] > -P.hw + 2]; len(q) > 3 and P.line(q, "foamw", 3.2, 2.5, thick=True, prs=lambda t: .95 - .75 * t)
+    for x, y, k in ((-44, 2, 1), (-6, -3, -1)): P.line(spiral(x, y, 11, 1.5, P.ph + x, k), "indigo_dk", 4.6, 3, thick=True); P.line(spiral(x, y, 10, 1.5, P.ph + x, k), "indigo_lt", 2.6, 3.1, thick=True)
     foam(P, circ(P.hw - 14, 0, 19, -1.75, 1.75, 20), 7, 4)
     # claw fingers point back towards her
-    for (x, y, a, c) in ((P.hw - 12, -20, -2.3, -1.3), (P.hw + 1, -13, -2.5, -1.1), (P.hw + 5, 0, PI, 0), (P.hw + 1, 13, 2.5, 1.1), (P.hw - 12, 20, 2.3, 1.3)):
+    for (x, y, a, c) in ((P.hw - 12, -18, -2.75, -.75), (P.hw + 1, -12, -2.7, -.8), (P.hw + 5, 0, PI, 0), (P.hw + 1, 12, 2.7, .8), (P.hw - 12, 18, 2.75, .75)):
         for l, da in ((1, 0), (.75, .45 if y > 0 else -.45)):
             q = [(x, y)]; h = a + da
             for i in range(9): b = h + c * (i / 9); q.append((q[-1][0] + 40 * l / 9 * math.cos(b), q[-1][1] + 34 * l / 9 * math.sin(b)))
@@ -162,30 +163,24 @@ def wave_twin(P):
             b = lambda *p: [tuple(q) for q in __import__('great_wave').bez([(x0 + a * w, P.hh - c * h) for a, c in p], 22)]; P.line(b((-.55, 0), (-.50, .55), (-.30, .98), (.10, .99)) + b((.10, .99), (.42, 1.0), (.62, .80), (.52, .52)), "foamw", 2.2, 0, thick=True)
         P.line([(-P.hw, P.hh - 1), (P.hw, P.hh - 1)], "indigo_lt", 1.8, 0, thick=True); return
     s = .97 + .06 * P.ph; (a, h1, w1), (b, h2, w2) = W2
-    crest(P, a, h1 * s, w1, 1, 7); crest(P, b, h2 / s, w2, 6, 7); m = (P.X > b - w2 * .5) & (P.X < P.hw) & (P.Y > P.hh - 16); P.fill(m, P.flat(), 3, 20, 5, "indigo_dk", 5.9, brush='flat'); feet(P, 11, 8, 7.5)
+    crest(P, a, h1 * s, w1, 1, 7); crest(P, b, h2 / s, w2, 6, 7); m = (P.X > b - w2 * .5) & (P.X < P.hw) & (P.Y > P.hh - 16) & (P.Y < P.hh); P.fill(m, P.flat(), 3, 20, 5, "indigo_dk", 5.9, brush='flat'); feet(P, 11, 8, 7.5)
 def wave_mountain(P):
-    # a mountain of water: one peak, foam for snow, fingers of foam running down it, small crests at its foot
-    pk = (14, -P.hh + 6); L = [(-P.hw - 2 + (pk[0] + P.hw + 2) * t, P.hh - (P.h - 6) * (.80 * t + .20 * t ** 3) - 4 * math.sin(t * 17 + P.ph * tau) * math.sin(PI * t)) for t in np.linspace(0, 1, 44)]
-    Rr = [(pk[0] + (P.hw + 2 - pk[0]) * t, pk[1] + (P.h - 6) * (1 - (1 - t) ** 1.25) - 4 * math.sin(t * 15 - P.ph * tau) * math.sin(PI * t)) for t in np.linspace(0, 1, 44)]
-    snow = [(-52, -8), (-38, -30), (-27, 4), (-12, -28), (1, 22), (13, -24), (27, 12), (38, -26), (50, 2), (58, -20)]; snow = [(x + 8, y - 2 + 4 * math.sin(i * 2 + P.ph * tau)) for i, (x, y) in enumerate(snow)]
-    if P.t:
-        P.line(L, "foamw", 3, 0, thick=True); P.line(Rr, "foamw", 3, 0, thick=True); P.line(snow, "indigo_lt", 2.4, 0, thick=True)
-        for x, y, r in ((-84, 24, 42), (78, 10, 48)): P.line(circ(x, y, r, -PI, .6, 20), "foamw", 2.4, 0, thick=True)
-        return
-    m = P.poly(L + Rr); full = (np.abs(P.X) < P.hw) & (np.abs(P.Y) < P.hh)
-    # water running up both slopes to the peak
-    dx, dy = pk[0] - P.X, (pk[1] - 30) - P.Y; F = norm(dx + 26 * np.sin(P.Y * .055 + P.X * .03 + P.ph * PI), dy); P.fill(m, F, 5, 40, 10, "indigo_dk", 0, brush='flat'); P.fill(m, F, 3.6, 30, 5.6, pick(WB), 1)
-    # spray hanging in the corners of the hit box beside the peak
-    for i in range(46):
-        s_ = -1 if i % 2 else 1; t = A.R.random() ** .8; q = (L[::-1] if s_ < 0 else Rr)[int(t * 34)]; d = 10 + 40 * A.R.random(); x, y = q[0] + s_ * d * .8, q[1] - d * .75 - 6 * P.ph
-        if abs(x) < P.hw + 6 and y > -P.hh - 8: r = A.R.uniform(4, 9) * (1.2 - d / 60); P.dot(x, y, r + 2.6, "indigo_dk", 2, True); P.dot(x, y, r, "foamw", 2.5, True)
-    P.line(L, "indigo_dk", 6, 3, thick=True); P.line(Rr, "indigo_dk", 6, 3, thick=True)
-    cap = P.poly(L[-17:] + Rr[:17] + snow[::-1]); P.line([L[-17]] + snow + [Rr[16]], "indigo_dk", 6, 3, thick=True); [P.fill(cap, F, 3.4, 22, 6.4, "foamw", 4 + j * .1) for j in range(3)]; P.fill(cap, F, 11, 15, 2.6, "indigo_lt", 5)
-    roots = [(*L[i], math.atan2(L[i + 1][1] - L[i - 1][1], L[i + 1][0] - L[i - 1][0]) - .35) for i in range(8, 42, 5)]; claws(P, roots, 25, 9.5, 5.5)
-    # right slope: mirrored heading, so the claws hang forward over the rival
-    claws(P, [(*Rr[i], math.atan2(Rr[i + 1][1] - Rr[i - 1][1], Rr[i + 1][0] - Rr[i - 1][0]) - .2) for i in range(2, 24, 5)], 27, 10, 5.5)
-    foam(P, L[20:] + Rr[:26], 8, 5.6)
-    crest(P, -84, 128, 92, 7, 7); crest(P, 76, 146, 104, 11, 8); crest(P, -8, 78, 86, 15, 6); feet(P, 20, 13, 13)
+    # one mountain of water: snow peak of foam, fingers of foam down its front, a claw crest thrown ahead of it at the foot
+    pk = (4, -P.hh + 3); H = P.h - 3
+    L = [(-P.hw + (pk[0] + P.hw) * t, P.hh - H * (.72 * t + .28 * t ** 3) - 2.5 * math.sin(t * 14 + P.ph * tau) * math.sin(PI * t)) for t in np.linspace(0, 1, 40)]
+    Rr = [(pk[0] + (P.hw - pk[0]) * t, pk[1] + H * (1 - (1 - t) ** 1.35) - 2.5 * math.sin(t * 13 - P.ph * tau) * math.sin(PI * t)) for t in np.linspace(0, 1, 40)]
+    snow = [(-24, -20), (-17, -4), (-10, -24), (-2, 8), (6, -20), (13, 0), (20, -26), (27, -14)]; snow = [(x + 4, y + 2.5 * math.sin(i * 2 + P.ph * tau)) for i, (x, y) in enumerate(snow)]
+    if P.t: P.line(L, "foamw", 2.4, 0, thick=True); P.line(Rr, "foamw", 2.4, 0, thick=True); P.line(snow, "indigo_lt", 2, 0, thick=True); P.line(circ(30, 28, 27, -PI, .5, 20), "foamw", 2, 0, thick=True); P.line([(-P.hw, P.hh - 1), (P.hw, P.hh - 1)], "indigo_lt", 1.8, 0, thick=True); return
+    F = norm(pk[0] - P.X + 14 * np.sin(P.Y * .09 + P.X * .05 + P.ph * PI), pk[1] - 26 - P.Y); m = P.poly(L + Rr); water(P, m, F, 0, 1.1)
+    for i in range(22):
+        s_ = -1 if i % 2 else 1; q = (L[::-1] if s_ < 0 else Rr)[int(A.R.random() * 26)]; d = 7 + 17 * A.R.random(); x, y = q[0] + s_ * d, q[1] - d * .6 - 4 * P.ph
+        if abs(x) < P.hw + 4 and y > -P.hh - 6: q = A.R.uniform(2.4, 4.6) * (1.2 - d / 40); P.dot(x, y, q + 1.8, "indigo_dk", 2, True); P.dot(x, y, q, "foamw", 2.5, True)
+    P.line(L, "indigo_dk", 4, 3, thick=True); P.line(Rr, "indigo_dk", 4, 3, thick=True)
+    i0 = min(range(40), key=lambda i: abs(L[i][1] - snow[0][1])); i1 = min(range(40), key=lambda i: abs(Rr[i][1] - snow[-1][1])); edge = [L[i0]] + snow + [Rr[i1]]
+    cap = P.poly(L[i0:] + Rr[:i1 + 1] + edge[::-1]); P.line(edge, "indigo_dk", 4.4, 3, thick=True); [P.fill(cap, F, 2.4, 15, 4.4, "foamw", 4 + j * .1) for j in range(3)]; P.fill(cap, F, 7.5, 10, 1.8, "indigo_lt", 5)
+    hd = lambda C, i: math.atan2(C[min(39, i + 1)][1] - C[i - 1][1], C[min(39, i + 1)][0] - C[i - 1][0])
+    foam(P, L[14:] + Rr[:24], 5, 5.4); claws(P, [(*L[i], hd(L, i) - .35) for i in range(8, 38, 6)], 14, 5.4, 5.5); claws(P, [(*Rr[i], hd(Rr, i) - .2) for i in range(2, 22, 5)], 16, 5.8, 5.6)
+    crest(P, -30, 50, 58, 8, 5); crest(P, 26, 68, 72, 12, 7); feet(P, 17, 9, 7.5)
 # ================= Wail =================
 def band(P, pts, th, c, c2, z, sharp=False):
     """one painted ribbon along a line: an even base, then thin streaks of a second colour that follow it"""
@@ -204,13 +199,12 @@ def howl_rail(P):
         q = [tuple(np.array(a) + (np.array(b) - a) * t) for t in np.linspace(0, 1, 14)]; P.line(q, "fjord_dk", w, 3, brush='flat', thick=True, prs=lambda t: .98 - .45 * t); P.line([(x, y - w * .26 * (1 - .4 * i / 13)) for i, (x, y) in enumerate(q)], "scream_och", 1.6, 4, thick=True, prs=lambda t: .9 - .4 * t); P.line([(x, y + w * .1) for x, y in q[1:9]], "fjord", 1.4, 4, prs=lambda t: .8 - .4 * t)
     for x in (-34, 4): P.line([(x, -17 + abs(x + 34) * .11), (x + 1, 17 - abs(x + 34) * .11)], "fjord_dk", 5, 5, brush='flat', thick=True); P.line([(x - 1.7, -14), (x - 1, 12)], "scream_och", 1.2, 6, thick=True)
 def howl_rings(P):
-    # sound leaving an open mouth: tall soft ovals in the middle, looser and wavier as they go out, air between them
-    def ring(q, n=110, a0=0.):
-        e = 1 - q; w = .045 * q; f = lambda a: 1 + w * (math.sin(5 * a + q * 7 + P.ph * PI) + .7 * math.sin(3 * a - q * 5) + .35 * math.sin(9 * a + q * 4 - P.ph * PI))
-        return [(P.hw * q * (1 - .34 * e) * f(a) * math.cos(a), P.hh * q * (1 + .10 * e) * f(a) * math.sin(a)) for a in np.linspace(a0, a0 + tau + .04, n)]
-    if P.t: [P.line(ring(q), c, 2.2, 0, thick=True) for q, c in ((.95, "yellow"), (.68, "scream_or"), (.4, "scream_och"))]; return
-    for i, (q, th, c, c2) in enumerate(((.92, 12, "blood", "scream_or"), (.76, 9, "scream_or", "scream_och"), (.62, 8, "fjord_dk", "fjord"), (.49, 7.5, "scream_or", "blood"), (.365, 6, "blood", "scream_or"))): band(P, ring(q, a0=1 + i * 1.9), th, c, c2, i)
-    for i, q in enumerate((.835, .69, .43)): P.line(ring(q, a0=i * 2)[:92], "yellow", 2.2, 7, thick=True, prs=taper)
+    # one side of the cry (the game mirrors the other): bowed bands of sound running outwards, the front one highest, air between them
+    x0 = -P.hw - 4
+    def bow(q, n=60, a=1.5): rx, ry = P.w * q + 3, P.hh * (.40 + .66 * q); return [(x0 + rx * math.cos(b) * (1 + .022 * math.sin(b * 7 + q * 8 + P.ph * PI)), ry * math.sin(b) + 1.8 * math.sin(b * 5 - q * 6 + P.ph * PI)) for b in np.linspace(-a, a, n)]
+    if P.t: [P.line(bow(q), c, 2.2, 0, thick=True) for q, c in ((.98, "yellow"), (.66, "scream_or"), (.36, "scream_och"))]; return
+    for i, (q, th, c, c2) in enumerate(((.95, 9.5, "blood", "scream_or"), (.76, 8, "scream_or", "scream_och"), (.585, 7.5, "fjord_dk", "fjord"), (.42, 7, "scream_or", "blood"), (.26, 6.5, "blood", "scream_or"))): band(P, bow(q), th, c, c2, i, True)
+    for q in (.855, .67, .34): P.line(bow(q, a=1.1), "yellow", 2, 7, thick=True, prs=taper)
 def howl_echo(P):
     # the shot is swallowed: bands wind inwards to a hollow dark middle
     n = 7; C = [("fjord_dk", "fjord"), ("scream_och", "yellow"), ("mblue_dk", "fjord"), ("scream_or", "scream_och"), ("fjord", "sick"), ("fjord_dk", "mblue_dk"), ("blood", "scream_or")]
@@ -229,26 +223,26 @@ def howl_silent(P):
             for j in range(5): b = 6 + j * 10 + (i * 3) % 6; P.line([(x + (j % 3 - 1) * th * .24, y) for x, y in q[b:b + 9]], c2, 1.7, 4 + i * .1, thick=True, prs=taper)
         P.line(arc(P.hw - 22.5, s, .85), "blood", 2.8, 6, thick=True, prs=taper)
 def howl_sky(P):
-    # the whole red sky bends round one great eye of wind and pulls everything after it; every band ends in its own torn tip
-    X, Y, ph = P.X, P.Y, P.ph * PI; B = 11.5; g = lambda x, y, r, q=1.: np.exp(-(((X - x) / (r * q)) ** 2 + ((Y - y) / r) ** 2))
-    f = Y * .92 + 13 * np.sin(X * .021 + 1.1 + ph * .3) + 5 * np.sin(X * .045 - Y * .03 + ph) + 128 * g(92, 8, 50, 1.5) - 74 * g(-126, 26, 40, 1.7) - 34 * g(-20, -60, 46, 1.4)
-    k = np.floor(f / B).astype(int); C = ["blood", "scream_or", "fjord_dk", "blood", "scream_och", "blood", "fjord", "scream_or", "blood", "red_dk", "scream_or", "mblue_dk", "scream_och"]
-    h = lambda a, b: (np.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1
-    tipx = P.hw + 9 - 24 * h(k, (X > 0) * 1.); tipy = np.abs(Y) < P.hh + 2 + 5 * np.sin(X * .11 + k * 2.2) * (Y < 0); m0 = (np.abs(X) < tipx - 16 * np.abs(f / B - k - .5) ** 2 * 4) & tipy
-    lines = lambda v: __import__('skimage.measure', fromlist=['x']).find_contours(np.where(m0, f, np.nan) if not P.t else np.where((np.abs(X) < P.hw) & (np.abs(Y) < P.hh), f, np.nan), v)
-    def trace(v, c, w, z, mn=70):
-        for q in lines(v):
-            q = np.c_[(q[:, 1] - P.W / 2) / P.u, (q[:, 0] - P.H / 2) / P.u]; L_ = np.hypot(*np.diff(q, axis=0).T).sum()
-            if L_ > mn: q = q[np.linspace(0, len(q) - 1, max(12, int(L_ / 7))).astype(int)]; P.line([tuple(p) for p in q], c, w, z, thick=True, prs=taper if not P.t else None)
+    # one side of the red sky (the game mirrors the other): the sky comes down as a wall, all bands bend round one eye of wind and tear off forwards at the top
+    X, Y, ph = P.X, P.Y, P.ph * PI; B = 9.2; g = lambda x, y, rx, ry: np.exp(-(((X - x) / rx) ** 2 + ((Y - y) / ry) ** 2))
+    f = Y * .55 - X * 1.02 + 9 * np.sin(Y * .045 + .6 + ph * .4) + 4 * np.sin(X * .10 + Y * .05 + ph) + 27 * g(-6, 4, 26, 30)
+    k = np.floor(f / B).astype(int); C = ["blood", "scream_or", "fjord_dk", "blood", "scream_och", "blood", "fjord", "scream_or", "blood", "red_dk", "scream_or", "mblue_dk"]; h = lambda a: (np.sin(a * 12.9898 + 4) * 43758.5453) % 1
+    v = f / B - k; tip = (np.abs(v - .5) * 2) ** 2; m0 = (Y > -P.hh - 10 + 16 * h(k * 1.) + 9 * tip) & (Y < P.hh) & (X < P.hw + 9 - 13 * h(k + .3) - 8 * tip) & (X > -P.hw - 2 + 6 * h(k + .7) + 5 * tip)
+    fm = f if P.t else np.where(m0, f, np.nan)
+    def trace(q, c, w, z, mn=26):
+        for l in __import__('skimage.measure', fromlist=['x']).find_contours(fm, q):
+            l = np.c_[(l[:, 1] - P.W / 2) / P.u, (l[:, 0] - P.H / 2) / P.u]
+            if P.t: l = l[(np.abs(l[:, 0]) < P.hw) & (np.abs(l[:, 1]) < P.hh)]
+            if len(l) > 9 and np.hypot(*np.diff(l, axis=0).T).sum() > mn: P.line([tuple(p) for p in l[np.linspace(0, len(l) - 1, 30).astype(int)]], c, w, z, thick=True, prs=None if P.t else taper)
     if P.t:
-        for v, c in ((-5 * B, "yellow"), (-1 * B, "scream_or"), (4 * B, "scream_och"), (9 * B, "yellow")): trace(v, c, 2.8, 0)
-        P.line([(-P.hw, -P.hh), (-P.hw, P.hh), (P.hw, P.hh), (P.hw, -P.hh), (-P.hw, -P.hh)], "yellow", 2.4, 0, thick=True); return
+        for q, c in ((-3 * B, "scream_or"), (1 * B, "scream_och"), (6 * B, "yellow")): trace(q, c, 2, 0, 20)
+        P.line([(-P.hw, -P.hh), (P.hw, -P.hh), (P.hw + 4, 0), (P.hw, P.hh), (-P.hw, P.hh)], "yellow", 2.2, 0, thick=True); return
     gy, gx = np.gradient(f); F = norm(gy, -gx)
     for i in range(int(k.min()), int(k.max()) + 1):
         c = C[i % len(C)]; m = m0 & (k == i)
-        if m.sum() < 60: continue
-        c2 = {"blood": "scream_or", "scream_or": "scream_och", "scream_och": "yellow", "fjord": "fjord_dk", "fjord_dk": "mblue_dk", "mblue_dk": "fjord", "red_dk": "blood"}[c]; P.fill(m, F, 4, 60, 7, c, 0); P.fill(m, F, 3.2, 40, 3, pick([(c, .60), (c2, .34), ("red_dk", .06)]), 1)
-    for v, w, c in ((-6, 3, "yellow"), (-3, 3.4, "fjord_dk"), (0, 3, "yellow"), (3, 3.4, "fjord_dk"), (5, 3, "yellow"), (8, 3.6, "fjord_dk"), (10, 3, "yellow")): trace(v * B, c, w, 3)
+        if m.sum() < 50: continue
+        c2 = {"blood": "scream_or", "scream_or": "scream_och", "scream_och": "yellow", "fjord": "fjord_dk", "fjord_dk": "mblue_dk", "mblue_dk": "fjord", "red_dk": "blood"}[c]; P.fill(m, F, 2.6, 26, 4.6, c, 0); P.fill(m, F, 2.2, 18, 2.1, pick([(c, .60), (c2, .34), ("red_dk", .06)]), 1)
+    for q, w, c in ((-6, 2, "yellow"), (-4, 2.6, "fjord_dk"), (-1, 2, "yellow"), (2, 2.6, "fjord_dk"), (4, 2, "yellow"), (7, 2.4, "fjord_dk")): trace(q * B, c, w, 3)
 if __name__ == "__main__":
     only = sys.argv[2:]; A.SPEC.clear(); A.SPEC.update({k: v for k, v in SPEC.items() if not only or k in only})
     for k in SPEC: setattr(A, k, globals()[k])

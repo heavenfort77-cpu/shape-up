@@ -87,7 +87,7 @@ def main(rig, out):
         P = get(f, p); k = 1.7; W, H = 400, 330; im = Image.new('RGBA', (W, H)); D = ImageDraw.Draw(im); g = lambda n: P[B(n)]
         z0 = min(g(f'{s}_{q}')[1] for s in 'LR' for q in ('ToeBase','Foot')); x0 = g('Hips')[0]; air = AIR.get((f, p), 0)
         T = lambda q: (130 + (q[0] - x0) * U * k, H - 34 - ((q[1] - z0) * U + air) * k)
-        D.line([(0, H - 28), (W, H - 28)], fill=(150, 150, 150), width=2); c, c2 = COL[f]; segs = []
+        c, c2 = COL[f]; segs = []
         for s in 'LR':
             for x, y, r in (('UpperLeg','LowerLeg',9), ('LowerLeg','Foot',7), ('Foot','ToeBase',5.5), ('UpperArm','LowerArm',6), ('LowerArm','Hand',5)): segs.append((f'{s}_{x}', f'{s}_{y}', r, s))
         segs += [('Hips','Chest',13,'C'), ('Chest','Neck',14,'C'), ('Neck','Head',5,'C'), ('L_UpperLeg','R_UpperLeg',10,'C'), ('L_UpperArm','R_UpperArm',8,'C')]
@@ -103,7 +103,7 @@ def main(rig, out):
     for f, d in POSES.items():
         M = ['sp2', 'rise2', 'back2', 'sup1', 'sup3']; sh = Image.new('RGB', (400 * 4, 356 * 5), (250, 248, 240)); D = ImageDraw.Draw(sh)
         for r, m in enumerate(M):
-            for c, p in enumerate([p for p in d if p.startswith(m)]): im, reach[f'{f}.{p}'] = draw(f, p); sh.paste(im, (400 * c, 356 * r + 26), im); D.text((400 * c + 10, 356 * r + 4), f'{NAMES[f][r]}: {p[len(m):]}', font=F, fill=(20, 20, 20))
+            for c, p in enumerate([p for p in d if p.startswith(m)]): im, reach[f'{f}.{p}'] = draw(f, p); im.save(f'{out}/cut-{f}.{p}.png'); D.line([(400 * c, 356 * r + 328), (400 * c + 390, 356 * r + 328)], fill=(150, 150, 150), width=2); sh.paste(im, (400 * c, 356 * r + 26), im); D.text((400 * c + 10, 356 * r + 4), f'{NAMES[f][r]}: {p[len(m):]}', font=F, fill=(20, 20, 20))
         sh.save(f'{out}/poses-{f}.png')
     json.dump(res, open(f'{out}/pose_check.json', 'w'), indent=1); json.dump(reach, open(f'{out}/reach.json', 'w')); slip = [(n, round(abs(v['foot'][0][1] - v['foot'][1][1]), 1)) for n, v in reach.items() if n not in LIFT and abs(v['foot'][0][1] - v['foot'][1][1]) > 5]; print('FEET NOT LEVEL:', slip or 'none'); print(f'POSE GATE: {total - 1 - bad_n} of {total - 1} PASS')
 main(*sys.argv[1:3])
