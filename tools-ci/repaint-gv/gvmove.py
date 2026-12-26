@@ -3,7 +3,7 @@
 # python3.11 gvmove.py cloth ID LINE OUT              cloth run + plain 3D
 # python3.11 gvmove.py sim ID LINE OUT [names]        cloth run + guide pictures to OUT/<picture>/ps
 import bpy,sys,math,os,json,time
-mode,fid,line=sys.argv[1:4]; TROUSER_TIME,TROUSER_PIN=2,.55; FRONT=.15
+mode,fid,line=sys.argv[1:4]; TROUSER_TIME,TROUSER_PIN=2,.55; HOLD={'grid':(.42,.42),'constellation':(.25,.25)}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import gv_body,garment,gv_garment as gg,gv_motion as mo,gv_moves as mv,swirl_fighter as sf,gv_props
 from props import R_,U_,D_
@@ -34,7 +34,7 @@ if mode=='look':
 out=sys.argv[4]; os.makedirs(out,exist_ok=True); N,P,tr=RUN[L[0]]; sc.render.fps=mo.SIM_FPS; F=mv.key(arm,N,P,garment.SIM_POSE+20,30); want=sys.argv[5].split(',') if len(sys.argv)>5 else [n for n in N if own(L[0],n)]; garment.SIM_END=max(F[N.index(n)] for n in want)
 for o in objs:
     if 'cloth' in o.modifiers: o.modifiers['cloth'].point_cache.frame_end=garment.SIM_END
-gg.hold_front(FRONT); o_=bpy.data.objects['Trousers']; q=o_.modifiers['cloth'].settings; q.quality=9; gi=o_.vertex_groups['PIN']
+gg.hold_front(*HOLD[fid]); o_=bpy.data.objects['Trousers']; q=o_.modifiers['cloth'].settings; q.quality=9; gi=o_.vertex_groups['PIN']
 for v_ in o_.data.vertices:
     if gi.weight(v_.index)<TROUSER_PIN: gi.add([v_.index],TROUSER_PIN,'REPLACE')
 t0=F[0]
