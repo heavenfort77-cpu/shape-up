@@ -1,0 +1,39 @@
+BALL 0 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 1 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 2 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 3 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 4 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 5 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 6 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 7 [(0.36, 0.025), (-0.35, 0.025)]
+SIM f 20 17
+SIM f 40 35
+SIM f 60 57
+SIM f 80 86
+SIM f 100 115
+SIM f 120 145
+SIM f 140 179
+SIM f 160 214
+SIM f 180 248
+04:21.880  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/idle.blend"
+04:24.252  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle6/ps/rest.exr'
+04:25.557  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle6/ps/cls.exr'
+04:26.815  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle6/ps/normal.exr'
+04:28.096  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle6/ps/depth.exr'
+04:54.756  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle6/ps/key.exr'
+05:20.049  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle6/ps/rim.exr'
+05:44.485  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle6/ps/sky.exr'
+05:44.494  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/idle.blend"
+05:46.847  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle7/ps/rest.exr'
+05:48.121  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle7/ps/cls.exr'
+05:49.424  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle7/ps/normal.exr'
+05:50.721  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle7/ps/depth.exr'
+06:17.667  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle7/ps/key.exr'
+06:42.887  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle7/ps/rim.exr'
+07:07.204  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle7/ps/sky.exr'
+SIM s 260
+Info: Saved as "idle.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3

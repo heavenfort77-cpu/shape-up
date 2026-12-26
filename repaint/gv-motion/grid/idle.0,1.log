@@ -1,0 +1,37 @@
+BALL 0 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 1 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 2 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 3 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 4 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 5 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 6 [(0.36, 0.025), (-0.35, 0.025)]
+BALL 7 [(0.36, 0.025), (-0.35, 0.025)]
+SIM f 20 13
+SIM f 40 26
+SIM f 60 43
+SIM f 80 66
+SIM f 100 89
+SIM f 120 112
+SIM f 140 140
+02:45.840  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/idle.blend"
+02:47.479  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle0/ps/rest.exr'
+02:48.390  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle0/ps/cls.exr'
+02:49.303  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle0/ps/normal.exr'
+02:50.211  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle0/ps/depth.exr'
+03:08.767  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle0/ps/key.exr'
+03:26.134  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle0/ps/rim.exr'
+03:42.933  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle0/ps/sky.exr'
+03:42.939  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/idle.blend"
+03:44.478  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle1/ps/rest.exr'
+03:45.396  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle1/ps/cls.exr'
+03:46.310  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle1/ps/normal.exr'
+03:47.218  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle1/ps/depth.exr'
+04:05.878  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle1/ps/key.exr'
+04:23.504  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle1/ps/rim.exr'
+04:40.174  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/idle1/ps/sky.exr'
+SIM s 165
+Info: Saved as "idle.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3

@@ -1,0 +1,37 @@
+BALL 0 [(0.335, 0.025), (-0.343, 0.025)]
+BALL 1 [(0.165, 0.025), (-0.378, 0.132)]
+BALL 2 [(-0.004, 0.025), (0.006, 0.185)]
+BALL 3 [(-0.174, 0.025), (0.327, 0.185)]
+BALL 4 [(-0.343, 0.025), (0.335, 0.025)]
+BALL 5 [(-0.378, 0.132), (0.165, 0.025)]
+BALL 6 [(0.006, 0.185), (-0.004, 0.025)]
+BALL 7 [(0.327, 0.185), (-0.174, 0.025)]
+SIM f 20 15
+SIM f 40 31
+SIM f 60 51
+SIM f 80 76
+SIM f 100 101
+SIM f 120 128
+SIM f 140 159
+03:07.561  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/walk.blend"
+03:09.429  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/rest.exr'
+03:10.526  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/cls.exr'
+03:11.612  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/normal.exr'
+03:12.686  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/depth.exr'
+03:46.853  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/key.exr'
+04:19.728  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/rim.exr'
+04:51.889  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk6/ps/sky.exr'
+04:51.896  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/walk.blend"
+04:53.702  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/rest.exr'
+04:54.777  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/cls.exr'
+04:55.848  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/normal.exr'
+04:56.920  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/depth.exr'
+05:31.602  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/key.exr'
+06:04.752  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/rim.exr'
+06:37.082  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/walk7/ps/sky.exr'
+SIM s 186
+Info: Saved as "walk.blend"
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
+GATE fist tip to palm cm 2.3
