@@ -1,0 +1,35 @@
+name: voices-pack
+# packs the kept clips. voices/more/PACK.json: {"runs": [pick runs, later ones win when they kept a clip], "choice": "swirl_su1=1,..."}
+on:
+  push:
+    branches: [claude/project-thread-cue2np]
+    paths: ['voices/more/PACK.json']
+permissions:
+  contents: write
+env:
+  HF_HUB_DISABLE_XET: '1'
+  UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+  UV_INDEX_STRATEGY: unsafe-best-match
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: ci-out, path: out }
+      - run: |
+          sudo apt-get install -yq ffmpeg > /dev/null
+          pip install -q uv; uv venv -q --python 3.11 k && uv pip install -q --python k/bin/python faster-whisper librosa soundfile torch==2.6.0+cpu torchvision==0.21.0+cpu 'transformers<5'
+          mkdir -p P
+          for r in $(jq -r '.runs[]' voices/more/PACK.json); do
+            mkdir q; unzip -q out/runs/voices-$r/picks.zip -d q
+            for j in q/*_*.json; do if [ $(jq '.kept|length' $j) -gt 0 ]; then b=$(basename $j .json); rm -f P/${b}*; cp q/${b}* P/; fi; done; rm -r q
+          done
+          k/bin/python voices/tools/more.py pack P A "$(jq -r .choice voices/more/PACK.json)" 2>&1 | grep -v Warning
+          k/bin/python voices/tools/more.py reel A G 2>&1 | grep -v Warning
+          cp voices/more/GEMINI.md G/BRIEF.md
+          D=out/runs/voices-pack-${{ github.run_id }}; mkdir -p $D; (cd A && zip -qr - .) > $D/pack.zip; (cd G && zip -qr - .) > $D/gemini.zip; ls -la $D
+          cd out; git config user.name heavenfort77-cpu; git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add runs; git commit -qm "voices pack ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done
