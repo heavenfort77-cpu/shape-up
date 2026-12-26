@@ -75,6 +75,8 @@ const VIEW = {
   SPRITE_KO_LIFT: 0.4,
   // KO1 (leo 2026-12-26): a super darkens the arena behind the fighters: how dark in the freeze, during the rest of its wind-up, frames to fade in and out
   SUPER_DARK: 0.66, SUPER_DARK_TELL: 0.42, SUPER_DARK_IN: 5, SUPER_DARK_OUT: 14, SUPER_DARK_COL: '#05060f',
+  // SF6-GUIDE: while the camera leans in on a level 3 super, world px kept free beside each fighter, and how much quicker the camera moves
+  SUPER_ROOM: 45, SUPER_CAM_EASE: 3,
   // KO1: the VS picture slides in with the move's name while the super freezes the fight
   SUPER_CUTIN: true,
   // SIZE1 (leo 2026-12-26, Street Fighter as the reference): the three super levels differ in the show, not in size: darkness by level, share of SUPER_DARK
@@ -792,8 +794,11 @@ function drawSelect() {
 // k = 1 snaps (new round); otherwise eases with dt (view only, never feeds the sim).
 function camUpdate(dt) {
   const F = FEEL.F, ko = F.koSeen, z = VIEW.ZOOM, a = g.f[0], b = g.f[1], ax = ko ? F.kx[0] : a.x, bx = ko ? F.kx[1] : b.x, ay = ko ? F.ky[0] : a.y, by = ko ? F.ky[1] : b.y;
-  const half = 480 / (z * F.zoom), k = dt >= 1 ? 1 : Math.min(1, dt * VIEW.CAM_EASE);
-  let tx = (ax + bx) / 2;
+  const push = ko ? 0 : F.sup, mid = (ax + bx) / 2;
+  // a level 3 super leans in on its painter, never further than both fighters fit
+  if (push > 0) F.zoom = Math.max(1, Math.min(F.zoom, 480 / (z * (Math.abs(ax - bx) / 2 + VIEW.SUPER_ROOM))));
+  const half = 480 / (z * F.zoom), k = dt >= 1 ? 1 : Math.min(1, dt * VIEW.CAM_EASE * (push > 0 ? VIEW.SUPER_CAM_EASE : 1));
+  let tx = push > 0 && F.supI >= 0 ? mid + ((F.supI ? bx : ax) - mid) * push : mid;
   // KO1 (leo 2026-12-26 "Centre it on the loser"): the zoom goes to the loser, then opens again so the winner's pose is seen too
   if (ko) { const lx = F.kx[1 - g.winner]; tx = lx + (tx - lx) * F.koOut; }
   const top = (ay > by ? ay : by) + C.BODY_H + 20, sTop = VIEW.GROUND_SCREEN - top * z;
@@ -801,6 +806,7 @@ function camUpdate(dt) {
   camX += (tx - camX) * k; camY += (ty - camY) * k;
   // the loser's whole body stays inside the picture, and the picture inside the arena
   if (ko) { const lx = F.kx[1 - g.winner], room = half - F.koRoom; if (camX < lx - room) camX = lx - room; else if (camX > lx + room) camX = lx + room; }
+  if (push > 0) { const lo = Math.max(ax, bx) - half + VIEW.SUPER_ROOM, hi = Math.min(ax, bx) + half - VIEW.SUPER_ROOM; camX = lo > hi ? mid : camX < lo ? lo : camX > hi ? hi : camX; }
   if (camX < half) camX = half; else if (camX > C.ARENA_W - half) camX = C.ARENA_W - half;
   // the arena pictures are only painted for the unzoomed camera range, so a zoom in the corner grows from the arena's edge
   const wide = 480 / z; stgX = camX < wide ? wide : camX > C.ARENA_W - wide ? C.ARENA_W - wide : camX;
@@ -812,6 +818,8 @@ function superDark(a) {
   if (fz > 0) return lv * VIEW.SUPER_DARK * Math.min(1, (S.superFreeze(a.mv) - fz + 1) / VIEW.SUPER_DARK_IN);
   return lv * (a.mf <= su ? VIEW.SUPER_DARK_TELL : Math.max(0, VIEW.SUPER_DARK_TELL * (1 - (a.mf - su) / VIEW.SUPER_DARK_OUT)));
 }
+// moves drawn behind both fighters: every super, and Gilda's defence, whose gold tiles would cover all of the body
+function moveBehind(a) { return S.isSuper(a.mv) || a.mv === S.MV.DEFENCE && a.p.id === 'mosaic'; }
 function superLevel(mv) { return mv === S.MV.SUPER1 ? 0 : mv === S.MV.SUPER3 ? 2 : 1; }
 
 function drawFight() {
@@ -837,7 +845,7 @@ function drawFight() {
   const ko = fs.koSeen, calm = ko && fs.koT >= FEEL.FEEL_CONFIG.KO_HOLD;
   for (const a of g.f) FEEL.shadow(cx, ko ? fs.kx[a.side] : a.x, ko ? fs.ky[a.side] : a.y, VIEW.GROUND_Y, a.st === S.ST.DOWN || (ko && a.st === S.ST.KO && fs.koT > FEEL.FEEL_CONFIG.KO_HOLD));
   // SIZE1: supers are drawn behind both fighters, so no super hides a body
-  for (const a of g.f) if (S.isSuper(a.mv)) drawMove(a);
+  for (const a of g.f) if (moveBehind(a)) drawMove(a);
   if (!calm) for (const p of g.proj) if (p.on && S.isSuper(p.mv)) drawShot(p);
   // KO1: the loser lies behind the winner
   if (ko && g.winner === 0) { drawFighter(g.f[1]); drawFighter(g.f[0]); } else { drawFighter(g.f[0]); drawFighter(g.f[1]); }
@@ -848,7 +856,7 @@ function drawFight() {
   if (VIEW.SUPER_CUTIN) {
     // mv tells the plate which super it is (its level and its name)
     const f0 = S.superStop(g.f[0]), f1 = S.superStop(g.f[1]);
-    if (f0 > 0) ShapeVs.cutIn(cx, 0, 1 - f0 / S.superFreeze(g.f[0].mv), g.f[0].mv); if (f1 > 0) ShapeVs.cutIn(cx, 1, 1 - f1 / S.superFreeze(g.f[1].mv), g.f[1].mv);
+    if (f0 > 0) ShapeVs.cutIn(cx, 0, 1 - f0 / S.superFreeze(g.f[0].mv), superLevel(g.f[0].mv)); if (f1 > 0) ShapeVs.cutIn(cx, 1, 1 - f1 / S.superFreeze(g.f[1].mv), superLevel(g.f[1].mv));
   }
   drawHud();
   FEEL.drawFlash(cx);
@@ -888,7 +896,7 @@ function drawFighter(a) {
     cx.font = VIEW.TELL_FONT; cx.textAlign = 'center'; cx.fillStyle = KPS[a.side ? cpu : pick].fx[a.combo ? 1 : 2];
     cx.fillText(a.st === S.ST.GRABBED ? TELL_BREAK : VIEW.TELL_COMBO, a.x, top - 16); cx.textAlign = 'left';
   }
-  if (!S.isSuper(a.mv)) drawMove(a);
+  if (!moveBehind(a)) drawMove(a);
 }
 // what the move itself puts on screen: its tell while it winds up, then the attack
 function drawMove(a) {

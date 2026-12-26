@@ -5,7 +5,7 @@ const HOT = ['easyK', 'easyMove', 'normalDmg', 'scaleOf', 'stopOf', 'knockOf', '
 const BAD = [[/\bnew\s+\w/, 'new object'], [/[=:,]\s*\[(?!\s*$)|\(\s*\[|\[\s*\.\.\./, 'array literal'], [/[=(,]\s*\{\s*[\w'"]+\s*:/, 'object literal'], [/\.(map|filter|reduce|forEach|sort|slice|concat|splice)\(/, 'array chain'], [/querySelector|getElementById|getElementsBy/, 'name lookup'], [/\.push\(/, 'push']];
 // per-frame drawing functions in the view (batch 2 adds the blockout puppet)
 const VIEW_SRC = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-const VIEW_HOT = ['strikeFrame', 'bigFrame', 'easeStates', 'breath', 'drawFighter', 'posePuppet', 'poseMove', 'blend', 'poseCopy', 'ease', 'walkLeg', 'camUpdate', 'drawSelect', 'drawSprite', 'easeM', 'blendM', 'spiral', 'band', 'fxBox', 'fxProj', 'fxDefence', 'drawFight', 'drawStage', 'stageTiles', 'stageBake', 'stageBuildStep', 'drawWin', 'moveFrame', 'sceneAudio', 'warmStep', 'frameIndex', 'lessonStep', 'lessonDraw', 'lessonDone', 'drawPause', 'inBox', 'superDark', 'koFrame'];
+const VIEW_HOT = ['strikeFrame', 'bigFrame', 'easeStates', 'breath', 'drawFighter', 'posePuppet', 'poseMove', 'blend', 'poseCopy', 'ease', 'walkLeg', 'camUpdate', 'drawSelect', 'drawSprite', 'easeM', 'blendM', 'spiral', 'band', 'fxBox', 'fxProj', 'fxDefence', 'drawFight', 'drawStage', 'stageTiles', 'stageBake', 'stageBuildStep', 'drawWin', 'moveFrame', 'sceneAudio', 'warmStep', 'frameIndex', 'lessonStep', 'lessonDraw', 'lessonDone', 'drawPause', 'inBox', 'superDark', 'superLevel', 'moveBehind', 'koFrame'];
 // V1 2026-12-21: modes, rollback netcode and the arcade/online screens (per frame or per packet)
 const rd = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
 const MODES_HOT = ['matchStep', 'matchNewRound'];
@@ -19,7 +19,7 @@ const COMFORT_HOT = ['frame', 'canOpen', 'dummyUp', 'padStep', 'mark', 'striped'
 const HUD_HOT = ['stripes', 'draw', 'syncSide', 'redrawSide', 'redrawClock', 'bar', 'frame', 'paintBar', 'slab'];
 const PAINT_HOT = ['stamp', 'band', 'share', 'pickSpot', 'claim', 'hit', 'step', 'far', 'near'];
 // FEEL1 2026-12-21: view hit feedback (per frame: step, jolt, draw, drawFlash; per hit: onHit, burst, addShake, kindOf, rnd)
-const FEEL_HOT = ['step', 'jolt', 'draw', 'drawFlash', 'onHit', 'burst', 'addShake', 'kindOf', 'rnd', 'shadow', 'koView', 'koBegin', 'smooth'];
+const FEEL_HOT = ['step', 'jolt', 'draw', 'drawFlash', 'onHit', 'burst', 'addShake', 'kindOf', 'rnd', 'shadow', 'koView', 'superView', 'koBegin', 'smooth'];
 // VS1: vscard.js per frame
 const VS_HOT = ['draw', 'scene', 'out', 'cutIn'];
 const LOOK_HOT = ['wanted', 'tooSlow', 'menu', 'panel'], FXART_HOT = ['proj', 'greatWave'];

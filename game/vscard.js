@@ -37,13 +37,14 @@ const VS_CONFIG = {
   BAR_Y: 528, BAR_H: 12, BAR_PX: 22, BAR_COL: '#ffd84a',
   // KO1 super picture (leo 2026-12-26 "the VS picture sliding in", then "super should not take up such large space"): a small plate at the attacker's
   // own side of the screen, under the bars and above the fighters: width, height, top, lean of its inner end, rim (px)
-  CUT_W: 372, CUT_H: 78, CUT_Y: 136, CUT_LEAN: 22, CUT_RIM: 3,
+  // SF6-GUIDE by super level 1, 2, 3: level 1 shows the name only, 2 and 3 the face too. CUT_H is also the row height of the three plates in one picture
+  CUT_W: 372, CUT_WS: [262, 372, 372], CUT_H: 78, CUT_HS: [46, 78, 78], CUT_Y: 136, CUT_LEAN: 22, CUT_RIM: 3,
   // picture part: width, size of the painting in it, and the middle of the face per painter (px of the 640 x 560 painting)
   CUT_PIC: 138, CUT_Z: 0.5, FACE: { swirl: [425, 130], grid: [350, 110], wave: [425, 140], mosaic: [325, 120], howl: [390, 95], dot: [370, 105], constellation: [415, 105] },
   // move name: size, longest width, baseline from the plate's top, distance from its inner end; ink outline
-  CUT_PX: 27, CUT_NAME_W: 186, CUT_NAME_Y: 49, CUT_NAME_X: 32, CUT_LINE: 6,
-  // shares of the freeze it takes to slide in and out
-  CUT_IN: 0.3, CUT_OUT: 0.2,
+  CUT_PX: 27, CUT_NAME_W: 186, CUT_NAME_Y: [32, 49, 49], CUT_NAME_X: 32, CUT_LINE: 6,
+  // shares of the freeze it takes to slide in and out, by level (level 3 stays until the freeze ends)
+  CUT_IN: [0.4, 0.3, 0.2], CUT_OUT: [0.25, 0.2, 0.06],
   // wait between two background downloads (ms), and between tries of one file
   NEXT_MS: 150, RETRY_MS: 2000, TRIES: 2,
 };
@@ -70,7 +71,7 @@ function init(o) {
 // the canvases and the letters, made once (in the menu, so the first fight does not wait for them)
 function ensure() {
   if (half) return;
-  half = [canvas(K.PIC_W, H), canvas(K.PIC_W, H)]; bands = [canvas(K.CUT_W, K.CUT_H), canvas(K.CUT_W, K.CUT_H)]; clash = canvas(CLASH_W, H); letters = drawLetters();
+  half = [canvas(K.PIC_W, H), canvas(K.PIC_W, H)]; bands = [canvas(K.CUT_W, K.CUT_H * 3), canvas(K.CUT_W, K.CUT_H * 3)]; clash = canvas(CLASH_W, H); letters = drawLetters();
   // the finished card as one opaque picture: from the moment all is still, a frame is one drawImage
   flat = canvas(W, H); fcx = flat.getContext('2d', { alpha: false });
 }
@@ -183,35 +184,36 @@ function begin(i, j) {
   if (!K.ON || !O) return; ensure();
   // a rematch with the same pictures keeps the finished card
   const key = i + '|' + j + '|' + srcOf(i) + srcOf(j); if (key === used) return; used = key;
-  flatFor = ''; drawHalf(0, i); drawHalf(1, j); drawName(0, i); drawName(1, j); drawClash(i, j); drawBand(0, i); drawBand(1, j);
+  flatFor = ''; drawHalf(0, i); drawHalf(1, j); drawName(0, i); drawName(1, j); drawClash(i, j); drawBands(0, i); drawBands(1, j);
 }
 // KO1: the band that slides in while a super freezes the fight: ink, the painter's marks, his VS picture and the move's name. Side 1 is its mirror image
-function drawBand(side, i) {
-  const k = bands[side].getContext('2d', CPU_2D), p = O.painters[i], fx = O.fx(p.id), im = PIC[i].im || O.card(i), W = K.CUT_W, h = K.CUT_H, e = K.CUT_LEAN, r = K.CUT_RIM;
-  base(k); k.globalAlpha = 1; k.clearRect(0, 0, W, h); k.save(); if (side) { k.translate(W, 0); k.scale(-1, 1); }
+function drawBands(side, i) { const p = O.painters[i], c = bands[side]; c.width = c.width;  drawBand(side, i, 0, p.sup1.name); drawBand(side, i, 1, p.sup.name); drawBand(side, i, 2, p.sup3.name); }
+function drawBand(side, i, lv, name) {
+  const k = bands[side].getContext('2d', CPU_2D), p = O.painters[i], fx = O.fx(p.id), im = PIC[i].im || O.card(i), W = K.CUT_WS[lv], h = K.CUT_HS[lv], e = K.CUT_LEAN * h / K.CUT_H, r = K.CUT_RIM;
+  base(k); k.globalAlpha = 1; k.save(); k.translate(0, lv * K.CUT_H); k.save(); if (side) { k.translate(W, 0); k.scale(-1, 1); }
   // the whole strip is cut slanted at its inner end; rim, then ink inside it
   const cut = m => { k.beginPath(); k.moveTo(0, m); k.lineTo(W - m, m); k.lineTo(W - e - m, h - m); k.lineTo(0, h - m); k.closePath(); };
-  k.fillStyle = K.RIM; cut(0); k.fill(); k.fillStyle = fx[1]; cut(r * 0.5); k.fill(); k.fillStyle = K.INK; cut(r); k.fill(); cut(r); k.clip();
+  k.fillStyle = lv === 2 ? K.BAR_COL : K.RIM; cut(0); k.fill(); k.fillStyle = lv === 2 ? K.BAR_COL : fx[1]; cut(r * 0.5); k.fill(); k.fillStyle = K.INK; cut(r); k.fill(); cut(r); k.clip();
   // long brush streaks in the painter's colours, running the way it flies
-  seed = 21 + i; k.lineCap = 'round';
+  seed = 21 + i + lv * 7; k.lineCap = 'round';
   for (let j = 0; j < 16; j++) { const y = R(0, h), x = R(110, W); k.globalAlpha = R(0.25, 0.7); k.strokeStyle = fx[1 + (j % 3)]; k.lineWidth = R(1.5, 5); k.beginPath(); k.moveTo(x, y); k.lineTo(x + R(50, 170), y - 2); k.stroke(); }
   k.globalAlpha = 1;
-  if (im && im.width) {
+  if (lv && im && im.width) {
     const z = im.width / 640, w = K.CUT_PIC, sw = w / K.CUT_Z, sh = h / K.CUT_Z, c = K.FACE[p.id]; k.save(); k.beginPath(); k.moveTo(0, 0); k.lineTo(w, 0); k.lineTo(w - e, h); k.lineTo(0, h); k.closePath(); k.clip();
     k.drawImage(im, (c[0] - sw / 2) * z, (c[1] - sh / 2) * z, sw * z, sh * z, 0, 0, w, h); k.restore();
     k.strokeStyle = K.RIM; k.lineWidth = r; k.beginPath(); k.moveTo(w, 0); k.lineTo(w - e, h); k.stroke();
   }
   k.restore();
   // the name is never mirrored
-  const name = p.sup.name, x = side ? K.CUT_NAME_X : W - K.CUT_NAME_X; let px = K.CUT_PX; k.font = px + 'px ' + root.LOOK.FONT; const w0 = k.measureText(name).width;
+  const x = side ? K.CUT_NAME_X : W - K.CUT_NAME_X; let px = K.CUT_PX; k.font = px + 'px ' + root.LOOK.FONT; const w0 = k.measureText(name).width;
   if (w0 > K.CUT_NAME_W) { px = px * K.CUT_NAME_W / w0; k.font = px + 'px ' + root.LOOK.FONT; }
-  k.textAlign = side ? 'left' : 'right'; k.lineJoin = 'round'; k.lineWidth = K.CUT_LINE; k.strokeStyle = K.INK; k.strokeText(name, x, K.CUT_NAME_Y); k.fillStyle = '#fff'; k.fillText(name, x, K.CUT_NAME_Y);
+  k.textAlign = side ? 'left' : 'right'; k.lineJoin = 'round'; k.lineWidth = K.CUT_LINE; k.strokeStyle = K.INK; k.strokeText(name, x, K.CUT_NAME_Y[lv]); k.fillStyle = '#fff'; k.fillText(name, x, K.CUT_NAME_Y[lv]); k.restore();
 }
-// per frame while a super freezes the fight: u = share of the freeze gone
-function cutIn(cx, side, u) {
+// per frame while a super freezes the fight: u = share of the freeze gone, lv = super level 0, 1, 2
+function cutIn(cx, side, u, lv) {
   if (!bands) return;
-  const s = O.still() ? 0 : u < K.CUT_IN ? 1 - out(u / K.CUT_IN) : u > 1 - K.CUT_OUT ? (u - 1 + K.CUT_OUT) / K.CUT_OUT : 0;
-  cx.drawImage(bands[side], side ? W - K.CUT_W + K.CUT_W * s * s : -K.CUT_W * s * s, K.CUT_Y, K.CUT_W, K.CUT_H);
+  const w = K.CUT_WS[lv], h = K.CUT_HS[lv], a = K.CUT_IN[lv], b = K.CUT_OUT[lv], s = O.still() ? 0 : u < a ? 1 - out(u / a) : u > 1 - b ? (u - 1 + b) / b : 0;
+  cx.drawImage(bands[side], 0, lv * K.CUT_H * X, w * X, h * X, side ? W - w + w * s * s : -w * s * s, K.CUT_Y, w, h);
 }
 function srcOf(i) { const c = O.card(i); return PIC[i].im ? 'L' : c && c.width ? 'S' : 'C'; }
 function out(t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) * (1 - t) * (1 - t); }

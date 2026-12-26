@@ -41,6 +41,8 @@ const FEEL_CONFIG = {
   KO_ON: true,
   KO_ZOOM: 1.14, KO_EASE: 0.35,
   KO_FLASH: 0.45, KO_FLASH_T: 0.12,
+  // SF6-GUIDE (leo 2026-12-26 "refer to street figher"): a level 3 super leans the camera in on its painter: zoom, frames in, frames out after the freeze
+  SUP_ZOOM: 1.16, SUP_IN: 9, SUP_OUT: 16,
   // KO1 (leo 2026-12-26): seconds the killing hit stands still, seconds the loser then takes to fall, share of the fall that still shows the hit pose
   KO_HOLD: 0.2, KO_FALL: 0.5, KO_HIT_TO: 0.36,
   // KO1: the loser flies this far away from the winner and this high (world px), and comes to rest at least this far from the arena's edge, so the body lies inside it
@@ -82,6 +84,8 @@ const MARKS = [0, 1].map(() => ({ on: false, t: 0, col: '#fff', kind: 0, dx: 0, 
 const F = { shake: 0, sx: 0, sy: 0, next: 0, koT: 0, koSeen: false, zoom: 1, flash: 0, S: null, g: null,
   // KO1 view of a knockout (the sim has stopped): where each side is drawn, which way the loser falls, share of the fall done, share of the camera's way back, room round the loser
   kx: [0, 0], ky: [0, 0], koX0: 0, koX1: 0, koY0: 0, koW0: 0, koW1: 0, koFace: 1, koFall: 0, koOut: 0, koRoom: K.KO_ROOM,
+  // level 3 super: share of the camera's way in, and whose it is (-1 = both, or none yet)
+  sup: 0, supI: -1, supT: 0,
   // seconds of white left per side, and until the next flash may start
   fl: [0, 0], flGap: [0, 0] };
 let seed = 12345;
@@ -132,9 +136,16 @@ function reset() {
   for (let i = 0; i < K.POOL; i++) PIECES[i].on = false;
   MARKS[0].on = false; MARKS[1].on = false;
   F.shake = 0; F.sx = 0; F.sy = 0; F.koT = 0; F.koSeen = false; F.koFall = 0; F.koOut = 0; F.zoom = 1; F.flash = 0;
-  F.fl[0] = F.fl[1] = 0; F.flGap[0] = F.flGap[1] = 0;
+  F.sup = 0; F.supT = 0; F.supI = -1; F.fl[0] = F.fl[1] = 0; F.flGap[0] = F.flGap[1] = 0;
 }
 function smooth(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
+// the camera's way in and out of a level 3 super
+function superView(g, dt) {
+  const S = F.S, a = g && S.superStop(g.f[0]) > 0 && g.f[0].mv === S.MV.SUPER3, b = g && S.superStop(g.f[1]) > 0 && g.f[1].mv === S.MV.SUPER3;
+  if (a || b) F.supI = a && b ? -1 : a ? 0 : 1;
+  F.supT = a || b ? Math.min(1, F.supT + dt * 60 / K.SUP_IN) : Math.max(0, F.supT - dt * 60 / K.SUP_OUT);
+  F.sup = smooth(F.supT); F.zoom = 1 + (K.SUP_ZOOM - 1) * F.sup;
+}
 // KO1: a knockout was seen; from here on both fighters are drawn from kx, ky (the sim stands still)
 function koBegin(g) {
   const w = g.f[g.winner], l = g.f[1 - g.winner], dir = w.x < l.x || (w.x === l.x && w.face > 0) ? 1 : -1, wide = F.S.CONFIG.ARENA_W;
@@ -168,7 +179,7 @@ function step(dt) {
     burst(w.p.id, l.x, l.y + 62, w.x < l.x ? 1 : -1, 'ko');
   }
   if (g && !g.over && F.koSeen) F.koSeen = false;
-  if (F.koSeen) koView(g, F.koT + dt, dt); else F.zoom = 1;
+  if (F.koSeen) koView(g, F.koT + dt, dt); else superView(g, dt);
   for (let i = 0; i < 2; i++) { if (F.fl[i] > 0) F.fl[i] -= dt; if (F.flGap[i] > 0) F.flGap[i] -= dt; }
   if (F.flash > 0) F.flash -= dt;
   F.shake *= Math.exp(-K.SHAKE_FADE * dt); if (F.shake < 0.3) F.shake = 0;
@@ -246,6 +257,6 @@ function drawFlash(cx) {
 }
 function liveCount() { let n = 0; for (let i = 0; i < K.POOL; i++) if (PIECES[i].on) n++; return n; }
 
-const API = { FEEL_CONFIG, F, MARKS, attach, reset, step, jolt, shadow, koBegin, koView, draw, drawFlash, onHit, liveCount };
+const API = { FEEL_CONFIG, F, MARKS, attach, reset, step, jolt, shadow, koBegin, koView, superView, draw, drawFlash, onHit, liveCount };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.FEEL = API;
 })(this);
