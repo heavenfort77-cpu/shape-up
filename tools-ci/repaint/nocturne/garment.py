@@ -20,6 +20,10 @@ FLAP_ATK=float(__import__('os').environ.get('HOLDW',.25))
 FREE_COAT=('walk','dash','idle','stance','card','knockdown','lightWind','lightEnd')
 # trousers held firmer on the legs in these pictures (the cloth tore at the knee), 0 to 1
 HOLD_LEG={'sup1Rec':.3}
+# the coat's chest and back held firmer in these pictures (it slid off the near side), 0 to 1
+HOLD_TOP={'heavyHit':.5,'knockdown':.45,'riseHit':.5}
+# sleeves held on the arm in these pictures (a fast arm slipped out or the cuff ran over the hand): upper arm, cuff
+HOLD_SLEEVE=(.45,.85); SLEEVE_FOR=('heavyHit','riseHit','specHit','airHit','riseRec','heavyRec','knockdown')
 # how firmly the front flaps stay on the legs while he walks (.05 = loose)
 FLAP_WALK=float(__import__('os').environ.get('FLAP',.2))
 SETTLE=70            # the cloth is still by then; the movement starts here
@@ -192,6 +196,15 @@ def key_chain(arm,sf,name):
         C=bpy.data.objects['Coat']; vg=C.vertex_groups['PIN']
         for v in C.data.vertices:
             if v.co.z<WAIST_Z: vg.add([v.index],FLAP_ATK*min(1,(WAIST_Z-v.co.z)/.05),'REPLACE')
+    if name in SLEEVE_FOR:
+        C=bpy.data.objects['Coat']; vg=C.vertex_groups['PIN']
+        for v in C.data.vertices:
+            ax=abs(v.co.x)
+            if v.co.z>1.1 and ax>.19: vg.add([v.index],HOLD_SLEEVE[1] if ax>SLEEVE_X-.06 else HOLD_SLEEVE[0],'REPLACE')
+    if name in HOLD_TOP:
+        C=bpy.data.objects['Coat']; vg=C.vertex_groups['PIN']
+        for v in C.data.vertices:
+            if WAIST_Z<=v.co.z<1.33 and abs(v.co.x)<SLEEVE_X-.06: vg.add([v.index],HOLD_TOP[name],'REPLACE')
     # speed of the head now and one picture earlier, metres a second in the picture plane
     sp=[]
     for k in(1,2):
