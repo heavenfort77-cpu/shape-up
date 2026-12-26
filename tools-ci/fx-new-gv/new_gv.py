@@ -2,6 +2,7 @@
 Same picture rules: box = hit shape, facing right; 0 and 1 painted, t = warning sketch. Usage: new_gv.py OUTDIR"""
 import math, sys
 import numpy as np
+from scipy import ndimage
 import attacks as A
 from attacks import circ, disc, tri, pick, R, tau
 # ---------------- CONFIG ----------------
@@ -11,8 +12,36 @@ A.SPEC = {
     'grid_line': (132, 18, 8, 7), 'grid_yellow': (70, 70, 8, 8), 'grid_block': (70, 70, 6, 8), 'grid_panels': (132, 70, 7, 6.8), 'grid_full': (132, 136, 7, 6.6),
     'constellation_return': (44, 44, 10, 11), 'constellation_acute': (70, 138, 9, 6.4), 'constellation_falling': (68, 68, 12, 9), 'constellation_tangent': (132, 22, 10, 6.6), 'constellation_origin': (130, 130, 9, 6.6),
 }
-SH = {"red": "blood", "mblue": "mblue_dk", "yellow": "yellow", "white": "white_sh", "black": "black"}
+SH = {"red": "blood", "mblue": "mblue_dk", "yellow": "yellow", "white": "white_sh", "black": "black", "violet": "lilac"}
 # ----------------------------------------
+# Pigment paint is see-through over dark paint (measured on the first batch 2026-12-26), so nothing bright lies on another colour:
+# every picture is planned twice, and in the second plan each fill and line leaves out what a later shape will cover
+class Pic(A.Pic):
+    def __init__(s, name, fr): super().__init__(name, fr); s.seen, s.over = [], None
+    def later(s, z, mask=None):
+        c = np.zeros((s.H, s.W), bool)
+        for m, q in s.over: c |= m if q > z and not (mask is not None and np.array_equal(m, mask)) else False
+        return c
+    def fill(s, mask, field, gap, ln, d, mix, z, **k):
+        if s.over is None: s.seen.append((mask, z)); return
+        super().fill(mask & ~ndimage.binary_erosion(s.later(z, mask), iterations=max(1, int(.9 * s.u))), field, gap, ln, d, mix, z, **k)
+    def line(s, pts, mix, d, z, brush='round', prs=None, thick=False):
+        if s.over is None: return
+        if s.t or len(pts) == 1: return super().line(pts, mix, d, z, brush, prs, thick)
+        c = s.later(z); q = [pts[0]]
+        for a, b in zip(pts, pts[1:]): n = max(1, int(math.dist(a, b))); q += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(1, n + 1)]
+        run = []
+        for p in q + [None]:
+            if p is not None: x, y = s.px(p); i, j = min(s.H - 1, max(0, int(y))), min(s.W - 1, max(0, int(x)))
+            if p is None or c[i, j]:
+                if len(run) > 1: super().line(run if len(run) < 4 or len(pts) > 2 else [run[0], run[-1]], mix, d, z, brush, prs, thick)
+                run = []
+            else: run.append(p)
+A_Pic = A.Pic; A.Pic = Pic
+def twice(f):
+    def g(P):
+        st = R.getstate(); P.over = None; f(P); R.setstate(st); P.over = P.seen; f(P)
+    return g
 def cell(P, x0, y0, x1, y1, c, z=0, k=1.0):
     """one flat primary cell; k = brush scale"""
     m = (P.X > x0) & (P.X < x1) & (P.Y > y0) & (P.Y < y1); F = P.flat(math.pi / 2 if x1 - x0 < y1 - y0 else 0)
@@ -48,8 +77,8 @@ def grid_panels(P):
         cell(P, a, -h, b, h, C[i], 0, 1.3); cell(P, a, -h if S[i] < 0 else y, b, y if S[i] < 0 else h, "white", 2, 1.2); bar(P, (a, y), (b, y), 5.4, 5); rect(P, a, -h, b, h, 7, 6)
 def sq(P, x, y, c, s=6.5):
     """a block sitting in a line: black under it, one flat colour"""
-    P.line([(x - 3.5, y), (x + 1.5, y)], c, 11, 5, brush='flat', thick=True)
-    for a, b in (((x - 5, y - 6), (x - 5, y + 6)), ((x + 6, y - 6), (x + 6, y + 6)), ((x - 5, y - 6), (x + 6, y - 6)), ((x - 5, y + 6), (x + 6, y + 6))): P.line([a, b], "black", 3.4, 6, thick=True)
+    cell(P, x - 5, y - 6, x + 6, y + 6, c, 5, .8)
+    for a, b in (((x - 5, y - 6), (x - 5, y + 6)), ((x + 6, y - 6), (x + 6, y + 6)), ((x - 5, y - 6), (x + 6, y - 6)), ((x - 5, y + 6), (x + 6, y + 6))): P.line([a, b], "black", 3.4, 8, thick=True)
 def grid_full(P):
     # the whole painting in one block: a huge red cell, a double line, few other cells, blocks running along the lines (they move between 0 and 1)
     w, h = P.hw - 4, P.hh - 4; a, b, c, d = -w + 25, w - 21, -h + 24, h - 32
@@ -80,7 +109,7 @@ def constellation_falling(P):
     r = P.hw; T = [(0, r + 3), (-r, -r * .66), (r, -r * .66)]; y0 = -r * .66; B = [(r * .72, y0 - 9.5, "violet"), (r * .36, y0 - 17.5 - P.ph, "yellow")]
     if P.t: P.line(T + [T[0]], "yellow", 2, 0, thick=True); [P.line([(-w, y), (w, y)], "lilac", 1.8, 0, thick=True) for w, y, c in B]; return
     tri(P, T, ("mblue", "sky"), 2); P.line(T + [T[0]], "black", 2.6, 4.5, thick=True); tri(P, [(0, r - 9), (-r * .30, 3), (r * .30, 3)], ("red", "orange"), 5); disc(P, 0, -6, 13, "yellow", "red", 8)
-    for w, y, c in B: P.line([(-w, y), (w, y)], "black", 7, 12, brush='flat', thick=True); P.line([(-w + 2, y), (w - 3, y)], c, 4, 13, brush='flat', thick=True)
+    for w, y, c in B: cell(P, -w, y - 2.6, w, y + 2.6, c, 10, .8); rect(P, -w, y - 2.6, w, y + 2.6, 2.2, 12)
 def constellation_tangent(P):
     # one dead straight line: a needle wedge along it, a ringed circle at the hand, two circles touching the line from above and below
     s = 5 * P.ph; D = [(-P.hw + 14, 0, 16, "violet", "yellow"), (-14 + s, -8.5, 8.5, "mblue", "sky"), (18 + s, 8, 8, "yellow", "orange")]; N = [(P.hw + 6, 0), (-P.hw + 8, -P.hh), (-P.hw + 8, P.hh)]
@@ -104,6 +133,6 @@ def constellation_origin(P):
     disc(P, O[0][0] * 1.12, O[0][1] * 1.12, 15, "black", "yellow", 5)
     for (a, w), c in zip(N, (("yellow", "orange"), ("orange", "red"), ("sky", "lilac"))): tri(P, [pt(a, 8), pt(a, r + 5, -w), pt(a, r + 5, w)], c, 8)
     disc(P, 0, 0, 12, "white", "white", 12); P.dot(0, 0, 12, "black", 15, True)
-for n in A.SPEC: setattr(A, n, globals()[n])
+for n in A.SPEC: setattr(A, n, twice(globals()[n]))
 if __name__ == "__main__":
     A.main(sys.argv[1], sys.argv[2:])
