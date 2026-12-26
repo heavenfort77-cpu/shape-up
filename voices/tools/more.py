@@ -15,7 +15,7 @@ def pick(D, O, f, sl):
     # takes with the shout in them first
     C = sorted([r for r in R if ok(r)], key=lambda r: (r['gate'], score(r) + .1 * min(r['shout'], 25)), reverse=True); out = []; n = 0; why = {}
     for r in C[:TRY]:
-        w, sr = sf.read(r['p']); x = finish(w, sr, f, sl); h = hear(x, SR)[0]; g = gate(x); ph, e = ending(x, t); w = []
+        w, sr = sf.read(r['p']); x = finish(w, sr, f, sl); h = hear(x, SR)[0]; g = gate(x); a, b = FLOOR.get(f, (12, GATE['adult'] + 2)); g['gate'] = g['shout'] >= a and g['adult'] >= b and g['gap'] <= 170; ph, e = ending(x, t); w = []
         if J(h) != J(t): w.append('heard ' + h)
         if not g['gate']: w.append('gate %s/%s/%s' % (g['shout'], g['adult'], g['gap']))
         if not e: w.append('end ' + ph)

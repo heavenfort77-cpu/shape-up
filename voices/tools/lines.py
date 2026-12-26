@@ -130,7 +130,10 @@ for _f, _l in MORE.items():
     for _d in ([FIGHTERS[_f]['exag']] + ([EXAG2[_f]] if _f in EXAG2 else [])): _d.extend([_d[0], _d[1], _d[2], _d[3], _d[3]])
 MAX_S.update(sp4=1.3, sp5=1.3, sp6=1.3, su1=1.6, su3=2.0)
 MIN_S.update(sp4=.3, sp5=.3, sp6=.3, su1=.45, su3=.45)
+# (run 51898498042, the 28 approved clips: the listener misses the last l of Swirl and Starfall and the last f of Life although Gemini hears them, so l and f are only noted, never judged)
 # speech sounds that must be heard at the end of the name (phones.py is never told the word); empty = the name ends in a vowel
-ENDS = {'Falling Moon': 'n', 'Cypress Flame': 'm', 'Crescent Stroke': 'k', 'Endless Night': 't', 'Black Line': 'n', 'Blue Block': 'k', 'Three Panels': 'z s', 'Full Grid': 'd t', 'Circle Return': 'n', 'Acute Angle': 'l əl', 'Falling Wedge': 'dʒ tʃ',
-  'Tangent Line': 'n', 'Point Of Origin': 'n', 'Mosaic March': 'tʃ', 'Gilded Snatch': 'tʃ', 'Gold Leaf': 'f', 'Tile Fall': 'l', 'Golden Age': 'dʒ tʃ', 'Breaker Kick': 'k', 'Foam Burst': 't s', 'Rip Current': 't', 'Twin Crest': 't s',
+ENDS = {'Falling Moon': 'n', 'Cypress Flame': 'm', 'Crescent Stroke': 'k', 'Endless Night': 't', 'Black Line': 'n', 'Blue Block': 'k', 'Three Panels': 'z s', 'Full Grid': 'd t', 'Circle Return': 'n', 'Falling Wedge': 'dʒ tʃ',
+  'Tangent Line': 'n', 'Point Of Origin': 'n', 'Mosaic March': 'tʃ', 'Gilded Snatch': 'tʃ', 'Golden Age': 'dʒ tʃ', 'Breaker Kick': 'k', 'Foam Burst': 't s', 'Rip Current': 't', 'Twin Crest': 't s',
   'Bridge Kick': 'k', 'Silent Scream': 'm', 'Scatter Step': 'p', 'Parasol Drop': 'p', 'Every Dot At Once': 's'}
+# shout gate on the finished clip per fighter: the strict one (12, -9), or the weakest clip Gemini approved for that fighter where that is lower (run 51898498042, baseline.json)
+FLOOR = dict(swirl=(6.4, -9), constellation=(6.6, -9), mosaic=(10, -10.8))
