@@ -7,16 +7,22 @@ sys.path.insert(0, '/mnt/project-files/art-study/fighters/roster/tools')
 import paint_nocturne as pn, paint_styles as ps
 # ---------------- CONFIG ----------------
 # Pigment canvas px, px per game unit, canvas x and y of the wave's foot centre (the shot's x, the floor)
-CW, CH, U, OX, OY = 1024, 832, 2.9, 474, 790
+CW, CH, U, OX, OY = 1024, 832, 2.9, 474, 776
 # flight pictures in the loop
 FRAMES = 4
 # water streak lanes across the body and the hollow, dash length and gap as a share of the lane, brush px
-LANES, HLANES, DASH, GAP, LANE_D = 17, 11, .17, .07, 13
+LANES, HLANES, DASH, GAP, LANE_D = 11, 7, .17, .13, 14
 # claws on the crest and under the lip: how many, length in game units, sway in radians
 CREST, LIP, SWAY = 9, 7, .16
 # silhouette ink line px, foam band px
 INK, FOAM = 15, 34
 SEED = 5
+# the packed brush coat (same brush, mixes and shares as the painted wave on Namiko's card): lanes in body and hollow, dash length, brush px
+PLANES, PHLANES, PDASH, PD = 46, 26, .15, 12
+BODY_MIX = [("indigo_dk", .16), ("indigo", .22), ("mblue", .30), ("indigo_lt", .26), ("paper", .06)]
+HOLLOW_MIX = [("indigo_dk", .52), ("indigo", .24), ("mblue", .18), ("indigo_lt", .06)]
+# foam: almost pure titanium white (the shared 'white' has yellow in it and read as cream)
+FOAM_MIX = [.004, 0, 0, .986, .01, 0, 0, 0]
 # ----------------------------------------
 def bez(P, n):
     P = np.array(P, float); t = np.linspace(0, 1, n)[:, None]
@@ -50,6 +56,22 @@ def paint(k):
     # coat 0: flat base, laid along the water's own direction
     for i in range(16): out.append(S("flat", "indigo_dk", 36, lane(HIN, HOUT, i / 15, 0, 1), 0, full))
     for i in range(22): out.append(S("flat", "mblue", 34, lane(BACK, FACE, i / 21, 0, 1, 40), 0, full))
+    # close the strip between the lip and the hollow
+    LP = [at(FACE, FACE, 0, t) for t in np.linspace(.55, 1, 14)]
+    for u in np.linspace(0, 1, 6): out.append(S("flat", "indigo_dk", 34, [q * (1 - u) + (HIN[-1] * (1 - i / 13) + HOUT[-1] * i / 13) * u for i, q in enumerate(LP)], 0, full))
+    # coat .5: packed overlapping bristle strokes along the water, moving up one dash per loop
+    def pick(M):
+        z = R.random()
+        for m, w in M:
+            z -= w
+            if z <= 0: return m
+        return M[-1][0]
+    for A, B, L, M in ((HIN, HOUT, PHLANES, HOLLOW_MIX), (BACK, FACE, PLANES, BODY_MIX)):
+        n = 9; order = [(i, q) for i in range(L) for q in range(n)]; R.shuffle(order)
+        for i, q in order:
+            m = pick(M); o = R.random(); wd = R.uniform(.6, 1.3); ln = PDASH * R.uniform(.7, 1.4); sj = (i + R.random()) / L
+            t0 = ((q + o + ph * 1.0) / n) % 1.0; a, b = t0, min(1, t0 + ln)
+            if b - a > .02: out.append(S("flat", m, PD * wd, lane(A, B, sj, a, b, 10), .5, lambda t: .95 - .65 * t))
     # coat 1: streaks that run up the face and into the curl; one loop moves each dash by one period
     per = DASH + GAP
     for A, B, L, mixes, fr in ((HIN, HOUT, HLANES, ["mblue", "indigo", "mblue", "indigo_lt"], 1),
@@ -83,8 +105,8 @@ def paint(k):
     under = [at(BACK, FACE, .88, t) for t in np.linspace(.58, 1, 20)]
     out.append(S("round", "indigo_dk", 34, under, 3, band))
     for c, w in CL: out.append(S("round", "indigo_dk", w * U + 11, c, 3, root))
-    out.append(S("round", "white", FOAM, top, 4, band)); out.append(S("round", "white", 22, under, 4, band))
-    for c, w in CL: out.append(S("round", "white", w * U, c, 4, root))
+    out.append(S("round", "foamw", FOAM, top, 4, band)); out.append(S("round", "foamw", 22, under, 4, band))
+    for c, w in CL: out.append(S("round", "foamw", w * U, c, 4, root))
     # shade in the foam: short light blue hooks inside each knuckle and along the band
     for c, w in CL[::1]: out.append(S("round", "indigo_lt", 6.5, [c[1] + (0, -1.2), c[3] + (0, -1.6), c[5] + (0, -1.2)], 5, lambda t: .9 - .4 * t))
     for i in range(13):
@@ -92,23 +114,23 @@ def paint(k):
     # foam boiling at the foot: overlapping scallops of uneven size, small claws leaning forward out of them
     FT = [(-150 + 304 * (i + .5 * (R.random() - .5)) / 15, R.uniform(8, 15) * (1 + .16 * math.sin(tau * (ph + i * .31))), i) for i in range(16)]
     for x, r, i in FT:
-        z = 6 + i * .1; x = min(152, max(-149, x)); arc = [(x + r * math.cos(b), max(-4, r * .85 * math.sin(b) - 2)) for b in np.linspace(math.pi, 0, 9)]
-        out.append(S("round", "indigo_dk", r * 1.15 * U + 11, arc, z, full)); out.append(S("round", "white", r * 1.15 * U, arc, z + .02, full))
+        z = 6 + i * .1; x = min(152, max(-136, x)); arc = [(x + r * math.cos(b), max(-4, r * .85 * math.sin(b) - 2)) for b in np.linspace(math.pi, 0, 9)]
+        out.append(S("round", "indigo_dk", r * 1.15 * U + 11, arc, z, full)); out.append(S("round", "foamw", r * 1.15 * U, arc, z + .02, full))
         out.append(S("round", "indigo_lt", 6.5, [(x + r * .62 * math.cos(b), r * .75 * math.sin(b)) for b in np.linspace(2.7, 1.0, 7)], z + .04, lambda t: .9 - .4 * t))
         if i % 3 == 1:
             for d, l in ((1.7, 1.0), (1.15, .8)):
                 c, w = claw((x, r * .9), d + SWAY * math.sin(tau * (ph + i * .2)), 19 * l, -1.6, 6.5)
-                out.append(S("round", "indigo_dk", w * U + 10, c, z - .05, root)); out.append(S("round", "white", w * U, c, z - .03, root))
+                out.append(S("round", "indigo_dk", w * U + 10, c, z - .05, root)); out.append(S("round", "foamw", w * U, c, z - .03, root))
     # spray thrown ahead of the crest
     for i in range(16):
         u = (R.random() + ph) % 1; a = R.uniform(-.1, 1.5); p0 = at(BACK, FACE, 0, R.uniform(.5, .98)); d = 10 + 24 * u
         p = p0 + d * np.array([math.cos(a), math.sin(a)]) - (0, 14 * u * u); r = R.uniform(2.6, 4.6) * (1 - .55 * u)
         if p[1] > 262 or p[0] > 180: continue
-        out.append(S("round", "indigo_dk", (r + 1.5) * 2 * U, [p], 3, full)); out.append(S("round", "white", r * 2 * U, [p], 4, full))
+        out.append(S("round", "indigo_dk", (r + 1.5) * 2 * U, [p], 3, full)); out.append(S("round", "foamw", r * 2 * U, [p], 4, full))
     return out
 def main(out, tag="wave_super"):
     for d in ("rec", "expect", "preview"): os.makedirs(f"{out}/{d}", exist_ok=True)
-    pn.MIX = ps.MIX; pn.W, pn.H = CW, CH; pn.MEDIUM = ps.MEDIUM['wave']; jobs = []
+    pn.MIX = dict(ps.MIX, foamw=FOAM_MIX); pn.REAL['foamw'] = [250, 250, 246]; pn.W, pn.H = CW, CH; pn.MEDIUM = ps.MEDIUM['wave']; jobs = []
     for k in range(FRAMES):
         st = sorted(paint(k), key=lambda s: s['frame']); n = f"{tag}_{k}"
         rec = {"format": "pigment-studio-recording-v3", "canvas_width": CW, "canvas_height": CH, "lighting": pn.lighting(), "events": pn.events_for(st)}
