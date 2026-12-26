@@ -4,50 +4,19 @@ GATE constellation sp2Hit joints PASS hips 5cm lower|back foot 4cm in | tip shap
 GATE constellation sp2Rec joints PASS  | tip shapes 68 at 109
 SIM f 20 17
 SIM f 40 36
-SIM f 60 58
-SIM f 80 81
-SIM f 100 103
-SIM f 120 129
-SIM f 140 158
-02:54.471  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/sp2.blend"
-02:56.265  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/rest.exr'
-02:57.239  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/cls.exr'
-02:58.224  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/normal.exr'
-02:59.184  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/depth.exr'
-03:16.307  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/key.exr'
-03:32.278  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/rim.exr'
-03:47.446  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/sky.exr'
-03:47.455  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/sp2.blend"
-03:49.179  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Swing/ps/rest.exr'
-03:50.122  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Swing/ps/cls.exr'
-03:51.075  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Swing/ps/normal.exr'
-03:52.019  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Swing/ps/depth.exr'
-04:08.662  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Swing/ps/key.exr'
-04:23.876  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Swing/ps/rim.exr'
-04:38.435  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Swing/ps/sky.exr'
-04:38.441  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/sp2.blend"
-04:40.222  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Hit/ps/rest.exr'
-04:41.245  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Hit/ps/cls.exr'
-04:42.265  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Hit/ps/normal.exr'
-04:43.278  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Hit/ps/depth.exr'
-05:04.114  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Hit/ps/key.exr'
-05:23.256  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Hit/ps/rim.exr'
-05:41.824  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Hit/ps/sky.exr'
-05:41.831  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/sp2.blend"
-05:43.618  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Rec/ps/rest.exr'
-05:44.646  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Rec/ps/cls.exr'
-05:45.670  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Rec/ps/normal.exr'
-05:46.679  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Rec/ps/depth.exr'
-06:07.705  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Rec/ps/key.exr'
-06:27.228  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Rec/ps/rim.exr'
-06:46.059  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Rec/ps/sky.exr'
-SIM s 173
+SIM f 60 57
+SIM f 80 80
+SIM f 100 102
+SIM f 120 126
+02:08.873  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/sp2.blend"
+02:10.765  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/rest.exr'
+02:11.824  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/cls.exr'
+02:12.918  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/normal.exr'
+02:13.970  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/depth.exr'
+02:41.700  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/key.exr'
+03:07.707  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/rim.exr'
+03:32.967  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/sp2Wind/ps/sky.exr'
+SIM s 127
 Info: Saved as "sp2.blend"
 GATE fist tip to palm cm 2.4
 GATE frame sp2Wind 1420 1680
-GATE fist tip to palm cm 2.4
-GATE frame sp2Swing 1320 1660
-GATE fist tip to palm cm 2.4
-GATE frame sp2Hit 1900 1580
-GATE fist tip to palm cm 2.4
-GATE frame sp2Rec 1820 1680

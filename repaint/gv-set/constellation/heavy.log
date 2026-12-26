@@ -1,53 +1,32 @@
 GATE constellation heavyWind joints PASS  | tip shapes 40 at 111
-GATE constellation heavySwing joints PASS  | tip knee shapes 56 at 40
+GATE constellation heavySwing joints PASS  | tip shapes 56 at 96
 GATE constellation heavyHit joints PASS  | tip wand 103 at 60 want 105
 GATE constellation heavyRec joints PASS  | tip knee shapes 64 at 35
-SIM f 20 16
-SIM f 40 34
-SIM f 60 55
-SIM f 80 77
-SIM f 100 98
-SIM f 120 122
-SIM f 140 150
-02:46.619  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/heavy.blend"
-02:48.532  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyWind/ps/rest.exr'
-02:49.659  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyWind/ps/cls.exr'
-02:50.779  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyWind/ps/normal.exr'
-02:51.887  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyWind/ps/depth.exr'
-03:26.818  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyWind/ps/key.exr'
-04:00.417  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyWind/ps/rim.exr'
-04:32.840  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyWind/ps/sky.exr'
-04:32.847  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/heavy.blend"
-04:34.666  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/rest.exr'
-04:35.754  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/cls.exr'
-04:36.822  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/normal.exr'
-04:37.888  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/depth.exr'
-05:08.681  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/key.exr'
-05:37.729  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/rim.exr'
-06:05.839  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/sky.exr'
-06:05.845  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/heavy.blend"
-06:07.608  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/rest.exr'
-06:08.658  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/cls.exr'
-06:09.709  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/normal.exr'
-06:10.756  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/depth.exr'
-06:42.620  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/key.exr'
-07:12.751  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/rim.exr'
-07:42.001  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/sky.exr'
-07:42.008  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/heavy.blend"
-07:43.743  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyRec/ps/rest.exr'
-07:44.768  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyRec/ps/cls.exr'
-07:45.793  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyRec/ps/normal.exr'
-07:46.823  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyRec/ps/depth.exr'
-08:16.074  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyRec/ps/key.exr'
-08:43.587  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyRec/ps/rim.exr'
-09:10.175  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyRec/ps/sky.exr'
-SIM s 165
+SIM f 20 21
+SIM f 40 43
+SIM f 60 69
+SIM f 80 96
+SIM f 100 122
+SIM f 120 151
+02:54.972  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/heavy.blend"
+02:57.431  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/rest.exr'
+02:58.836  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/cls.exr'
+03:00.243  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/normal.exr'
+03:01.614  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/depth.exr'
+03:39.605  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/key.exr'
+04:15.442  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/rim.exr'
+04:50.152  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavySwing/ps/sky.exr'
+04:50.160  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/heavy.blend"
+04:52.496  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/rest.exr'
+04:53.895  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/cls.exr'
+04:55.310  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/normal.exr'
+04:56.703  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/depth.exr'
+05:34.467  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/key.exr'
+06:10.128  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/rim.exr'
+06:44.557  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/heavyHit/ps/sky.exr'
+SIM s 173
 Info: Saved as "heavy.blend"
 GATE fist tip to palm cm 2.4
-GATE frame heavyWind 1700 1860
-GATE fist tip to palm cm 2.4
-GATE frame heavySwing 1340 2020
+GATE frame heavySwing 1380 2060
 GATE fist tip to palm cm 2.4
 GATE frame heavyHit 1900 1500
-GATE fist tip to palm cm 2.4
-GATE frame heavyRec 1540 1640

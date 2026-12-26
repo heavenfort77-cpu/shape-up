@@ -1,57 +1,23 @@
-GATE grid sup3Wind joints PASS  | tip back hand 3 at 119
+GATE grid sup3Wind joints PASS  | tip staff 20 at 161
 GATE grid sup3Swing joints PASS back hand 3cm off the staff | tip staff 68 at 144
 GATE grid sup3Hit joints PASS  | tip staff 64 at 17
 GATE grid sup3Rec joints PASS  | tip staff 68 at 97
-SIM f 20 17
-SIM f 40 36
-SIM f 60 60
-SIM f 80 88
-SIM f 100 117
-SIM f 120 151
-SIM f 140 189
-03:30.324  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/sup3.blend"
-03:32.666  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/rest.exr'
-03:33.822  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/cls.exr'
-03:35.004  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/normal.exr'
-03:36.149  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/depth.exr'
-03:53.088  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/key.exr'
-04:08.419  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/rim.exr'
-04:23.280  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/sky.exr'
-04:23.289  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/sup3.blend"
-04:25.616  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Swing/ps/rest.exr'
-04:26.838  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Swing/ps/cls.exr'
-04:28.054  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Swing/ps/normal.exr'
-04:29.253  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Swing/ps/depth.exr'
-04:51.365  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Swing/ps/key.exr'
-05:11.966  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Swing/ps/rim.exr'
-05:32.027  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Swing/ps/sky.exr'
-05:32.034  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/sup3.blend"
-05:34.270  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Hit/ps/rest.exr'
-05:35.393  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Hit/ps/cls.exr'
-05:36.508  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Hit/ps/normal.exr'
-05:37.627  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Hit/ps/depth.exr'
-05:53.863  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Hit/ps/key.exr'
-06:08.617  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Hit/ps/rim.exr'
-06:22.847  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Hit/ps/sky.exr'
-06:22.855  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/sup3.blend"
-06:25.137  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Rec/ps/rest.exr'
-06:26.300  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Rec/ps/cls.exr'
-06:27.478  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Rec/ps/normal.exr'
-06:28.627  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Rec/ps/depth.exr'
-06:47.514  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Rec/ps/key.exr'
-07:04.793  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Rec/ps/rim.exr'
-07:21.554  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Rec/ps/sky.exr'
-SIM s 209
+SIM f 20 19
+SIM f 40 39
+SIM f 60 64
+SIM f 80 94
+SIM f 100 125
+SIM f 120 157
+02:39.963  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/grid/sup3.blend"
+02:42.254  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/rest.exr'
+02:43.453  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/cls.exr'
+02:44.688  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/normal.exr'
+02:45.857  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/depth.exr'
+03:12.428  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/key.exr'
+03:37.228  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/rim.exr'
+04:01.329  render           | Saved: '/home/runner/work/shape-up/shape-up/o/grid/sup3Wind/ps/sky.exr'
+SIM s 158
 Info: Saved as "sup3.blend"
 GATE fist tip to palm cm 2.3
 GATE fist tip to palm cm 2.3
-GATE frame sup3Wind 840 2380
-GATE fist tip to palm cm 2.3
-GATE fist tip to palm cm 2.3
-GATE frame sup3Swing 1380 2000
-GATE fist tip to palm cm 2.3
-GATE fist tip to palm cm 2.3
-GATE frame sup3Hit 1400 1340
-GATE fist tip to palm cm 2.3
-GATE fist tip to palm cm 2.3
-GATE frame sup3Rec 1540 1440
+GATE frame sup3Wind 840 2180

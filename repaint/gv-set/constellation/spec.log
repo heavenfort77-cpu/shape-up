@@ -1,53 +1,22 @@
-GATE constellation specWind joints PASS L arm moved 0.24|R heel +15 | tip knee shapes 38 at 36
+GATE constellation specWind joints PASS R heel +15 | tip knee shapes 38 at 36
 GATE constellation specSwing joints PASS  | tip shapes 60 at 72
 GATE constellation specHit joints PASS hips 14cm lower|back foot 8cm in | tip shapes 91 at 99
 GATE constellation specRec joints PASS  | tip shapes 78 at 97
-SIM f 20 20
-SIM f 40 43
-SIM f 60 68
-SIM f 80 94
-SIM f 100 120
-SIM f 120 149
-SIM f 140 182
-03:21.679  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/spec.blend"
-03:24.070  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/rest.exr'
-03:25.467  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/cls.exr'
-03:26.817  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/normal.exr'
-03:28.157  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/depth.exr'
-04:03.270  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/key.exr'
-04:36.526  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/rim.exr'
-05:08.738  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/sky.exr'
-05:08.746  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/spec.blend"
-05:11.015  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specSwing/ps/rest.exr'
-05:12.328  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specSwing/ps/cls.exr'
-05:13.652  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specSwing/ps/normal.exr'
-05:14.948  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specSwing/ps/depth.exr'
-05:48.092  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specSwing/ps/key.exr'
-06:18.982  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specSwing/ps/rim.exr'
-06:48.614  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specSwing/ps/sky.exr'
-06:48.623  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/spec.blend"
-06:50.900  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specHit/ps/rest.exr'
-06:52.229  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specHit/ps/cls.exr'
-06:53.609  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specHit/ps/normal.exr'
-06:54.972  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specHit/ps/depth.exr'
-07:32.412  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specHit/ps/key.exr'
-08:07.317  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specHit/ps/rim.exr'
-08:40.991  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specHit/ps/sky.exr'
-08:40.999  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/spec.blend"
-08:43.277  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specRec/ps/rest.exr'
-08:44.631  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specRec/ps/cls.exr'
-08:45.997  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specRec/ps/normal.exr'
-08:47.342  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specRec/ps/depth.exr'
-09:26.509  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specRec/ps/key.exr'
-10:03.303  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specRec/ps/rim.exr'
-10:39.035  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specRec/ps/sky.exr'
-SIM s 200
+SIM f 20 13
+SIM f 40 27
+SIM f 60 44
+SIM f 80 61
+SIM f 100 78
+SIM f 120 98
+01:39.891  blend            | Read blend: "/home/runner/work/shape-up/shape-up/o/constellation/spec.blend"
+01:41.394  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/rest.exr'
+01:42.238  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/cls.exr'
+01:43.078  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/normal.exr'
+01:43.898  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/depth.exr'
+01:59.461  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/key.exr'
+02:13.731  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/rim.exr'
+02:27.389  render           | Saved: '/home/runner/work/shape-up/shape-up/o/constellation/specWind/ps/sky.exr'
+SIM s 99
 Info: Saved as "spec.blend"
 GATE fist tip to palm cm 2.4
 GATE frame specWind 1560 1700
-GATE fist tip to palm cm 2.4
-GATE frame specSwing 1400 1700
-GATE fist tip to palm cm 2.4
-GATE frame specHit 1780 1540
-GATE fist tip to palm cm 2.4
-GATE frame specRec 1780 1640
