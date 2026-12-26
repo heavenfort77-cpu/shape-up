@@ -139,6 +139,8 @@ const VIEW = {
   // I3 perf: pixels of queued images (fighter frames, stage layers) given their first draw per frame, from load on, so no first draw lands in a fight
   // (times 4 for the double-size pictures, so the VS card warms as many pictures a frame as at normal size and does not run into its time cap)
   WARM_PX_PER_FRAME: 150000,
+  // the paint of punches and kicks on the ground lies behind the attacker's own body (false = over it, as before the repaint)
+  FX_UNDER: true,
   // N1: px a held (thrown) fighter shakes, and the tell text over them in the 0.4 s break window ({key} = the defence key)
   GRAB_SHAKE: 3,
   // ({key} = the player's own throw keys, LP + LK)
@@ -845,6 +847,8 @@ function moveBehind(a) {
   // paint that sits on the fighter's own body: steps, floor paint, counters, strikes to both sides
   const s = S.specOf(a, a.mv); return s.kind === 'step' || s.kind === 'paint' || s.kind === 'counter' || !!s.around;
 }
+// punches and kicks on the ground: the paint lies between the rival and the attacker, so the attacker's face, hand and leg stay in front of it
+function moveUnder(a) { return VIEW.FX_UNDER && a.st === S.ST.MOVE && (a.mv === S.MV.LIGHT || (a.mv >= S.MV.HEAVY && a.mv <= S.MV.SWEEP)); }
 function superLevel(mv) { return mv === S.MV.SUPER1 ? 0 : mv === S.MV.SUPER3 ? 2 : 1; }
 
 function drawFight() {
@@ -873,8 +877,8 @@ function drawFight() {
   for (const a of g.f) if (moveBehind(a)) drawMove(a);
   // set-down attacks (life >= 0) too; FXART.shown keeps a landed one on screen for its live frames
   if (!calm) for (let i = 0; i < g.proj.length; i++) { const p = g.proj[i]; if ((p.life >= 0 || S.isSuper(p.mv)) && FXART.shown(p, i, g.frame, g.f[1 - p.owner].st)) drawShot(p); }
-  // KO1: the loser lies behind the winner
-  if (ko && g.winner === 0) { drawFighter(g.f[1]); drawFighter(g.f[0]); } else { drawFighter(g.f[0]); drawFighter(g.f[1]); }
+  // KO1: the loser lies behind the winner; a punch or kick on the ground puts its attacker in front (see moveUnder)
+  if (ko ? g.winner === 0 : moveUnder(g.f[0]) && !moveUnder(g.f[1])) { drawFighter(g.f[1]); drawFighter(g.f[0]); } else { drawFighter(g.f[0]); drawFighter(g.f[1]); }
   // KO1: once the freeze of a knockout is over nothing of the attack stays on screen
   if (!calm) for (const p of g.proj) if (p.on && p.life < 0 && !S.isSuper(p.mv)) drawShot(p);
   FEEL.draw(cx, sy);
@@ -906,6 +910,7 @@ function drawShot(p) {
 }
 
 function drawFighter(a) {
+  const under = moveUnder(a); if (under) drawMove(a);
   const kf = FEEL.F, x = kf.koSeen ? kf.kx[a.side] : a.x, top = sy((kf.koSeen ? kf.ky[a.side] : a.y) + C.BODY_H);
   const sp = SPR[a.side ? cpu : pick];
   if (sp.img) {
@@ -922,7 +927,7 @@ function drawFighter(a) {
     cx.font = VIEW.TELL_FONT; cx.textAlign = 'center'; cx.fillStyle = KPS[a.side ? cpu : pick].fx[a.combo ? 1 : 2];
     cx.fillText(a.st === S.ST.GRABBED ? TELL_BREAK : VIEW.TELL_COMBO, a.x, top - 16); cx.textAlign = 'left';
   }
-  if (!moveBehind(a)) drawMove(a);
+  if (!under && !moveBehind(a)) drawMove(a);
 }
 // what the move itself puts on screen: its tell while it winds up, then the attack
 function drawMove(a) {
