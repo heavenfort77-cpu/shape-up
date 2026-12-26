@@ -85,6 +85,8 @@ NECK=(cls==20)&(rest[...,2]<1.336)&(np.abs(rest[...,0])<.14); mat[NECK]=mats.ind
 mat[(cls==10)&(np.abs(rest[...,0]-1)<.1)&(rest[...,1]>.055)&(rest[...,1]<.11)]=mats.index('hair')
 FACEZ=(cls==20)&~NECK&(np.abs(rest[...,0])<.14)
 V=np.clip(W_KEY*key+W_RIM*rim+W_SKY*sky,0,1.2)
+# a small scrap of coat showing between the legs stays in shade, or it reads as a separate thing
+lb_,n_=nd.label(np.isin(cls,(1,2,3))); sz_=np.bincount(lb_.ravel()); V=np.where((lb_>0)&(sz_[lb_]<6000),V*.35,V)
 def mblur(a,s,m): return nd.gaussian_filter(np.where(m,a,0),s)/np.maximum(nd.gaussian_filter(m.astype(float),s),1e-3)
 # ---- phase field: rest-space flow lines, wound into spirals round the swirl centres
 x,y,z=rest[...,0],rest[...,1],rest[...,2]; ax=np.abs(x)

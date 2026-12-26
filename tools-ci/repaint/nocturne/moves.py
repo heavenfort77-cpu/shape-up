@@ -4,6 +4,8 @@ import bpy,math,mathutils
 V=mathutils.Vector
 S50,C50=math.sin(math.radians(50)),math.cos(math.radians(50))
 R_,U_,D_=V((C50,-S50,0)),V((0,0,1)),V((-S50,-C50,0))
+# leg lengths of his body in metres
+THIGH,SHIN=.354,.400
 w=lambda t:(R_*t[0]+U_*t[1]+D_*t[2]).normalized()
 # lean fwd deg | chest twist deg (minus = brush shoulder back) | legs: front thigh, front knee, back thigh, back knee | brush arm: upper, lower, brush | free arm: upper, lower, hand | head pitch
 def P(lean,tw,legs,ru,rl,br,lu,ll,lh=None,head=0,hips=16): return dict(lean=lean,tw=tw,legs=legs,ru=ru,rl=rl,br=br,lu=lu,ll=ll,lh=lh or ll,head=head,hips=hips)
@@ -50,11 +52,18 @@ K={
 'backHit':P(30,40,(90,58,-27,4),(.86,-.12,.48),(.99,-.02,.12),(1,.02,0),(-.6,-.5,-.45),(-.85,-.15,-.35)),
 }
 def leg(*a): return dict(ST,legs=a)
-# low prowling walk: the approved foot cycle, knees more bent so the height matches the stance
-# the shoulders turn against the hips once per step cycle
+# low prowling walk. The standing foot moves back exactly as far as he travels, so it does not slide on the floor
+# travel per picture in metres along his path (12.5 game px), hip height over the ankle, lift of the swinging foot
+WALK_STEP,WALK_H,WALK_LIFT=.215,.60,.13
 WO=['walk0','walk4','walk1','walk5','walk2','walk6','walk3','walk7']
-for n,l in (('walk0',(33.1,12,-21.3,12)),('walk4',(19.1,12,3.3,47.4)),('walk1',(5.9,12,30.4,62)),('walk5',(-7.3,12,43.2,47.4)),('walk2',(-21.3,12,33.1,12)),('walk6',(3.3,47.4,19.1,12)),('walk3',(30.4,62,5.9,12)),('walk7',(43.2,47.4,-7.3,12))):
-    q=lambda t,k:(t+KB/2+2,k+KB); KB=40; s=math.sin(2*math.pi*WO.index(n)/8+.6); K[n]=dict(ST,legs=q(l[0],l[1])+q(l[2],l[3]),lean=18+1.2*s,hips=10+7*s,tw=-27-5*s,ru=(-.97,-.18+.07*s,.12),rl=(-.98,-.05+.09*s,.1),lu=(.84,-.5-.07*s,.24),ll=(.68,.55-.08*s,.44))
+def ik(x,h):
+    h/=math.cos(math.radians(8)); a,b=THIGH,SHIN; d=min(math.hypot(x,h),(a+b)*.998); kn=180-math.degrees(math.acos((a*a+b*b-d*d)/(2*a*b))); up=math.degrees(math.acos((a*a+d*d-b*b)/(2*a*d))); return math.degrees(math.atan2(x,h))+up,kn
+def foot(p):
+    p%=1; half=WALK_STEP*2
+    if p<.5: x=half*(1-4*p); return x,WALK_H-.045*max(0,-x/half)**2
+    q=(p-.5)*2; q2=q*q*(3-2*q); return -half+2*half*q2,WALK_H-.045*(1-q)-WALK_LIFT*math.sin(math.pi*q)**.8
+for i,n in enumerate(WO):
+    s=math.sin(2*math.pi*i/8+.6); K[n]=dict(ST,legs=ik(*foot(i/8))+ik(*foot(i/8+.5)),lean=21+1.2*s,hips=12+7*s,tw=-27-5*s,ru=(-.97,-.18+.07*s,.12),rl=(-.98,-.05+.09*s,.1),lu=(.84,-.5-.07*s,.24),ll=(.68,.55-.08*s,.44))
 def mix(a,b,t):
     f=lambda x,y:tuple(p+(q-p)*t for p,q in zip(x,y)) if isinstance(x,tuple) else x+(y-x)*t
     return {k:f(a[k],b[k]) for k in a}
@@ -67,6 +76,29 @@ for n,(a,b,t) in B.items():
         K[n].update(ru=(.3,-.8,.5),rl=(.9,-.15,.4),br=(.75,.66,0),lu=(.5,-.8,.25),ll=(.8,.42,.35),lh=(.5,.8,.1))
         if n=='superFall': K[n].update(ru=(.75,-.3,.55),rl=(.95,-.15,.3),br=(.93,.36,0),lu=(-.2,-.9,.1),ll=(.4,-.2,.6))
 K['idle1']=dict(ST,lean=25,legs=(83,79,-26,12),lu=(.84,-.54,.24),ll=(.72,.48,.44),rl=(-.98,-.1,.1),br=(-.42,.95,.03))
+# 19 pictures of the new specials and supers (Falling Moon, Cypress Flame, Whirl Away, Crescent Stroke, Endless Night)
+K.update({
+'sp2Wind':P(24,-34,(92,96,-20,42),(-.7,-.55,.45),(-.8,-.5,.3),(-.92,-.4,0),(.75,-.35,.3),(.7,.6,.3)),
+'sp2Swing':P(4,2,(66,60,-24,14),(.35,-.5,.78),(.85,.15,.5),(.55,.83,0),(.2,-.85,.2),(.75,.35,.4)),
+'sp2Hit':P(-20,14,(60,52,-14,6),(-.05,.92,.38),(.12,.98,.12),(.3,.95,0),(-.3,-.85,-.2),(-.3,-.8,.3),head=-12),
+'sp2Rec':P(-4,-4,(54,50,-18,10),(.05,.6,.75),(.45,.8,.35),(-.1,1,0),(.4,-.8,.2),(.8,.35,.35)),
+'rise2Wind':P(30,-14,(98,106,38,122),(-.35,-.8,.45),(-.3,-.9,.3),(-.93,-.36,0),(.5,-.8,.3),(.45,-.75,.45)),
+'rise2Swing':P(14,0,(76,80,-14,40),(.35,-.55,.75),(.75,.3,.55),(.35,.93,0),(.75,-.3,.4),(.7,.6,.35)),
+'rise2Hit':P(-6,4,(34,20,-20,8),(-.12,.92,.36),(-.06,1,.1),(-.2,.98,0),(.3,.92,.1),(.16,.98,0),(.1,1,0),head=-12),
+'rise2Rec':P(4,-10,(52,50,-20,14),(-.6,.35,.6),(-.45,.85,.25),(-.6,.8,0),(.75,.1,.3),(.55,.8,.2)),
+'back2Wind':P(12,-14,(54,56,-14,30),(.25,-.6,.75),(.2,.9,.4),(-.6,.8,0),(.6,-.65,.3),(.15,.95,.25),(-.1,1,0)),
+'back2Hit':P(-10,-16,(62,8,-8,58),(-.85,.05,.45),(-.92,.3,.2),(-.6,.8,0),(.75,-.3,.35),(.35,.9,.25),(.1,1,.1)),
+'back2Rec':P(10,-22,(62,64,-22,16),(-.9,-.25,.3),(-.95,.05,.2),(-.5,.86,0),(.8,-.5,.25),(.65,.65,.35)),
+'sup1Wind':P(2,-46,(52,58,-20,20),(-.95,-.1,.28),(-.98,-.12,.1),(-1,.1,0),(.55,.15,.6),(-.1,.6,.75)),
+'sup1Swing':P(18,-4,(76,68,-26,14),(-.15,-.35,.92),(.35,-.15,.92),(.6,.1,.8),(.5,-.7,.2),(.8,.3,.35)),
+'sup1Hit':P(30,40,(92,60,-27,3),(.88,-.05,.46),(.99,.02,.12),(1,.05,0),(-.75,-.1,-.5),(-.95,.15,-.25)),
+'sup1Rec':P(18,18,(76,66,-26,8),(.3,-.7,.6),(.85,.1,.5),(.6,.8,0),(-.3,-.85,.1),(.3,-.4,.7)),
+'sup3Wind':P(28,-10,(94,102,30,112),(-.2,-.75,.6),(.45,-.35,.8),(.55,.83,0),(.55,-.75,.35),(.35,-.2,.9),head=6),
+'sup3Swing':P(4,-6,(60,58,-20,22),(-.45,.3,.8),(.1,.9,.4),(-.3,.95,0),(.6,.3,.5),(.2,.95,.2)),
+'sup3Hit':P(-24,-6,(58,56,-6,14),(-.7,.68,.2),(-.72,.69,.1),(-.35,.94,0),(.74,.66,.1),(.76,.65,0),(.8,.6,0),head=-14),
+'sup3Rec':P(16,-20,(70,70,-24,16),(-.8,-.4,.4),(-.9,-.1,.3),(-.55,.83,0),(.7,-.6,.3),(.8,.3,.4)),
+})
+NEW=['sp2Wind','sp2Swing','sp2Hit','sp2Rec','rise2Wind','rise2Swing','rise2Hit','rise2Rec','back2Wind','back2Hit','back2Rec','sup1Wind','sup1Swing','sup1Hit','sup1Rec','sup3Wind','sup3Swing','sup3Hit','sup3Rec']
 ORDER=['stance','idle1']+[f'walk{i}' for i in(0,4,1,5,2,6,3,7)]+['lightWind','lightHit','lightRec','heavyWind','heavySwing','heavyHit','heavyRec','specWind','specSwing','specHit','specRec','backWind','backSwing','backHit','backRec',
  'riseWind','riseSwing','riseHit','riseRec','sweepWind','sweepSwing','sweepHit','sweepRec','lowHit','superIn','superWind','superSwing','superHit','superFall','superRec','def','washSoak','guardIn','block','hit','hitRec','knockdown','crouch','land','dash','jumpUp','jumpTop','jumpDown','airWind','airHit','throwGrab','throwToss']
 import os,json
@@ -77,9 +109,9 @@ def plant(l,pel):
     # both feet on the floor: the back leg sets the depth, the front thigh follows
     c=lambda a:math.cos(math.radians(a)); fk,fn,bk,bn_=l
     if bk<0: bk-=pel
-    h=lambda a:.33*math.sin(math.radians(heel(a))); D=c(bk)+c(bk-bn_)+h(bk-bn_)
-    f=(lambda t:c(t)+c(t-fn)+h(t-fn)) if fn<20 else (lambda t:c(t)+c(fk-fn)+h(fk-fn))
-    t=min(range(5,118),key=lambda t:abs(f(t)-D)); return (t,fn if fn<20 else t-(fk-fn),bk,bn_)
+    h=lambda a:.13*math.sin(math.radians(heel(a))); D=THIGH*c(bk)+SHIN*c(bk-bn_)+h(bk-bn_)
+    f=(lambda t:THIGH*c(t)+SHIN*c(t-fn)) if fn<20 else (lambda t:THIGH*c(t)+SHIN*c(fk-fn))
+    t=min((x/2 for x in range(10,236)),key=lambda t:abs(f(t)-D)); return (t,fn if fn<20 else t-(fk-fn),bk,bn_)
 def make(sf,arm,name,k=None,use_fix=True):
     import bpy
     k=dict(k or K[name]); k.update(FIX.get(name,{})) if use_fix else None; k['lean']*=1.65 if k['lean']>0 else 1; R=lambda b,ax,d: sf.rot_world(arm,'J_Bip_'+b,ax,d); A=lambda b,n,d: sf._aim(arm,'J_Bip_'+b,'J_Bip_'+n,d.normalized())

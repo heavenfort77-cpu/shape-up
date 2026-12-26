@@ -55,6 +55,8 @@ def run(g):
 def wrap(ev,W,H): return {'format':'pigment-studio-recording-v3','canvas_width':W,'canvas_height':H,'events':ev,'lighting':{'enabled':True,'impasto_depth':2.6,'canvas_weave':.0,'specular_sheen':.10,'light_angle_deg':45.0,'light_elevation_deg':50.0,'neural_gloss':False}}
 
 # ---- face, boots, shirt line: marks tied to the body, moved with the bone or found again on the cloth
+# numbers of the open-eye marks in marks.json
+SHUT_SKIP=range(11,18)
 def facemask(g): return g['FACEZ']
 def placed(g,q,how):
     """marks in rest space -> picture points; hidden points split the stroke"""
@@ -73,7 +75,14 @@ def placed(g,q,how):
     n=sum(len(o) for o in out)
     return [o for o in out if len(o)>1] if n>=max(2,len(q)*.6) else []
 def marks(g,name):
-    for st,c,w,q,how in g['MARKS'][name]:
+    M=g['META']
+    for i,(st,c,w,q,how) in enumerate(g['MARKS'][name]):
+        if name=='face' and M.get('shut'):
+            # knocked out: no open eye, one lash line, parted lips
+            if i in SHUT_SKIP: continue
+            if i==18: c,w='ink',6
+            if i==19: w=9
+        if name=='face' and M.get('smile') and i in(19,20,21): q=[(x,y,z+(.0045 if k in(0,len(q)-1) else 0)) for k,(x,y,z) in enumerate(q)]
         for p in placed(g,q,how): g['put'](st,'round',c,w,curve(p) if len(p)>1 else p,(.75,1,.4))
 def curve(pts,n=16):
     from scipy.interpolate import splprep,splev
