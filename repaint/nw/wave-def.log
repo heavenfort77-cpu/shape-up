@@ -1,24 +1,24 @@
-01:52.088  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/rest.exr'
-01:52.657  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/cls.exr'
-01:53.230  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/normal.exr'
-01:53.777  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/depth.exr'
-02:05.652  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/key.exr'
-02:15.792  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/rim.exr'
-02:26.007  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/sky.exr'
+01:45.431  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/rest.exr'
+01:45.988  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/cls.exr'
+01:46.542  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/normal.exr'
+01:47.061  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/depth.exr'
+01:57.982  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/key.exr'
+02:07.630  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/rim.exr'
+02:17.335  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/def/sky.exr'
 POSE wave stance PASS
 POSE wave def PASS
 POSE wave washSoak PASS
 GATE wave def bad 0
 FLOOR 0.312
 SKIRT lifted at most cm 5.5
-SHOT wave def 1130 1450 101
-02:34.614  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/rest.exr'
-02:35.150  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/cls.exr'
-02:35.684  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/normal.exr'
-02:36.231  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/depth.exr'
-02:48.036  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/key.exr'
-02:58.306  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/rim.exr'
-03:08.674  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/sky.exr'
-SKIRT lifted at most cm 5.9
-SHOT wave washSoak 1170 1470 143
-DONE wave def 143
+SHOT wave def 1130 1450 93
+02:25.044  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/rest.exr'
+02:25.586  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/cls.exr'
+02:26.134  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/normal.exr'
+02:26.688  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/depth.exr'
+02:38.103  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/key.exr'
+02:47.947  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/rim.exr'
+02:58.176  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/washSoak/sky.exr'
+SKIRT lifted at most cm 6.0
+SHOT wave washSoak 1200 1470 134
+DONE wave def 134
