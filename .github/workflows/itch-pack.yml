@@ -50,6 +50,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: a system font about as wide as Windows' own (the runner's default is wider and cuts long names on the VS screen)
+        run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q fonts-inter >/dev/null
+          mkdir -p ~/.config/fontconfig; echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><match target="pattern"><test name="family"><string>system-ui</string></test><edit name="family" mode="prepend" binding="strong"><string>Inter</string></edit></match></fontconfig>' > ~/.config/fontconfig/fonts.conf
+          fc-match system-ui; fc-match system-ui | grep -qi inter
       - name: run
         env: { PKG: out/pkg, OUT: res, SECS: "100", NODE_PATH: "${{ github.workspace }}/node_modules" }
         run: |
