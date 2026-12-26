@@ -1,23 +1,23 @@
-03:00.524  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/rest.exr'
-03:02.017  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/cls.exr'
-03:03.499  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/normal.exr'
-03:04.969  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/depth.exr'
-03:36.079  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/key.exr'
-04:03.567  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/rim.exr'
-04:31.554  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/sky.exr'
+03:01.102  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/rest.exr'
+03:02.565  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/cls.exr'
+03:04.029  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/normal.exr'
+03:05.486  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/depth.exr'
+03:36.621  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/key.exr'
+04:04.059  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/rim.exr'
+04:31.848  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airWind/sky.exr'
 POSE howl jumpUp PASS
 POSE howl jumpTop PASS
 POSE howl airWind PASS
 POSE howl airHit PASS
 GATE howl air bad 0
 FLOOR 0.221
-SHOT howl airWind 1310 1590 208
-04:40.520  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/rest.exr'
-04:41.997  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/cls.exr'
-04:43.478  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/normal.exr'
-04:44.946  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/depth.exr'
-05:15.817  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/key.exr'
-05:43.412  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/rim.exr'
-06:11.231  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/sky.exr'
+SHOT howl airWind 1310 1590 209
+04:39.459  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/rest.exr'
+04:40.932  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/cls.exr'
+04:42.393  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/normal.exr'
+04:43.865  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/depth.exr'
+05:15.063  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/key.exr'
+05:42.841  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/rim.exr'
+06:10.794  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/airHit/sky.exr'
 SHOT howl airHit 1330 1600 308
 DONE howl air 308
