@@ -93,7 +93,7 @@ def main():
         if MODE in('sim','redo') : passes.run(d,W,Hh,max(W,Hh)/PX,cx,cz)
         else: cast2.look(sc,cam,ob,f'{d}.png',50,2.3,.95,.2,420)
         for o in L: bpy.data.objects.remove(o)
-        for k in('Coat','Trousers','Sash','Boots'):
+        for k in('Coat','Trousers','Sash','Boots','Body'):
             if k in O: O[k].hide_render=False
         print('SHOT',WHO,n,W,Hh,round(time.time()-t0),flush=True)
     t0=time.time()

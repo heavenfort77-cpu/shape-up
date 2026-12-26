@@ -158,6 +158,8 @@ def stand_in(M,names=('Coat','Trousers')):
 TUCK=(.70,.79)
 # how far skirt and sash come towards the camera so the trousers never show in front of them (m)
 FRONT=.28
+# how far the hands come towards the camera so a sleeve never hides them (m)
+HANDS=.20
 def over(m,t,ob):
     """the jacket's skirt always lies on top: the full trousers lie flat on the hips where the skirt covers them, and the skirt keeps its distance from the hips. Both know the skin point under them at rest."""
     import numpy as np; from mathutils import kdtree
@@ -180,8 +182,13 @@ def over(m,t,ob):
     for _ in range(2): z=((P[K]-A)*N).sum(1); P[K]+=N*np.maximum(0,gap-z)[:,None]; P=even(m,P,K[r[K,2]<.92],3,.5)
     m.vertices.foreach_set('co',P.ravel()); m.update(); print('SKIRT lifted at most cm',round(100*float((gap-z).max()),1))
     # a raised thigh crumples the trousers up over the hem. The camera has no perspective: the near side of the skirt, and the sash, move towards it and are drawn on top while their outline stays the same
-    import props; D=np.array(props.D_); NM=g3(m.vertices,'normal'); f=np.clip((NM@D+.35)/.45,0,1)*np.clip((.925-r[:,2])/.05,0,1)*(np.abs(r[:,0])<.32); f=even(m,np.repeat(f[:,None],3,1),np.arange(len(f)),4,.5); m.vertices.foreach_set('co',(P+D[None,:]*f*FRONT).ravel()); m.update()
-    s=bpy.data.objects['Sash']; sm=bpy.data.meshes.new_from_object(s.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg); so=bpy.data.objects.new('S_Sash',sm); so.location=D*.14; bpy.context.scene.collection.objects.link(so); s.hide_render=True; return [so]
+    import props; D=np.array(props.D_); NM=g3(m.vertices,'normal'); f=np.clip((NM@D+.35)/.45,0,1)*np.clip((.905-r[:,2])/.05,0,1)*(np.abs(r[:,0])<.32); f=even(m,np.repeat(f[:,None],3,1),np.arange(len(f)),4,.5); m.vertices.foreach_set('co',(P+D[None,:]*f*FRONT).ravel()); m.update()
+    s=bpy.data.objects['Sash']; sm=bpy.data.meshes.new_from_object(s.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg); so=bpy.data.objects.new('S_Sash',sm); so.location=D*.20; bpy.context.scene.collection.objects.link(so); s.hide_render=True
+    # the hands come towards the camera in the same way, so a wide sleeve that slid over them never hides them
+    if 'cls' not in ob.data.attributes:
+        at=ob.data.attributes.new('cls','INT','FACE'); gi=ob.vertex_groups['EYES'].index; ey={v.index for v in ob.data.vertices if any(q_.group==gi for q_ in v.groups)}; at.data.foreach_set('value',[21 if p.vertices[0] in ey else 20 for p in ob.data.polygons])
+    bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); bm_=bpy.data.meshes.new_from_object(ob.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg); X0=np.abs(g3(bm_.attributes['rest'].data,'vector')[:,0]); wr=abs(bpy.data.objects['Arm'].data.bones['J_Bip_L_Hand'].head_local.x); f=np.clip((X0-(wr-.09))/.10,0,1); bm_.vertices.foreach_set('co',(g3(bm_.vertices,'co')+D[None,:]*f[:,None]*HANDS).ravel()); bm_.update(); bo=bpy.data.objects.new('S_Body',bm_); bpy.context.scene.collection.objects.link(bo); ob.hide_render=True
+    return [so,bo]
 # how far Wail's legs move away from the camera so they stay behind the front of the coat (m)
 BEHIND=.09
 def legs_behind():

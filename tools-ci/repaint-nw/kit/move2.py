@@ -60,6 +60,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 if WHO=='howl': body.HEAD_SCALE=1.06
 import io,contextlib
 if WHO=='wave': cast2.SKIRT,cast2.SLEEVE=(.97,.14)
+# her long steps push the leg deeper through the front of the coat than an attack does
+if WHO=='howl' and CLIP=='walk': cast2.BEHIND=.17
 with contextlib.redirect_stdout(io.StringIO()): ob,sh,arm=body.build(WHO); objs=cast2.dress(WHO,ob,sh,arm)
 for b in arm.pose.bones: b.rotation_mode='QUATERNION'
 far={}; R,A,H=tools(arm); ANK=ANK0=H('L_Foot').z
@@ -118,7 +120,7 @@ def shoot(k):
         json.dump(j,open(d+'/geo.json','w')); passes.run(d,1600,1600,1.72,CX,CZZ)
     else: cast2.look(sc,cam,ob,f'{d}.png',50,1.9,CZZ,CX,420)
     for o in L: bpy.data.objects.remove(o)
-    for n in('Coat','Trousers','Sash','Boots'):
+    for n in('Coat','Trousers','Sash','Boots','Body'):
         if n in O: O[n].hide_render=False
 CZZ=(1.10 if WHO=='wave' else .82)
 if MODE=="joints": sys.exit()

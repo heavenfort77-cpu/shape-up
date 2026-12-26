@@ -17,6 +17,8 @@ CROP=(150,36,1290,1480)
 LEG_N,LEG_SWAY,STRIPE=9,.30,.26
 # foam claw size px
 CLAW=66
+# foam claws keep this far from bare skin, px
+SKIN_GAP=26
 # extra dark coats under the hair: 2 made it greyer (thick dark paint catches the light), so none
 HAIR_COATS=0
 # ----------------------------------------
@@ -60,7 +62,10 @@ def build(P,OUT,ref=None):
         n=11; q=[p]; 
         for i in range(n): a+=sg*(.05+.34*(i/n)**1.6); q.append((q[-1][0]+math.cos(a)*L/n,q[-1][1]+math.sin(a)*L/n))
         put(st0,'round',mixes[0],w+7,q,(1,.95,.45)); put(st0+1,'round',mixes[1],w,q,(1,.85,.18))
+    # no foam on a hand or a bare arm
+    sk_=nd.distance_transform_edt(~((c==20)))
     def claw(p,a,sz,sg,k=4):
+        if sk_[int(np.clip(p[1]+math.sin(a)*sz*.4,0,s.H-1)),int(np.clip(p[0]+math.cos(a)*sz*.4,0,s.Wd-1))]<SKIN_GAP: return
         for i in range(k): t=i/(k-1)-.5; finger((p[0]-math.sin(a)*t*sz*.75,p[1]+math.cos(a)*t*sz*.75),a+t*1.5*1-sg*.25,sz*(1.0-.5*abs(t+.15*sg))*R.uniform(.9,1.1),sz*.24,sg,7,('prus','foam'))
         for o in(-.3,.05,.35): put(8,'round','foam',sz*.30,[(p[0]-math.sin(a)*o*sz,p[1]+math.cos(a)*o*sz),(p[0]-math.sin(a)*(o+.16)*sz+math.cos(a)*4,p[1]+math.cos(a)*(o+.16)*sz+math.sin(a)*4)],(1,1,.9))
     sg=1 if np.cross(tg[150],tg[230])>0 else -1
