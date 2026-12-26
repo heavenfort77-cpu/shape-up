@@ -1,4 +1,4 @@
-/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/move2.py:99: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/move2.py:102: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m=bpy.data.materials.new(o.name); m.use_nodes=True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value=(cast2.COL[o.name] if WHO=='wave' or o.name=='Body' else (.05,.06,.08))+(1,); o.data.materials.clear(); o.data.materials.append(m)
 POSE howl idle 0 PASS reach {'L': 0.98, 'R': 0.96} sole cm {'L': 0.5, 'R': 0.0}
 POSE howl idle 1 PASS reach {'L': 1.0, 'R': 0.97} sole cm {'L': 0.5, 'R': 0.0}
@@ -7,54 +7,54 @@ POSE howl idle 3 PASS reach {'L': 1.0, 'R': 0.95} sole cm {'L': 0.5, 'R': 0.0}
 POSE howl idle 4 PASS reach {'L': 1.01, 'R': 0.96} sole cm {'L': 1.2, 'R': 0.0}
 POSE howl idle 5 PASS reach {'L': 1.0, 'R': 0.97} sole cm {'L': 0.8, 'R': 0.0}
 GATE howl idle bad 0
-SHOOT 0 44
-/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/move2.py:106: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+SHOOT 0 168
+/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/move2.py:109: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   for o,c in zip(L,((.03,.03,.05),(.05,.2,.4),(.7,.15,.03)) if WHO=='wave' else ((.12,.04,.02),(.7,.2,.03))): m=bpy.data.materials.new(o.name); m.use_nodes=True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value=c+(1,); o.data.materials.append(m)
-02:21.215  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/rest.exr'
-02:22.069  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/cls.exr'
-02:22.908  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/normal.exr'
-02:23.742  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/depth.exr'
-02:38.306  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/key.exr'
-02:51.188  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/rim.exr'
-03:04.104  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/sky.exr'
-SHOOT 1 90
-03:07.298  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/rest.exr'
-03:08.156  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/cls.exr'
-03:09.002  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/normal.exr'
-03:09.833  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/depth.exr'
-03:24.597  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/key.exr'
-03:37.679  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/rim.exr'
-03:50.629  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/sky.exr'
-SHOOT 2 136
-03:53.687  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/rest.exr'
-03:54.537  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/cls.exr'
-03:55.389  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/normal.exr'
-03:56.232  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/depth.exr'
-04:10.940  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/key.exr'
-04:24.018  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/rim.exr'
-04:37.108  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/sky.exr'
-SHOOT 3 183
-04:40.003  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/rest.exr'
-04:40.859  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/cls.exr'
-04:41.757  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/normal.exr'
-04:42.596  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/depth.exr'
-04:57.271  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/key.exr'
-05:10.086  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/rim.exr'
-05:23.027  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/sky.exr'
-SHOOT 4 229
-05:26.039  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/rest.exr'
-05:26.890  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/cls.exr'
-05:27.724  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/normal.exr'
-05:28.565  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/depth.exr'
-05:43.221  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/key.exr'
-05:56.198  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/rim.exr'
-06:09.086  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/sky.exr'
-SHOOT 5 275
-06:12.172  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/rest.exr'
-06:13.029  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/cls.exr'
-06:13.871  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/normal.exr'
-06:14.712  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/depth.exr'
-06:29.386  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/key.exr'
-06:42.188  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/rim.exr'
-06:55.070  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/sky.exr'
+05:33.653  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/rest.exr'
+05:35.160  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/cls.exr'
+05:36.669  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/normal.exr'
+05:38.163  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/depth.exr'
+06:13.155  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/key.exr'
+06:45.278  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/rim.exr'
+07:17.487  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle0/sky.exr'
+SHOOT 1 283
+07:28.041  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/rest.exr'
+07:29.553  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/cls.exr'
+07:31.096  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/normal.exr'
+07:32.599  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/depth.exr'
+08:07.795  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/key.exr'
+08:40.224  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/rim.exr'
+09:12.503  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle1/sky.exr'
+SHOOT 2 397
+09:22.217  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/rest.exr'
+09:23.704  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/cls.exr'
+09:25.178  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/normal.exr'
+09:26.662  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/depth.exr'
+10:02.205  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/key.exr'
+10:34.646  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/rim.exr'
+11:07.164  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle2/sky.exr'
+SHOOT 3 512
+11:16.825  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/rest.exr'
+11:18.284  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/cls.exr'
+11:19.756  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/normal.exr'
+11:21.227  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/depth.exr'
+11:56.481  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/key.exr'
+12:28.722  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/rim.exr'
+13:00.998  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle3/sky.exr'
+SHOOT 4 626
+13:10.699  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/rest.exr'
+13:12.231  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/cls.exr'
+13:14.003  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/normal.exr'
+13:15.475  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/depth.exr'
+13:50.742  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/key.exr'
+14:22.839  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/rim.exr'
+14:55.057  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle4/sky.exr'
+SHOOT 5 740
+15:04.889  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/rest.exr'
+15:06.347  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/cls.exr'
+15:07.806  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/normal.exr'
+15:09.265  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/depth.exr'
+15:44.742  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/key.exr'
+16:16.803  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/rim.exr'
+16:48.944  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/idle5/sky.exr'
 DONE howl idle
