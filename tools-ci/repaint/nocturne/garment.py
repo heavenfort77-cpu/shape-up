@@ -16,8 +16,10 @@ AIR_WALK=float(__import__('os').environ.get('AIRW',90))
 WIND_WALK=(0,1.0,-.1)
 # hold of the whole loose coat (front and tails) on the body in the pictures of HOLD, 0 to 1: fast lunges and the way back from them flip the hem up
 FLAP_ATK=float(__import__('os').environ.get('HOLDW',.25))
+# a firmer hold for coats that still flapped
+HOLD_COAT={'heavyRec':.5,'riseRec':.5,'lightEnd':.5,'sweepSwing':.5,'dash':.35}
 # every picture but these is held
-FREE_COAT=('walk','dash','idle','stance','card','knockdown')
+FREE_COAT=('walk','idle','stance','card','knockdown')
 # trousers held firmer on the legs in these pictures (the cloth tore at the knee), 0 to 1
 HOLD_LEG={'sup1Rec':.3}
 # the coat's chest and back held firmer in these pictures (it slid off the near side), 0 to 1
@@ -195,8 +197,8 @@ def key_chain(arm,sf,name):
     if not name.startswith(FREE_COAT):
         C=bpy.data.objects['Coat']; vg=C.vertex_groups['PIN']
         for v in C.data.vertices:
-            if v.co.z<WAIST_Z: vg.add([v.index],FLAP_ATK*min(1,(WAIST_Z-v.co.z)/.05),'REPLACE')
-    if not name.startswith(LOOSE):
+            if v.co.z<WAIST_Z: vg.add([v.index],HOLD_COAT.get(name,FLAP_ATK)*min(1,(WAIST_Z-v.co.z)/.05),'REPLACE')
+    if not name.startswith('walk'):
         C=bpy.data.objects['Coat']; vg=C.vertex_groups['PIN']
         for v in C.data.vertices:
             ax=abs(v.co.x)
