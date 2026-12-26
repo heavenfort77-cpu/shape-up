@@ -3,10 +3,10 @@ import sys, json, math
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial import ConvexHull
-jd, pv, meta, out = sys.argv[1:5]; M = json.load(open(meta)); K = 2.0; CW, CH = 560, 500; SS = 2
-MOV = {'mosaic': [('march', 'mosaic_march', 55, 60, 60, 90), ('snatch', 'mosaic_snatch', 48, 120, 118, 118), ('leaf', 'mosaic_leaf', 60, 7, 90, 14), ('fall', 'mosaic_fall', 75, 65, 100, 130), ('age', 'mosaic_age', 66, 55, 144, 144)],
-       'dot': [('scatter', 'dot_step', -80, 34, 160, 44), ('drop', 'dot_drop', 60, 30, 70, 70), ('decoy', 'dot_decoy', 120, 55, 88, 88), ('spray', 'dot_spray', 85, 60, 120, 100), ('every', 'dot_every', 145, 100, 240, 200)]}
-AIR = {'dropWind': 40, 'dropHit': 26}
+jd, pv, meta, out = sys.argv[1:5]; M = json.load(open(meta)); K = 2.0; CW, CH = 430, 400; SS = 2
+MOV = {'mosaic': [('march', 'mosaic_march', 55, 60, 60, 90), ('snatch', 'mosaic_snatch', 48, 120, 118, 118), ('leaf', 'mosaic_leaf', 60, 7, 90, 14), ('fall', 'mosaic_fall', 75, 65, 100, 130), ('age', 'mosaic_age', 66, 62, 132, 132)],
+       'dot': [('scatter', 'dot_step', -80, 34, 160, 44), ('drop', 'dot_drop', 60, 30, 70, 70), ('decoy', 'dot_decoy', 120, 55, 88, 88), ('spray', 'dot_spray', 85, 60, 120, 100), ('every', 'dot_every', 91, 68, 132, 136)]}
+AIR = {'dropWind': 60, 'dropSwing': 48, 'dropHit': 24}
 COL = {'mosaic': ((190, 142, 40), (120, 84, 22), (232, 190, 90)), 'dot': ((52, 116, 140), (28, 62, 84), (110, 170, 185))}; SK = (222, 178, 150)
 def hull(P): P = np.array(P); return [tuple(P[i]) for i in ConvexHull(P).vertices]
 def cap(a, b, ra, rb):
@@ -44,7 +44,7 @@ for col, fid in enumerate(MOV):
     J = json.load(open(f'{jd}/{fid}_joints.json'))
     for i, (mv, pic, x, y, w, h) in enumerate(MOV[fid]):
         for j, ph in enumerate(('Wind', 'Hit')):
-            c = Image.new('RGB', (CW * SS, CH * SS), (70, 84, 100) if fid == 'mosaic' else (92, 104, 84)); d = ImageDraw.Draw(c); fy = (CH - 26) * SS; d.rectangle([0, fy, CW * SS, CH * SS], fill=(44, 50, 58)); ox = (350 if mv == 'scatter' else 120) * SS; fig(d, fid, mv + ph, J, 0, ox, fy); c = c.resize((CW, CH), Image.LANCZOS)
+            c = Image.new('RGB', (CW * SS, CH * SS), (70, 84, 100) if fid == 'mosaic' else (92, 104, 84)); d = ImageDraw.Draw(c); fy = (CH - 26) * SS; d.rectangle([0, fy, CW * SS, CH * SS], fill=(44, 50, 58)); ox = (300 if mv == 'scatter' else 110) * SS; SUP = mv in ('fall', 'age', 'spray', 'every'); lay = Image.new('RGBA', c.size, (0, 0, 0, 0)); fig(ImageDraw.Draw(lay), fid, mv + ph, J, 0, ox, fy); lay = lay.resize((CW, CH), Image.LANCZOS); c = c.resize((CW, CH), Image.LANCZOS); (None if SUP else c.paste(lay, (0, 0), lay))
             f = 't' if j == 0 else '0'; m = M[f'{pic}_{f}']; a = Image.open(f'{pv}/{pic}_{f}.png').convert('RGBA'); a.putalpha(Image.open(f'{pv}/{pic}_{f}_mask.png').convert('L').resize(a.size)); aw, ah = m['W'] / m['u'] * w / m['w'] * K, m['H'] / m['u'] * h / m['h'] * K; a = a.resize((int(aw), int(ah)), Image.LANCZOS)
-            c.paste(a, (int(ox / SS + x * K - aw / 2), int(CH - 26 - y * K - ah / 2)), a); W.paste(c, ((col * 2 + j) * CW, i * CH))
+            c.paste(a, (int(ox / SS + x * K - aw / 2), int(CH - 26 - y * K - ah / 2)), a); (c.paste(lay, (0, 0), lay) if SUP else None); W.paste(c, ((col * 2 + j) * CW, i * CH))
 W.save(out)

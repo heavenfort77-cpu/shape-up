@@ -2,8 +2,8 @@
 import sys, json, re, os
 jd, out = sys.argv[1:3]; src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'draw_new.py')).read(); src = src[src.index('from PIL'):src.index("W = Image.new('RGB', (CW * 4")]
 import math, numpy as np
-src = re.sub(r"jd, pv, meta, out = .*?; K = 2.0; CW, CH = 560, 500", "K = 1.35; CW, CH = 215, 235", src); exec(src)
-AIR.update(dropWind=60, dropSwing=48, dropHit=24)
+src = re.sub(r"jd, pv, meta, out = .*?; K = 2.0; CW, CH = 430, 400", "K = 1.35; CW, CH = 215, 235", src); exec(src)
+
 W = Image.new('RGB', (CW * 8, CH * 5))
 for c0, fid in enumerate(MOV):
     J = json.load(open(f'{jd}/{fid}_joints.json'))
