@@ -109,7 +109,9 @@ SKIRT=0
 # how firmly the lower half of the wide sleeves follows the arm
 SLEEVE=.02
 # from where on the bare arm is drawn under Namiko's sleeve (m from the middle); .38 = elbow
-ARM_X=.38
+ARM_X=.20
+# the same under Wail's narrow sleeve: past the wrist, so a hand never ends in a cut edge
+HAND_X=.42
 # how far the wave of hair leans back and down (degrees), for low poses
 TILT=0
 def ride(C,ob):
@@ -154,6 +156,8 @@ def stand_in(M,names=('Coat','Trousers')):
     return L
 # trousers under the jacket lie close to the body from here up, and puff out from here down (rest height, m)
 TUCK=(.70,.79)
+# how far skirt and sash come towards the camera so the trousers never show in front of them (m)
+FRONT=.28
 def over(m,t,ob):
     """the jacket's skirt always lies on top: the full trousers lie flat on the hips where the skirt covers them, and the skirt keeps its distance from the hips. Both know the skin point under them at rest."""
     import numpy as np; from mathutils import kdtree
@@ -175,6 +179,19 @@ def over(m,t,ob):
     r=g3(m.attributes['rest'].data,'vector'); P=g3(m.vertices,'co').astype(float); K=np.where((r[:,2]<.97)&(np.abs(r[:,0])<.32))[0]; A,N=on(r,K); gap=.020+.020*np.clip((.90-r[K,2])/.15,0,1)
     for _ in range(2): z=((P[K]-A)*N).sum(1); P[K]+=N*np.maximum(0,gap-z)[:,None]; P=even(m,P,K[r[K,2]<.92],3,.5)
     m.vertices.foreach_set('co',P.ravel()); m.update(); print('SKIRT lifted at most cm',round(100*float((gap-z).max()),1))
+    # a raised thigh crumples the trousers up over the hem. The camera has no perspective: the near side of the skirt, and the sash, move towards it and are drawn on top while their outline stays the same
+    import props; D=np.array(props.D_); NM=g3(m.vertices,'normal'); f=np.clip((NM@D+.35)/.45,0,1)*np.clip((.925-r[:,2])/.05,0,1)*(np.abs(r[:,0])<.32); f=even(m,np.repeat(f[:,None],3,1),np.arange(len(f)),4,.5); m.vertices.foreach_set('co',(P+D[None,:]*f*FRONT).ravel()); m.update()
+    s=bpy.data.objects['Sash']; sm=bpy.data.meshes.new_from_object(s.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg); so=bpy.data.objects.new('S_Sash',sm); so.location=D*.14; bpy.context.scene.collection.objects.link(so); s.hide_render=True; return [so]
+# how far Wail's legs move away from the camera so they stay behind the front of the coat (m)
+BEHIND=.09
+def legs_behind():
+    """a leg that has slipped through the front of the coat is drawn behind it; the outline stays the same"""
+    import props; D=V(props.D_); dg=bpy.context.evaluated_depsgraph_get(); L=[]
+    for n in('S_Trousers','Boots'):
+        s=bpy.data.objects.get(n)
+        if n=='S_Trousers' and s: s.location-=D*BEHIND; continue
+        o=bpy.data.objects.new('S_'+n,bpy.data.meshes.new_from_object(s.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg)); o.location=-D*BEHIND; bpy.context.scene.collection.objects.link(o); s.hide_render=True; L.append(o)
+    return L
 def dress(who,ob,sh,arm):
     bm=bmesh.new(); bm.from_mesh(sh.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0015); bm.to_mesh(sh.data); bm.free(); pin=g.pin
     if who=='wave':
@@ -190,7 +207,7 @@ def dress(who,ob,sh,arm):
         C=robe(sh); X=[layer(sh,'Boots',-.1,.16,CL['boot'],lambda c:.008,2,None,feet)]
         T=layer(sh,'Trousers',.105,.965,CL['trousers'],lambda c:.014)
         pin(C,lambda c:1 if c.z>1.33 and abs(c.x)<.15 else .95 if abs(c.x)>.53 else .75 if abs(c.x)>.22 else .3+.6*max(0,(c.z-1.26)/.07) if c.z>1.22 and abs(c.x)<.19 else .10 if abs(c.x)>.19 else .10 if c.z>.95 else 0)
-        pin(T,lambda c:1); hide=lambda c:c.z>1.24 and abs(c.x)<.12 or abs(c.x)>.50
+        pin(T,lambda c:1); hide=lambda c:c.z>1.24 and abs(c.x)<.12 or abs(c.x)>HAND_X
     for o in[C,T]+X: g.keep_rest(o); [setattr(p,'use_smooth',True) for p in o.data.polygons]
     g.keep_rest(ob); g.cloth(C,arm,.35 if who=='wave' else .4,.9 if who=='wave' else .5,.02,False)
     if who=='wave': g.cloth(T,arm,.3,.8,.0)
@@ -199,7 +216,8 @@ def dress(who,ob,sh,arm):
     c1=bpy.data.collections.new('colC'); c2=bpy.data.collections.new('colT'); [bpy.context.scene.collection.children.link(c) for c in(c1,c2)]; [c1.objects.link(o) for o in((ob,) if SKIRT else (ob,T))]; c2.objects.link(ob)
     C.modifiers['cloth'].collision_settings.collection=c1
     if who=='wave': T.modifiers['cloth'].collision_settings.collection=c2
-    for o,t in((ob,.006),(T,.004)): o.modifiers.new('col','COLLISION'); o.collision.thickness_outer=t; o.collision.cloth_friction=8
+    else: k_=C.modifiers['cloth'].collision_settings; k_.collision_quality=8; k_.distance_min=.006
+    for o,t in((ob,.006),(T,.004 if who=='wave' else .014)): o.modifiers.new('col','COLLISION'); o.collision.thickness_outer=t; o.collision.cloth_friction=8
     sh.hide_render=True; vg=ob.vertex_groups.new(name='SHOW'); vg.add([v.index for v in ob.data.vertices if hide(v.co)],1,'REPLACE'); ob.modifiers.new('mask','MASK').vertex_group='SHOW'
     return [C,T]+X
 COL={'Coat':(.06,.14,.30),'Trousers':(.05,.1,.25),'Shirt':(.8,.7,.5),'Wrap':(.8,.75,.6),'Boots':(.8,.8,.75),'Sash':(.7,.15,.03),'Body':(.8,.5,.4)}

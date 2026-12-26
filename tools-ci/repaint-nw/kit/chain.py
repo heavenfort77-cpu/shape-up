@@ -22,7 +22,6 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if WHO=='howl': body.HEAD_SCALE=1.06
     if WHO=='wave': cast2.SKIRT,cast2.SLEEVE=(.97,.14)
-    if WHO=='wave' and CHAIN in('light','heavy','rise2'): cast2.ARM_X=.20
     if WHO=='wave' and CHAIN in('sweep','low'): cast2.TILT=30
     with quiet(): ob,sh,arm=body.build(WHO); objs=cast2.dress(WHO,ob,sh,arm); B=nm.base(arm,WHO)
     for b in arm.pose.bones: b.rotation_mode='QUATERNION'
@@ -78,7 +77,8 @@ def main():
         M=cast2.thaw(d) if MODE=='redo' else cast2.freeze(d) if MODE=='sim' else None
         if M:
             L+=cast2.stand_in(M)
-            if WHO=='wave': cast2.over(*M,ob)
+            if WHO=='wave': L+=cast2.over(*M,ob)
+            else: L+=cast2.legs_behind()
         bpy.context.view_layer.update()
         # the picture is cut to the figure
         dg=bpy.context.evaluated_depsgraph_get(); lo,hi=[1e9]*2,[-1e9]*2; import numpy as np
@@ -93,7 +93,8 @@ def main():
         if MODE in('sim','redo') : passes.run(d,W,Hh,max(W,Hh)/PX,cx,cz)
         else: cast2.look(sc,cam,ob,f'{d}.png',50,2.3,.95,.2,420)
         for o in L: bpy.data.objects.remove(o)
-        for k in('Coat','Trousers'): O[k].hide_render=False
+        for k in('Coat','Trousers','Sash','Boots'):
+            if k in O: O[k].hide_render=False
         print('SHOT',WHO,n,W,Hh,round(time.time()-t0),flush=True)
     t0=time.time()
     for f in range(1,END+1) if MODE=='sim' else sorted(AT):

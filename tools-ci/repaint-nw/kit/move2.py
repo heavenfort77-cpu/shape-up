@@ -110,14 +110,16 @@ def shoot(k):
     bpy.context.view_layer.update(); M=cast2.thaw(d) if MODE=='redo' else cast2.freeze(d) if MODE=='sim' else None
     if M:
         L+=cast2.stand_in(M)
-        if WHO=='wave': cast2.over(*M,ob)
+        if WHO=='wave': L+=cast2.over(*M,ob)
+        else: L+=cast2.legs_behind()
     if MODE in('sim','redo') and len(sys.argv)<=6:
         q=lambda p:(800+(p.dot(props.R_)-CX)*1600/1.72,800-(p.z-CZZ)*1600/1.72); j={'bones':{b.name:q(b.head) for b in arm.pose.bones},'floor':q(V((0,0,FL)))[1],'root':q(V((0,BASE['y'],0)))[0]}
         if WHO=='wave': pa=O['Crest']['path']; j['crest']=[q(V(pa[i:i+3])) for i in range(0,len(pa),3)]; j['w']=[w*1600/1.72 for w in O['Crest']['w']]
         json.dump(j,open(d+'/geo.json','w')); passes.run(d,1600,1600,1.72,CX,CZZ)
     else: cast2.look(sc,cam,ob,f'{d}.png',50,1.9,CZZ,CX,420)
     for o in L: bpy.data.objects.remove(o)
-    for n in('Coat','Trousers'): O[n].hide_render=False
+    for n in('Coat','Trousers','Sash','Boots'):
+        if n in O: O[n].hide_render=False
 CZZ=(1.10 if WHO=='wave' else .82)
 if MODE=="joints": sys.exit()
 if MODE in("check","redo"):
