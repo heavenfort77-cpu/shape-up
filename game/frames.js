@@ -57,7 +57,7 @@ function create(o) {
   const SPR = ids.map(id => ({ ax: M.f[id].ax, img: null, flash: null }));
   const MFR = ids.map((id, i) => {
     const f = M.f[id][size], row = o.poses.map(() => ({ img: null, flash: null, w: 0, h: 0, ax: 0, ay: 0, k: 0 }));
-    const file = f => { const at = []; for (let j = 0; j < f.t.length; j += 5) at.push(row[o.poses.indexOf(M.poses[f.t[j]])] || null); return { id, file: f.src, bytes: f.bytes, u: f.u || 0, t: f.t, at, buf: null, got: 0, load: null, ctl: null, halted: false }; };
+    const file = f => { const at = []; for (let j = 0; j < f.t.length; j += 5) at.push(row[o.poses.indexOf(M.poses[f.t[j]])] || null); return { id, file: f.src, bytes: f.bytes, u: f.u || 0, z: f.u ? size / f.u : 1, t: f.t, at, buf: null, got: 0, load: null, ctl: null, halted: false }; };
     // hd = the same pictures at double size: fetched only after every fighter's normal file, and used from the next fight on once it is here, so nobody waits for it
     const big = o.hd && !o.small && M.f[id][400];
     st.push(Object.assign(file(f), { hd: big ? file(big) : null, sharp: false, want: false, painted: false, failed: false, tried: false, gen: 0, job: null }));

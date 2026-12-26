@@ -110,6 +110,7 @@ const VIEW = {
   CARD_BAND_H: 40,
   CARD_BAND: 'rgba(12,12,18,0.72)',
   // world px walked per painted walk frame (8 frames = one 100 px stride, the painted foot travel), so the planted foot stays put
+  // (a fighter drawn smaller steps shorter by the same share, so the planted foot stays still)
   WALK_FRAME_PX: 12.5,
   // share of startup shown as stance before the wind-up frame, and share of recovery that still shows the strike frame
   FRAME_WIND_AT: 0.35, FRAME_HIT_HOLD: 0.5,
@@ -1380,7 +1381,7 @@ function drawSprite(a, sp) {
   easeStates(a, guard);
   let fi = kfi >= 0 ? kfi : guard ? (a.crouch ? 8 : a.st === S.ST.IDLE && EASE.guard[a.side] <= VIEW.GUARD_IN_F ? 53 : 19) : air ? (a.vy > VIEW.JUMP_TOP_V ? 20 : a.vy < -VIEW.JUMP_TOP_V ? 21 : 50)
     : a.st === S.ST.HITSTUN ? (a.stun <= VIEW.HIT_REC_F ? 52 : 22) : a.st === S.ST.IDLE && mfi === 0 && EASE.land[a.side] > 0 ? 51
-    : walk ? WALK_SEQ[Math.floor(a.x * a.face / VIEW.WALK_FRAME_PX) & 7] : mfi === 0 && a.st === S.ST.IDLE ? (EASE.out[a.side] > 0 ? 53 : EASE.jab[a.side] > 0 ? 67 : breath(a.side, fr)) : mfi;
+    : walk ? WALK_SEQ[Math.floor(a.x * a.face / (VIEW.WALK_FRAME_PX * FR.state[a.side ? cpu : pick].z)) & 7] : mfi === 0 && a.st === S.ST.IDLE ? (EASE.out[a.side] > 0 ? 53 : EASE.jab[a.side] > 0 ? 67 : breath(a.side, fr)) : mfi;
   const mo = fr ? fr[fi] : null; LASTFI[a.side] = fi;
   if (fi === 67 && a.st === S.ST.MOVE) EASE.jab[a.side] = VIEW.JAB_END_F + 1;
   if (mo && mo.img) {
