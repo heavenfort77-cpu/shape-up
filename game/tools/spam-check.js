@@ -29,6 +29,9 @@ const PATTERNS = [
   // B1 new normals: heavy punch, heavy kick, crouching LP, sweep, LP into HP chain
   { name: 'HP', hp: 1, dir: 0 }, { name: 'HP+fwd', hp: 1, dir: 1 }, { name: 'HK', hk: 1, dir: 0 }, { name: 'LK', lk: 1, dir: 0 },
   { name: 'down+LP', down: 1, lp: 1, dir: 0 }, { name: 'down+HK', down: 1, hk: 1, dir: 0 }, { name: 'LP,HP', lp: 1, hp: 1, alt: 2, dir: 1 },
+  // MORE1: the second special of each motion, light and heavy, and the level 1 and level 3 supers
+  { name: '236b', m: 'special2', dir: 0 }, { name: '236bH', m: 'special2', h: 1, dir: 0 }, { name: '623b', m: 'rise2', dir: 0 }, { name: '623bH', m: 'rise2', h: 1, dir: 0 },
+  { name: '214b', m: 'back2', dir: 0 }, { name: '214bH', m: 'back2', h: 1, dir: 0 }, { name: 'super1', m: 'sup1', dir: 0 }, { name: 'super3', m: 'sup3', dir: 0 },
   // EASY1: the Easy button pressed again and again, alone, toward, away, with down, and after a poke
   { name: 'O', ez: 1, dir: 0 }, { name: 'O+fwd', ez: 1, dir: 1 }, { name: 'O+back', ez: 1, dir: -1 }, { name: 'O+down', ez: 1, down: 1, dir: 0 }, { name: 'LP,O', lp: 1, ez: 1, alt: 3, dir: 1 },
 ];

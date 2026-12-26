@@ -3,6 +3,8 @@
 'use strict';
 (function (root) {
 
+// room for one count per sim move (S.MV); moves-more-check fails if the sim grows past it
+const MOVE_SLOTS = 32;
 const MODES_CONFIG = {
   // rounds a painter needs to win the match
   ROUNDS_TO_WIN: 2,
@@ -99,12 +101,12 @@ function matchStep(m, in0, in1) {
 function makeTrack(ladder) {
   const M = MODES_CONFIG, d = M.DIFFICULTY, s = M.ADAPT_START[d];
   if (!M.ADAPT || s === undefined) return null;
-  return { diff: d, push: s, ladder: !!ladder, fight: 0, open: false, frames: 0, jumps: 0, shots: 0, guarded: 0, eaten: 0, air: false, st: 0, ms: -1, attacks: 0, moves: new Int32Array(16) };
+  return { diff: d, push: s, ladder: !!ladder, fight: 0, open: false, frames: 0, jumps: 0, shots: 0, guarded: 0, eaten: 0, air: false, st: 0, ms: -1, attacks: 0, moves: new Int32Array(MOVE_SLOTS) };
 }
 function trackLevel(t, push) { const lv = MODES_CONFIG.ADAPT_LEVELS[t.diff]; return lv[0] + (lv[1] - lv[0]) * push; }
 // does this player press one single attack again and again?
 function trackSpam(t) {
-  let m = 0; for (let i = 0; i < 16; i++) if (t.moves[i] > m) m = t.moves[i];
+  let m = 0; for (let i = 0; i < t.moves.length; i++) if (t.moves[i] > m) m = t.moves[i];
   return t.attacks >= MODES_CONFIG.SPAM_MIN && m >= t.attacks * MODES_CONFIG.SPAM_SHARE;
 }
 // the last rival's sharper choices, written into the CPU's profile (o); k = how far, 0-1

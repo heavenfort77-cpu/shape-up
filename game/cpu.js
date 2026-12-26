@@ -127,16 +127,16 @@ function rest(g, me, opp, c, inp) {
     c.restTo = c.push < 1 ? f + Math.round(K.REST_MAX * (1 - c.push) * (1 + (c.R() * 2 - 1) * K.REST_VARY)) : 0;
   }
   if (f >= c.restTo || me.st === ST.GRABBED) return;
-  if (c.bot.mseq === 0 && !inp.light && !inp.heavy && !inp.special && !inp.rise && !inp.back && !inp.sup) return;
+  if (c.bot.mseq === 0 && !inp.light && !inp.heavy && !inp.special && !inp.rise && !inp.back && !inp.sup && !inp.x) return;
   // a motion the bot began is dropped, so it never rolls a special it may not finish
   if (c.bot.mseq > 0) { c.bot.mseq = 0; inp.left = inp.right = inp.down = false; }
   if (inp.light) inp.defence = false;
-  inp.light = inp.heavy = inp.special = inp.rise = inp.back = inp.sup = false;
+  inp.light = inp.heavy = inp.special = inp.rise = inp.back = inp.sup = false; inp.x = '';
 }
 function cpuIntent(g, me, opp, c, inp, myWins, oppWins) {
   const K = CPU_CONFIG;
   // FEEL1: no new choices during the sim's hitstop freeze (see bot.js botInput)
-  if (me.hs > 0 || opp.hs > 0) { inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; return; }
+  if (me.hs > 0 || opp.hs > 0) { inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.x = ''; return; }
   if (K.ON) {
     // rubber band, recomputed only when health or score changes
     const key = me.hp * 4096 + opp.hp * 16 + (myWins - oppWins + 8);
@@ -158,9 +158,9 @@ function cpuIntent(g, me, opp, c, inp, myWins, oppWins) {
   // the bot just chose to block a close attack: sometimes show the defence move instead (armour or wall)
   const newBlock = c.bot.blockUntil > c.lastBlock && c.bot.blockUntil - f >= 20;
   c.lastBlock = c.bot.blockUntil;
-  if (newBlock && me.st === ST.IDLE && me.y === 0 && R() < K.DEF_MELEE) { inp.left = inp.right = inp.up = inp.light = inp.special = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.defence = true; return; }
+  if (newBlock && me.st === ST.IDLE && me.y === 0 && R() < K.DEF_MELEE) { inp.left = inp.right = inp.up = inp.light = inp.special = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.x = ''; inp.defence = true; return; }
   // a planned jump or defence fires on its frame
-  if (c.actAt === f) { inp.left = inp.right = inp.light = inp.special = inp.sup = inp.heavy = inp.rise = inp.back = false; if (c.act === 1) inp.up = true; else inp.defence = true; return; }
+  if (c.actAt === f) { inp.left = inp.right = inp.light = inp.special = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.x = ''; if (c.act === 1) inp.up = true; else inp.defence = true; return; }
   if (me.st !== ST.IDLE || me.y !== 0) return;
   // shots flying at me: decide once per shot, after the CPU's own reaction time from the shot's birth
   for (let i = 0; i < g.proj.length && i < 64; i++) {
@@ -180,7 +180,7 @@ function cpuIntent(g, me, opp, c, inp, myWins, oppWins) {
   if (opp.y > 0 && opp.vy < 0) {
     if (c.aaSeen !== g.frame - opp.airT) { c.aaSeen = g.frame - opp.airT; c.aaOn = R() < byLevel(c, K.ANTI_AIR) + c.hAir; }
     const dx = Math.abs(opp.x - me.x);
-    if (c.aaOn && opp.airT >= c.prof.react && dx < C.LIGHT.reach + C.BODY_W + 10 && opp.y < 90) { inp.left = inp.right = inp.up = inp.down = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.light = true; c.aaOn = false; return; }
+    if (c.aaOn && opp.airT >= c.prof.react && dx < C.LIGHT.reach + C.BODY_W + 10 && opp.y < 90) { inp.left = inp.right = inp.up = inp.down = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.x = ''; inp.light = true; c.aaOn = false; return; }
   }
   // hop in from mid range while walking forward
   const fwd = me.face === 1 ? inp.right : inp.left, dist0 = Math.abs(opp.x - me.x);
