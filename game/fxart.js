@@ -12,12 +12,12 @@
     // folder of the pictures
     DIR: 'fx/',
     // Great Wave: pictures in the loop, files (desktop, phone), picture size, px per game unit, foot centre x and floor y in the picture (desktop px),
-    // foam strip at the foot in px, the shot's full size and height over the floor in game units, smallest size that counts as the Great Wave
-    WAVE: { FILES: [], SMALL: [], W: 1024, H: 832, U: 2.9, OX: 474, OY: 776, FOOT: 76, SIZE: 140, Y: 70, MIN: 80 },
+    // the foam strip at the foot (last file in each list, FH px high, its top FY px down the picture), the shot's full size and height over the floor in game units, smallest size that counts as the Great Wave
+    WAVE: { FILES: ['wave_super0_bb33960e.webp', 'wave_super1_d9263a65.webp', 'wave_super2_6effa8ab.webp', 'wave_super3_7308b3fc.webp', 'wave_superfoot_0856457d.webp'], SMALL: ['wave_super0s_34717e73.webp', 'wave_super1s_dc4843d6.webp', 'wave_super2s_6980a4af.webp', 'wave_super3s_bfb9e90b.webp', 'wave_superfoots_0492f28f.webp'], W: 1024, H: 832, U: 2.8, OX: 488, OY: 776, FY: 672, FH: 160, SIZE: 140, Y: 70, MIN: 80 },
   };
   const CF = FXART_CONFIG, W = CF.WAVE;
   // pictures in hand; wave[k] is set only once it is decoded
-  const wave = [null, null, null, null]; let waveOn = false, waveN = 0, half = 1;
+  const wave = [null, null, null, null, null], LOOP = 4; let waveOn = false, waveN = 0, half = 1;
   function load(name, k, warm, again) {
     const im = new Image();
     im.onload = () => { const ok = () => { if (!waveOn) return; wave[k] = im; waveN++; if (warm) warm(im); }; im.decode().then(ok, ok); };
@@ -36,13 +36,13 @@
   const ready = () => !waveOn || waveN === wave.length;
   // the wave runs along the floor. flying = whole picture; wind-up = the crest climbs out of the floor behind its foam as size grows to full
   function greatWave(cx, x, y, s, f, on, t) {
-    const im = wave[Math.floor(t / CF.HOLD) % wave.length], up = on ? 1 : Math.min(1, s / W.SIZE), k = 1 / W.U, floor = y + W.Y, w = W.W * k;
+    const im = wave[Math.floor(t / CF.HOLD) % LOOP], up = on ? 1 : Math.min(1, s / W.SIZE), k = 1 / W.U, floor = y + W.Y, w = W.W * k;
     cx.scale(f, 1); const x0 = f * x - W.OX * k;
     if (up >= 1) cx.drawImage(im, x0, floor - W.OY * k, w, W.H * k);
     else {
-      const h = (W.OY - W.FOOT) * up, foot = W.H - W.OY + W.FOOT;
-      cx.drawImage(im, 0, 0, W.W * half, h * half, x0, floor - (h + W.FOOT) * k, w, h * k);
-      cx.drawImage(im, 0, (W.H - foot) * half, W.W * half, foot * half, x0, floor - W.FOOT * k, w, foot * k);
+      const h = W.OY * up;
+      cx.drawImage(im, 0, 0, W.W * half, h * half, x0, floor - h * k, w, h * k);
+      cx.drawImage(wave[LOOP], x0, floor - (W.OY - W.FY) * k, w, W.FH * k);
     }
     cx.scale(f, 1); return true;
   }
