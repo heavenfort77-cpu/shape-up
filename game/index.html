@@ -845,7 +845,7 @@ function drawFight() {
   cx.setTransform(1, 0, 0, 1, 0, 0);
   if (VIEW.SUPER_CUTIN) {
     const f0 = S.superStop(g.f[0]), f1 = S.superStop(g.f[1]), n = C.SUPER_FREEZE;
-    if (f0 > 0) ShapeVs.cutIn(cx, 0, 1 - f0 / n, f1 > 0); if (f1 > 0) ShapeVs.cutIn(cx, 1, 1 - f1 / n, f0 > 0);
+    if (f0 > 0) ShapeVs.cutIn(cx, 0, 1 - f0 / n); if (f1 > 0) ShapeVs.cutIn(cx, 1, 1 - f1 / n);
   }
   drawHud();
   FEEL.drawFlash(cx);

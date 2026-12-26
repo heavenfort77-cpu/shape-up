@@ -481,7 +481,7 @@ function rehearse() {
   const lift = r >= K.REH_WIN && (r / K.REH_STEPS) & 1 ? K.REH_LIFT : 0; camY += lift;
   cx.setTransform(1, 0, 0, 1, 0, 0); drawFight(); RH.drawn++; camY -= lift;
   // KO1: both super pictures, whether or not a bot used its super
-  if (VIEW.SUPER_CUTIN && r >= K.REH_SUPER0 && r < K.REH_KO) { root.ShapeVs.cutIn(cx, 0, 0.5, true); root.ShapeVs.cutIn(cx, 1, 0.5, true); }
+  if (VIEW.SUPER_CUTIN && r >= K.REH_SUPER0 && r < K.REH_KO) { root.ShapeVs.cutIn(cx, 0, 0.5); root.ShapeVs.cutIn(cx, 1, 0.5); }
   if (r < K.REH_FRAMES) return false;
   // restore: the match exactly as saved (checked by checksum), view state and the hit hook (SIM_STEP above skips the sound wrapper)
   NET.loadSnap(RH.L, m, RH.snap); if (NET.checksum(RH.L, m) === RH.sum) RH.ok++; else RH.bad++;
