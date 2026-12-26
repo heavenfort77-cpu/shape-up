@@ -1,0 +1,14 @@
+02:42.213  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lowHit/rest.exr'
+02:43.162  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lowHit/cls.exr'
+02:44.135  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lowHit/normal.exr'
+02:45.103  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lowHit/depth.exr'
+03:12.065  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lowHit/key.exr'
+03:36.502  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lowHit/rim.exr'
+04:01.096  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/lowHit/sky.exr'
+POSE wave stance PASS
+POSE wave crouch PASS
+POSE wave lowHit PASS
+GATE wave low bad 0
+SKIRT lifted at most cm 6.0
+SHOT wave lowHit 1440 1340 184
+DONE wave low 184
