@@ -54,7 +54,7 @@ def pose(fid,mot,ph,arm):
         for S in 'LR': FEET[S]=(P[f'J_Bip_{S}_Foot'].head.copy(),(P[f'J_Bip_{S}_ToeBase'].head-P[f'J_Bip_{S}_Foot'].head).normalized())
         FEET['hip']=P['J_Bip_C_Hips'].head.copy()
     for b in arm.pose.bones: b.matrix_basis.identity()
-    if fid=='mosaic': L0=[(.42,-.88,.02),(.12,-.90,.42),(.05,-.25,.97)]; R0=[(-.90,-.05,-.30),(.42,-.80,.38),(.55,-.62,-.22)]
+    if fid=='mosaic': L0=[(.42,-.88,.02),(.12,-.90,.42),(.05,-.25,.97)]; R0=[(-0.72, 0.127, -0.68),(0.021, -0.974, 0.22),(0.259, -0.931, -0.05)]
     else: L0=[(.35,-.93,-.10),(.05,-.93,.30),(0,-.97,0)]; R0=[(-.62,.10,-.78),(-.10,-.55,.83),(-.05,-.35,.93)]
     if mot=='idle':
         if fid=='mosaic':

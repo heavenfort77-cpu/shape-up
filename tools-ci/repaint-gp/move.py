@@ -1,5 +1,6 @@
 """move.py FID idle|walk [q]: body, clothes, looped motion, cloth run over WARM+1 loops -> m_FID_MOT.blend and the cloth of the 8 picture frames (npz). q = no cloth run"""
 import bpy,sys,math,os,time,io,contextlib,numpy as np
+SLEEVE=.7
 fid,mot=sys.argv[1:3]; quick='q' in sys.argv[3:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import body,garment as G,swirl_fighter as sf,pose_check as pc,looks,motion as m
@@ -30,6 +31,12 @@ else:
         # crinoline: the frame keeps its bell, the hem still swings
         k_=C[0].modifiers['cloth'].settings; k_.bending_stiffness=14; k_.air_damping=3; vg=C[0].vertex_groups['PIN']
         for v in C[0].data.vertices: z=v.co.z; vg.add([v.index],1 if z>looks.M['hip_z']+.065 else .10+.42*max(0,(z-.20)/.72)**1.3,'REPLACE')
+    if fid=='mosaic':
+        # same as line.py: the upper side of both sleeves goes with the arm, so the arm never slips out of its sleeve; the bell hangs free
+        vg=C[0].vertex_groups['PIN']
+        for v in C[0].data.vertices:
+            r=v.co; sx=abs(r.x)-looks.M['sh_x']-.05
+            if sx>0 and r.z>1.0: vg.add([v.index],SLEEVE if r.z>looks.M['arm_z']-.005 else max(.06,SLEEVE*(1-sx/.16)),'REPLACE')
     w=bpy.data.objects.new('wind',None); sc.collection.objects.link(w); w.location=(0,-2,1); w.rotation_euler=m.V((.05,1,.10) if mot=='walk' else (.1,.6,.1)).to_track_quat('Z','Y').to_euler()
     bpy.context.view_layer.objects.active=w; w.select_set(True); bpy.ops.object.forcefield_toggle(); w.field.type='WIND'; w.field.strength=70 if mot=='walk' else 35; w.field.noise=0
     for f in range(1,END+1):
