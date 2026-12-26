@@ -1,0 +1,13 @@
+02:06.527  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/rest.exr'
+02:07.407  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/cls.exr'
+02:08.267  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/normal.exr'
+02:09.119  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/depth.exr'
+02:22.578  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/key.exr'
+02:34.511  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/rim.exr'
+02:46.128  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/sky.exr'
+POSE howl stance PASS
+POSE howl hit PASS
+POSE howl knockdown PASS
+GATE howl down bad 0
+SHOT howl knockdown 1870 1030 123
+DONE howl down 123
