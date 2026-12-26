@@ -4,7 +4,7 @@ import math, sys
 import numpy as np
 sys.path.insert(0, '/mnt/project-files/fixes/fx-art/tools')
 import attacks as A
-from attacks import pick, spiral, circ, wavy, claws, foam, tau, NB, WB
+from attacks import pick, spiral, circ, wavy, claws, foam, tau, NB, WB, WL
 # ---------------- CONFIG ----------------
 # picture -> hit box w x h in game units (from movelist2/moves.json), edge margin in units, px per unit
 SPEC = {
@@ -30,7 +30,7 @@ def vortices(P, base, L):
 def star(P, x, y, r, z, core="yellow", k=1):
     """a Nocturne star: broken halo rings of loaded strokes round a coiled core"""
     F = P.turn(x, y, .02, k); rr = np.hypot(P.X - x, P.Y - y)
-    P.fill(rr < r, F, 2.6, 9, 3.6, "cobalt", z); P.fill((rr < r) & (rr > r * .62), F, 3.4, 9, 3, pick([("moonsky", .6), ("chrome", .4)]), z + .1); P.fill(rr <= r * .62, F, 2.4, 8, 3, "chrome", z + .2)
+    P.fill(rr < r, F, 2.6, 9, 3.6, "cobalt", z); P.fill((rr < r) & (rr > r * .62), F, 3.4, 9, 3, pick([("moonsky", .6), ("chrome", .4)]), z + .1, thick=True); P.fill(rr <= r * .62, F, 2.4, 8, 3, "chrome", z + .2, thick=True)
     P.line(spiral(x, y, r * .5, 1.5, P.ph + x, k), core, max(2, r * .17), z + .3, thick=True)
 # ================= Nocturne =================
 def swirl_moon(P):
@@ -39,7 +39,7 @@ def swirl_moon(P):
     rr = np.hypot(P.X, P.Y); F = P.turn(0, 0, .03)
     P.fill(rr < r, F, 2.8, 12, 5, "deepblue", 0); P.fill(rr < r, F, 2.3, 10, 3, pick([("cobalt", .45), ("sky", .55)]), 1)
     for i in range(9): a = i * tau / 9 + P.ph * .7; P.line(circ(0, 0, r - 2.2, a, a + .46, 7), "chrome" if i % 2 else "moonsky", 3.4, 2, thick=True)
-    m = (rr < r * .74) & (np.hypot(P.X + 8.5, P.Y) > r * .58); P.fill(m, F, 2, 12, 3.6, "chrome", 3); P.fill(m, F, 3, 9, 2.2, pick([("yellow", .6), ("streakgold", .4)]), 4)
+    m = (rr < r * .74) & (np.hypot(P.X + 8.5, P.Y) > r * .58); P.fill(m, F, 2, 12, 3.6, "chrome", 3, thick=True); P.fill(m, F, 3, 9, 2.2, pick([("yellow", .6), ("streakgold", .4)]), 4, thick=True)
     P.line(spiral(-5.5, 0, 6.5, 1.5, 1 + P.ph), "moonsky", 2.2, 4, thick=True)
     for i, y in enumerate((-9, 1, 10)): P.line(wavy(-P.hw - 11, -P.hw + 4, y, 1.8, i + P.ph * 3, .7, 10), "moonsky" if i != 1 else "chrome", 2.6, 2, thick=True, prs=lambda t: .3 + .6 * t)
 def swirl_cypress(P):
@@ -59,7 +59,7 @@ def swirl_cypress(P):
     P.fill(m0, F, 3.2, 15, 5.5, "deepblue", 0); P.fill(m0, F, 2.7, 14, 3.4, pick([("cobalt", .30), ("sky", .34), ("moonsky", .22), ("chrome", .14)]), 1)
     for n, (L, C, r) in enumerate(T):
         m = P.poly(L + r[::-1]); F = norm(.62 * np.cos((foot - P.Y) * .075 + (0, 2.6, 1.2)[n] + ph * .6), -np.ones_like(P.Y)); z = 2 + n
-        P.fill(m, F, 3, 20, 5.5, "leafdk", z, brush='flat'); P.fill(m, F, 2.2, 17, 3.2, pick(CY), z + .2); P.fill(m, F, 5.5, 14, 2, pick([("leaf", .6), ("chrome", .4)]), z + .3)
+        P.fill(m, F, 3, 20, 5.5, "leafdk", z, brush='flat'); P.fill(m, F, 2.2, 17, 3.2, pick(CY), z + .2); P.fill(m, F, 5.5, 14, 2, pick([("leaf", .6), ("chrome", .4)]), z + .3, thick=True)
         for g, w, c in ((r, 3, "deepblue"), (L, 3, "deepblue")): P.line(g, c, w, z + .4, thick=True)
         P.line([(x + 2.4, y) for x, y in L[4:-6]], "chrome", 2, z + .5, thick=True, prs=taper)
     for x, y, r, k in ((-37, -38, 13, 1), (37, -36, 12, -1)): star(P, x, y, r, 1.5, k=k)
@@ -78,7 +78,7 @@ def swirl_crescent(P):
     if P.t: P.line(out, "chrome", 2.6, 0, thick=True); P.line(hol, "chrome", 2, 0, thick=True); P.line(circ(0, 0, r - 2, a0 + .25, tau - a0 - .25, 16), "moonsky", 1.8, 0, thick=True); P.line(spiral(-20, 0, 20, 1.6, 0), "moonsky", 1.8, 0, thick=True); return
     h = (rr < r) & ~m; F = P.turn(-22, 0, .12); P.fill(h, F, 3.6, 20, 6.5, "deepblue", 0); P.fill(h, F, 2.7, 17, 3.8, pick([("deepblue", .2), ("cobalt", .36), ("sky", .32), ("moonsky", .12)]), 1)
     P.line(spiral(-22, 0, 28, 1.9, 1 + P.ph), "moonsky", 3.6, 2, thick=True, prs=lambda t: .95 - .4 * t)
-    F = P.turn(0, 0, .0); P.fill(m, F, 3.2, 26, 6.5, "streakgold", 3); P.fill(m, F, 2.4, 22, 3.8, pick([("chrome", .62), ("yellow", .26), ("streakgold", .12)]), 4); P.fill(m, F, 8, 20, 2.6, pick([("sky", .5), ("cobalt", .5)]), 5)
+    F = P.turn(0, 0, .0); P.fill(m, F, 3.2, 26, 6.5, "streakgold", 3); P.fill(m, F, 2.4, 22, 3.8, pick([("chrome", .62), ("yellow", .26), ("streakgold", .12)]), 4); P.fill(m, F, 8, 20, 2.6, pick([("sky", .5), ("cobalt", .5)]), 5, thick=True)
     P.line(out, "deepblue", 3.6, 6, thick=True, prs=taper); P.line(hol, "deepblue", 3, 6, thick=True, prs=taper)
     for i in range(5): a = -1.5 + i * .7 + P.ph * .5; P.line(circ(0, 0, r + 9, a, a + .42, 8), "moonsky", 3, 6, thick=True, prs=taper)
 def swirl_night(P):
@@ -99,13 +99,13 @@ def swirl_night(P):
         for j, (t, q) in enumerate(((.13, 11.5), (.47, 7.5))):
             c, a = ctr(i, t); x, y = c * math.cos(a), c * math.sin(a)
             if (i, j) == (0, 0):
-                g = P.turn(x, y, 0); d = np.hypot(P.X - x, P.Y - y); P.fill(d < 15, g, 2.6, 12, 4.4, "cobalt", 5); P.fill((d < 15) & (d > 11.5), g, 3, 10, 3, pick([("chrome", .6), ("moonsky", .4)]), 6); mm = (d < 10.5) & (np.hypot(P.X - x + 5, P.Y - y - 2) > 8); P.fill(mm, g, 2, 10, 3.6, "yellow", 7)
+                g = P.turn(x, y, 0); d = np.hypot(P.X - x, P.Y - y); P.fill(d < 15, g, 2.6, 12, 4.4, "cobalt", 5); P.fill((d < 15) & (d > 11.5), g, 3, 10, 3, pick([("chrome", .6), ("moonsky", .4)]), 6, thick=True); mm = (d < 10.5) & (np.hypot(P.X - x + 5, P.Y - y - 2) > 8); P.fill(mm, g, 2, 10, 3.6, "yellow", 7, thick=True)
             else: star(P, x, y, q, 5)
     # short comets drawn in at the rim
     for i in range(6): a = i * tau / 6 + .5 + a0; P.line([((r + 8 - 12 * t) * math.cos(a + .55 * t), (r + 8 - 12 * t) * math.sin(a + .55 * t)) for t in np.linspace(0, 1, 14)], ("moonsky", "chrome")[i % 2], 3.6, 4, thick=True, prs=lambda t: .15 + .8 * t)
 # ================= Namiko =================
 def water(P, m, F, z=0, d=1.):
-    P.fill(m, F, 3.8, 26, 6.5 * d, "indigo_dk", z, brush='flat'); P.fill(m, F, 2.4, 18, 3.8 * d, pick(WB), z + 1)
+    P.fill(m, F, 3.8, 26, 6.5 * d, "indigo_dk", z, brush='flat'); P.fill(m, F, 2.4, 18, 3.8 * d, pick(WB), z + 1); P.fill(m, F, 6, 22, 2 * d, pick(WL), z + 1.05, thick=True)
 def wave_breaker(P):
     # the wave is thrown over and lands claws first, like the heel
     sp = [(-P.hw - 4, P.hh * .1), (-P.hw + 6, -P.hh * .55), (-6, -P.hh + 2), (P.hw * .62, -P.hh * .66), (P.hw - 2, -P.hh * .1), (P.hw * .86, P.hh * .5), (P.hw * .42, P.hh - 4)]
@@ -177,7 +177,7 @@ def wave_mountain(P):
         if abs(x) < P.hw + 4 and y > -P.hh - 6: q = A.R.uniform(2.4, 4.6) * (1.2 - d / 40); P.dot(x, y, q + 1.8, "indigo_dk", 2, True); P.dot(x, y, q, "foamw", 2.5, True)
     P.line(L, "indigo_dk", 4, 3, thick=True); P.line(Rr, "indigo_dk", 4, 3, thick=True)
     i0 = min(range(40), key=lambda i: abs(L[i][1] - snow[0][1])); i1 = min(range(40), key=lambda i: abs(Rr[i][1] - snow[-1][1])); edge = [L[i0]] + snow + [Rr[i1]]
-    cap = P.poly(L[i0:] + Rr[:i1 + 1] + edge[::-1]); P.line(edge, "indigo_dk", 4.4, 3, thick=True); [P.fill(cap, F, 2.4, 15, 4.4, "foamw", 4 + j * .1) for j in range(3)]; P.fill(cap, F, 7.5, 10, 1.8, "indigo_lt", 5)
+    cap = P.poly(L[i0:] + Rr[:i1 + 1] + edge[::-1]); P.line(edge, "indigo_dk", 4.4, 3, thick=True); [P.fill(cap, F, 2.4, 15, 4.4, "foamw", 4 + j * .1, thick=True) for j in range(3)]; P.fill(cap, F, 7.5, 10, 1.8, "indigo_lt", 5, thick=True)
     hd = lambda C, i: math.atan2(C[min(39, i + 1)][1] - C[i - 1][1], C[min(39, i + 1)][0] - C[i - 1][0])
     foam(P, L[14:] + Rr[:24], 5, 5.4); claws(P, [(*L[i], hd(L, i) - .35) for i in range(8, 38, 6)], 14, 5.4, 5.5); claws(P, [(*Rr[i], hd(Rr, i) - .2) for i in range(2, 22, 5)], 16, 5.8, 5.6)
     crest(P, -30, 50, 58, 8, 5); crest(P, 26, 68, 72, 12, 7); feet(P, 17, 9, 7.5)
@@ -188,7 +188,7 @@ def band(P, pts, th, c, c2, z, sharp=False):
     for i in range(k):
         o = (i + .5) / k - .5; a = 0
         while a < n - 3:
-            b = min(n - 1, a + int(n * A.R.uniform(.12, .3)) + 2); P.line([tuple(q) for q in (Q + N * o * th * .82)[a:b]], A.R.choice((c, c2, c2, "scream_och") if c != "fjord_dk" else (c, c2, "mblue_dk")), max(1.1, th * .17), z + .5, prs=lambda t: .9 - .5 * t); a = b + A.R.randint(0, 2)
+            b = min(n - 1, a + int(n * A.R.uniform(.12, .3)) + 2); P.line([tuple(q) for q in (Q + N * o * th * .82)[a:b]], A.R.choice((c, c2, c2, "scream_och") if c != "fjord_dk" else (c, c2, "mblue_dk")), max(1.1, th * .17), z + .5, thick=True, prs=lambda t: .9 - .5 * t); a = b + A.R.randint(0, 2)
 def howl_rail(P):
     # three planks of the bridge railing rushing to one far point, a cry of bands blown along between them
     e = (P.hw + 10, -2); rail = [((-P.hw - 6, y), (e[0], e[1] + y * .55), w) for y, w in ((-15, 6.5), (0, 5.5), (15, 6.5))]
@@ -219,7 +219,7 @@ def howl_silent(P):
     if P.t: [P.line(arc(r, s, a), "skull", 2, 0, thick=True) for r, _, _, _, a in R_[::2] for s in (-1, 1)]; return
     for s in (-1, 1):
         for i, (r, th, c, c2, a) in enumerate(R_):
-            q = arc(r, s, a + .05 * s, o=.05 * s * (i % 2)); pr = lambda t: .95 - .8 * abs(2 * t - 1) ** 2.4; P.line(q, "fjord_dk", th + 3, i * .5, thick=True, prs=pr); P.line(q, c, th, i * .5 + .2, thick=True, prs=pr)
+            q = arc(r, s, a + .05 * s, o=.05 * s * (i % 2)); pr = lambda t: .95 - .8 * abs(2 * t - 1) ** 2.4; P.line(q, "fjord_dk", th + 3, i * .5, thick=True, prs=pr); [P.line(q, c, th, i * .5 + .2 + j_ * .01, thick=True, prs=pr) for j_ in range(2 if c == 'skull' else 1)]
             for j in range(5): b = 6 + j * 10 + (i * 3) % 6; P.line([(x + (j % 3 - 1) * th * .24, y) for x, y in q[b:b + 9]], c2, 1.7, 4 + i * .1, thick=True, prs=taper)
         P.line(arc(P.hw - 22.5, s, .85), "blood", 2.8, 6, thick=True, prs=taper)
 def howl_sky(P):
