@@ -122,6 +122,11 @@ const VIEW = {
   FRAME_IN_N: 4, FRAME_UP_N: 2, FRAME_FALL_TO: 0.64,
   // A2 (play feedback 2026-12-23 "a bit blocky, more frames"): idle breath period in frames (half of it on the second picture)
   IDLE_BREATH_F: 84,
+  // NEW1: the repainted fighters: frames per breathing picture; the jab's wind-up and swing (last frames of the startup), share of its recovery
+  // the hit and the pull-back are held to, frames the settle stays after the move; frames a super's first pose takes to reach its wind-up
+  BREATH_F: 16, JAB_SWING_N: 2, JAB_HIT_TO: 0.5, JAB_REC_TO: 0.8, JAB_END_F: 3, SUPER_IN_F: 4,
+  // NEW1: which fighters are drawn: 'new' = the repainted ones where a fighter has them, 'old' = the art before 2026-12-26 for everyone
+  FIGHTER_ART: 'new',
   // A2: jump speed (px/s) under which the top-of-jump picture shows
   JUMP_TOP_V: 230,
   // A2: frames the landing, guard in/out and end-of-hit pictures show
@@ -343,7 +348,15 @@ const MOVE_POSES = ['stance', 'lightWind', 'lightHit', 'specWind', 'specHit', 'd
   'walk4', 'walk5', 'walk6', 'walk7', 'idle1', 'jumpTop', 'land', 'hitRec', 'guardIn',
   'riseIn', 'riseUp', 'riseFall', 'superIn', 'superSwing', 'superFall',
   // KO1: flat on the floor, and the winner's pose; until a painter has them the knockdown and the stance stand in
-  'koFloor', 'win'];
+  'koFloor', 'win',
+  // NEW1 (leo 2026-12-26 "Yes, move all of them like this"): the repainted fighters breathe in 6 pictures, swing and settle in the jab, and have
+  // own pictures for the second specials and the other supers (Wind, Swing, Hit, Rec each). A fighter without them uses the older rules
+  'idle2', 'idle3', 'idle4', 'idle5', 'lightSwing', 'lightEnd',
+  'sp2Wind', 'sp2Swing', 'sp2Hit', 'sp2Rec', 'rise2Wind', 'rise2Swing', 'rise2Hit', 'rise2Rec', 'back2Wind', 'back2Swing', 'back2Hit', 'back2Rec',
+  'sup1Wind', 'sup1Swing', 'sup1Hit', 'sup1Rec', 'sup3Wind', 'sup3Swing', 'sup3Hit', 'sup3Rec'];
+// the repainted fighters' breath, in the order it runs, and where each new move's four pictures start (by sim move number)
+const BREATH = [0, 62, 63, 49, 64, 65], OWN_POSE = [];
+OWN_POSE[S.MV.SPECIAL2] = 68; OWN_POSE[S.MV.RISE2] = 72; OWN_POSE[S.MV.BACK2] = 76; OWN_POSE[S.MV.SUPER1] = 80; OWN_POSE[S.MV.SUPER3] = 84;
 // A1: painted walk order over one stride (the new halves sit between walk0-3)
 const WALK_SEQ = [15, 45, 16, 46, 17, 47, 18, 48];
 const MOVE_SMALL = window.innerWidth < VIEW.SPRITE_SMALL_BELOW;
@@ -352,15 +365,17 @@ const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
 function warmPush(im) { if (WARM.n < WARM.q.length) WARM.q[WARM.n++] = im; }
 // LOAD1: painted fighters load as one file per fighter (frames.js): the title waits for none, a fight's VS card for its two.
 // The white hit flash is only ever drawn over stance, jumpUp, jumpTop, jumpDown and hit (held or in hitstun), so only those get a silhouette
-const FR = ShapeFrames.create({ meta: FRAME_META, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpTop', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, hd: LOOK.s === 2, playing: () => scene === 'fight' || scene === 'load', warm: warmPush, next: () => pick });
+// NEW1: today's art table, with the repainted fighters put over it where there are any (tools/pack_fighter.py)
+const ART = Object.assign({}, FRAME_META, { f: Object.assign({}, FRAME_META.f, VIEW.FIGHTER_ART === 'new' ? FRAME_META.n : null) });
+const FR = ShapeFrames.create({ meta: ART, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpTop', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, hd: LOOK.s === 2, playing: () => scene === 'fight' || scene === 'load', warm: warmPush, next: () => pick });
 const SPR = FR.SPR, MFR = FR.MFR;
 // painted select cards: decoded once at load, in PAINTERS order (drawSelect only reads this array)
 // W1: each card gets its first draw from the warm-up queue (the select screen's first frame was 30 ms on the laptop)
 // LOAD1: files now, asked for right after the title; one more try if one fails (the select screen shows a colour block until then)
-const CARD_IMG = P.map(p => { const im = new Image(), src = FRAME_META.cards[p.id]; let again = true; im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); };
+const CARD_IMG = P.map(p => { const im = new Image(), src = ART.f[p.id].card || FRAME_META.cards[p.id]; let again = true; im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); };
   im.onerror = () => { if (again) { again = false; setTimeout(() => { im.src = src; }, VIEW.CARD_RETRY_MS); } }; im.src = src; return im; });
 // VS1: the painted VS card (vscard.js); its pictures download from the menu on, the small select cards stand in until then
-ShapeVs.init({ painters: P, fx: id => VIEW.COLOR_FX[id], card: i => CARD_IMG[i].complete && CARD_IMG[i].naturalWidth ? CARD_IMG[i] : null, busy: () => FR.busy() || scene === 'load' || scene === 'fight', warm: warmPush, still: () => !FEEL.FEEL_CONFIG.SHAKE_ON });
+ShapeVs.init({ painters: P, own: id => ART.f[id].vs || '', fx: id => VIEW.COLOR_FX[id], card: i => CARD_IMG[i].complete && CARD_IMG[i].naturalWidth ? CARD_IMG[i] : null, busy: () => FR.busy() || scene === 'load' || scene === 'fight', warm: warmPush, still: () => !FEEL.FEEL_CONFIG.SHAKE_ON });
 // ---------- painted stage (batch S3): loaded per match, drawn as 3 images per frame ----------
 // stage layers of the picked painter; floor cache = one canvas of all owned tiles, redrawn only where an owner changed
 const STG = { id: '', bigFail: false, far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
@@ -1274,6 +1289,15 @@ function bigFrame(fr, i, f, su, ac, re, into, up, upN, fall) {
 }
 // the counter stance answers at once: held until it catches, then the strike; both end through the recovery pose
 function counterFrame(a, f, su, ac, re) { return f <= su + ac && !a.hitDone ? 31 : a.hitDone && f <= su + ac + re * VIEW.FRAME_HIT_HOLD ? 32 : f <= su + ac + re * VIEW.FRAME_REC_TO ? 43 : 0; }
+// a super's first frames: the pose on the way into its wind-up
+function superIn(a, f) { return f <= 1 && S.superFreeze(a.mv) - S.superStop(a) < VIEW.SUPER_IN_F; }
+// NEW1: a move with its own pictures: at = its wind-up; swing and recovery are left out when not painted. A counter holds its wind-up until it catches
+function ownFrame(a, fr, at, f, su, ac, re) {
+  const sw = fr[at + 1].w ? at + 1 : at, rec = fr[at + 3].w ? at + 3 : 0, s = S.specOf(a, a.mv);
+  if (s.kind === 'counter' && !a.hitDone) return f <= su + ac ? at : f <= su + ac + re * VIEW.FRAME_REC_TO ? rec : 0;
+  const n = strikeFrame(f, su, ac, re, 0, at, sw, at + 2, rec);
+  return n === 0 && f <= su && S.isSuper(a.mv) ? at : n;
+}
 function moveFrame(a) {
   if (a.st !== S.ST.MOVE) return 0;
   const md = S.moveData(a), su = md[0], ac = md[1], re = md[2], f = a.mf, MV = S.MV;
@@ -1287,6 +1311,8 @@ function moveFrame(a) {
   const fr = MFR[a.side ? cpu : pick];
   // MORE1: the second specials and the other supers borrow the pictures of the same motion until they have their own; a step shows the dash,
   // a hop its air kick, Gold Leaf the guard, a stance (a counter super too) the counter
+  const own = OWN_POSE[a.mv];
+  if (own && fr[own + 2].w) return ownFrame(a, fr, own, f, su, ac, re);
   const X = a.mv >= MV.SPECIAL2 ? S.specOf(a, a.mv) : null;
   if (X && X.kind === 'step') return f <= su + ac ? 9 : 0;
   if (X && X.kind === 'paint') return strikeFrame(f, su, ac, re, 0, 5, 5, 5, 0);
@@ -1298,8 +1324,11 @@ function moveFrame(a) {
     return strikeFrame(f, su, ac, re, 0, 31, 42, 32, 43);
   }
   if (a.mv === MV.SWEEP) return strikeFrame(f, su, ac, re, 8, 26, 36, 27, 37);
+  if (a.mv === MV.LIGHT && fr[66].w) return f <= su ? (f > su - VIEW.JAB_SWING_N ? 66 : 1) : f <= su + ac + re * VIEW.JAB_HIT_TO ? 2 : f <= su + ac + re * VIEW.JAB_REC_TO ? 33 : 67;
   if (a.mv === MV.LIGHT) return strikeFrame(f, su, ac, re, 0, 1, 1, 2, 33);
   if (a.mv === MV.SPECIAL || a.mv === MV.SPECIAL2) return strikeFrame(f, su, ac, re, 0, 3, 38, 4, 39);
+  // the freeze and the wind-up hold the super's own pose, never the stance
+  if (S.isSuper(a.mv) && f < su * VIEW.FRAME_WIND_AT) return superIn(a, f) && fr[57].w ? 57 : 6;
   if (S.isSuper(a.mv)) return bigFrame(fr, strikeFrame(f, su, ac, re, 0, 6, 6, 7, 44), f, su, ac, re, 57, 58, VIEW.FRAME_SWING_N, 59);
   return strikeFrame(f, su, ac, re, 0, 5, 5, 5, 0);
 }
@@ -1314,16 +1343,21 @@ function frameIndex(a) {
 }
 // A2 view-only timers per side, counted in sim frames (so pause and hitstop hold them): land = landing frames left, guard = frames the
 // standing guard has been up, out = guard-release frames left. The sim never reads them.
-const EASE = { f: new Int32Array(2), air: new Uint8Array(2), land: new Float32Array(2), guard: new Float32Array(2), out: new Float32Array(2) };
+const EASE = { f: new Int32Array(2), air: new Uint8Array(2), land: new Float32Array(2), guard: new Float32Array(2), out: new Float32Array(2), jab: new Float32Array(2) };
 function easeStates(a, guard) {
   const s = a.side, d = g.frame - EASE.f[s]; EASE.f[s] = g.frame;
-  if (d < 0 || d > 30) { EASE.air[s] = 0; EASE.land[s] = 0; EASE.guard[s] = guard ? 99 : 0; EASE.out[s] = 0; return; }
+  if (d < 0 || d > 30) { EASE.air[s] = 0; EASE.land[s] = 0; EASE.guard[s] = guard ? 99 : 0; EASE.out[s] = 0; EASE.jab[s] = 0; return; }
   if (EASE.land[s] > 0) EASE.land[s] -= d;
   if (EASE.out[s] > 0) EASE.out[s] -= d;
+  // the settle of a jab that ran out stays a moment into the stance
+  if (a.st !== S.ST.IDLE) EASE.jab[s] = 0; else if (EASE.jab[s] > 0) EASE.jab[s] -= d;
   if (a.y > 0) { EASE.air[s] = 1; EASE.land[s] = 0; } else if (EASE.air[s]) { EASE.air[s] = 0; EASE.land[s] = VIEW.LAND_F; }
   if (guard) EASE.guard[s] += d; else { if (EASE.guard[s] > 0) EASE.out[s] = VIEW.GUARD_IN_F; EASE.guard[s] = 0; }
 }
-function breath(s) { return (g.frame + s * 31) % VIEW.IDLE_BREATH_F < VIEW.IDLE_BREATH_F / 2 ? 0 : 49; }
+function breath(s, fr) {
+  if (fr && fr[62].w) return BREATH[Math.floor((g.frame + s * 31) / VIEW.BREATH_F) % 6];
+  return (g.frame + s * 31) % VIEW.IDLE_BREATH_F < VIEW.IDLE_BREATH_F / 2 ? 0 : 49;
+}
 // KO1: which picture each side shows after a knockout (-1 = the one it had: the freeze on the killing hit). Loser: hit, falling, flat on the floor.
 // Winner: lands if in the air, stands, then the win pose
 function koFrame(a, fr) {
@@ -1346,14 +1380,15 @@ function drawSprite(a, sp) {
   easeStates(a, guard);
   let fi = kfi >= 0 ? kfi : guard ? (a.crouch ? 8 : a.st === S.ST.IDLE && EASE.guard[a.side] <= VIEW.GUARD_IN_F ? 53 : 19) : air ? (a.vy > VIEW.JUMP_TOP_V ? 20 : a.vy < -VIEW.JUMP_TOP_V ? 21 : 50)
     : a.st === S.ST.HITSTUN ? (a.stun <= VIEW.HIT_REC_F ? 52 : 22) : a.st === S.ST.IDLE && mfi === 0 && EASE.land[a.side] > 0 ? 51
-    : walk ? WALK_SEQ[Math.floor(a.x * a.face / VIEW.WALK_FRAME_PX) & 7] : mfi === 0 && a.st === S.ST.IDLE ? (EASE.out[a.side] > 0 ? 53 : breath(a.side)) : mfi;
+    : walk ? WALK_SEQ[Math.floor(a.x * a.face / VIEW.WALK_FRAME_PX) & 7] : mfi === 0 && a.st === S.ST.IDLE ? (EASE.out[a.side] > 0 ? 53 : EASE.jab[a.side] > 0 ? 67 : breath(a.side, fr)) : mfi;
   const mo = fr ? fr[fi] : null; LASTFI[a.side] = fi;
+  if (fi === 67 && a.st === S.ST.MOVE) EASE.jab[a.side] = VIEW.JAB_END_F + 1;
   if (mo && mo.img) {
     // painted move frame: the pose is painted, so no extra tilt or lunge in moves; idle and walk keep the stance tilt and bob
     // N1: a held fighter shakes and flashes every 4 frames (the 0.4 s break window)
     const held = a.st === S.ST.GRABBED, shake = held ? ((a.stun & 2) ? VIEW.GRAB_SHAKE : -VIEW.GRAB_SHAKE) : 0;
     // KO1 (leo 2026-12-26 "Cut it to 2 or 3 frames"): white for the first 3 frames of a hit (feel.js), then the painted hit pose shows through the freeze
-    const flash = (F.fl[a.side] > 0 && !!mo.flash && !ko) || (held && (a.stun & 4) !== 0), inMove = kfi >= 0 || a.st === S.ST.MOVE || a.st === S.ST.DASH || walk, k = mo.k;
+    const flash = (F.fl[a.side] > 0 && !!mo.flash && !ko) || (held && (a.stun & 4) !== 0), own = fr[62].w > 0, inMove = own || kfi >= 0 || a.st === S.ST.MOVE || a.st === S.ST.DASH || walk, k = mo.k;
     cx.save();
     // M8: the painted knockdown is painted lying on the floor (New-Moves-N1), so it is drawn as painted: no tilt, lunge or bob
     const kd = fi === 14 && a.st === S.ST.DOWN;

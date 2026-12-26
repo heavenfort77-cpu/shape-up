@@ -64,7 +64,7 @@ function canvas(w, h) { const c = document.createElement('canvas'); c.width = w 
 function base(k) { k.setTransform(X, 0, 0, X, 0, 0); }
 function seam(y) { return W / 2 + K.LEAN * (1 - 2 * y / H); }
 
-// opts: { painters, fx(id) -> [ink, c1, c2, c3], card(i) -> small picture or null, busy() -> not in a menu now, warm(im) -> queue its first draw, still() -> no movement wanted }
+// opts: { painters, fx(id) -> [ink, c1, c2, c3], own(id) -> file of the repainted picture or '', card(i) -> small picture or null, busy() -> not in a menu now, warm(im) -> queue its first draw, still() -> no movement wanted }
 function init(o) {
   O = o; PIC.length = 0; for (let i = 0; i < o.painters.length; i++) PIC.push({ im: null, tries: 0 });
 }
@@ -89,7 +89,7 @@ function next() {
   const menu = () => { if (O.busy()) setTimeout(menu, K.NEXT_MS * 4); else im.decode().then(ok, ok); };
   im.onload = menu;
   im.onerror = () => setTimeout(next, K.RETRY_MS);
-  im.src = K.DIR + K.FILES[O.painters[i].id];
+  im.src = O.own(O.painters[i].id) || K.DIR + K.FILES[O.painters[i].id];
 }
 
 // ---------- one mark in a painter's own shape, at 0,0, radius r; f = flight direction (1 right, -1 left) ----------
