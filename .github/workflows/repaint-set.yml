@@ -1,0 +1,54 @@
+name: repaint-set
+# one job per move of Namiko or Wail: cloth run, guide pictures, strokes, Pigment paint; starts when sets.json changes, pictures land on ci-out
+on:
+  push:
+    paths: ['tools-ci/repaint-nw/sets.json']
+permissions: { contents: write }
+jobs:
+  pigment:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.a.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: echo "m=$(jq -c .sets tools-ci/repaint-nw/sets.json)" >> $GITHUB_OUTPUT
+      - id: c
+        uses: actions/cache@v4
+        with: { path: pig, key: "pigment-${{ hashFiles('tools-ci/repaint-nw/build_pigment.sh', 'tools-ci/repaint-nw/stub.c') }}" }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: bash tools-ci/repaint-nw/build_pigment.sh "$GITHUB_WORKSPACE/pig"
+      - uses: actions/upload-artifact@v4
+        with: { name: pigment-tool, path: pig, retention-days: 1 }
+  move:
+    needs: pigment
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: { set: "${{ fromJson(needs.pigment.outputs.m) }}" }
+    env: { S: "${{ matrix.set }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/download-artifact@v4
+        with: { name: pigment-tool, path: pig }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 libegl1 libgl1 libxkbcommon0 libsm6 libxi6 > /dev/null
+          pip install -q bpy==5.0.1 "numpy<2.3" pillow scipy scikit-image opencv-python-headless
+          mkdir -p data && tar xzf tools-ci/repaint-nw/kit/body-cc0.tgz -C data; echo "MPFB_DATA=$PWD/data/" >> $GITHUB_ENV
+      - run: bash tools-ci/repaint-nw/kit/set.sh ${S%%-*} ${S#*-} $PWD/o
+      - run: |
+          chmod +x pig/*; W=${S%%-*}
+          for d in o/*/; do d=${d%/}
+            pig/pig.sh --render $d/rec.json --out "$d/p_{mode}.png" --mode color,transparent | tail -1
+            python tools-ci/repaint-nw/view3.py $W $d; rm -f $d/rec.json $d/p_*.png $d/prev.png; test -s $d/fig.png || exit 1
+          done
+          cp tools-ci/repaint-nw/kit/g/log o/$S.log; ls o
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "p-${{ matrix.set }}", path: o, retention-days: 3 }
+      - run: |
+          git clone -q --depth 1 --branch ci-out "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" co
+          mkdir -p co/repaint/nw && cp -r o/. co/repaint/nw/ && cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
+          git add repaint && git commit -qm "$S (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin ci-out && git push -q origin ci-out && exit 0; sleep $((i * 4)); done; exit 1
