@@ -35,7 +35,7 @@ jobs:
         with: { name: pigment-tool, path: pig }
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 libegl1 libgl1 libxkbcommon0 libsm6 libxi6 > /dev/null
-          pip install -q bpy==5.0.1 "numpy<2.3" pillow scipy scikit-image opencv-python-headless
+          pip install -q bpy==5.0.1 "numpy<2.3" pillow scipy scikit-image "opencv-python-headless<5"
           mkdir -p data && tar xzf tools-ci/repaint-nw/kit/body-cc0.tgz -C data; echo "MPFB_DATA=$PWD/data/" >> $GITHUB_ENV
       - run: bash tools-ci/repaint-nw/kit/set.sh ${S%%-*} ${S#*-} $PWD/o
       - uses: actions/upload-artifact@v4

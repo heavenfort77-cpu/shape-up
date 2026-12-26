@@ -21,9 +21,9 @@ def strands(s):
 def build(P,OUT,ref=None):
     s=Painter(P,'howl',MIX,RAMP,CLS,STEPS,CROP,9)
     # an arm that pokes through its sleeve is painted as sleeve
-    pk=(s.cls==20)&(np.abs(s.rest[...,0])>.13)&(np.abs(s.rest[...,0])<.53); s.cls[pk]=15; s.mat[pk]='robe'
+    ax_=np.abs(s.rest[...,0]); pk=(s.cls==20)&(ax_<.53)&((ax_>.095)|(s.rest[...,2]<1.29)); s.cls[pk]=15; s.mat[pk]='robe'
     s.refer(ref,(850,120,1010,352)) if ref else None; gx_,gy_=s.gx-s.D[0],s.gy-s.D[1]; strands(s); R=s.R; x,y,z=[s.rest[...,i] for i in range(3)]; ax=np.abs(x); c=s.cls
-    nk=(s.mat=='robe')&(gx_>880)&(gx_<1000)&(gy_<388); s.mat[nk]='skin'; rb=s.mat=='robe'; arm=rb&(ax>.21)&(z>1.08); ang=np.arctan2(x,-y)/(2*np.pi); ph=np.zeros_like(x)
+    nk=(s.mat=='robe')&(ax<.065)&(y<-.045)&(z>1.315); s.mat[nk]='skin'; rb=s.mat=='robe'; arm=rb&(ax>.21)&(z>1.08); ang=np.arctan2(x,-y)/(2*np.pi); ph=np.zeros_like(x)
     sw=SWAY*np.sin(z*SWAY_Z)*(.45+.55*np.clip((1.25-z)/.6,0,1)); ph[rb]=(ang*ROBE_N+sw)[rb]; ph[arm]=((z-1.33)/.019+.7*np.sin(ax*26))[arm]
     bt=s.mat=='boot'; ph[bt]=(z/.03)[bt]; sc=s.mat=='scarf'; ph[sc]=(z*7+.55*np.sin(y*24))[sc]
     band=np.cos(2*np.pi*ph); big=np.cos(2*np.pi*ph/3.)

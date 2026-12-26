@@ -35,7 +35,7 @@ jobs:
         with: { name: pigment-tool, path: pig }
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 libegl1 libgl1 libxkbcommon0 libsm6 libxi6 > /dev/null
-          pip install -q numpy pillow scipy scikit-image opencv-python-headless
+          pip install -q numpy pillow scipy scikit-image "opencv-python-headless<5"
       - run: echo "R=$(jq -r .run tools-ci/repaint-nw/redo.json)" >> $GITHUB_ENV
       - uses: actions/download-artifact@v4
         with: { name: "g-${{ matrix.set }}", path: tools-ci/repaint-nw/kit/g, run-id: "${{ env.R }}", github-token: "${{ github.token }}" }

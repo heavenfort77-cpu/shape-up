@@ -42,6 +42,15 @@ def main():
         if 'cloth' not in o.modifiers: continue
         if MODE!='sim': o.modifiers.remove(o.modifiers['cloth']); continue
         c=o.modifiers['cloth']; c.point_cache.frame_end=END+2; c.settings.time_scale=1.4; c.settings.keyframe_insert('time_scale',frame=SETTLE-1); c.settings.time_scale=1.7/SLOW if WHO=='wave' else 1.25/SLOW; c.settings.keyframe_insert('time_scale',frame=SETTLE); c.settings.quality=max(8,c.settings.quality)
+    if MODE=='sim':
+        # the floor: long cloth lies on it when the body goes down
+        sc.frame_set(SETTLE); dg=bpy.context.evaluated_depsgraph_get(); lo=[]
+        for o in objs+[ob]:
+            if 'cloth' in o.modifiers: continue
+            e=o.evaluated_get(dg); me=e.to_mesh(); lo.append(min((o.matrix_world@v.co).z for v in me.vertices)) if len(me.vertices) else None; e.to_mesh_clear()
+        zf=min(lo); m=bpy.data.meshes.new('Floor'); m.from_pydata([(x*3,y*3,zf) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],[],[(0,1,2,3)]); fo=bpy.data.objects.new('Floor',m); fo.hide_render=True; sc.collection.objects.link(fo); fo.modifiers.new('col','COLLISION'); fo.collision.thickness_outer=.012; fo.collision.cloth_friction=20; print('FLOOR',round(zf,3))
+        for o in objs:
+            if 'cloth' in o.modifiers: c_=o.modifiers['cloth'].collision_settings.collection; c_.objects.link(fo) if c_ and fo.name not in c_.objects else None
     # the head's way in game time, for everything that comes after it
     sc.frame_set(SETTLE); h=H('C_Head'); lag=[h.copy() for _ in TAUS]; LAGS={}
     for f in range(SETTLE,END+1):

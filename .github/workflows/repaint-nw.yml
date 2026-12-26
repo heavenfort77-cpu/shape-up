@@ -35,7 +35,7 @@ jobs:
         with: { name: pigment-tool, path: pig }
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 > /dev/null
-          pip install -q numpy pillow scipy opencv-python-headless; chmod +x pig/*
+          pip install -q numpy pillow scipy "opencv-python-headless<5"; chmod +x pig/*
           mkdir -p o && cp -r tools-ci/repaint-nw/in/$P o/ && gunzip o/$P/rec.json.gz
           pig/pig.sh --render o/$P/rec.json --out "o/$P/p_{mode}.png" --mode color,transparent,albedo | tail -2
           python tools-ci/repaint-nw/view3.py ${P%%-*} o/$P; rm -f o/$P/rec.json o/$P/p_*.png; ls -la o/$P; test -s o/$P/fig.png
