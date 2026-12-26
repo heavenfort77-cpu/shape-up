@@ -75,4 +75,4 @@ jobs:
           d=co/repaint/${{ needs.list.outputs.f }}; mkdir -p $d && cp -r arts/. $d/
           echo "${{ github.run_id }} ${{ github.sha }} $(ls arts | wc -l) pictures" >> $d/runs.txt
           cd co && git config user.name heavenfort77-cpu && git config user.email 344901505+heavenfort77-cpu@users.noreply.github.com
-          git add repaint && git commit -qm "Repaint pictures (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6; do git pull -q --rebase origin ci-out && git push -q origin ci-out && exit 0; sleep $((i * 5)); done; exit 1
+          git add repaint && git commit -qm "Repaint pictures (run ${{ github.run_id }})" && for i in 1 2 3 4 5 6; do git pull -q --rebase -X theirs origin ci-out && git push -q origin ci-out && exit 0; sleep $((i * 5)); done; exit 1
