@@ -1,0 +1,14 @@
+03:01.617  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/rest.exr'
+03:02.494  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/cls.exr'
+03:03.380  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/normal.exr'
+03:04.267  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/depth.exr'
+03:23.303  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/key.exr'
+03:39.649  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/rim.exr'
+03:56.280  render           | Saved: '/home/runner/work/shape-up/shape-up/tools-ci/repaint-nw/kit/g/knockdown/sky.exr'
+POSE wave stance PASS
+POSE wave hit PASS
+POSE wave knockdown PASS
+GATE wave down bad 0
+SKIRT lifted at most cm 5.8
+SHOT wave knockdown 1880 1010 165
+DONE wave down 165
