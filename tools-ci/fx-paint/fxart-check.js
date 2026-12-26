@@ -47,13 +47,28 @@ const MIN_SHAPE = 0.5, MAX_TELL = 0.45;
       for (const id of ids) {
         for (const b of B[id]) run(id + ' melee ' + b.join('x'), inBox(b[0] / 2, b[1] / 2, b[2]), (f, on, t) => FXART.box(q, id, X, Y, b[0] / 2, b[1] / 2, b[2] || 0, f, on, t));
         for (const [sh, s] of J[id] || []) run(`${id} shot ${sh} ${s}`, sh === 'tri' ? tri(s) : sh === 'field' ? (x, y) => Math.abs(x) < s && Math.abs(y + 8) < 8 : sh === 'rect' ? (x, y) => Math.abs(x) < s / 2 && y < 0 && y > -s : inBox(s, s, 1), (f, on, t) => FXART.proj(q, id, sh, X, Y, s, f, on, t));
+        // new moves: the picture named in MOVES, at the size sim.js gives the move
+        const pd = P.find(p => p.id === id), MV = FXART.FXART_CONFIG.MOVES[id];
+        for (const [n, key] of [[12, 'special2'], [13, 'rise2'], [14, 'back2'], [15, 'sup1'], [16, 'sup3']]) {
+          const m = pd[key]; if (!MV[n] || !m) continue; FXART.mv = n; const nm = `${id} new ${m.name}`, still = ['step', 'paint', 'counter', 'grab'].includes(m.kind), all = () => true;
+          if (!FXART.FXART_CONFIG.PIC[MV[n]]) { R.push({ name: nm, cover: 1, px: 1, tw: 1, tell: 0, err: 'no picture ' + MV[n] }); continue; }
+          if (still && m.kind !== 'counter' && m.kind !== 'grab') run(nm + ' (no hit)', all, (f, on, t) => FXART.box(q, id, X, Y, 60, 14, 0, f, on, t));
+          else if (still) run(nm + ' (no hit)', all, (f, on, t) => FXART.defence(q, id, 'reflect', X, Y, 60, f, on, t));
+          else if (m.kind === 'melee') { const w = Math.min(m.reach, m.cap || 132) / 2, h = m.h / 2, k = m.shape === 'circle' ? 1 : 0; run(nm, inBox(w, h, k), (f, on, t) => FXART.box(q, id, X, Y, w, h, k, f, on, t)); }
+          else if (m.kind === 'proj') run(nm, inBox(m.size, m.size, 1), (f, on, t) => FXART.proj(q, id, m.shape, X, Y, m.size, f, on, t));
+          else run(nm, m.shape === 'rect' ? (x, y) => Math.abs(x) < m.size / 2 && y < 0 && y > -m.size : inBox(m.size, m.size, 1), (f, on, t) => FXART.defence(q, id, 'x', X, Y, m.size, f, on, t));
+        }
+        FXART.mv = 0;
         run(id + ' defence', () => true, (f, on, t) => FXART.defence(q, id, 'reflect', X, Y, 80, f, on, t));
       }
       return R; }, a === 'dot' ? ['dot'] : [a, c]);
-    for (const o of res) { shapes++; if (o.err) bad2.push(o.name + ': ' + o.err); if (!/defence/.test(o.name) && o.cover < MIN_SHAPE) low.push(`${o.name} ${(100 * o.cover).toFixed(0)}%`); if (o.tell > MAX_TELL) bad2.push(`${o.name}: warning paints ${(100 * o.tell).toFixed(0)}% of the attack`); if (!/defence/.test(o.name) && o.tw < 0.7) bad2.push(`${o.name}: warning only ${(100 * o.tw).toFixed(0)}% as wide`); }
+    for (const o of res) { shapes++; if (o.err) bad2.push(o.name + ': ' + o.err); if (!/defence|no hit/.test(o.name) && o.cover < MIN_SHAPE) low.push(`${o.name} ${(100 * o.cover).toFixed(0)}%`); if (o.tell > MAX_TELL) bad2.push(`${o.name}: warning paints ${(100 * o.tell).toFixed(0)}% of the attack`); if (!/defence|no hit/.test(o.name) && o.tw < 0.7) bad2.push(`${o.name}: warning only ${(100 * o.tw).toFixed(0)}% as wide`); }
   }
   say(!bad2.length, `${shapes} attack shapes of 7 painters: one draw each, canvas left as found, warnings are light sketches of the full width ${bad2.slice(0, 6).join(' | ')}`);
   say(!low.length, `every painted attack fills at least ${100 * MIN_SHAPE}% of its hit shape ${low.join(' | ')}`);
+  const sh = await pg.evaluate(() => { const v = [], T = S.ST; let f = 1000; const one = (seen, fuse, life, st, n) => { f += 50; const p = { on: true, fuse: 1, life: 10, born: f - 1 }; if (seen) FXART.shown(p, 3, f, 0); p.fuse = fuse; p.life = life; p.on = false; FXART.shown(p, 3, f + 1, st); return FXART.shown(p, 3, f + 1 + n, T.IDLE); };
+    for (const st of [T.HITSTUN, T.BLOCKSTUN, T.DOWN, T.KO]) for (const seen of [1, 0]) v.push(one(seen, 0, 9, st, 5), !one(seen, 0, 9, st, 10), !one(seen, 0, 80, st, 13), !one(seen, 0, 9, st, -1000)); v.push(!one(1, 0, 9, T.MOVE, 2), !one(1, 0, 9, T.IDLE, 2), !one(1, 5, 10, T.HITSTUN, 1), !one(1, 0, -1, T.HITSTUN, 1)); return v; });
+  say(sh.every(Boolean), 'a landed set-down attack stays on screen for its live frames, cut, washed, waiting and flying ones vanish at once ' + (sh.every(Boolean) ? '' : sh.join()));
   const p2 = await open(true); await p2.evaluate(() => FXART.want('wave', 'dot', null)); await p2.waitForTimeout(1500);
   say(await p2.evaluate(() => !FXART.proj(cx, 'wave', 'circle', 400, 300, 140, 1, true, 0) && FXART.ready()) && !p2.er.length, 'one missing picture: flat shape, nothing waits, no error');
   console.log('FXART CHECK:', bad ? 'FAIL ' + bad : 'PASS'); await b.close(); web.close(); process.exitCode = bad ? 1 : 0;

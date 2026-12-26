@@ -1,0 +1,34 @@
+diff --git a/game/index.html b/game/index.html
+index e83aef7..905e83b 100644
+--- a/game/index.html
++++ b/game/index.html
+@@ -819,7 +819,13 @@ function superDark(a) {
+   return lv * (a.mf <= su ? VIEW.SUPER_DARK_TELL : Math.max(0, VIEW.SUPER_DARK_TELL * (1 - (a.mf - su) / VIEW.SUPER_DARK_OUT)));
+ }
+ // moves drawn behind both fighters: every super, and Gilda's defence, whose gold tiles would cover all of the body
+-function moveBehind(a) { return S.isSuper(a.mv) || a.mv === S.MV.DEFENCE && a.p.id === 'mosaic'; }
++function moveBehind(a) {
++  if (S.isSuper(a.mv)) return true;
++  if (a.mv === S.MV.DEFENCE) return a.p.id === 'mosaic';
++  if (!S.isSpec(a.mv)) return false;
++  // paint that sits on the fighter's own body: steps, floor paint, counters, strikes to both sides
++  const s = S.specOf(a, a.mv); return s.kind === 'step' || s.kind === 'paint' || s.kind === 'counter' || !!s.around;
++}
+ function superLevel(mv) { return mv === S.MV.SUPER1 ? 0 : mv === S.MV.SUPER3 ? 2 : 1; }
+ 
+ function drawFight() {
+@@ -846,11 +852,12 @@ function drawFight() {
+   for (const a of g.f) FEEL.shadow(cx, ko ? fs.kx[a.side] : a.x, ko ? fs.ky[a.side] : a.y, VIEW.GROUND_Y, a.st === S.ST.DOWN || (ko && a.st === S.ST.KO && fs.koT > FEEL.FEEL_CONFIG.KO_HOLD));
+   // SIZE1: supers are drawn behind both fighters, so no super hides a body
+   for (const a of g.f) if (moveBehind(a)) drawMove(a);
+-  if (!calm) for (const p of g.proj) if (p.on && S.isSuper(p.mv)) drawShot(p);
++  // set-down attacks (life >= 0) too; FXART.shown keeps a landed one on screen for its live frames
++  if (!calm) for (let i = 0; i < g.proj.length; i++) { const p = g.proj[i]; if ((p.life >= 0 || S.isSuper(p.mv)) && FXART.shown(p, i, g.frame, g.f[1 - p.owner].st)) drawShot(p); }
+   // KO1: the loser lies behind the winner
+   if (ko && g.winner === 0) { drawFighter(g.f[1]); drawFighter(g.f[0]); } else { drawFighter(g.f[0]); drawFighter(g.f[1]); }
+   // KO1: once the freeze of a knockout is over nothing of the attack stays on screen
+-  if (!calm) for (const p of g.proj) if (p.on && !S.isSuper(p.mv)) drawShot(p);
++  if (!calm) for (const p of g.proj) if (p.on && p.life < 0 && !S.isSuper(p.mv)) drawShot(p);
+   FEEL.draw(cx, sy);
+   cx.setTransform(1, 0, 0, 1, 0, 0);
+   if (VIEW.SUPER_CUTIN) {

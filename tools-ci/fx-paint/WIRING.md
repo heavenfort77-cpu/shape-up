@@ -1,6 +1,14 @@
 # FXART: attack shapes painted in Pigment Studio
 State 2026-12-26 12:35 Brunei: all current attacks of all 7 painters are painted, in Pigment's own colours (leo's card). fxart-check PASS on 0395109 with the wave at 56/56. Real speed on the laptop: not measured. New moves are merged next and come as a second drop of the same files.
 
+## Second drop: the 35 new moves (base 2927129)
+- fxart.js + all of fx/ (7 painters, sheet 0 = the same pictures as the first drop, sheets 1 and 2 = new moves). CF.MOVES picks the picture by move number.
+- Apply index-behind-body.patch (made on 2927129) in the same commit: moveBehind also takes steps, floor paint, counters and strikes to both sides; set-down shots go behind both fighters; FXART.shown(p, i, frame, rival state) keeps a landed set-down shot's picture (at most KEEP 12 frames, plus the hit freeze). Hits don't change.
+- static-check: add 'shown' to FXART_HOT. Use tools/fxart-check.js from this drop: 95 shapes, sizes read from sim.js. PASS on 2927129 + this drop.
+- Sheet: proof/new-moves.jpg. Raw paintings: render-new/.
+- Repack: finish_attacks.py render-attacks meta.json GAME render-new new.json (meta files sit in those folders).
+
+## Hooks (already in since 2927129)
 - Copy game/fxart.js and ALL of game/fx/ together (file names carry a hash; delete older fx files). 7 painters x 1 sheet (desktop 1024, phone 512) + the Great Wave's 5 pictures.
 - Load fxart.js before index.html's main script. When a fight is picked: `FXART.want(P[pick].id, P[cpu].id, warmPush)`; FXART.ready() goes into the VS card's wait with the card's own cap.
 - Hooks, first line of each: fxBox `if (FXART.box(cx, K.style, x, y, hw, hh, circ, f, on, g.frame)) return;`, fxProj `FXART.proj(cx, K.style, shape, x, y, s, f, on, g.frame)`, fxDefence `FXART.defence(cx, K.style, kind, x, y, r, f, on, g.frame)`. false = the flat shape draws.
