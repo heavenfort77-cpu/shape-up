@@ -197,7 +197,7 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     r.block = good.blocked > 0 && good.hit === 0; r.blockToward = bad.hit > 0;
     // special
     g = S.makeGame(); S.resetRound(g, pi, (pi + 1) % P.length); i0 = S.makeInput(); i1 = S.makeInput();
-    const rows = SCN.commandRows(P[pi], SCN.keyBindings(KEYMAP), false), spSeq = rowSeq(rows[0].keys), supSeq = rowSeq(rows[4].keys);
+    const rows = SCN.commandRows(P[pi], SCN.keyBindings(KEYMAP), false), spSeq = rowSeq(rows.find(r => r.slot === 'special').keys), supSeq = rowSeq(rows.find(r => r.slot === 'sup').keys);
     let sp = false; playSeq(g, i0, i1, spSeq); press(i0, []); for (let f = 0; f < 10; f++) { S.step(g, i0, i1); if (g.f[0].mv === MV.SPECIAL) sp = true; }
     r.special = sp;
     // super: press it at once (bar not white: must not fire), then walk in and land lights until the bar is white, then press it

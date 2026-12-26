@@ -22,7 +22,8 @@ const MODES_CONFIG = {
   LADDER_LEVELS: {
     easy: [-1, -0.9, -0.8, -0.7, -0.6, -0.5],
     normal: [-0.4, -0.2, 0, 0.15, 0.3, 0.45],
-    hard: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+    // hard: the first fight went from 0.5 to 0.55 with MORE1 (a CPU that uses its whole list lost more to a mashed heavy punch)
+    hard: [0.55, 0.6, 0.7, 0.8, 0.9, 1.0],
   },
   // CPU strength of a single versus-CPU match per difficulty (hard = the old default "average" CPU)
   CPU_LEVEL: { easy: -0.5, normal: 0.25, hard: 1.0 },

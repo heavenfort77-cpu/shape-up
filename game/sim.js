@@ -206,11 +206,11 @@ const PAINTERS = [
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 11 -> 10 (59% with combos: its point-blank comet always lands the follow-up)
   // B2 623 Rising Swirl (renamed from Rising Whorl 12-22: clearer when shouted): a yellow spiral stroke climbs in front (2 hits). 214 Night Flame: a dark flame stroke lunges low (crouch to block)
   { id: 'swirl', name: 'Nocturne', cls: 'circle', color: '#386c9f', accent: '#dddc8e',
-    special: { name: 'Spiral Comet', kind: 'proj', shape: 'circle', startup: 16, recovery: 19, speed: 480, size: 22, dmg: 9.5, y: 60 },
+    special: { name: 'Spiral Comet', kind: 'proj', shape: 'circle', startup: 16, recovery: 18, speed: 480, size: 22, dmg: 9.5, y: 60 },
     rise: { name: 'Rising Swirl', kind: 'melee', shape: 'circle', startup: 24, active: 10, recovery: 26, reach: 60, h: 150, y: 120, dmg: 5, multi: 2, cd: 60 },
     back: { name: 'Night Flame', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 24, reach: 90, h: 30, y: 15, dmg: 10, lunge: 110, hl: 1, cd: 75, blockRecover: 16 },
     // B4 super Swirling Starfall: five swirling stars gather over the rival's spot, then fall (70 px apart; one lands)
-    sup: { name: 'Swirling Starfall', kind: 'proj', shape: 'circle', startup: 34, recovery: 30, onFoe: 1, fall: 1, count: 3, gap: 41, speed: 480, size: 24, y: 300, dmg: 22 },
+    sup: { name: 'Swirling Starfall', kind: 'proj', shape: 'circle', startup: 34, recovery: 36, onFoe: 1, fall: 1, count: 3, gap: 41, speed: 480, size: 24, y: 300, dmg: 22 },
     // MORE1 236 K: a yellow moon thrown high that drops (over a crouch, onto a shooter). 623 K: a dark cypress flame grows out of the floor ahead. 214 P: she whirls back; shots pass through her
     special2: { name: 'Falling Moon', btn: 'k', kind: 'proj', shape: 'circle', startup: 24, recovery: 24, speed: 230, up: 420, grav: 900, size: 24, dmg: 10, y: 80, cd: 100 },
     rise2: { name: 'Cypress Flame', btn: 'k', kind: 'mine', shape: 'circle', startup: 24, recovery: 26, at: 130, size: 46, dmg: 10, y: 70, fuse: 8, life: 10, cd: 130 },
@@ -241,17 +241,17 @@ const PAINTERS = [
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 12 -> 11, cooldown 80 -> 85 (54-55% with combos and motion specials)
   // B2 623 Diagonal Snap: one shard flies up at 45 degrees. 214 Orbit Mine: a circle hangs 200 px ahead and bursts after 1 s
   { id: 'constellation', name: 'Vektor', cls: 'point', color: '#a34928', accent: '#bf974d',
-    special: { name: 'Shard Storm', kind: 'proj', shape: 'tri', startup: 20, recovery: 18, speed: 500, size: 14, dmg: 11, y: 60, count: 3, spread: 120, cd: 85 },
+    special: { name: 'Shard Storm', kind: 'proj', shape: 'tri', startup: 20, recovery: 18, speed: 500, size: 14, dmg: 10.2, y: 60, count: 3, spread: 120, cd: 85 },
     rise: { name: 'Diagonal Snap', btn: 'k', kind: 'proj', shape: 'tri', startup: 24, recovery: 26, speed: 420, rise: 1, size: 18, dmg: 9, y: 90, cd: 60 },
     back: { name: 'Orbit Mine', kind: 'mine', shape: 'circle', startup: 24, recovery: 24, at: 200, size: 40, dmg: 9, y: 100, fuse: 60, life: 8, cd: 120 },
     // B4 super Convergence: triangles fly in from every edge to the rival's spot, meeting 0.47 s after its 0.57 s wind-up (fuse 40 -> 28)
     sup: { name: 'Convergence', kind: 'mine', shape: 'circle', startup: 34, recovery: 30, onFoe: 1, size: 50, y: 70, fuse: 28, life: 8, dmg: 26 },
     // MORE1 236 K: a circle flies out and comes back. 623 P: a sharp triangle thrust straight up beside him. 214 K: a wedge drops from the sky 200 px ahead
-    special2: { name: 'Circle Return', btn: 'k', kind: 'proj', shape: 'circle', startup: 24, recovery: 36, speed: 330, size: 22, dmg: 9, y: 60, turn: 42, cd: 140 },
+    special2: { name: 'Circle Return', btn: 'k', kind: 'proj', shape: 'circle', startup: 24, recovery: 36, speed: 330, size: 22, dmg: 9, y: 60, turn: 42, cd: 165 },
     rise2: { name: 'Acute Angle', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 28, reach: 70, h: 170, y: 115, dmg: 10, cd: 60 },
     back2: { name: 'Falling Wedge', btn: 'k', kind: 'proj', shape: 'tri', startup: 24, recovery: 26, at: 200, fall: 1, speed: 420, size: 34, dmg: 9, y: 260, cd: 80 },
     // level 1: one long straight line. level 3: the point where every line meets, over the rival
-    sup1: { name: 'Tangent Line', btn: 'k', kind: 'melee', shape: 'rect', startup: 26, active: 6, recovery: 32, reach: 240, h: 22, y: 66, dmg: 14 },
+    sup1: { name: 'Tangent Line', btn: 'k', kind: 'melee', shape: 'rect', startup: 26, active: 6, recovery: 32, reach: 240, h: 22, y: 66, dmg: 12 },
     sup3: { name: 'Point Of Origin', kind: 'mine', shape: 'circle', startup: 40, recovery: 34, onFoe: 1, size: 65, y: 66, fuse: 24, life: 10, dmg: 38 },
     defence: { kind: 'reflect', soak: 'glance' },
     air: { shape: 'circle', dx: 40, dy: 0, w: 60, h: 60 }, dash: 'sharp' },
@@ -260,11 +260,11 @@ const PAINTERS = [
   // B2 623 Golden Branch: spiral branches rise in front (3 hits). 214 Golden Embrace: command grab, tiles close around the foe (no block, no wash)
   { id: 'mosaic', name: 'Gilda', cls: 'block', color: '#c9962b', accent: '#3b6e4a',
     // leo 12-22 motions only: cd 110 -> 122, as a 236 + HP loop won 36% vs the average CPU (spam gate 35%); botpanel mosaic 54 -> 53
-    special: { name: 'Golden Tile', kind: 'proj', shape: 'circle', startup: 20, recovery: 24, speed: 260, size: 30, dmg: 11, y: 60, cd: 135 },
+    special: { name: 'Golden Tile', kind: 'proj', shape: 'circle', startup: 20, recovery: 24, speed: 260, size: 30, dmg: 11, y: 60, cd: 100 },
     rise: { name: 'Golden Branch', kind: 'melee', shape: 'rect', startup: 24, active: 12, recovery: 26, reach: 90, h: 160, y: 110, dmg: 3.5, multi: 3, cd: 60 },
     back: { name: 'Golden Embrace', kind: 'grab', startup: 24, active: 4, recovery: 34, reach: 70, dmg: 14, cd: 90 },
     // B4 super Tree of Life: a grab super; a gold tree wraps the rival (no block, no wash). dmg 30 -> 26: Gilda 54-55 with 30
-    sup: { name: 'Tree of Life', kind: 'grab', startup: 34, active: 6, recovery: 40, reach: 90, dmg: 24 },
+    sup: { name: 'Tree of Life', kind: 'grab', startup: 34, active: 6, recovery: 40, reach: 90, dmg: 26 },
     // MORE1 236 K: a wall of gold tiles walked forward; light pokes do not stop it. 623 K: she snatches a jumper out of the air. 214 K: gold leaf laid on the floor, 2 tiles, no hit
     special2: { name: 'Mosaic March', btn: 'k', kind: 'melee', shape: 'rect', startup: 26, active: 8, recovery: 24, reach: 60, h: 90, y: 60, dmg: 11, lunge: 150, armor: 1, cd: 95, blockRecover: 15 },
     rise2: { name: 'Gilded Snatch', btn: 'k', kind: 'grab', air: 1, startup: 24, active: 10, recovery: 30, reach: 80, dmg: 14, cd: 75 },
@@ -280,7 +280,7 @@ const PAINTERS = [
   // B2 623 Rising Crest: a curl rises like a breaking wave. 214 Undertow: a long low sliding wave (crouch to block)
   { id: 'wave', name: 'Namiko', cls: 'circle', color: '#1e2a43', accent: '#d9d4b3',
     // B4 2026-12-23 (leo "do all": even the fighters): Namiko won 43-46; Wave Claw recovery 22 -> 21, dmg 12 -> 13, cd 100 -> 85 (48-53 all, 96 seeds)
-    special: { name: 'Wave Claw', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 19, reach: 140, h: 120, dmg: 12, y: 100, lunge: 120, blockRecover: 15, cd: 92 },
+    special: { name: 'Wave Claw', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 19, reach: 140, h: 120, dmg: 12, y: 100, lunge: 120, blockRecover: 15, cd: 95 },
     rise: { name: 'Rising Crest', btn: 'k', kind: 'melee', shape: 'circle', startup: 24, active: 8, recovery: 26, reach: 80, h: 170, y: 120, dmg: 10, lunge: 40, cd: 60 },
     back: { name: 'Undertow', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 10, recovery: 24, reach: 80, h: 26, y: 13, dmg: 11, lunge: 150, hl: 1, cd: 75, blockRecover: 16 },
     // B4 super Great Wave: one tall curl crosses the whole screen (too tall to jump: wash or guard it)
@@ -303,7 +303,7 @@ const PAINTERS = [
     rise: { name: 'Bending Rail', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 8, recovery: 26, reach: 110, h: 120, y: 140, dmg: 10, cd: 60 },
     back: { name: 'Scream Counter', kind: 'counter', startup: 24, active: 24, recovery: 26, dmg: 9, cd: 90 },
     // B4 super The Howl: the sky bands warp and a wide ring of bands bursts round her
-    sup: { name: 'The Howl', kind: 'melee', shape: 'rect', startup: 34, active: 12, recovery: 34, reach: 170, h: 136, y: 68, dmg: 26 },
+    sup: { name: 'The Howl', kind: 'melee', shape: 'rect', startup: 34, active: 12, recovery: 34, reach: 170, h: 136, y: 68, dmg: 24 },
     // MORE1 236 K: a long railing kick that steps in. 623 P: bands burst all round her. 214 K: a stance that swallows a shot and lets it out again along the floor
     special2: { name: 'Bridge Kick', btn: 'k', kind: 'melee', shape: 'rect', startup: 24, active: 6, recovery: 24, reach: 110, h: 30, y: 62, dmg: 10, lunge: 80, cd: 85, blockRecover: 15 },
     rise2: { name: 'Hollow Cry', kind: 'melee', shape: 'rect', around: 1, startup: 24, active: 8, recovery: 28, reach: 180, h: 120, y: 62, dmg: 9, cd: 80 },
@@ -321,7 +321,7 @@ const PAINTERS = [
     // recovery 20 -> 16, cd 90 -> 80 brought her to 47 with every painter 46-54
     // 2026-12-23 (after the 3 tile cap): Dot Rush cooldown 80 -> 105; with fewer supers she won 58% of expert rounds, 55% at 105 (tiles were 51%)
     // B4 2026-12-23 (leo "do all": even the fighters, 47-53): Pointelle won 55-56 with or without supers; recovery 16 -> 19, lunge 100 -> 70
-    special: { name: 'Dot Rush', btn: 'k', kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 19, reach: 150, h: 90, dmg: 2.3, y: 55, multi: 6, lunge: 70, cd: 105, blockRecover: 14 },
+    special: { name: 'Dot Rush', btn: 'k', kind: 'melee', shape: 'dots', startup: 24, active: 12, recovery: 19, reach: 150, h: 90, dmg: 2.3, y: 55, multi: 6, lunge: 70, cd: 112, blockRecover: 14 },
     rise: { name: 'Parasol Rise', kind: 'melee', shape: 'circle', startup: 24, active: 12, recovery: 26, reach: 70, h: 140, y: 130, dmg: 2.5, multi: 4, cd: 60 },
     back: { name: 'Dot Field', kind: 'field', shape: 'field', startup: 24, recovery: 24, at: 160, size: 120, dmg: 3, y: 0, life: 120, rehit: 30, hl: 1, cd: 210 },
     // B4 super Thousand Dots: a storm of dots bursts in front of her, one box (the old super's first dot launched, so it dealt 4.8). dmg 26 -> 22 (Pointelle 58 at 26)

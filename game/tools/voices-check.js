@@ -20,7 +20,7 @@ let fails = 0, block = false; const say = (ok, m) => { console.log((ok ? 'PASS '
       // fast bake: this check needs only the shouts
       C.LIVE_SETS = []; C.MOVE_SETS = []; await AU.unlock(); await AU.preparePainters(['swirl', 'howl']);
       const n = () => V.buf.filter(Boolean).length, wait = s => new Promise(r => setTimeout(r, s * 1000));
-      const SIM = { ST: { IDLE: 0, MOVE: 1, HITSTUN: 2, KO: 3, DASH: 4, GRABBED: 5, DOWN: 6 }, MV: { NONE: 0, LIGHT: 1, SPECIAL: 2, DEFENCE: 3, SUPER: 4, AIR: 5, THROW: 6, HEAVY: 7, LOW: 8, SWEEP: 9, RISE: 10, BACK: 11 }, CONFIG: { HP: 100 }, PAINTERS: ids.map(id => ({ id, back: { kind: id === 'howl' ? 'counter' : 'melee' } })) };
+      const SIM = { isSpec: m => m === 2 || m === 4 || m === 10 || m === 11, isSuper: m => m === 4, specOf: (a, m) => (m === 11 ? a.p.back : m === 10 ? a.p.rise : a.p.special) || { kind: 'proj' }, ST: { IDLE: 0, MOVE: 1, HITSTUN: 2, KO: 3, DASH: 4, GRABBED: 5, DOWN: 6 }, MV: { NONE: 0, LIGHT: 1, SPECIAL: 2, DEFENCE: 3, SUPER: 4, AIR: 5, THROW: 6, HEAVY: 7, LOW: 8, SWEEP: 9, RISE: 10, BACK: 11 }, CONFIG: { HP: 100 }, PAINTERS: ids.map(id => ({ id, back: { kind: id === 'howl' ? 'counter' : 'melee' } })) };
       const F = id => ({ st: 0, mv: 0, mf: 0, x: 0, hp: 100, hitDone: 0, p: SIM.PAINTERS[ids.indexOf(id)] });
       const G = (a, b) => { const g = { f: [F(a), F(b)], over: false }; AU.attach(g, SIM); return g; };
       const cur = i => { const s = V.src[i * 2 + V.cur[i]]; return s ? V.buf.flat().indexOf(s.buffer) >= 0 ? V.buf.filter(Boolean).map(b => b.indexOf(s.buffer)).filter(x => x >= 0)[0] : -2 : -1; };
