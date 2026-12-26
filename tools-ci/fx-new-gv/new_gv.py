@@ -1,0 +1,115 @@
+"""New specials and supers of Quadra and Vektor (move list: fixes/movelist2/MOVES.md), painted with the attacks.py kit.
+Same picture rules: box = hit shape, facing right; 0 and 1 painted, t = warning sketch. Usage: new_gv.py OUTDIR"""
+import math, sys
+import numpy as np
+import attacks as A
+from attacks import circ, disc, tri, pick, R, tau
+# ---------------- CONFIG ----------------
+# picture -> box w x h in game units, edge margin in units, px per unit
+A.SPEC = {
+    'grid_line': (190, 18, 8, 5), 'grid_yellow': (70, 70, 10, 8), 'grid_block': (70, 70, 6, 8), 'grid_panels': (180, 70, 8, 5), 'grid_full': (300, 200, 8, 3.2),
+    'constellation_return': (44, 44, 12, 11), 'constellation_acute': (70, 170, 12, 5.2), 'constellation_falling': (68, 68, 24, 8), 'constellation_tangent': (240, 22, 16, 3.7), 'constellation_origin': (168, 168, 20, 4.8),
+}
+SH = {"red": "blood", "mblue": "mblue_dk", "yellow": "yellow", "white": "white_sh", "black": "black"}
+# ----------------------------------------
+def cell(P, x0, y0, x1, y1, c, z=0, k=1.0):
+    """one flat primary cell; k = brush scale"""
+    m = (P.X > x0) & (P.X < x1) & (P.Y > y0) & (P.Y < y1); F = P.flat(math.pi / 2 if x1 - x0 < y1 - y0 else 0)
+    P.fill(m, F, 3 * k, 60, 5.5 * k, c, z, brush='flat'); P.fill(m, F, 3.4 * k, 26, 3.2 * k, pick([(c, .88), (SH[c], .12)]), z + 1, brush='flat')
+def bar(P, a, b, w, z=3, c="black"): P.line([a, b], "white" if P.t else c, 1.8 if P.t else w, 0 if P.t else z, brush='round' if P.t else 'flat', thick=True)
+def rect(P, x0, y0, x1, y1, w, z=3, e=0):
+    for a, b in (((x0 - e, y0), (x1 + e, y0)), ((x0 - e, y1), (x1 + e, y1)), ((x0, y0 - e), (x0, y1 + e)), ((x1, y0 - e), (x1, y1 + e))): bar(P, a, b, w, z)
+# ---------------- Quadra ----------------
+def grid_line(P):
+    # one thick black line ruled along the floor, white paper edge round it, three small blocks sitting in it
+    s = 4 * P.ph; B = [(-58 + s, 16, "red"), (-4 + s, 10, "yellow"), (46 + s, 20, "mblue")]
+    if P.t:
+        bar(P, (-P.hw - 5, 0), (P.hw + 5, 0), 0); [bar(P, (x, -P.hh), (x, P.hh), 0) for x in (-P.hw, P.hw)]; return
+    cell(P, -P.hw, -P.hh, P.hw, P.hh, "white"); bar(P, (-P.hw - 4, 0), (P.hw + 5, 0), 11)
+    for x, w, c in B: cell(P, x, -P.hh, x + w, P.hh, c, 4); [bar(P, (q, -P.hh - 1), (q, P.hh + 1), 3, 7) for q in (x, x + w)]
+def grid_yellow(P):
+    # one big yellow square; its four lines cross and run past the corners
+    h = P.hw - 3
+    if P.t: rect(P, -h, -h, h, h, 0, 0, 9); return
+    cell(P, -h, -h, h, h, "yellow", 0, 1.3); cell(P, h - 19, h - 19, h, h, "red", 2); cell(P, h - 19, -h, h, h - 19, "white", 2)
+    bar(P, (h - 19, -h), (h - 19, h), 4, 5); bar(P, (h - 19, h - 19), (h, h - 19), 4, 5); rect(P, -h, -h, h, h, 6.4, 6, 8 + 2 * P.ph)
+def grid_block(P):
+    # solid blue block standing on the floor: double frame, lid of white and red
+    h = P.hw - 2.5
+    if P.t: rect(P, -h, -h, h, h, 0); bar(P, (-h, -h + 15), (h, -h + 15), 0); return
+    cell(P, -h, -h + 15, h, h, "mblue", 0, 1.3); cell(P, -h, -h, 12, -h + 15, "white"); cell(P, 12, -h, h, -h + 15, "red")
+    bar(P, (12, -h), (12, -h + 15), 4); bar(P, (-h, -h + 15), (h, -h + 15), 5); rect(P, -h, -h, h, h, 6.4, 4)
+    cell(P, -h + 9, h - 17, -h + 21, h - 6, "yellow", 5); rect(P, -h + 9, h - 17, -h + 21, h - 6, 3, 7)
+def grid_panels(P):
+    # three separate full-height panels, one primary each, every next one wider: slammed out one after the other
+    g = 2 * P.ph; X = [(-90, -48 - g), (-41 - g, 13 - g), (20 - g, 90)]; C = ("mblue", "yellow", "red"); h = P.hh - 3; S = (-.45, .5, -.62)
+    for i, (a, b) in enumerate(X):
+        a += 3; b -= 3; y = S[i] * h
+        if P.t: rect(P, a, -h, b, h, 0); continue
+        cell(P, a, -h, b, h, C[i], 0, 1.3); cell(P, a, -h if S[i] < 0 else y, b, y if S[i] < 0 else h, "white", 2, 1.2); bar(P, (a, y), (b, y), 5, 5); rect(P, a, -h, b, h, 6.4, 6)
+def sq(P, x, y, c, s=6.5):
+    """a block sitting in a line: black under it, one flat colour"""
+    P.line([(x - 3.5, y), (x + 1.5, y)], c, 11, 5, brush='flat', thick=True)
+    for a, b in (((x - 5, y - 6), (x - 5, y + 6)), ((x + 6, y - 6), (x + 6, y + 6)), ((x - 5, y - 6), (x + 6, y - 6)), ((x - 5, y + 6), (x + 6, y + 6))): P.line([a, b], "black", 3.4, 6, thick=True)
+def grid_full(P):
+    # a whole painting: few huge cells, double lines, and small blocks travelling along the lines (they change place between 0 and 1)
+    X = [-150, -96, 34, 100, 150]; Y = [-100, -52, 44, 100]
+    if P.t: rect(P, -147, -97, 147, 97, 0); [bar(P, (x, -97), (x, 97), 0) for x in X[1:4]]; [bar(P, (-147, y), (147, y), 0) for y in Y[1:3]]; return
+    C = [["white", "yellow", "white", "mblue"], ["mblue", "red", "white", "yellow"], ["yellow", "white", "mblue", "red"]]
+    for j in range(3):
+        for i in range(4): cell(P, max(X[i], -145), max(Y[j], -95), min(X[i + 1], 145), min(Y[j + 1], 95), C[j][i], 0, 1.9)
+    for x in X[1:4]: bar(P, (x, -96), (x, 96), 9)
+    for y in Y[1:3]: bar(P, (-146, y), (146, y), 9)
+    bar(P, (112, -96), (112, 96), 5); bar(P, (-146, -66), (146, -66), 5); rect(P, -147, -97, 147, 97, 8)
+    o = 18 * P.ph * 2
+    for x, y, c, d in ((-122, Y[1], "yellow", 1), (-20, Y[1], "white", 1), (64, Y[1], "red", 1), (-62, Y[2], "red", -1), (12, Y[2], "yellow", -1), (74, Y[2], "white", -1)): sq(P, x + d * o, y, c)
+    for x, y, c, d in ((X[1], -20, "yellow", 1), (X[2], 16, "red", -1), (X[1], 74, "mblue", -1), (X[3], -6, "mblue", 1)): sq(P, x, y + d * o * .6, c)
+# ---------------- Vektor ----------------
+def thin(P, a, b, w=1.6, z=8, c="black"): P.line([a, b], "lilac" if P.t else c, w, 0 if P.t else z, thick=True)
+def constellation_return(P):
+    # violet disc with one big yellow slice and a red circle off its middle: the slice shows the spin
+    r = P.hw; w = (-.25, 1.5); tip = lambda a: (r * math.cos(a), r * math.sin(a))
+    if P.t: P.line(circ(0, 0, r - 1), "yellow", 1.8, 0, thick=True); [P.line([(0, 0), tip(a)], "lilac", 1.4, 0, thick=True) for a in w]; return
+    rr = np.hypot(P.X, P.Y); an = np.arctan2(P.Y, P.X); sl = (an > w[0]) & (an < w[1]); F = P.turn(0, 0, 0)
+    P.fill((rr < r) & ~sl, F, 2.4, 14, 3.6, "violet", 0); P.fill((rr < r) & ~sl, F, 2.8, 12, 2.4, pick([("violet", .7), ("lilac", .3)]), 1); P.fill((rr < r) & sl, F, 2.2, 12, 3.4, "yellow", 1)
+    P.line(circ(0, 0, r - .8), "black", 2, 2, thick=True); [P.line([(0, 0), tip(a)], "black", 1.8, 2, thick=True) for a in w]
+    disc(P, -7.5, -6.5, 8, "red", "orange", 4); P.line([(-r * .75 - 8, r * .62 + 7), (r * .75 + 8, -r * .62 - 7)], "black", 1.6, 7, thick=True); disc(P, r * .8 + 2, -r * .62 - 2, 5, "mblue", "sky", 8)
+def constellation_acute(P):
+    # one steep wedge of 23 degrees standing on its base, a violet one behind it, the ringed point at its tip
+    T = [(6, -P.hh), (-P.hw, P.hh), (P.hw - 6, P.hh)]; T2 = [(P.hw - 3, -P.hh + 34), (-6, P.hh), (P.hw, P.hh)]
+    if P.t: P.line(T + [T[0]], "yellow", 2, 0, thick=True); P.line([(-12, P.hh + 8), (11, -P.hh - 10)], "lilac", 1.6, 0, thick=True); P.line(circ(6, -P.hh + 16, 14), "lilac", 1.6, 0, thick=True); return
+    tri(P, T2, ("violet", "lilac")); tri(P, T, ("red", "orange"), 3); tri(P, [(5, -P.hh + 50), (-15, P.hh - 8), (10, P.hh - 8)], ("yellow", "yellow"), 6)
+    disc(P, 6, -P.hh + 15, 14, "mblue", "yellow", 9); thin(P, (-13, P.hh + 9), (11, -P.hh - 10), 1.8, 12); thin(P, (-P.hw - 6, P.hh - 40), (P.hw + 8, P.hh - 62), 1.6, 12)
+def constellation_falling(P):
+    # a wedge on its point, a ringed circle in it; three bars, each shorter than the last, trail above it
+    r = P.hw; T = [(0, r + 3), (-r, -r * .7), (r, -r * .7)]; y0 = -r * .7; B = [(r * .8, y0 - 9, "violet"), (r * .52, y0 - 18 - P.ph, "orange"), (r * .26, y0 - 27 - 2 * P.ph, "yellow")]
+    if P.t: P.line(T + [T[0]], "yellow", 2, 0, thick=True); [P.line([(-w, y), (w, y)], "lilac", 1.8, 0, thick=True) for w, y, c in B]; P.line([(-r, -r), (r, -r)], "yellow", 1.4, 0, thick=True); return
+    tri(P, T, ("mblue", "sky"), 2); tri(P, [(0, r - 9), (-r * .30, 1), (r * .30, 1)], ("red", "orange"), 5); disc(P, 0, -7, 13, "yellow", "red", 8); P.line([(-r - 6, y0), (r + 6, y0)], "black", 3, 12, brush='flat', thick=True)
+    for w, y, c in B: P.line([(-w, y), (w, y)], "black", 6.4, 12, brush='flat', thick=True); P.line([(-w + 1.5, y), (w - 1.5, y)], c, 3.8, 13, brush='flat', thick=True)
+def constellation_tangent(P):
+    # one line across the screen: a needle wedge along it, circles touching it from above and below
+    s = 6 * P.ph; D = [(-104, 0, 21, "violet", "yellow"), (-52 + s, -11, 11, "mblue", "sky"), (-8 + s, 12, 12, "yellow", "orange"), (42 + s, -8.5, 8.5, "red", "orange")]
+    N = [(P.hw + 6, 0), (-P.hw + 6, -P.hh), (-P.hw + 6, P.hh)]
+    if P.t: P.line(N + [N[0]], "yellow", 2, 0, thick=True); [P.line(circ(x, y, r), "lilac", 1.8, 0, thick=True) for x, y, r, _, _ in D[:1] + D[2:3]]; return
+    tri(P, N, ("red", "orange")); m = P.poly([(P.hw - 50, 0), (-90, -5), (-90, 5)]); P.fill(m, P.flat(), 2.6, 20, 3.4, "yellow", 3, brush='flat')
+    for i, (x, y, r, a, b) in enumerate(D): disc(P, x, y, r, a, b, 4 + 3 * i)
+    P.line([(-P.hw - 14, 0), (P.hw + 14, 0)], "black", 2.6, 20, thick=True)
+def constellation_origin(P):
+    # one great, one middle and one small circle, every rim runs through the same point; where two overlap the colour changes; three needles drive in to it
+    r = P.hw; b = .10 * P.ph; O = []
+    for a, q in ((-2.05 - b, .56 * r), (.30 + b, .46 * r), (1.75 + b, .33 * r)): O.append((q * .93 * math.cos(a), q * .93 * math.sin(a), q))
+    pt = lambda a, d, s=0: (d * math.cos(a) - s * math.sin(a), d * math.sin(a) + s * math.cos(a)); N = [(-.62, 9), (2.62, 11), (1.02, 7)]
+    if P.t:
+        P.line(circ(0, 0, r - 1, m=60), "yellow", 2.6, 0, thick=True); [P.line(circ(x, y, q), "lilac", 1.8, 0, thick=True) for x, y, q in O]; [P.line([pt(a, r + 16), pt(a, 6)], "yellow", 2, 0, thick=True) for a, w in N]; return
+    rr = np.hypot(P.X, P.Y); F = P.turn(0, 0, 0); M = [np.hypot(P.X - x, P.Y - y) < q for x, y, q in O]; n = sum(m.astype(int) for m in M)
+    P.fill((rr < r) & (n == 0), F, 3.6, 24, 6, "violet", 0); P.fill((rr < r) & (n == 0), F, 4.4, 18, 3.2, pick([("violet", .8), ("lilac", .2)]), 1)
+    for i, (c, d) in enumerate((("red", "orange"), ("mblue", "sky"), ("yellow", "yellow"))): G = P.turn(O[i][0], O[i][1], 0); P.fill(M[i] & (n == 1), G, 3.2, 22, 5, c, 0); P.fill(M[i] & (n == 1), G, 3.8, 16, 3.2, pick([(c, .8), (d, .2)]), 1)
+    P.fill(M[0] & M[1], P.flat(-.9), 2.8, 16, 4, "orange", 2); P.fill(M[1] & M[2], P.flat(1), 2.8, 16, 4, "white", 2); P.fill(M[0] & M[2], P.flat(0), 2.8, 16, 4, "black", 2)
+    P.line(circ(0, 0, r, m=60), "black", 3.4, 4, thick=True); P.line(circ(0, 0, r + 7, m=60), "lilac", 2.8, 4, thick=True)
+    for x, y, q in O: P.line(circ(x, y, q, m=50), "black", 2.4, 4, thick=True)
+    disc(P, O[0][0] * 1.12, O[0][1] * 1.12, 15, "black", "yellow", 5)
+    for (a, w), c in zip(N, (("yellow", "orange"), ("orange", "red"), ("sky", "lilac"))): tri(P, [pt(a, 8), pt(a, r + 14, -w), pt(a, r + 14, w)], c, 8)
+    disc(P, 0, 0, 12, "white", "white", 12); P.dot(0, 0, 12, "black", 15, True)
+for n in A.SPEC: setattr(A, n, globals()[n])
+if __name__ == "__main__":
+    A.main(sys.argv[1], sys.argv[2:])
