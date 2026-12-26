@@ -1,0 +1,9 @@
+PASS screenshot 1 super: swirl_super3_042.png 1920x1080
+PASS screenshot 2 vs: grid_vs_000.png 1920x1080
+PASS screenshot 3 special: mosaic_special_006.png 1920x1080
+PASS screenshot 4 ko: constellation_ko_040.png 1920x1080
+PASS screenshot 5 select: select_howl.png 1920x1080
+PASS 5 of 5 screenshots
+PASS cover 630x500, the picture leo approved 2026-12-23
+PASS cover matches this build's title art (mean difference 0.00 of 255)
+RESULT PASS
