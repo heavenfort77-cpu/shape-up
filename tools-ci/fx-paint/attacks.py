@@ -193,14 +193,24 @@ def bands(P, mask, wave, n, z=0):
     for i in range(n):
         a, b = (i / n - (.2 if i == 0 else 0)), ((i + 1) / n + (.2 if i == n - 1 else 0)); m = mask & (v >= a) & (v < b); c = HB[i % len(HB)]
         P.fill(m, F, 3, 34, 5, c, z); P.fill(m, F, 2.6, 22, 2.2, pick([(c, .62), (HB[(i + 1) % len(HB)], .23), ("scream_och", .15)]), z + 1)
-def howl_strip(P):
-    w = lambda X, Y: 3.0 * np.sin(X * .17 + P.ph * tau * .5)
-    if P.t: [P.line(wavy(-P.hw, P.hw, y, 3, P.ph + i, 2), c, 1.9, 0, thick=True) for i, (y, c) in enumerate(((-9, "yellow"), (0, "scream_or"), (9, "scream_och")))]; return
-    bands(P, capsule(P, -P.hw, P.hw, P.hh, .2), w, 6); P.line([(x, w(x, 0) + 1) for x in np.linspace(-P.hw + 4, P.hw - 3, 26)], "yellow", 1.8, 3, thick=True)
+def ribbons(P, rows, amp, per):
+    """separate wavy ribbons of sound, pointed at both ends, reaching forward by different lengths: (height, tail x, tip x, thickness, colour, second colour, phase)"""
+    for y, a, b, th, c, c2, ph in rows:
+        x = np.linspace(a, b, 40); cy = lambda q: y + amp * np.sin(q * per + ph + P.ph * math.pi)
+        if P.t: P.line([(q, cy(q)) for q in x], {"blood": "scream_or", "fjord_dk": "scream_och"}.get(c, c), 1.8, 0, thick=True); continue
+        t = np.clip((P.X - a) / (b - a), 0, 1); half = th / 2 * np.minimum(1, np.minimum(t * 5, (1 - t) * 3.2)) ** .7; m = (np.abs(P.Y - cy(P.X)) < half) & (P.X > a) & (P.X < b)
+        d = amp * per * np.cos(P.X * per + ph + P.ph * math.pi); n = np.hypot(1, d); F = (1 / n, d / n)
+        P.fill(m, F, 2, 24, 3.6, c, 0); P.fill(m, F, 2, 17, 1.9, pick([(c, .6), (c2, .4)]), 1)
+def howl_strip(P): ribbons(P, [r for k, r in enumerate(((-9.5, -36, 31, 7.5, "blood", "scream_or", 0), (-3.4, -39, 39, 7, "scream_or", "scream_och", .35), (2.6, -31, 34, 6.4, "fjord_dk", "fjord", .7), (8.4, -38, 38, 7.5, "scream_or", "blood", 1.05), (13, -26, 26, 4.5, "scream_och", "yellow", 1.4))) if not P.t or k in (0, 1, 3)], 3.4, .15)
 def howl_ripple(P):
-    w = lambda X, Y: 2.6 * np.sin(X * .3 + P.ph * tau * .5)
-    if P.t: [P.line(wavy(-P.hw, P.hw, y, 2.6, P.ph + i, 1.9), c, 1.7, 0, thick=True) for i, (y, c) in enumerate(((-12, "yellow"), (0, "scream_or"), (12, "scream_och")))]; return
-    bands(P, (np.abs(P.X) < P.hw - 1 + 2 * np.sin(P.Y * .5)) & (np.abs(P.Y) < P.hh), w, 6); [P.line([(x, w(x, 0) + y) for x in np.linspace(-P.hw + 2, P.hw - 2, 18)], "yellow", 1.5, 3, thick=True) for y in (-9, 8)]
+    """a scream running along the ground: nested bowed bands, open at the back, the front one highest"""
+    for k, (r, th, c, c2) in enumerate(((37, 7.5, "blood", "scream_or"), (28.5, 6.5, "scream_or", "scream_och"), (20.5, 6, "fjord_dk", "fjord"), (12.5, 6, "scream_or", "blood"))):
+        w = lambda a: r + 1.3 * math.sin(a * 7 + P.ph * tau * .5 + k); pt = [(-P.hw + w(a) * math.cos(a), P.hh - 1 + min(0, w(a) * math.sin(a))) for a in np.linspace(-math.pi * .5, 0, 26)]
+        if P.t:
+            if k != 2: P.line(pt, "yellow" if k == 0 else c, 1.8, 0, thick=True)
+            continue
+        dx, dy = P.X + P.hw, P.Y - P.hh; rr = np.hypot(dx, dy) - 1.3 * np.sin(np.arctan2(dy, dx) * 7 + P.ph * tau * .5 + k); m = (np.abs(rr - r) < th / 2) & (dx > -1) & (dy < 0); F = P.turn(-P.hw, P.hh, 0)
+        P.fill(m, F, 2, 20, 3.4, c, 0); P.fill(m, F, 2, 14, 1.8, pick([(c, .6), (c2, .4)]), 1)
 def howl_storm(P):
     ang = np.arctan2(P.Y / P.hh, P.X / P.hw); rr = np.hypot(P.X / P.hw, P.Y / P.hh) * (1 + .045 * np.sin(ang * 7 + P.ph * tau * .5)); rx = lambda q, a: q / (1 + .045 * math.sin(a * 7 + P.ph * tau * .5)); ring = lambda q: [(P.hw * rx(q, a) * math.cos(a), P.hh * rx(q, a) * math.sin(a)) for a in np.linspace(-math.pi, math.pi, 64)]
     if P.t: [P.line(ring(q), c, 2.2, 0, thick=True) for q, c in ((.95, "yellow"), (.68, "scream_or"), (.4, "scream_och"))]; return
