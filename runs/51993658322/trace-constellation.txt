@@ -1,0 +1,12 @@
+constellation: 482 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.6 ms
+constellation rAF events 970 gaps>30ms 4
+  gap 54.3 ms: CrRendererMain:RunTask 51.8, CrRendererMain:EventDispatch 34.3, CrRendererMain:v8.callFunction 34.2, CrRendererMain:FunctionCall 27.8, VizCompositorThread:RunTask 2.6
+  gap 53.4 ms: CrRendererMain:RunTask 16.8, ThreadPoolServiceThread:RunTask 7.2, CrRendererMain:FireAnimationFrame 3.6, CrRendererMain:v8.callFunction 3.5, CrRendererMain:FunctionCall 3.5, Chrome_ChildIOThread:RunTask 2.1
+  gap 33.7 ms: OfflineAudioRender thread:RunTask 293.7, CrRendererMain:RunTask 34.7, CrRendererMain:Commit 3.5
+  gap 30.8 ms: CrRendererMain:RunTask 31.7, CrRendererMain:Commit 3.6
+JOB SECONDS 10
+e624780a2444b77e3d4b1de6f8b922a0  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+426e058ecd350d3a39fe827986f886b7  arcade.js
+bdc4f93c126508299319184ac98ac81a  build/shape-up.html

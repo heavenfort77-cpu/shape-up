@@ -1,0 +1,23 @@
+PASS constellation against wave: 120 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+INFO constellation against wave: card 3.9 s here, 107 card frames after the art was in (at 60 Hz 1.8 s of the 4 s limit)
+PASS swirl against grid: 104 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+INFO swirl against grid: card 3.4 s here, 94 card frames after the art was in (at 60 Hz 1.6 s of the 4 s limit)
+PASS mosaic against howl: 88 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+INFO mosaic against howl: card 3.2 s here, 97 card frames after the art was in (at 60 Hz 1.6 s of the 4 s limit)
+PASS dot against swirl: 109 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+INFO dot against swirl: card 3.5 s here, 99 card frames after the art was in (at 60 Hz 1.6 s of the 4 s limit)
+PASS constellation against wave: 120 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+INFO constellation against wave: card 3.5 s here, 105 card frames after the art was in (at 60 Hz 1.8 s of the 4 s limit)
+PASS the card runs out of time in its rehearsal (step 330): the fight starts with 1 0-0 100-100 bare new function, not 1 0-0 100-100 bare new function
+PASS the heaviest pair costs the same on its last visit (120 MB)
+PASS script memory after each fight, MB: 3.7 4.0 4.1 4.1 4.3
+PASS most picture draws in a frame: 27 (under 500), 1205 frames, 5 supers
+PASS at least one super was played
+PASS fights: page errors 0 
+SHARP CHECK: PASS
+JOB SECONDS 51
+e624780a2444b77e3d4b1de6f8b922a0  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+426e058ecd350d3a39fe827986f886b7  arcade.js
+bdc4f93c126508299319184ac98ac81a  build/shape-up.html

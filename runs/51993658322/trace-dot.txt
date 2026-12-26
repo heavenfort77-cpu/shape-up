@@ -1,0 +1,22 @@
+dot: 466 frames, p50 16.7 p95 16.8 worst 67 ms, long 12, max draw() JS 2.2 ms
+  long 50 ms (draw JS 0.0 ms) before: first draw 149x201 ImageBitmap 0.0ms | first draw 163x231 ImageBitmap 0.0ms | first draw 153x271 ImageBitmap 0.0ms | warm 3 in load | first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.7ms | side1 move 14 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.6ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+  long 67 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.7ms | side1 move 14 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.6ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.0 ms) before: nothing logged
+  long 33 ms (draw JS 0.0 ms) before: first draw 320x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 0.0ms | side1 move 7 | side1 move 4
+  long 33 ms (draw JS 0.0 ms) before: side1 move 4
+  long 33 ms (draw JS 0.0 ms) before: side1 move 4 | side0 move 1
+  long 33 ms (draw JS 0.0 ms) before: side0 move 1
+  long 33 ms (draw JS 0.0 ms) before: side0 move 1
+  long 33 ms (draw JS 0.0 ms) before: side0 move 1
+  long 33 ms (draw JS 0.0 ms) before: side0 move 1
+  long 33 ms (draw JS 0.0 ms) before: nothing logged
+  long 33 ms (draw JS 1.1 ms) before: nothing logged
+dot rAF events 938 gaps>30ms 2
+  gap 53.3 ms: OfflineAudioRender thread:RunTask 825.4, CrRendererMain:RunTask 53.7, CrRendererMain:Commit 5.1
+  gap 70.6 ms: OfflineAudioRender thread:RunTask 825.4, CrRendererMain:RunTask 71.0, CrRendererMain:Commit 7.4
+JOB SECONDS 10
+e624780a2444b77e3d4b1de6f8b922a0  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+426e058ecd350d3a39fe827986f886b7  arcade.js
+bdc4f93c126508299319184ac98ac81a  build/shape-up.html

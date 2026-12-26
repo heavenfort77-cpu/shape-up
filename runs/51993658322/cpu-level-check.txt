@@ -1,0 +1,18 @@
+PASS new player picks Easy controls: CPU easy
+PASS right key after that: CPU normal
+PASS the level the player set stays after a reload: CPU normal
+PASS a ladder run starts with learning on, nothing learned: {"push":0.35,"fight":0,"frames":0}
+PASS the rival in the fight is the one that learns
+PASS new player picks Classic controls: CPU normal
+PASS returning player with Easy controls who never set a level: CPU easy
+PASS returning player with Easy controls who set Hard: CPU hard
+PASS phone: CPU button is 45 px high (>= 44)
+PASS phone: taps step the CPU level: hard, easy, normal
+PASS no page errors 
+CPU LEVEL CHECK: PASS (11 of 11)
+JOB SECONDS 17
+e624780a2444b77e3d4b1de6f8b922a0  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+a5a07458ee6c7a498c4ea69568e8c350  sim.js
+426e058ecd350d3a39fe827986f886b7  arcade.js
+bdc4f93c126508299319184ac98ac81a  build/shape-up.html
