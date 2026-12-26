@@ -276,7 +276,7 @@ const STYLE = {
     superHit:  [0, 16, 45, 90, -45, 0, 90, 0, 90, 0, 0, 1] },
   // Vektor: geometric abstraction. Limbs on 45-degree diagonals so the body makes triangles; quick snaps.
   // Muybridge: light = 32 striking a blow, special = 21 throwing (sidearm fan of three), defence = 65 raising hands.
-  constellation: { hand: [40, 8, 42, -12], ease: 'sharp', walk: [40, 10, 2], sway: 0, stipple: 0, fx: ['#2b1a2e', '#a34928', '#bf974d', '#6d5a8c'],
+  constellation: { hand: [40, 8, 42, -12], tip: 2, ease: 'sharp', walk: [40, 10, 2], sway: 0, stipple: 0, fx: ['#2b1a2e', '#a34928', '#bf974d', '#6d5a8c'],
     stance:    [10, 8, 30, 30, -30, 0, 45, 90, -45, 90, 0, 0],
     lightWind: [-10, 8, 30, 30, -30, 0, 0, 135, -45, 90, -6, 0],
     lightHit:  [20, 8, 34, 20, -34, 0, 135, 0, -60, 30, 6, 0],
@@ -987,6 +987,8 @@ function drawMove(a) {
   if (K.hand && (a.mv === S.MV.LIGHT || a.mv === S.MV.HEAVY)) {
     const j = a.mv === S.MV.HEAVY ? 2 : 0, cut = (K.hand[j] - C.BODY_W / 2) / 2;
     bx[0] += a.face * cut; bx[2] -= cut; bx[1] += K.hand[j + 1];
+    // tip: px the light strike is painted longer (Vektor's spear point ends inside its picture; without it his jab was 1 px short of the others)
+    if (K.tip && j === 0) { bx[0] += a.face * K.tip / 2; bx[2] += K.tip / 2; }
   }
   // her ruler sweeps higher than the shared low box
   if (a.mv === S.MV.LOW && K.low) bx[1] += K.low;
@@ -1223,6 +1225,7 @@ const KPS = P.map(p => {
   const k = (n, fb) => on ? Float32Array.from(st[n]) : fb;
   return {
     low: on && st.low || 0,
+    tip: on && st.tip || 0,
     hand: on && VIEW.FIGHTER_ART === 'new' ? st.hand : null,
     stance: k('stance', KP.stance), lightWind: k('lightWind', KP.lightWind), lightHit: k('lightHit', KP.lightHit),
     specWind: k('specWind', sk ? KP.meleeWind : KP.projWind), specHit: k('specHit', sk ? KP.meleeHit : KP.projRel),

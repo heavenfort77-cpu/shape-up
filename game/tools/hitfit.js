@@ -32,7 +32,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
         FXART.mv = mv;
         if (!s || s.kind === 'melee') {
           const a = g.f[0]; a.x = 0; a.y = 0; a.face = 1; a.st = S.ST.MOVE; a.mv = mv; a.hv = 0; a.mf = S.moveData(a)[0] + 1; const b = S.meleeBox(a).slice(), c = b[4], q = Math.min(b[2], b[3]), hw = c ? q : b[2], hh = c ? q : b[3], j = mv === MV.HEAVY ? 2 : 0;
-          let dx = 0, dw = 0, dy = 0; if (K.hand && (mv === MV.LIGHT || mv === MV.HEAVY)) { dx = dw = (K.hand[j] - C.BODY_W / 2) / 2; dy = K.hand[j + 1]; }
+          let dx = 0, dw = 0, dy = 0; if (K.hand && (mv === MV.LIGHT || mv === MV.HEAVY)) { dx = dw = (K.hand[j] - C.BODY_W / 2) / 2; dy = K.hand[j + 1]; if (K.tip && j === 0) { dx += K.tip / 2; dw -= K.tip / 2; } }
           if (mv === MV.LOW && K.low) dy = K.low;
           was = c ? 'circle' : 'box'; r = fit(solid(() => fxBox(K, dx, -dy, hw - dw, hh, c, 1, true)), hw, hh, true);
         } else {

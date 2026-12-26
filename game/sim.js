@@ -243,7 +243,8 @@ const PAINTERS = [
   // N1 2026-12-21 (new moves, 120-seed fairness 47-52%): dmg 12 -> 11, cooldown 80 -> 85 (54-55% with combos and motion specials)
   // B2 623 Diagonal Snap: one shard flies up at 45 degrees. 214 Orbit Mine: a circle hangs 200 px ahead and bursts after 1 s
   { id: 'constellation', name: 'Vektor', cls: 'point', color: '#a34928', accent: '#bf974d',
-    special: { name: 'Shard Storm', kind: 'proj', shape: 'tri', startup: 20, recovery: 18, speed: 500, size: 14, dmg: 10.2, y: 60, count: 3, spread: 120, cd: 85 },
+    // FIT2: cd 85 -> 82, dmg 10.2 -> 10 (with the hit areas fitted to the paint a mashed heavy punch beat the CPU Vektor in 38% of matches, before 29%)
+    special: { name: 'Shard Storm', kind: 'proj', shape: 'tri', startup: 20, recovery: 18, speed: 500, size: 14, dmg: 10, y: 60, count: 3, spread: 120, cd: 82 },
     rise: { name: 'Diagonal Snap', btn: 'k', kind: 'proj', shape: 'tri', startup: 24, recovery: 26, speed: 420, rise: 1, size: 18, dmg: 9, y: 90, cd: 60 },
     back: { name: 'Orbit Mine', kind: 'mine', shape: 'circle', startup: 24, recovery: 24, at: 200, size: 40, dmg: 9, y: 100, fuse: 60, life: 8, cd: 120 },
     // B4 super Convergence: triangles fly in from every edge to the rival's spot, meeting 0.47 s after its 0.57 s wind-up (fuse 40 -> 28)
@@ -381,7 +382,7 @@ const MOVE_NAMES = ['none', 'light', 'special', 'defence', 'super', 'air', 'thro
 const FIT = {
   swirl: { light: [-0.005, 0.214, 1.038, 0.976], heavy: [0.271, -0.611, 0.754, 0.981], rise2: [0.007, -0.228, 1.058, 1.264], super1: [0.087, -0.015, 1.087] },
   grid: { light: [0.086, 0, 0.946, 1.095], heavy: [0.196, -0.333, 0.838, 1.111], low: [0.005, 1, 1.026, 1.111], special2: [0.056, 0, 1.071, 1], rise2: [0.048, -0.038, 1.286, 0.876], back2: [0.005, -0.086, 1.005, 0.952], super1: [0.043, -0.148, 0.982, 0.843], super3: [0.098, -0.02, 1.038, 0.725] },
-  constellation: { light: [0.177, 0.56, 0.769, 0.798], special: [-0.071, -0.024, 1.095], heavy: [0.154, -0.685, 0.804, 0.796], low: [-0.104, -0.014, 0.99, 0.792], sweep: [-0.107, -0.014, 0.988, 0.792], rise: [-0.056, -0.019, 1.185], rise2: [0.243, -0.039, 0.786, 0.976], back2: [0, 0.392, 0.912] },
+  constellation: { light: [0.21, 0.56, 0.801, 0.798], special: [-0.071, -0.024, 1.095], heavy: [0.154, -0.685, 0.804, 0.796], low: [-0.104, -0.014, 0.99, 0.792], sweep: [-0.107, -0.014, 0.988, 0.792], rise: [-0.056, -0.019, 1.185], rise2: [0.243, -0.039, 0.786, 0.976], back2: [0, 0.392, 0.912] },
   mosaic: { light: [0.183, 0, 0.839, 1.024], heavy: [0.142, 0, 0.875, 1.037], special2: [0.044, 0.011, 1.144, 1.033], super1: [0.01, -0.013, 1.137, 0.977] },
   wave: { light: [0.269, -0.286, 0.839, 0.976], special: [0.072, 0.05, 1.022], super: [0.042, -0.161, 1.262, 0.929], heavy: [0.238, 0.009, 0.879, 0.972], low: [0.109, 0, 1.016, 0.972], sweep: [0.111, 0, 1.016, 0.972], rise: [0.067, 0.05, 1.017], back: [0.108, 0, 1.017, 0.974], special2: [0.061, 0, 1.079], back2: [0.053, 0.008, 1.003, 0.858], super1: [0.03, -0.055, 1.036], super3: [0.149, -0.272, 0.917, 0.654] },
   howl: { light: [0.151, -0.012, 0.86, 1.083], special: [-0.039, -0.088, 0.941, 0.931], super: [0, -0.005, 1.045], air: [0.075, -0.019, 0.942, 1.086], heavy: [0.138, -0.019, 0.879, 1.093], low: [0.073, -0.014, 0.938, 1.069], sweep: [0.075, -0.028, 0.933, 1.083], rise: [-0.006, -0.006, 1.073], special2: [0.112, 0.056, 1.088, 0.967], rise2: [0.04, 0.008, 1.01, 0.964], super3: [0.172, 0.007, 1.101, 1.027] },
