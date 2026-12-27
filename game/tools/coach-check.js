@@ -40,15 +40,20 @@ const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m
       await shot('easy-lesson-2');
       await K.down('KeyA'); await fr(4); await K.press('KeyO', { delay: 60 }); chk(await until(() => g.f[0].mv === S.MV.BACK && g.f[0].ez === 1), 'easy: A+O gave no third special'); await K.up('KeyA');
       chk(await until(() => LES.i === 1), 'easy: lesson not finished'); await calm();
+      // EASY3: the second lesson, J held and O pressed
+      await until(() => LES.tick <= 0); chk(await ev(() => LES.ids[1] === 'easy2'), 'easy: the second lesson is not the other three'); await fr(3); await shot('easy2-lesson');
+      for (const [d, m] of [['', 'SPECIAL2'], ['KeyS', 'RISE2'], ['KeyA', 'BACK2']]) { await place(300, 560); if (d) await K.down(d); await K.down('KeyJ'); await fr(3); await K.press('KeyO', { delay: 60 }); chk(await until(x => g.f[0].mv === S.MV[x] && g.f[0].ez === 1, m), 'easy: ' + d + '+J+O gave no ' + m); await calm(); }
+      chk(await until(() => LES.i === 2), 'easy: the second lesson is not finished'); await until(() => LES.tick <= 0);
       // the roll still works in Easy, at full damage
       await K.down('KeyS'); await fr(4); await K.down('KeyD'); await fr(4); await K.up('KeyS'); await fr(4); await K.press('KeyU', { delay: 60 });
       chk(await until(() => g.f[0].mv === S.MV.SPECIAL && g.f[0].ez === 0), 'easy: the roll no longer works'); await calm();
       // the floor lesson is on now: rival tiles set, my tags fly
       chk(await ev(() => COACH.id === 'floor' && COACH.tags > 0), 'easy: no floor lesson or no tile tag');
-      // full bar: O alone = super
+      // EASY3: O alone never spends tiles; the middle super is away + O + I at a full bar; asking for the biggest says how many tiles it needs
       await ev(() => { for (let i = 0; i < 16; i++) g.tiles[i] = 0; }); await fr(3);
-      chk(await ev(() => HUD.prompt === 'PRESS O'), 'easy: ready prompt is not O');
-      await K.press('KeyO', { delay: 60 }); chk(await until(() => g.f[0].mv === S.MV.SUPER && g.f[0].ez === 1), 'easy: O gave no super at a full bar'); await fr(4); await shot('floor-done'); await calm();
+      chk(await ev(() => HUD.prompt === 'PRESS A+O+I' && HUD.promptL === 'PRESS D+O+I'), 'easy: ready prompt is not A+O+I');
+      await K.down('KeyS'); await fr(4); await K.down('KeyI'); await K.press('KeyO', { delay: 60 }); await K.up('KeyI'); await K.up('KeyS'); await fr(6); chk(await ev(() => g.f[0].eNeed === 24 && g.frame - g.f[0].eNo < 30 && !S.isSuper(g.f[0].mv) && NEED.t === 'Needs 24 tiles, you have 16'), 'easy: no word about the missing tiles'); await calm();
+      await K.down('KeyA'); await fr(4); await K.down('KeyO'); await K.press('KeyI', { delay: 60 }); await K.up('KeyO'); chk(await until(() => g.f[0].mv === S.MV.SUPER && g.f[0].ez === 1), 'easy: A+O+I gave no super at a full bar'); await K.up('KeyA'); await fr(4); await shot('floor-done'); await calm();
     } else {
       chk(await ev(() => LES.ids[0] === 'roll'), 'classic: first lesson is not the roll');
       await fr(5); await shot('roll-0');
@@ -84,7 +89,7 @@ const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m
     await K.press('KeyE'); await wait(400); await K.press(mode === 'easy' ? 'ArrowRight' : 'ArrowLeft'); await K.press('Enter'); await wait(100);
     chk(await ev(m => CTLMODE.easy === (m !== 'easy') && CTL.page === 3, mode), mode + ': E did not change the controls');
     // every coach line fits its panel in a wide fallback font
-    const wide = await ev(() => { const c = document.createElement('canvas').getContext('2d'), L = COACH.lines(), o = []; c.font = COACH.COACH_CFG.F_LINE; for (const t of [L.tipE, L.waitE, L.doneE, L.floorDone, L.guardDone, ...L.tip, ...L.floorT, ...L.guardT, ...L.done, ...L.miss[0], ...L.miss[1]]) if (c.measureText(t).width > COACH.COACH_CFG.W - 20) o.push(t); return o; });
+    const wide = await ev(() => { const c = document.createElement('canvas').getContext('2d'), L = COACH.lines(), o = []; c.font = COACH.COACH_CFG.F_LINE; for (const t of [L.tipE, L.tipE2, L.waitE, L.doneE, L.doneE2, L.floorDone, L.guardDone, ...L.tip, ...L.floorT, ...L.guardT, ...L.done, ...L.miss[0], ...L.miss[1]]) if (c.measureText(t).width > COACH.COACH_CFG.W - 20) o.push(t); return o; });
     chk(!wide.length, 'coach line too wide: ' + wide.join(' | '));
     // first real fight (nothing learned yet): the chip shows this player's special, the tags show, and both stop once learned
     await ev(() => { cardOpen = false; paused = false; const T = COACH.TAUGHT; T.tags.fill(0); T.special = T.guard = T.sup = 0; ShapeCPU.cpuInput = function () {}; ShapeArcade.A.mode = 'cpu'; scene = 'select'; pick = 5; startMatch(); });

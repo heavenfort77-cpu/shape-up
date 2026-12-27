@@ -68,7 +68,8 @@ let lastFrame = 0, clock = -2, clockNet = false;
 const FLIP = { '\u2192': '\u2190', '\u2190': '\u2192', '\u2198': '\u2199', '\u2199': '\u2198' };
 // t3 = the same for the biggest super
 const flip = t => t.replace(/[\u2190\u2192\u2198\u2199]/g, c => FLIP[c]);
-function setPrompt(t, t3) { t3 = t3 || t; if (t === prompt && t3 === prompt3) return; prompt = t; promptL = flip(t); prompt3 = t3; prompt3L = flip(t3); refresh(); }
+// tL, t3L = both with the rival on the left, when turning the arrows round is not enough (Easy names a key)
+function setPrompt(t, t3, tL, t3L) { t3 = t3 || t; tL = tL || flip(t); t3L = t3L || flip(t3); if (t === prompt && t3 === prompt3 && tL === promptL && t3L === prompt3L) return; prompt = t; promptL = tL; prompt3 = t3; prompt3L = t3L; refresh(); }
 // draw both sides again at the next frame (a setting or the prompt changed)
 function refresh() { shown[0][0] = shown[1][0] = -1; }
 function init(touch) {
@@ -191,5 +192,5 @@ function draw() {
   cx.drawImage(strip, 0, 0, Hc.W, Hc.H);
 }
 // redraws: read-only counter for the check (parts redrawn so far)
-root.HUD = { HUD_CFG, init, sharp, setPrompt, refresh, get prompt() { return prompt; }, get prompt3() { return prompt3; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
+root.HUD = { HUD_CFG, init, sharp, setPrompt, refresh, get prompt() { return prompt; }, get promptL() { return promptL; }, get prompt3() { return prompt3; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
 })(window);

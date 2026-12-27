@@ -25,6 +25,12 @@
     CAP: 30, STRIP_CAP: 20,
     // card rows start here and step this far (px)
     ROW_Y0: 132, ROW_STEP: 40,
+    // command list on Easy: where 'or roll' and the roll start (further right when the player's keys have long names)
+    CMD_OR_X: 478, CMD_ROLL_X: 536,
+    // choice page: row step of the Easy panel (five rows)
+    CH_STEP_EASY: 31,
+    // specials page and Easy panel: keycap size, and how far the keys stand above the row's middle on the specials page, clear of the notes (px)
+    CAP_TIGHT: 26, CMD_KEY_UP: 3,
     // command list: first row and row step of its two pages (specials, supers), name and note fonts (phone size: the 960 px card shrinks to about 0.75)
     CMD_Y0: [126, 140], CMD_STEP: [57, 80], CMD_NAME_FONT: 'bold 24px system-ui, sans-serif', CMD_NOTE_FONT: '17px system-ui, sans-serif',
     CMD_LABEL_FONT: 'bold 15px system-ui, sans-serif',
@@ -68,6 +74,8 @@
     METER_1: 'Land hits to repaint the stage in your style.',
     METER_2: 'The bar under your health fills as you own the stage.',
     METER_3: 'When it says READY, press {super} for your super. Each painter has a smaller and a bigger one too.',
+    // EASY3: {sup1} {sup} {sup3} = the player's keys, {n1} {n2} {n3} = the tiles each one costs
+    METER_3_EASY: 'READY is {n2} tiles: {sup}. READY 3 is {n3} tiles: {sup3}. The small super costs {n1}: {sup1}.',
     // one-line version for the two-player card
     METER_SHORT: 'Masterstroke bar: land hits to repaint the stage. When the bar under your health says READY, do your super.',
     PAUSE: 'Pause: {pause}.  See this card again: pause, then {card}.',
@@ -83,8 +91,8 @@
     // EASY1: choice page. {pct} comes from the sim's EASY_DMG, so the text can never differ from the real damage
     CH_TITLE: 'CHOOSE YOUR CONTROLS',
     CH_EASY: 'EASY', CH_CLASSIC: 'CLASSIC',
-    CH_EASY_SUB: 'One button for every special', CH_CLASSIC_SUB: 'Roll two keys, then attack', CH_CLASSIC_SUB_TOUCH: 'Roll your thumb, then attack',
-    CH_E1: 'special', CH_E2: 'rising special', CH_E3: 'third special (away from rival)', CH_E4: 'super, when the bar is READY',
+    CH_EASY_SUB: 'All nine moves, no rolling', CH_CLASSIC_SUB: 'Roll two keys, then attack', CH_CLASSIC_SUB_TOUCH: 'Roll your thumb, then attack',
+    CH_E1: 'special', CH_E2: 'rising special', CH_E3: 'third special (away from rival)', CH_E4: 'add it: the other special of each', CH_E4_TOUCH: 'the other special of each', CH_E5: 'super (add away or down: bigger)',
     // EASY2: the CPU level each choice starts with (arcade.js linkDiff)
     CH_CPU_EASY: 'The computer rival starts on Easy.', CH_CPU_CLASSIC: 'The computer rival starts on Normal.',
     CH_LESS_1: 'Specials and super do {pct}% less damage.', CH_LESS_2: 'Rolling them works too, at full damage.',
@@ -93,7 +101,9 @@
     CH_PROMPT: 'Left / Right: choose    Enter: OK', CH_PROMPT_NONE: 'Press Left for Easy or Right for Classic', CH_NUDGE: 'Nothing picked yet: press Left for Easy or Right for Classic', CH_PROMPT_TOUCH: 'Tap one', CH_LATER: 'You can change this later in the menu, or in a fight: pause, C, then E.', CH_LATER_TOUCH: 'You can change this later in the menu, or on the ? card.',
     MODE_EASY: 'Easy controls: specials do {pct}% less damage', MODE_CLASSIC: 'Classic controls: full damage', MODE_KEY: 'E: change', MODE_TAP: 'Tap: change',
     CMD_EASY: 'Easy: {pct}% less damage. Roll the arrows instead for full damage.', CMD_OR: 'or roll',
-    SUPER_EASY: 'Special. With the bar READY it is your super', COMBO_EASY: 'Chain: LP, then HP as it hits, then the special',
+    PUNCH_EASY: 'LP light punch: fast. HP heavy punch: slower, hits hard', KICK_EASY: 'LK light kick. HK heavy kick (with down: sweep, knocks down)',
+    SPEC_EASY: 'Special. Add DOWN or AWAY: two more', SPEC2_EASY: 'The other special of each: hold {lk} too', SPEC2_EASY_TOUCH: 'The other special of each',
+    SUPER_EASY: 'Super. Add AWAY or DOWN: a bigger one', COMBO_EASY: 'Chain: LP, then HP as it hits, then the special',
     CROUCH: 'Crouch: hold. Add AWAY for a low guard (block jump attacks standing)',
     DASH: 'Dash: tap toward twice (away twice: back-dash)',
     AIR: 'Air attack: any attack while in the air',
@@ -106,9 +116,9 @@
     // command list page (opens from pause, for the painter being played): rows, notes from the move data, prompts
     CMD_TITLE: 'COMMAND LIST',
     CMD_SPECIAL: 'Special', CMD_RISE: 'Rising special', CMD_BACK: 'Third special', CMD_DEF: 'Defence',
-    // MORE1: the three supers with their price in stage tiles; the two pages of the list; Easy rows that are rolled only
+    // MORE1: the three supers with their price in stage tiles; the two pages of the list
     CMD_SUPER1: 'Super 1: {n} tiles', CMD_SUPER: 'Super 2: {n} tiles, bar READY', CMD_SUPER3: 'Super 3: {n} tiles, bar READY 3',
-    CMD_PART: ['SPECIALS', 'SUPERS AND DEFENCE'], CMD_ROLL: 'roll',
+    CMD_PART: ['SPECIALS', 'SUPERS AND DEFENCE'],
     CMD_WASH: 'Wash Guard',
     SIDE_R: 'right', SIDE_L: 'left',
     CMD_FACING: 'Arrows: directions with your rival on the {side}, as now. Light: quicker. Heavy: slower, further, harder.',
@@ -146,7 +156,7 @@
     PROMPT_MORE_TOUCH: 'Tap: more moves',
     TWICE: 'x2',
     STRIP_MOVE: 'move', STRIP_JUMP: 'jump', STRIP_BLOCK: 'hold back: block', STRIP_LP: 'LP', STRIP_HP: 'HP', STRIP_LK: 'LK', STRIP_HK: 'HK', STRIP_PUNCH: 'punch', STRIP_KICK: 'kick', STRIP_DF: 'Wash Guard',
-    STRIP_SPECIAL: 'special', STRIP_MOTION: '\u2193\u2198\u2192', STRIP_MOTION_L: '\u2193\u2199\u2190',
+    STRIP_SPECIAL: 'special', STRIP_OTHER: 'other special', STRIP_SUPER: 'super', STRIP_MOTION: '\u2193\u2198\u2192', STRIP_MOTION_L: '\u2193\u2199\u2190',
   };
   // keys that are not game actions but appear on the card (the game handles these in index.html)
   const EXTRA_KEYS = { pause: ['KeyP', 'Escape'], card: ['KeyC'], confirm: ['Enter', 'Space'] };
@@ -233,6 +243,15 @@
     { text: 'COMBO', keys: b => b.lp.slice(0, 1).concat(b.hp.slice(0, 1), [CTRL_TEXT.STRIP_MOTION]), sep: '>' },
     { text: 'CMDS', keys: b => [] },
   ];
+  // EASY3: page 1 on Easy, as many rows as Classic: punches and kicks share a row each, and the Easy button has three
+  const ROWS_EASY = ROWS.slice(0, 3).concat([
+    { text: 'PUNCH_EASY', keys: b => b.lp.slice(0, 1).concat(b.hp.slice(0, 1)) },
+    { text: 'KICK_EASY', keys: b => b.lk.slice(0, 1).concat(b.hk.slice(0, 1)) },
+  ], ROWS.filter(r => r.text === 'DF'), [
+    { text: 'SPEC_EASY', keys: b => b.ez.slice(0, 1) },
+    { text: 'SPEC2_EASY', keys: b => b.ez2 ? b.ez2.slice(0, 1) : [b.ez[0], b.lk[0]], sep: '+' },
+    { text: 'SUPER_EASY', keys: b => b.ezs ? b.ezs.slice(0, 1) : [b.ez[0], b.hp[0]], sep: '+' },
+  ]);
   const ACTIONS = ['left', 'right', 'up', 'down', 'lp', 'hp', 'lk', 'hk', 'df', 'throw', 'ez'];
   // command list rows for painter p (sim painter data), b = binding set (action -> labels). Pure: the check calls it for every painter.
   // keys: the motion (arrows), then the move's button family with the player's light / heavy keys (U/I punch, J/K kick; touch LP/HP, LK/HK)
@@ -254,12 +273,18 @@
   // the same motions with the rival on the left
   const MIRROR = { '\u2192': '\u2190', '\u2190': '\u2192', '\u2198': '\u2199', '\u2199': '\u2198', '\u2193': '\u2193' }, MOTIONS_L = {};
   for (const m in MOTIONS) MOTIONS_L[m] = MOTIONS[m].map(c => MIRROR[c]);
-  function easyKeys(slot, b, face) { const z = b.ez[0] || '?', d = slot === 'rise' ? b.down[0] : slot === 'back' ? (face < 0 ? b.right : b.left)[0] : ''; return d ? [d, '+', z] : [z]; }
+  // EASY3: every slot on the Easy button: the direction (down, away), the button, and its partner key: light kick = the other special of the pair,
+  // heavy punch = a super. A phone has one button for each of the three
+  function easyKeys(slot, b, face, touch) {
+    const sup = /^sup/.test(slot), two = /2$/.test(slot), away = (face < 0 ? b.right : b.left)[0], d = /^rise/.test(slot) || slot === 'sup3' ? b.down[0] : /^back/.test(slot) || slot === 'sup' ? away : '';
+    const k = touch ? [(sup ? b.ezs : two ? b.ez2 : b.ez)[0]] : sup ? [b.ez[0], '+', b.hp[0]] : two ? [b.ez[0], '+', b.lk[0]] : [b.ez[0]];
+    return (d ? [d, '+'] : []).concat(k.map(x => x || '?'));
+  }
   // face: 1 (or left out) = the rival is on the right, -1 = on the left
   function commandRows(p, b, touch, easy, face) {
     const T = CTRL_TEXT, MO = face < 0 ? MOTIONS_L : MOTIONS, pk = [(b.lp[0] || 'LP') + '/' + (b.hp[0] || 'HP')], kk = [(b.lk[0] || 'LK') + '/' + (b.hk[0] || 'HK')];
-    // Easy: the Easy button does the first skill of each motion and the supers from level 2 up; the others are rolled
-    const row = (slot, label, s, note) => ({ slot, label, name: s.name, keys: (!easy ? [] : /[12]$/.test(slot) ? ['^'] : easyKeys(slot, b, face).concat('~')).concat(MO[slot], '+', s.btn === 'k' ? kk : pk), note });
+    // Easy: the Easy button does every one of them; the roll stands behind it
+    const row = (slot, label, s, note) => ({ slot, label, name: s.name, keys: (easy ? easyKeys(slot, b, face, touch).concat('~') : []).concat(MO[slot], '+', s.btn === 'k' ? kk : pk), note });
     const C = root.ShapeSim ? root.ShapeSim.CONFIG : null, up = ', ' + T.NOTE_RISEUP, cost = (t, share) => fill(t, { n: C ? String(Math.ceil(C.TILES * share)) : '?' });
     return [
       row('special', T.CMD_SPECIAL, p.special, moveNote(p.special)),
@@ -313,9 +338,9 @@
   }
   // the super, said with the player's own keys: the motion twice + painter p's light button of its family (keyboard 'U', touch 'LP');
   // with no painter (pages 1-2) both families, 'U/J'
-  // which = 'sup3': the biggest super (its motion is the third special's, twice)
-  function superText(keymap, touch, p, easy, which) {
-    if (easy) { if (touch) return 'SP'; const z = codesFor(keymap || loadKeys(), 'ez')[0]; return z ? keyName(z) : '?'; }
+  // which = 'sup3': the biggest super (its motion is the third special's, twice); 'sup1' (Easy only) the small one. b, face: Easy only, the labels and the side
+  function superText(keymap, touch, p, easy, which, b, face) {
+    if (easy) return easyKeys(which || 'sup', b || keyBindings(keymap || loadKeys()), face, touch).join('');
     const big = which === 'sup3', one = big ? CTRL_TEXT.STRIP_MOTION_L : CTRL_TEXT.STRIP_MOTION, mo = one + one + '+', sp = p && (big ? p.sup3 : p.sup), fam = sp ? [sp.btn === 'k' ? 'lk' : 'lp'] : ['lp', 'lk'];
     const m = touch ? null : keymap || loadKeys();
     return mo + fam.map(a => { const c = m && codesFor(m, a)[0]; return c ? keyName(c) : a.toUpperCase(); }).join('/');
@@ -335,7 +360,8 @@
   }
   function touchBindings(buttons) {
     const b = {};
-    for (const a of ACTIONS) b[a] = [];
+    // ez2, ezs: a phone's own buttons for O + light kick and O + heavy punch (EASY3)
+    for (const a of ACTIONS) b[a] = []; b.ez2 = []; b.ezs = [];
     for (const t of buttons) if (b[t.k]) b[t.k].push(t.label);
     return b;
   }
@@ -359,7 +385,8 @@
       }
       st.sets = sets;
       const easy = !!(opts.mode && opts.mode.easy);
-      const subs = { super: superText(opts.keymap, opts.touch, null, easy), pause: EXTRA_KEYS.pause.map(keyName).join(' or '), card: keyName(EXTRA_KEYS.card[0]) };
+      const C = root.ShapeSim ? root.ShapeSim.CONFIG : null, B0 = sets[0].b, sup = w => superText(opts.keymap, opts.touch, null, easy, w, B0, 1), tl = s => C ? String(Math.ceil(C.TILES * C[s])) : '?';
+      const subs = { super: sup('sup'), sup1: sup('sup1'), sup: sup('sup'), sup3: sup('sup3'), n1: tl('SUPER1_SHARE'), n2: tl('SUPER_SHARE'), n3: tl('SUPER3_SHARE'), lk: B0.lk[0] || '?', pause: EXTRA_KEYS.pause.map(keyName).join(' or '), card: keyName(EXTRA_KEYS.card[0]) };
 
       // ---- card: built once, and again only after a rebind ----
       const g = card.getContext('2d'); g.clearRect(0, 0, W, H);
@@ -371,16 +398,16 @@
       const colW = sets.length > 1 ? 215 : 230, x0 = 40, textX = x0 + colW * sets.length + 6;
       g.font = CTRL.HEAD_FONT; g.fillStyle = CTRL.GOLD;
       sets.forEach((s, i) => { g.fillText(s.head, x0 + i * colW, 108); shown.push(s.head); });
-      ROWS.forEach((r, ri) => {
+      (easy ? ROWS_EASY : ROWS).forEach((r, ri) => {
         const y = CTRL.ROW_Y0 + ri * CTRL.ROW_STEP;
         sets.forEach((s, i) => {
-          const labels = easy && r.text === 'SUPER' ? s.b.ez.slice(0, 1) : r.keys(s.b);
+          const labels = r.keys(s.b);
           let x = caps(g, x0 + i * colW, y, CTRL.CAP, labels, CTRL.CAP_FONT, r.sep);
           shown.push(r.text + '#' + i + ':' + labels.join('|'));
           if (r.hold) { g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT; g.textBaseline = 'middle'; g.fillText('hold', x + 2, y); g.textBaseline = 'alphabetic'; }
         });
         g.fillStyle = CTRL.TEXT; g.font = CTRL.ROW_FONT; g.textBaseline = 'middle';
-        const t1 = CTRL_TEXT[easy && r.text === 'SUPER' ? 'SUPER_EASY' : r.text];
+        const t1 = fill(CTRL_TEXT[opts.touch && r.text === 'SPEC2_EASY' ? 'SPEC2_EASY_TOUCH' : r.text], subs);
         // the meter panel starts at x 606: a longer line wraps instead of running under it
         const room = sets.length > 1 ? 640 : 322; wrap(g, t1, textX, y - (g.measureText(t1).width > room ? 9 : 0), room, 18); g.textBaseline = 'alphabetic';
         shown.push(t1);
@@ -388,7 +415,7 @@
       // meter panel (right side, or under the rows when there are two key columns)
       const px = sets.length > 1 ? 40 : 620, py = sets.length > 1 ? 440 : 112, pw = sets.length > 1 ? 880 : 300;
       if (sets.length === 1) {
-        g.fillStyle = CTRL.PANEL; g.fillRect(px - 14, py - 6, pw + 4, 300);
+        g.fillStyle = CTRL.PANEL; g.fillRect(px - 14, py - 6, pw + 4, easy ? 318 : 300);
         g.fillStyle = CTRL.GOLD; g.font = CTRL.HEAD_FONT; g.fillText(CTRL_TEXT.HEAD_METER, px, py + 18); shown.push(CTRL_TEXT.HEAD_METER);
         // picture: health bar, filling meter, white ready meter
         const bx = px, bw = 220;
@@ -398,7 +425,7 @@
         g.fillStyle = CTRL.READY_COL; g.fillRect(bx, py + 102, bw, 8);
         g.fillStyle = CTRL.DIM; g.font = CTRL.SMALL_FONT; g.fillText('filling', bx + bw + 8, py + 66); g.fillText('ready', bx + bw + 8, py + 110);
         g.fillStyle = CTRL.TEXT; g.font = CTRL.ROW_FONT;
-        const lines = [CTRL_TEXT.METER_1, CTRL_TEXT.METER_2, fill(CTRL_TEXT.METER_3, subs)];
+        const lines = [CTRL_TEXT.METER_1, CTRL_TEXT.METER_2, fill(easy ? CTRL_TEXT.METER_3_EASY : CTRL_TEXT.METER_3, subs)];
         let ly = py + 146;
         for (const l of lines) { ly = wrap(g, l, px, ly, pw - 16, 22) + 8; shown.push(l); }
       }
@@ -462,6 +489,7 @@
         if (opts.touch) items.push([[pair('lp', 'hp')], T.STRIP_PUNCH], [[pair('lk', 'hk')], T.STRIP_KICK]);
         else items.push([[b0.lp[0]], T.STRIP_LP], [[b0.hp[0]], T.STRIP_HP], [[b0.lk[0]], T.STRIP_LK], [[b0.hk[0]], T.STRIP_HK]);
         items.push([[b0.df[0]], T.STRIP_DF], [easy ? [b0.ez[0]] : [side ? T.STRIP_MOTION_L : T.STRIP_MOTION, st.fam === 'k' ? pair('lk', 'hk') : pair('lp', 'hp')], T.STRIP_SPECIAL]);
+        if (easy) items.push([[easyKeys('special2', b0, 1, opts.touch).join('')], T.STRIP_OTHER], [[easyKeys('sup1', b0, 1, opts.touch).join('')], T.STRIP_SUPER]);
         const lay = draw => {
           let sx = 0;
           for (const it of items) {
@@ -498,10 +526,10 @@
         k.textAlign = 'left'; k.fillStyle = on ? CTRL.GOLD : CTRL.TEXT; k.font = CTRL.TITLE_FONT; k.fillText(i ? T.CH_CLASSIC : T.CH_EASY, x, B[1] + 44);
         k.fillStyle = CTRL.TEXT; k.font = CTRL.HEAD_FONT; k.fillText(i ? (opts.touch ? T.CH_CLASSIC_SUB_TOUCH : T.CH_CLASSIC_SUB) : T.CH_EASY_SUB, x, B[1] + 74);
         const rows = i ? [[[f('down')], T.CH_R1], [[f('down'), '+', f('right')], T.CH_R2], [[f('right')], T.CH_R3], [[f('lp')], T.CH_R4]]
-          : [[[f('ez')], T.CH_E1], [[f('down'), '+', f('ez')], T.CH_E2], [[f('left'), '+', f('ez')], T.CH_E3], [[f('ez')], T.CH_E4]];
+          : [[[f('ez')], T.CH_E1], [[f('down'), '+', f('ez')], T.CH_E2], [[f('left'), '+', f('ez')], T.CH_E3], [easyKeys('special2', b, 1, opts.touch), opts.touch ? T.CH_E4_TOUCH : T.CH_E4], [easyKeys('sup1', b, 1, opts.touch), T.CH_E5]];
         rows.forEach((r, n) => {
-          const y = B[1] + 106 + n * 40; let cx0 = x;
-          for (const c of r[0]) { if (c === '+') { k.fillStyle = CTRL.DIM; k.font = CTRL.HEAD_FONT; k.textBaseline = 'middle'; k.fillText('+', cx0 + 2, y); cx0 += 18; } else cx0 += cap(k, cx0, y, CTRL.CAP, c, CTRL.CAP_FONT) + 4; }
+          const y = B[1] + (i ? 106 : 100) + n * (i ? 40 : CTRL.CH_STEP_EASY); let cx0 = x;
+          for (const c of r[0]) { if (c === '+') { k.fillStyle = CTRL.DIM; k.font = CTRL.HEAD_FONT; k.textBaseline = 'middle'; k.fillText('+', cx0 + 2, y); cx0 += 18; } else cx0 += cap(k, cx0, y, i ? CTRL.CAP : CTRL.CAP_TIGHT, c, CTRL.CAP_FONT) + 4; }
           k.fillStyle = CTRL.TEXT; k.font = CTRL.ROW_FONT; k.textBaseline = 'middle'; k.fillText(r[1], x + 104, y); k.textBaseline = 'alphabetic';
         });
         k.fillStyle = CTRL.TEXT; k.font = CTRL.ROW_FONT; k.fillText(i ? T.CH_CPU_CLASSIC : T.CH_CPU_EASY, x, B[1] + 264);
@@ -535,13 +563,13 @@
       k.fillStyle = CTRL.GOLD; k.font = CTRL.HEAD_FONT; k.fillText(p.name + '  ' + (st.part + 1) + '/2  ' + CTRL_TEXT.CMD_PART[st.part], W / 2, 92); k.textAlign = 'left';
       sh.push(CTRL_TEXT.CMD_TITLE, p.name, CTRL_TEXT.CMD_PART[st.part]);
       rows.forEach((r, i) => {
-        const y = CTRL.CMD_Y0[st.part] + i * CTRL.CMD_STEP[st.part], up = st.part ? 14 : 7;
+        let y = CTRL.CMD_Y0[st.part] + i * CTRL.CMD_STEP[st.part], up = st.part ? 14 : 7;
         // the specials need no label: their arrows say which is which
         if (st.part) { k.fillStyle = CTRL.DIM; k.font = CTRL.CMD_LABEL_FONT; k.fillText(r.label, 40, y - 12); }
         k.fillStyle = CTRL.GOLD; k.font = CTRL.CMD_NAME_FONT; k.fillText(r.name, 40, y + up);
-        const x0 = 330; let x = x0;
-        for (const l of r.keys) { if (l === '^') { k.fillStyle = CTRL.DIM; k.font = CTRL.SMALL_FONT; k.textBaseline = 'middle'; k.fillText(CTRL_TEXT.CMD_ROLL, 440, y); k.textBaseline = 'alphabetic'; x = 500; } else if (l === '~') { k.fillStyle = CTRL.DIM; k.font = CTRL.SMALL_FONT; k.textBaseline = 'middle'; k.fillText(CTRL_TEXT.CMD_OR, 440, y); k.textBaseline = 'alphabetic'; x = 500; } else if (l === '+') { k.fillStyle = CTRL.DIM; k.font = CTRL.HEAD_FONT; k.textBaseline = 'middle'; k.fillText('+', x + 2, y); k.textBaseline = 'alphabetic'; x += 18; } else x += cap(k, x, y, CTRL.CAP, l, CTRL.CAP_FONT) + 4; }
-        k.fillStyle = CTRL.TEXT; k.font = CTRL.CMD_NOTE_FONT; k.fillText(r.note, 40, y + up + 23);
+        const x0 = 330, y0 = y; let x = x0; y -= st.part ? 0 : CTRL.CMD_KEY_UP;
+        for (const l of r.keys) { if (l === '~') { const ox = Math.max(CTRL.CMD_OR_X, x + 6); k.fillStyle = CTRL.DIM; k.font = CTRL.SMALL_FONT; k.textBaseline = 'middle'; k.fillText(CTRL_TEXT.CMD_OR, ox, y); k.textBaseline = 'alphabetic'; x = ox + CTRL.CMD_ROLL_X - CTRL.CMD_OR_X; } else if (l === '+') { k.fillStyle = CTRL.DIM; k.font = CTRL.HEAD_FONT; k.textBaseline = 'middle'; k.fillText('+', x + 2, y); k.textBaseline = 'alphabetic'; x += 18; } else x += cap(k, x, y, st.part ? CTRL.CAP : CTRL.CAP_TIGHT, l, CTRL.CAP_FONT) + 4; }
+        k.fillStyle = CTRL.TEXT; k.font = CTRL.CMD_NOTE_FONT; k.fillText(r.note, 40, y0 + up + 23);
         sh.push(r.label, r.name, r.slot + ':' + r.keys.join('|'), r.note);
       });
       if (opts.mode) modeLine(k);

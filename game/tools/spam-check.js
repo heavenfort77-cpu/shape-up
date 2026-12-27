@@ -34,6 +34,9 @@ const PATTERNS = [
   { name: '214b', m: 'back2', dir: 0 }, { name: '214bH', m: 'back2', h: 1, dir: 0 }, { name: 'super1', m: 'sup1', dir: 0 }, { name: 'super3', m: 'sup3', dir: 0 },
   // EASY1: the Easy button pressed again and again, alone, toward, away, with down, and after a poke
   { name: 'O', ez: 1, dir: 0 }, { name: 'O+fwd', ez: 1, dir: 1 }, { name: 'O+back', ez: 1, dir: -1 }, { name: 'O+down', ez: 1, down: 1, dir: 0 }, { name: 'LP,O', lp: 1, ez: 1, alt: 3, dir: 1 },
+  // EASY3: with the light kick held (the other specials) and with the heavy punch (the supers)
+  { name: 'O+LK', ez: 1, lk: 1, dir: 0 }, { name: 'O+LK+back', ez: 1, lk: 1, dir: -1 }, { name: 'O+LK+down', ez: 1, lk: 1, down: 1, dir: 0 },
+  { name: 'O+HP', ez: 1, hp: 1, dir: 0 }, { name: 'O+HP+back', ez: 1, hp: 1, dir: -1 }, { name: 'O+HP+down', ez: 1, hp: 1, down: 1, dir: 0 },
 ];
 function spamInput(g, me, inp, pt) {
   inp.left = inp.right = inp.up = false;

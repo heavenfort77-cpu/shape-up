@@ -63,13 +63,18 @@ const COACH_TEXT = {
   HEAD_EASY: 'LESSON {n} of {total}: one button, three specials',
   EASY_TIP: 'Easy specials do {less}% less damage. Rolled ones do full damage.',
   EASY_WAIT: 'A special needs a moment to recharge. Press {ez} again.',
-  EASY_DONE: 'All three! With the Masterstroke bar full, {ez} alone is your super.',
+  EASY_DONE: 'All three! {ez} never spends your tiles.',
+  // EASY3: the second lesson, the other special of each: {lk} = the light kick key; on a phone one button does it
+  HEAD_EASY2: 'LESSON {n} of {total}: hold {lk} too, three more', HEAD_EASY2_TOUCH: 'LESSON {n} of {total}: {ez2}, three more',
+  EASY2_TIP: 'Keep {lk} down, then press {ez}. Together works too.', EASY2_TIP_TOUCH: '{ez2} is the other special of each direction.',
+  EASY2_DONE: 'All six! The supers come next.',
   // floor lesson. Numbers come from the sim's CONFIG
   HEAD_FLOOR: 'LESSON {n} of {total}: own the floor',
   FLOOR_1: 'Walk up and hit', FLOOR_2: 'Own {need} of {all} tiles', FLOOR_3: 'Use your super',
   FLOOR_T1: 'Each hit paints {hit} tiles, {block} if blocked. Some moves hit several times.',
   FLOOR_T2: 'Your tiles fill your Masterstroke bar. Paint over theirs to empty it.',
-  FLOOR_T3: 'Bar full: press {ez} alone for your super.', FLOOR_T3_ROLL: 'Bar full: do the whole roll twice (let go of {fw} between), then {sat}.',
+  // EASY3: the three supers: {s} = the super keys, {n1} {n2} {n3} their prices
+  FLOOR_T3: '{s}: small, {n1} tiles. Hold away: {n2} tiles. Hold down: the biggest, {n3}.', FLOOR_T3_ROLL: 'Bar full: do the whole roll twice (let go of {fw} between), then {sat}.',
   FLOOR_ROLL: ['Roll twice, then {s1}', 'Good, once more', 'Now press {s1}'],
   FLOOR_DONE: 'A super is paid with your tiles. Paint more for the next one.',
   // guard lesson (one name everywhere: Wash Guard, as on the C card)
@@ -90,10 +95,10 @@ const COACH_TEXT = {
   // chips in the first real fights
   CHIP_ROLL: 'Special:',
   CHIP_TOUCH: ['Thumb down', 'to the corner', 'to the side', 'tap {at}'],
-  CHIP_EASY: ['special', 'rising', 'third'],
+  CHIP_EASY: ['special', 'rising', 'third', 'the other of each'],
   CHIP_GUARD: 'just before a hit lands: no damage, steal {steal} tiles',
   CHIP_WARN: 'Rival\'s bar is full. Press {df} just before their super hits.',
-  CHIP_SUPER: 'Bar full: press {ez} alone for your super', CHIP_SUPER_ROLL: 'Bar full: the whole roll twice, then {sat}',
+  CHIP_SUPER: 'Bar full: hold AWAY from your rival and press {s} for your super', CHIP_SUPER_ROLL: 'Bar full: the whole roll twice, then {sat}',
   // what went wrong, by the number coachMiss returns
   MISS: ['',
     'That was a plain attack. Start by holding {dn}.',
@@ -113,8 +118,10 @@ let strip = null, q = null, touch = false, kick = false, sig = -1, drawn = 0;
 const cap = [[], []], chipCap = [[], []], miss = [[], []], dn = ['', ''], fw = ['', ''], diag = ['\u2198', '\u2199'], at = ['', ''], done = ['', ''];
 const tip = ['', ''];
 let head = '', headE = '', tipE = '', waitE = '', doneE = '', ez = '';
+// EASY3: the second Easy lesson's lines; ez2 = the phone's own button ('' on a keyboard), lk, ss = light kick, super keys
+let headE2 = '', tipE2 = '', doneE2 = '', ez2 = '', lk = '', ss = '';
 // Easy lesson: names of the three specials, which came out (bit 1 special, 2 rising, 4 third); id = lesson shown
-const names = ['', '', '']; let got = 0, id = '';
+const names = ['', '', '', '', '', '']; let got = 0, id = '';
 // floor and guard strings, tag strings by kind and tile count, built in label()
 let headF = '', headG = '', floorB = ['', '', ''], floorT = ['', '', ''], floorRoll = ['', '', ''], floorDone = '', guardT = [], guardDone = '', chipG = '', chipS = '', chipW = '', df = '', s1 = '', easy = false, need = 16;
 const KIND = ['HIT', 'STOLE', 'SUPER', 'JUST', 'EARLY', 'LOST', 'RIVAL', 'RSUPER', 'LATE', 'RANOUT', 'THROWN'], tagText = KIND.map(() => []), tagHalf = KIND.map(() => 0), TAG_COL = [Q.OK, Q.OK, Q.HEAD, Q.OK, Q.MISS, Q.MISS, Q.MISS, Q.HEAD, Q.MISS, Q.MISS, Q.MISS];
@@ -157,14 +164,16 @@ function label(isTouch, key, p, ids, less, C, isEasy) {
     tip[s] = fill(touch ? T.TIP_TOUCH : T.TIP);
     if (!s) head = fill(T.HEAD);
   }
-  ez = touch ? 'SP' : key('ez'); names[0] = p.special.name; names[1] = p.rise.name; names[2] = p.back.name;
+  ez = touch ? 'SP' : key('ez'); names[0] = p.special.name; names[1] = p.rise.name; names[2] = p.back.name; names[3] = p.special2.name; names[4] = p.rise2.name; names[5] = p.back2.name;
+  ez2 = touch ? key('ez2') : ''; lk = key('lk'); ss = touch ? key('ezs') : ez + '+' + key('hp');
   easy = isEasy; df = key('df'); chipSig = -1;
   const W = C.WASH, sk = p.sup.btn === 'k'; s1 = key(sk ? 'lk' : 'lp'); need = C.TILES * C.SUPER_SHARE;
-  const me = { n: ids.indexOf('easy') + 1, total, less, ez, df, s1, sat: s1 + T.OR + key(sk ? 'hk' : 'hp'), fw: fw[0], need, all: C.TILES, hit: C.PAINT_HIT, block: C.PAINT_BLOCK,
+  const me = { n: ids.indexOf('easy') + 1, total, less, ez2, lk, s: ss, n1: C.TILES * C.SUPER1_SHARE, n2: need, n3: C.TILES * C.SUPER3_SHARE, ez, df, s1, sat: s1 + T.OR + key(sk ? 'hk' : 'hp'), fw: fw[0], need, all: C.TILES, hit: C.PAINT_HIT, block: C.PAINT_BLOCK,
     cost: W.costHeavy, steal: p.defence.soak === 'gild' ? W.gild : W.steal }, fe = t => t.replace(/\{(\w+)\}/g, (m, k) => me[k]);
   headE = fe(T.HEAD_EASY); tipE = fe(T.EASY_TIP); waitE = fe(T.EASY_WAIT); doneE = fe(T.EASY_DONE);
   floorB = [fe(T.FLOOR_1), fe(T.FLOOR_2), fe(T.FLOOR_3)]; floorT = [fe(T.FLOOR_T1), fe(T.FLOOR_T2), fe(easy ? T.FLOOR_T3 : T.FLOOR_T3_ROLL)]; floorRoll = T.FLOOR_ROLL.map(fe); floorDone = fe(T.FLOOR_DONE);
   guardT = T.GUARD.map(fe); guardDone = fe(T.GUARD_DONE); chipG = fe(T.CHIP_GUARD); chipW = fe(T.CHIP_WARN); chipS = fe(easy ? T.CHIP_SUPER : T.CHIP_SUPER_ROLL);
+  me.n = ids.indexOf('easy2') + 1; headE2 = fe(touch ? T.HEAD_EASY2_TOUCH : T.HEAD_EASY2); tipE2 = fe(touch ? T.EASY2_TIP_TOUCH : T.EASY2_TIP); doneE2 = fe(T.EASY2_DONE);
   me.n = ids.indexOf('floor') + 1; headF = fe(T.HEAD_FLOOR); me.n = ids.indexOf('guard') + 1; headG = fe(T.HEAD_GUARD);
   if (!tagText[0].length) for (let k = 0; k < KIND.length; k++) for (let n = 0; n <= C.TILES; n++) { const t = T['TAG_' + KIND[k]].replace('{n}', n); tagText[k].push(n === 1 ? t.replace('1 tiles', '1 tile') : t); }
   // half the width of each kind's longest tag, so none is cut at the screen edge
@@ -196,12 +205,13 @@ function step(g, S, k, lesson) {
   }
   // the guard lesson is judged per sim tick, in tick()
   if (id === 'guard') { setup = true; return won; }
-  if (id === 'easy') {
-    const bit = a.st === ST.MOVE && a.ez ? (a.mv === MV.SPECIAL ? 1 : a.mv === MV.RISE ? 2 : a.mv === MV.BACK ? 4 : 0) : 0;
+  if (id === 'easy' || id === 'easy2') {
+    const two = id === 'easy2', z = k.ez || k.ez2 || k.ezs;
+    const bit = a.st === ST.MOVE && a.ez ? (a.mv === (two ? MV.SPECIAL2 : MV.SPECIAL) ? 1 : a.mv === (two ? MV.RISE2 : MV.RISE) ? 2 : a.mv === (two ? MV.BACK2 : MV.BACK) ? 4 : 0) : 0;
     if (bit && !(got & bit)) { got |= bit; msg = 0; if (got === 7) won = true; }
     // a press that starts nothing: the last special is still recharging
-    else if (k.ez && !btnWas && a.cd > 0 && (!bit || a.mf > Q.JUDGE_F)) msg = 1;
-    btnWas = k.ez ? 1 : 0;
+    else if (z && !btnWas && a.cd > 0 && (!bit || a.mf > Q.JUDGE_F)) msg = 1;
+    btnWas = z ? 1 : 0;
     return won;
   }
   if (a.st === ST.MOVE && a.mv === MV.SPECIAL) { won = true; msg = 0; return true; }
@@ -337,13 +347,14 @@ function drawTags(cx, z, camX, floorY) {
   }
   cx.globalAlpha = 1; cx.textAlign = 'left';
 }
+let held2 = false;
 // chip in the first real fights: the super when it is ready for the first time, the warning while the rival's is, else the special, else the guard; nothing once all are done
 function drawChip(cx, g, k) {
   const a = g.f[0], s = a.face === 1 ? 0 : 1, ready = !TAUGHT.sup && mine(g, 0) >= need;
   const what = ready ? 3 : TAUGHT.warn < Q.WARN_TIMES && mine(g, 1) >= need ? 4 : !TAUGHT.special ? 1 : !TAUGHT.guard ? 2 : 0; if (!what) return;
   const m = a.mq > 3 ? (a.mq - 1) % 3 + 1 : a.mq, kd = k.down ? 1 : 0, kf = (s ? k.left : k.right) ? 1 : 0, kb = (s ? k.right : k.left) ? 1 : 0;
-  const n = what === 1 ? what | s << 2 | m << 3 | kd << 5 | kf << 6 | kb << 7 | (k.ez ? 1 : 0) << 8 : what;
-  if (n !== chipSig) { chipSig = n; redrawChip(what, s, m, kd, kf, kb, k.ez ? 1 : 0); }
+  const n = what === 1 ? what | s << 2 | m << 3 | kd << 5 | kf << 6 | kb << 7 | (k.ez ? 1 : 0) << 8 | (ez2 ? k.ez2 : k.lk) << 9 : what;
+  if (n !== chipSig) { chipSig = n; held2 = !!(ez2 ? k.ez2 : k.lk); redrawChip(what, s, m, kd, kf, kb, k.ez ? 1 : 0); }
   cx.drawImage(chip, Q.CHIP[0], Q.CHIP[1], Q.CHIP[2], Q.CHIP[3]);
 }
 // one small keycap, returns the x after it
@@ -371,7 +382,8 @@ function chipRow(what, s, m, kd, kf, kb, ke, x, W, H) {
   if (easy) {
     x = ckey(x, ez, ke && !kd && !kb, false); x = ctext(x, T.CHIP_EASY[0], Q.TEXT) + 6;
     x = ckey(x, dn[s], kd, false); x = ckey(x, ez, ke && kd, false); x = ctext(x, T.CHIP_EASY[1], Q.TEXT) + 6;
-    x = ckey(x, fw[1 - s], kb, false); x = ckey(x, ez, ke && kb, false); return ctext(x, T.CHIP_EASY[2], Q.TEXT) - 12;
+    x = ckey(x, fw[1 - s], kb, false); x = ckey(x, ez, ke && kb, false); x = ctext(x, T.CHIP_EASY[2], Q.TEXT) + 6;
+    x = ckey(x, ez2 || '+' + lk, held2, false); return ctext(x, T.CHIP_EASY[3], Q.TEXT) - 12;
   }
   // the four steps of the roll, short: green once done
   x = ctext(x, T.CHIP_ROLL, Q.TEXT);
@@ -391,7 +403,7 @@ function redrawFloor(n, mq) {
     if (i === 0) key1(c, y, at[0], false, false);
     // the 16 tiles the bar needs, filling as they are painted
     else if (i === 1) { const cw = (w - 24) / need; for (let t = 0; t < need; t++) { q.fillStyle = won || t < n ? Q.OK : Q.CAP; q.fillRect(x + 12 + t * cw, y - 11, cw - 2, 22); } }
-    else if (easy) key1(c, y, ez, false, false);
+    else if (easy) key1(c, y, ss, false, false);
     else { q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : i === now ? Q.TEXT : Q.DIM; q.fillText(floorRoll[mq === 6 ? 2 : mq >= 3 ? 1 : 0], c, y, w - 8); }
     q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : i === now ? Q.TEXT : Q.DIM; q.fillText(floorB[i], c, Q.BOX_Y + 61, w - 8);
   }
@@ -417,19 +429,24 @@ function drawGuard(cx) {
   if (gPress >= 0) { cx.fillStyle = Q.T_PRESS; cx.fillRect(x0 + gPress * u - 3, y - 4, 6, R[3] + 8); }
   if (gT >= 0) { cx.fillStyle = Q.T_LINE; cx.fillRect(x0 + Math.min(R[2], gT * u) - 2, y - 6, 4, R[3] + 12); }
 }
-function redrawEasy(s, kd, kb, ke) {
+// o = 0 the first three, 3 the other three (EASY3); kk = the light kick is down
+function redrawEasy(s, kd, kb, ke, o, kk) {
   drawn++;
   q.clearRect(0, 0, Q.W, Q.H); q.fillStyle = Q.BG; q.fillRect(0, 0, Q.W, Q.H);
   q.strokeStyle = won ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(1, 1, Q.W - 2, Q.H - 2);
-  q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = Q.F_HEAD; q.fillStyle = Q.HEAD; q.fillText(headE, Q.W / 2, 17);
+  q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = Q.F_HEAD; q.fillStyle = Q.HEAD; q.fillText(o ? headE2 : headE, Q.W / 2, 17);
   const w = (Q.W - 2 * Q.BOX_X - 2 * Q.BOX_GAP) / 3;
   for (let i = 0; i < 3; i++) {
     const x = Q.BOX_X + i * (w + Q.BOX_GAP), c = x + w / 2, y = Q.BOX_Y + 26, ok = (got >> i & 1) === 1;
     q.fillStyle = ok ? Q.BOX_OK : Q.BOX_NOW; q.fillRect(x, Q.BOX_Y, w, Q.BOX_H); q.strokeStyle = ok ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(x, Q.BOX_Y, w, Q.BOX_H);
-    if (i) { key1(c - 30, y, i === 1 ? dn[s] : fw[1 - s], i === 1 ? kd : kb, false); q.fillStyle = Q.DIM; q.fillText('+', c, y + 1); key1(c + 30, y, ez, ke, false); } else key1(c, y, ez, ke && !kd && !kb, false);
-    q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : Q.TEXT; q.fillText(names[i], c, Q.BOX_Y + 61, w - 8);
+    // the keys of this box: the direction, the button, and on a keyboard the light kick of the second three
+    const d = i ? 1 : 0, two = o && !ez2 ? 1 : 0, h = o && ez2 ? 36 : 29, zx = c + (d - two) * h;
+    if (d) { key1(zx - 2 * h, y, i === 1 ? dn[s] : fw[1 - s], i === 1 ? kd : kb, false); q.fillStyle = Q.DIM; q.fillText('+', zx - h - (h > 29 ? 5 : 0), y + 1); }
+    key1(zx, y, o && ez2 ? ez2 : ez, ke && (d ? (i === 1 ? kd : kb) : !kd && !kb), false);
+    if (two) { q.fillStyle = Q.DIM; q.fillText('+', zx + 29, y + 1); key1(zx + 58, y, lk, kk, false); }
+    q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : Q.TEXT; q.fillText(names[i + o], c, Q.BOX_Y + 61, w - 8);
   }
-  q.font = Q.F_LINE; q.fillStyle = won ? Q.OK : msg ? Q.MISS : Q.TEXT; q.fillText(won ? doneE : msg ? waitE : tipE, Q.W / 2, Q.H - 16, Q.W - 20);
+  q.font = Q.F_LINE; q.fillStyle = won ? Q.OK : msg ? Q.MISS : Q.TEXT; q.fillText(won ? (o ? doneE2 : doneE) : msg ? waitE : o ? tipE2 : tipE, Q.W / 2, Q.H - 16, Q.W - 20);
 }
 function draw(cx, g, k, lesson) {
   if (lesson !== id) { reset(); id = lesson; }
@@ -437,9 +454,10 @@ function draw(cx, g, k, lesson) {
   if (id === 'floor') { const n = Math.min(need, mine(g, 0)), mq = g.f[0].mq, e = 1 << 13 | n | mq << 5 | got << 8 | (won ? 1 : 0) << 11; if (e !== sig) { sig = e; redrawFloor(n, mq); } cx.drawImage(strip, Q.X, Q.Y, Q.W, Q.H); return; }
   const a = g.f[0], s = a.face === 1 ? 0 : 1, m = a.mq > 3 ? (a.mq - 1) % 3 + 1 : a.mq;
   const kd = k.down ? 1 : 0, kf = (s ? k.left : k.right) ? 1 : 0, kb = ((kick ? k.lk : k.lp) ? 1 : 0) | ((kick ? k.hk : k.hp) ? 2 : 0);
-  if (id === 'easy') {
-    const kw = (s ? k.right : k.left) ? 1 : 0, ke = k.ez ? 1 : 0, e = s | kd << 1 | kw << 2 | ke << 3 | got << 4 | msg << 7 | (won ? 1 : 0) << 11 | 1 << 12;
-    if (e !== sig) { sig = e; redrawEasy(s, kd, kw, ke); }
+  if (id === 'easy' || id === 'easy2') {
+    const o = id === 'easy2' ? 3 : 0, kk = o && k.lk ? 1 : 0;
+    const kw = (s ? k.right : k.left) ? 1 : 0, ke = (o && ez2 ? k.ez2 : k.ez) ? 1 : 0, e = s | kd << 1 | kw << 2 | ke << 3 | got << 4 | msg << 7 | (won ? 1 : 0) << 11 | 1 << 12 | kk << 15 | o << 16;
+    if (e !== sig) { sig = e; redrawEasy(s, kd, kw, ke, o, kk); }
     cx.drawImage(strip, Q.X, Q.Y, Q.W, Q.H); return;
   }
   const n = s | m << 1 | kd << 3 | kf << 4 | kb << 5 | msg << 7 | (won ? 1 : 0) << 11;
@@ -447,5 +465,5 @@ function draw(cx, g, k, lesson) {
   cx.drawImage(strip, Q.X, Q.Y, Q.W, Q.H);
 }
 // msg, redraws, lines: read-only, for the check
-root.COACH = { COACH_CFG, COACH_TEXT, TAUGHT, LESSONS: ['roll', 'easy', 'floor', 'guard'], reset, label, step, draw, tick, view, sync, get onFloor() { return (id === 'floor' || id === 'guard') && setup; }, drawTags, drawChip, get id() { return id; }, get gT() { return gT; }, get gMsg() { return gMsg; }, get tags() { return count; }, get msg() { return msg; }, get won() { return won; }, get redraws() { return drawn; }, lines() { return { head, tip, cap, miss, done, headE, tipE, waitE, doneE, floorT, floorDone, guardT, guardDone, chipG, chipS, chipW }; } };
+root.COACH = { COACH_CFG, COACH_TEXT, TAUGHT, LESSONS: ['roll', 'easy', 'easy2', 'floor', 'guard'], reset, label, step, draw, tick, view, sync, get onFloor() { return (id === 'floor' || id === 'guard') && setup; }, drawTags, drawChip, get id() { return id; }, get gT() { return gT; }, get gMsg() { return gMsg; }, get tags() { return count; }, get msg() { return msg; }, get won() { return won; }, get redraws() { return drawn; }, lines() { return { head, tip, cap, miss, done, headE, headE2, tipE, tipE2, waitE, doneE, doneE2, floorT, floorDone, guardT, guardDone, chipG, chipS, chipW }; } };
 })(window);

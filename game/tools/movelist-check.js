@@ -51,9 +51,18 @@ for (const p of S.PAINTERS) {
   for (const r of rt) if (r.slot !== 'def') ok(r.keys[r.keys.length - 1] === (p[r.slot].btn === 'k' ? 'LK/HK' : 'LP/HP') && r.keys.slice(0, -2).join('') === MOT[r.slot], `${id} ${r.slot}: touch row ${r.keys}`);
   for (const r of rt) for (const l of r.keys) ok(touchLabels.has(l), `${id} ${r.slot}: touch row shows ${l}, not a touch button`);
 }
+// EASY3 (leo 2026-12-27 "the move list also need to change"): on Easy every one of the nine shows its own keys first, then the roll, on both sides
+const EK = { special: 'O', rise: 'S+O', back: 'A+O', special2: 'O+J', rise2: 'S+O+J', back2: 'A+O+J', sup1: 'O+I', sup: 'A+O+I', sup3: 'S+O+I' };
+const ET = { special: 'SP', rise: '\u25bc+SP', back: '\u25c0+SP', special2: 'SP2', rise2: '\u25bc+SP2', back2: '\u25c0+SP2', sup1: 'SUPER', sup: '\u25c0+SUPER', sup3: '\u25bc+SUPER' };
+for (const p of S.PAINTERS) for (const face of [1, -1]) for (const touch of [false, true]) for (const r of SC.commandRows(p, touch ? tb : kb, touch, true, face)) {
+  if (r.slot === 'def') continue;
+  let w = (touch ? ET : EK)[r.slot]; if (face < 0) w = w.replace('A+', 'D+').replace('\u25c0', '\u25b6');
+  const cut = r.keys.indexOf('~'); ok(r.keys.slice(0, cut).join('') === w && r.keys.length - cut === (/^sup/.test(r.slot) ? 9 : 6), `${p.id} ${r.slot} Easy, side ${face}${touch ? ', touch' : ''}: ${r.keys.join(' ')}`);
+}
 // 2. a rebind changes the list: LP on F, LK on ; (punch rows read F/I, kick rows ;/K)
 const m = Object.assign({}, SC.DEFAULT_KEYS); delete m.KeyU; delete m.KeyJ; m.KeyF = 'lp'; m.Semicolon = 'lk';
 const rr = SC.commandRows(S.PAINTERS[0], SC.keyBindings(m), false);
+{ const re = SC.commandRows(S.PAINTERS[0], SC.keyBindings(m), false, true); ok(re[1].keys.slice(0, 3).join('') === 'O+;', 'the Easy keys do not follow a rebind: ' + re[1].keys); }
 ok(rr[0].keys.includes('F/I') && rr[1].keys.includes(';/K'), 'command list does not follow rebound keys ' + JSON.stringify([rr[0].keys, rr[1].keys]));
 // 2b. a key map saved before (with O = SP) keeps its other keys: the unknown action is dropped, not the whole map (EASY1: the freed O becomes the Easy button)
 { const st = {}; globalThis.localStorage = { getItem: k => st[k] || null, setItem: (k, v) => { st[k] = v; } };
@@ -75,10 +84,10 @@ ok(/function myPainter\(\) \{ const A = ShapeArcade\.A; return g\.f\[A\.mode ===
   const res = await pg.evaluate(({ MUT, SLOTS }) => {
     const SC = ShapeControls, P = SIMX.PAINTERS, out = [];
     if (MUT) P[2].rise.name = '';
-    const tbs = [['left', '\u25c0'], ['up', '\u25b2'], ['down', '\u25bc'], ['right', '\u25b6'], ['lp', 'LP'], ['hp', 'HP'], ['lk', 'LK'], ['hk', 'HK'], ['df', 'DEF'], ['throw', 'THROW']].map(a => ({ k: a[0], label: a[1] }));
+    const tbs = [['left', '\u25c0'], ['up', '\u25b2'], ['down', '\u25bc'], ['right', '\u25b6'], ['lp', 'LP'], ['hp', 'HP'], ['lk', 'LK'], ['hk', 'HK'], ['df', 'DEF'], ['throw', 'THROW'], ['ez', 'SP'], ['ez2', 'SP2'], ['ezs', 'SUPER']].map(a => ({ k: a[0], label: a[1] }));
     const cx = document.getElementById('c').getContext('2d');
-    for (const touch of [false, true]) for (const p of P) {
-      const c = SC.createControls({ keymap: Object.assign({}, SC.DEFAULT_KEYS), touch, touchButtons: tbs });
+    for (const easy of [false, true]) for (const touch of [false, true]) for (const p of P) {
+      const c = SC.createControls({ keymap: Object.assign({}, SC.DEFAULT_KEYS), touch, touchButtons: tbs, easyLess: 20, mode: easy ? { easy: true, known: true } : undefined });
       c.show(p); c.draw(cx);
       let wide = 0; cx.font = SC.CTRL.CMD_NOTE_FONT; for (const t of c.shownCmd) wide = Math.max(wide, cx.measureText(t).width);
       cx.font = SC.CTRL.CMD_NAME_FONT; for (const t of c.shownCmd) if (t === p.rise.name) wide = Math.max(wide, cx.measureText(t).width);

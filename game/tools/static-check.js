@@ -1,7 +1,7 @@
 // Static check: per-frame functions must not allocate or look things up by name. Prints PASS/FAIL lines only.
 'use strict';
 const SIM_SRC = require('fs').readFileSync(require('path').join(__dirname, '..', 'sim.js'), 'utf8');
-const HOT = ['easyK', 'easyMove', 'normalDmg', 'scaleOf', 'stopOf', 'knockOf', 'hitstop', 'packBuf', 'withBuf', 'step', 'stepFighter', 'stepProj', 'applyHit', 'paint', 'cutProj', 'threatNear', 'clampX', 'moveData', 'meleeBox', 'spawnProj', 'shareOf', 'startMove', 'wipe', 'projHits', 'hurtOverlap', 'hurtCircle', 'logHit', 'sepClamp', 'bodyH', 'stepDash', 'canGrab', 'stepThrow', 'breakThrow', 'stepAir', 'comboScale', 'readMotion', 'motionF', 'washHit', 'washTiles', 'owned', 'specOf', 'isSpec', 'seqStep', 'commandGrab'];
+const HOT = ['easyK', 'easyMove', 'readEasy', 'unpaired', 'windingUp', 'normalDmg', 'scaleOf', 'stopOf', 'knockOf', 'hitstop', 'packBuf', 'withBuf', 'step', 'stepFighter', 'stepProj', 'applyHit', 'paint', 'cutProj', 'threatNear', 'clampX', 'moveData', 'meleeBox', 'spawnProj', 'shareOf', 'startMove', 'wipe', 'projHits', 'hurtOverlap', 'hurtCircle', 'logHit', 'sepClamp', 'bodyH', 'stepDash', 'canGrab', 'stepThrow', 'breakThrow', 'stepAir', 'comboScale', 'readMotion', 'motionF', 'washHit', 'washTiles', 'owned', 'specOf', 'isSpec', 'seqStep', 'commandGrab'];
 const BAD = [[/\bnew\s+\w/, 'new object'], [/[=:,]\s*\[(?!\s*$)|\(\s*\[|\[\s*\.\.\./, 'array literal'], [/[=(,]\s*\{\s*[\w'"]+\s*:/, 'object literal'], [/\.(map|filter|reduce|forEach|sort|slice|concat|splice)\(/, 'array chain'], [/querySelector|getElementById|getElementsBy/, 'name lookup'], [/\.push\(/, 'push']];
 // per-frame drawing functions in the view (batch 2 adds the blockout puppet)
 const VIEW_SRC = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
@@ -23,7 +23,7 @@ const FEEL_HOT = ['step', 'jolt', 'draw', 'drawFlash', 'onHit', 'burst', 'addSha
 // VS1: vscard.js per frame
 const VS_HOT = ['draw', 'scene', 'out', 'cutIn'];
 const LOOK_HOT = ['wanted', 'tooSlow', 'menu', 'panel'], FXART_HOT = ['proj', 'greatWave', 'box', 'defence', 'mine', 'named', 'shown', 'leaf', 'put', 'disc', 'flat', 'has'];
-const ARC_HOT = ['steps', 'one', 'padRead', 'pb', 'draw', 'drawMenu', 'portrait', 'drawLadder', 'drawDefeat', 'endStep', 'au', 'selectOverlay', 'endText', 'tag', 'netHud', 'loadStep', 'warmStates', 'rehearse', 'drawLoad'];
+const ARC_HOT = ['steps', 'one', 'readMe', 'padRead', 'pb', 'draw', 'drawMenu', 'portrait', 'drawLadder', 'drawDefeat', 'endStep', 'au', 'selectOverlay', 'endText', 'tag', 'netHud', 'loadStep', 'warmStates', 'rehearse', 'drawLoad'];
 // TEACH1: coach.js (step and draw per frame, redraw on every key change)
 const COACH_HOT = ['step', 'coachMiss', 'draw', 'redraw', 'redrawEasy', 'key1', 'mine', 'give', 'sync', 'tick', 'view', 'add', 'drawTags', 'drawChip', 'ckey', 'ctext', 'redrawChip', 'redrawFloor', 'redrawGuard', 'drawGuard'];
 // Training dummy: dummy.js (tick per sim step; frame and draw per frame; the menu's own code runs on a press only)

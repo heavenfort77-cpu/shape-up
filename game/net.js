@@ -27,7 +27,8 @@ const NET_CONFIG = {
   // KO1 2026-12-26: supers open with a freeze and the pause after a KO is longer, so VERSION is 5
   // MORE1 2026-12-26: second specials and three super levels (new fields and rules in sim.js), so VERSION is 6
   // FIT1 2026-12-27: hit areas follow the paintings, and the build with VERSION 6 was already packed for itch, so VERSION is 7
-  VERSION: 7,
+  // EASY3 2026-12-27: the Easy button reads its partner keys (new fields and rules in sim.js), so VERSION is 8
+  VERSION: 8,
 };
 
 // ---------- input bits ----------

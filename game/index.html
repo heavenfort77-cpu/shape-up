@@ -23,7 +23,7 @@
 <div id="away" style="display:none;position:fixed;left:50%;top:30%;transform:translateX(-50%);padding:12px 24px;background:#0b0a0de6;color:#fff;border:2px solid #f3d98b;font:bold 24px system-ui;text-align:center;pointer-events:none;z-index:9"></div>
 <div id="touch">
   <div><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
-  <div><button data-k="lp">LP</button><button data-k="hp">HP</button><button data-k="lk">LK</button><button data-k="hk">HK</button><button data-k="df">DEF</button><button data-k="throw">THROW</button><button data-k="ez">SP</button></div>
+  <div><button data-k="lp">LP</button><button data-k="hp">HP</button><button data-k="lk">LK</button><button data-k="hk">HK</button><button data-k="df">DEF</button><button data-k="throw">THROW</button><button data-k="ez">SP</button><button data-k="ez2">SP2</button><button data-k="ezs">SUPER</button></div>
 </div>
 <script src="look.js"></script>
 <script src="sim.js"></script>
@@ -147,6 +147,8 @@ const VIEW = {
   TELL_BREAK: '{key}!',
   // N1: text over a fighter whose special is a combo follow-up (poke into special)
   TELL_COMBO: 'COMBO',
+  // EASY3: over your own fighter when a super was asked for with too few tiles: {n} = its price, {have} = your tiles; frames it stays, height on the screen
+  TELL_TILES: 'Needs {n} tiles, you have {have}', TELL_TILES_F: 75, TELL_TILES_Y: 286,
   // N1: font of the two tells above
   TELL_FONT: 'bold 22px system-ui',
   // T1 (leo 2026-12-21: "no combo, no tutorial for combo"): lessons shown in Training mode, one at a time, ticked when done
@@ -158,6 +160,8 @@ const VIEW = {
     ['roll', 'Special: {spech}'],
     // EASY1: Easy players learn the one button first (coach.js); the roll, for full damage, comes near the end
     ['easy', 'Specials: {spec}'],
+    // EASY3: the other special of each direction, with the light kick held too
+    ['easy2', 'More specials: {spec}'],
     // TEACH1: the floor (tiles, Masterstroke bar, super) and the paint guard's timing (coach.js); the guard lesson replaces 'Own defence: press L'
     ['floor', 'Own the floor'],
     ['guard', 'Paint guard: {df}'],
@@ -170,7 +174,7 @@ const VIEW = {
     ['heavy', 'Heavy special: {spech} (slower, further, harder)'],
   ],
   // lesson order per controls choice
-  LESSON_ORDER: { easy: ['easy', 'floor', 'guard', 'combo', 'crouch', 'dash', 'air', 'throw', 'roll', 'heavy'], classic: ['roll', 'floor', 'guard', 'combo', 'crouch', 'dash', 'air', 'throw', 'heavy'] },
+  LESSON_ORDER: { easy: ['easy', 'easy2', 'floor', 'guard', 'combo', 'crouch', 'dash', 'air', 'throw', 'roll', 'heavy'], classic: ['roll', 'floor', 'guard', 'combo', 'crouch', 'dash', 'air', 'throw', 'heavy'] },
   LESSON_HEAD: 'LESSON {n} of {total}',
   LESSON_DONE: 'Nice!',
   // FP1 m5/B2: short enough for the panel; touch has no Esc, so it names the ? button and the pause Menu zone
@@ -630,8 +634,9 @@ const LES = { ids: [], easy: null, i: 0, tick: 0, head: [], text: [], all: '', l
 // 'spec' / 'spech' = player 1's 236 motion + the light / heavy button of its family (punch or kick, leo 12-22 motions only)
 function keyLabel(a) {
   const p = myPainter();
-  if (a === 'sup' || a === 'sup3') return ShapeControls.superText(KEYMAP, TOUCH, p, CTLMODE.easy, a);
-  if (a === 'spec' && CTLMODE.easy) return ShapeControls.superText(KEYMAP, TOUCH, p, true);
+  // EASY3: 'sup1', 'sup', 'sup3' with the rival on the right, 'supL', 'sup3L' with it on the left
+  if (/^sup/.test(a)) return ShapeControls.superText(KEYMAP, TOUCH, p, CTLMODE.easy, a.replace('L', ''), CTL.sets[0].b, a.endsWith('L') ? -1 : 1);
+  if (a === 'spec' && CTLMODE.easy) return keyLabel('ez');
   if (a === 'spec' || a === 'spech') { const k = p && p.special.btn === 'k'; return '\u2193\u2198\u2192+' + keyLabel(a === 'spec' ? (k ? 'lk' : 'lp') : (k ? 'hk' : 'hp')); }
   if (a === 'throw') return ShapeControls.throwText(KEYMAP, TOUCH);
   // the jump key, and Space when it jumps too
@@ -653,12 +658,13 @@ function relabel() {
   TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', keyLabel('throw'));
 }
 // after a rebind on the controls card: lessons, the break tell and the Masterstroke ready prompt follow the new keys
-function keysChanged() { relabel(); TP.setEasy(CTLMODE.easy); if (typeof HUD !== 'undefined') HUD.setPrompt('PRESS ' + keyLabel('sup'), 'PRESS ' + keyLabel('sup3')); }
+function keysChanged() { relabel(); TP.setEasy(CTLMODE.easy); if (typeof HUD !== 'undefined') superPrompt(); }
+function superPrompt() { const w = TOUCH && CTLMODE.easy ? 'TAP ' : 'PRESS ', t = a => w + keyLabel(a); if (CTLMODE.easy) HUD.setPrompt(t('sup'), t('sup3'), t('supL'), t('sup3L')); else HUD.setPrompt(t('sup'), t('sup3')); }
 {
   const kn = keyLabel, fill = lessonFill;
   relabel();
   TP.setEasy(CTLMODE.easy);
-  HUD.init(TOUCH); HUD.setPrompt('PRESS ' + kn('sup'), 'PRESS ' + kn('sup3'));
+  HUD.init(TOUCH); superPrompt();
   LES.all = fill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
 }
 // is lesson i done this frame (player 1's own state)
@@ -725,8 +731,10 @@ function warmStep() {
 function readPlayer(i) {
   // B1: actions LP HP LK HK DEF; the THROW button (or an optional throw key) = LP + LK together (the sim reads both)
   i.left = !!keys.left; i.right = !!keys.right; i.up = !!keys.up; i.down = !!keys.down;
-  i.lp = !!keys.lp || !!keys.throw; i.lk = !!keys.lk || !!keys.throw; i.hp = !!keys.hp; i.hk = !!keys.hk; i.df = !!keys.df;
-  i.ez = CTLMODE.easy && !!keys.ez;
+  // EASY3: SP2 and SUPER on a phone = SP with the light kick, SP with the heavy punch
+  const e2 = CTLMODE.easy && !!keys.ez2, es = CTLMODE.easy && !!keys.ezs;
+  i.lp = !!keys.lp || !!keys.throw; i.lk = !!keys.lk || !!keys.throw || e2; i.hp = !!keys.hp || es; i.hk = !!keys.hk; i.df = !!keys.df;
+  i.ez = e2 || es || (CTLMODE.easy && !!keys.ez);
 }
 
 COMFORT.init();
@@ -901,6 +909,7 @@ function drawFight() {
   }
   drawHud();
   FEEL.drawFlash(cx);
+  if (scene === 'fight') needTell(zk);
   if (scene === 'fight' && ShapeArcade.A.mode !== 'online') { COACH.drawTags(cx, zk, camX, VIEW.GROUND_SCREEN + camY); if (ShapeArcade.A.mode !== 'training' && bannerT <= 0) COACH.drawChip(cx, g, keys); }
   if (bannerT > 0) {
     cx.font = VIEW.BANNER_FONT; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = 12; cx.strokeStyle = VIEW.BANNER_INK; cx.strokeText(banner, 480, 220);
@@ -920,6 +929,15 @@ function drawShot(p) {
   cx.globalAlpha = 1;
 }
 
+// EASY3: why no super came out. The line is built once per refusal and kept inside the screen
+const NEED = { at: -1, t: '', w: 0 };
+function needTell(z) {
+  const a = g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0]; if (g.frame - a.eNo >= VIEW.TELL_TILES_F) return;
+  cx.font = VIEW.TELL_FONT;
+  if (NEED.at !== a.eNo || !NEED.t) { NEED.at = a.eNo; NEED.t = VIEW.TELL_TILES.replace('{n}', a.eNeed).replace('{have}', Math.round(S.shareOf(g, a.side) * C.TILES)); NEED.w = cx.measureText(NEED.t).width / 2 + 10; }
+  const x = Math.max(NEED.w, Math.min(960 - NEED.w, 480 + z * (a.x - camX))), y = VIEW.TELL_TILES_Y;
+  cx.textAlign = 'center'; cx.lineWidth = 5; cx.lineJoin = 'round'; cx.strokeStyle = '#0b0a0d'; cx.strokeText(NEED.t, x, y); cx.fillStyle = '#ffb36b'; cx.fillText(NEED.t, x, y); cx.textAlign = 'left';
+}
 function drawFighter(a) {
   const under = moveUnder(a); if (under) drawMove(a);
   const kf = FEEL.F, x = kf.koSeen ? kf.kx[a.side] : a.x, top = sy((kf.koSeen ? kf.ky[a.side] : a.y) + C.BODY_H);

@@ -111,13 +111,13 @@ for (let pi = 0; pi < P.length; pi++) for (const [slot, mv] of [['special', MV.S
   ok(a.st === ST.MOVE && a.mv === mv && a.hv === 1, `${id} ${slot}: motion + ${hb} did not start the heavy version (mv ${a.mv} hv ${a.hv})`);
   ok(hd.startup === t.startup + C.HEAVY_V.startup && hd.dmg > t.dmg && hd.name === t.name, `${id} ${slot}: heavy version data ${hd.startup} ${hd.dmg}`);
 }
-// B4 supers: each painter's own move, started by 236236 + its button (or the Easy button alone) with half the stage painted
+// B4 supers: each painter's own move, started by 236236 + its button (or away + the Easy button + HP) with half the stage painted
 // (MORE1: exactly the level 2 price: with more tiles the Easy button gives the level 3 super, see moves-more-check)
 const fill = g => { for (let i = 0; i < C.TILES * C.SUPER_SHARE; i++) g.tiles[i] = 0; };
 function runSup(pi, qi, gap, def, frames, how) {
   return run(pi, qi, gap, (f, i, g) => {
     if (f === 0) fill(g);
-    if (how === 'motion') motionAt(i, f, 1, P[pi], 'sup', 1); else if (f === 1) i.ez = true;
+    if (how === 'motion') motionAt(i, f, 1, P[pi], 'sup', 1); else if (f === 1) { i.ez = i.hp = true; i.left = true; }
   }, def, frames);
 }
 for (let pi = 0; pi < P.length; pi++) {

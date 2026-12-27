@@ -139,7 +139,7 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     for (const c of codes) chk(ROWACT[m[1]].includes(KEYMAP[c]), `card row ${m[1]} shows ${c}, bound to ${KEYMAP[c]}`);
   }
   // EASY1: the Easy button is on the card only when Easy is chosen (Classic does not use it), so it is checked on the Easy card
-  chk(res.easy.includes('SUPER#0:O') && res.easy.includes('COMBO#0:U|I|O') && !res.kb.some(t => /#0:.*\bO\b/.test(t)), 'Easy button: missing on the Easy card, or shown on the Classic card');
+  chk(res.easy.includes('SPEC_EASY#0:O') && res.easy.includes('SPEC2_EASY#0:O|J') && res.easy.includes('SUPER_EASY#0:O|I') && res.easy.includes('COMBO#0:U|I|O') && !res.kb.some(t => /#0:.*\bO\b/.test(t)), 'Easy button: missing on the Easy card, or shown on the Classic card');
   for (const act of new Set(Object.values(KEYMAP))) if (act !== 'ez') chk(Object.values(read).flat().some(c => KEYMAP[c] === act), `bound action ${act} missing from the card`);
   // touch card: every row's labels are real touch buttons for that action
   for (const line of res.tc) {

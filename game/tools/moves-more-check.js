@@ -98,8 +98,8 @@ for (let pi = 0; pi < N; pi++) {
     if (h && d.kind !== 'grab' && d.kind !== 'counter') { r = run(pi, q, gap, need, roll(pi, s), (f, i) => { i.right = true; }, 200); const b = mine(r, m)[0]; ok(!b || b.blocked, `${what}: went through a guard`); }
   }
   ok(dmg[0] < dmg[1] && dmg[1] < dmg[2], `${id}: super damage ${dmg}`);
-  // Easy button alone: the biggest super the tiles pay for from level 2 up
-  for (const [n, m] of [[T(C.SUPER1_SHARE), MV.SPECIAL], [T(C.SUPER_SHARE), MV.SUPER], [T(C.SUPER3_SHARE), MV.SUPER3]]) { const r = run(pi, q, 300, n, (f, i) => { i.ez = f === 1; }, none, 12); ok(r.moves[0] === m && r.g.f[0].ez === 1, `${id} Easy with ${n} tiles: got ${r.moves}`); }
+  // EASY3: the Easy button alone is the special whatever the tiles; with HP the direction picks the super (every timing: easy9-check)
+  for (const [n, m] of [[C.TILES, MV.SPECIAL], [T(C.SUPER1_SHARE), MV.SUPER1], [T(C.SUPER_SHARE), MV.SUPER], [T(C.SUPER3_SHARE), MV.SUPER3]]) { const r = run(pi, q, 300, n, (f, i) => { i.ez = f === 1; i.hp = f === 1 && m !== MV.SPECIAL; i.left = m === MV.SUPER && f < 6; i.down = m === MV.SUPER3 && f < 6; }, none, 12); ok(r.moves[0] === m && r.g.f[0].ez === 1, `${id} Easy with ${n} tiles: got ${r.moves}`); }
 }
 function roll2(qi, slot, f0) { return (f, i) => { motionAt(i, f, f0, P[qi], slot, -1); }; }
 

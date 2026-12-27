@@ -135,6 +135,14 @@ const CONFIG = {
   EASY_DMG: 0.8,
   // frames an Easy press is remembered while the fighter is still busy
   EASY_BUF: 6,
+  // EASY3 (leo 2026-12-27 "do it", all 9 moves on Easy without rolling): O + light kick = the other special of that direction, O + heavy punch = a super,
+  // and the direction picks which (as Street Fighter 6 Modern: none = small, away = middle, down = biggest). Two fingers never land on the same frame:
+  // steps the second key may come after O, or before it (50 ms). O alone starts this much later
+  EASY_PAIR: 3,
+  // steps after its press in which a kick or punch still winding up, its key still down, turns into the Easy move instead
+  EASY_LATE: 10,
+  // steps the light kick keeps being sent while its key stays down on Easy controls, so holding it for the other specials is one kick, not a flurry
+  EASY_HOLD: 12,
   // light and heavy versions (KOF, leo 12-22 "kof dothis?"): a skill ends on either button of its family (LP or HP, LK or HK); the heavy
   // one is slower and goes further and harder: frames added to startup and recovery, factors on reach, lunge, shot speed, set-down distance, damage
   // and a longer cooldown (cd factor). spam-check 12-22: 1.25 reach / speed, +4 recovery, same cooldown let a heavy 236 loop win 45-63%
@@ -421,7 +429,7 @@ function makeFighter(side) {
     mv: MV.NONE, mf: 0, hitDone: 0, multiLeft: 0, cd: 0, blocking: false, defOn: false,
     moveStart: 0, wins: 0,
     crouch: false, airT: 0, airUsed: false, airSu: 0, landed: 0, grab: 0, protect: 0, combo: 0, comboUntil: -1,
-    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, hv: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1, defSlow: 0, washMs: -1, m6: 0, m6F: -99, m4: 0, m4F: -99, ez: 0, pEz: false, pressE: -99, m8: 0, m8F: -99, painted: 0, supPainted: 0, superMark: 0 };
+    dashDir: 0, dashX0: 0, pFwd: false, pBack: false, pDef: false, tapF: -99, tapB: -99, mq: 0, mqF: -99, tback: 0, chain: 0, pAtk: 0, pressH: -99, pressS: -99, hv: 0, hs: 0, hsBuf: 0, cHits: 0, cHeavy: 0, cMs: -1, defSlow: 0, washMs: -1, m6: 0, m6F: -99, m4: 0, m4F: -99, ez: 0, pEz: false, pressE: -99, tk: 0, eQ: 0, eT: -99, eM: 0, eD: 0, eK: 0, eP: 0, lkT: -99, hpT: -99, eNo: -999, eNeed: 0, m8: 0, m8F: -99, painted: 0, supPainted: 0, superMark: 0 };
 }
 
 function makeGame() {
@@ -439,7 +447,7 @@ function resetRound(g, p0, p1) {
     a.face = i ? -1 : 1; a.hp = CONFIG.HP; a.st = ST.IDLE; a.stun = 0; a.mv = MV.NONE; a.mf = 0;
     a.hitDone = 0; a.multiLeft = 0; a.cd = 0; a.blocking = false; a.defOn = false; a.moveStart = 0;
     a.crouch = false; a.airT = 0; a.airUsed = false; a.airSu = 0; a.landed = 0; a.grab = 0; a.protect = 0; a.combo = 0; a.comboUntil = -1;
-    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.hv = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1; a.defSlow = 0; a.washMs = -1; a.m6 = 0; a.m6F = -99; a.m4 = 0; a.m4F = -99; a.ez = 0; a.pEz = false; a.pressE = -99; a.m8 = 0; a.m8F = -99; a.painted = 0; a.supPainted = 0; a.superMark = 0;
+    a.dashDir = 0; a.dashX0 = 0; a.pFwd = false; a.pBack = false; a.pDef = false; a.tapF = -99; a.tapB = -99; a.mq = 0; a.mqF = -99; a.tback = 0; a.chain = 0; a.pAtk = 0; a.pressH = -99; a.pressS = -99; a.hv = 0; a.hs = 0; a.hsBuf = 0; a.cHits = 0; a.cHeavy = 0; a.cMs = -1; a.defSlow = 0; a.washMs = -1; a.m6 = 0; a.m6F = -99; a.m4 = 0; a.m4F = -99; a.ez = 0; a.pEz = false; a.pressE = -99; a.tk = 0; a.eQ = 0; a.eT = -99; a.eM = 0; a.eD = 0; a.eK = 0; a.eP = 0; a.lkT = -99; a.hpT = -99; a.eNo = -999; a.eNeed = 0; a.m8 = 0; a.m8F = -99; a.painted = 0; a.supPainted = 0; a.superMark = 0;
   }
   for (let i = 0; i < g.proj.length; i++) g.proj[i].on = false;
   g.tiles.fill(-1); g.frame = 0; g.over = false; g.winner = -1;
@@ -740,15 +748,48 @@ function hitstop(att, def, n) {
   if (def.hs < n) def.hs = n;
 }
 // presses held during a freeze are kept as bits and added to the first step after it (rollback-safe: kept in the fighter)
-function packBuf(i) { return (i.lp ? 1 : 0) | (i.lk ? 2 : 0) | (i.hp ? 4 : 0) | (i.hk ? 8 : 0) | (i.df ? 16 : 0) | (i.ez ? 32 : 0); }
+function packBuf(i) { return (i.lp ? 1 : 0) | (i.lk ? 2 : 0) | (i.hp ? 4 : 0) | (i.hk ? 8 : 0) | (i.df ? 16 : 0); }
 const _bi = [makeInput(), makeInput()];
 function withBuf(a, inp) {
   if (!a.hsBuf) return inp;
   const o = _bi[a.side], b = a.hsBuf;
   o.left = inp.left; o.right = inp.right; o.up = inp.up; o.down = inp.down;
-  o.lp = inp.lp || !!(b & 1); o.lk = inp.lk || !!(b & 2); o.hp = inp.hp || !!(b & 4); o.hk = inp.hk || !!(b & 8); o.df = inp.df || !!(b & 16); o.ez = inp.ez || !!(b & 32);
+  o.lp = inp.lp || !!(b & 1); o.lk = inp.lk || !!(b & 2); o.hp = inp.hp || !!(b & 4); o.hk = inp.hk || !!(b & 8); o.df = inp.df || !!(b & 16);
   a.hsBuf = 0;
   return o;
+}
+
+// EASY3: the Easy button and its partner key, read from the raw keys once a step, also while the fight is frozen (a.tk counts both, g.frame does not).
+// a.eQ: 1 = O is down, waiting EASY_PAIR steps for a partner, 2 = the wish is complete. a.eM: 1 light kick, 2 heavy punch. a.eD: directions seen, 1 down,
+// 2 left, 4 right. a.eK: partner keys that belong to the Easy move, hidden from everything else until they are let go (no stray kick, punch or throw)
+function readEasy(g, a, inp) {
+  const t = ++a.tk, raw = (inp.lk ? 1 : 0) | (inp.hp ? 2 : 0);
+  if (raw & ~a.eP & 1) a.lkT = t;
+  if (raw & ~a.eP & 2) a.hpT = t;
+  a.eP = raw; a.eK &= raw;
+  if (inp.ez && !a.pEz && a.eQ !== 1) { a.eQ = 1; a.eT = t; a.eM = 0; a.eD = 0; a.pressE = g.frame; }
+  a.pEz = !!inp.ez;
+  if (a.eQ !== 1) return;
+  // a light kick counts while it is held; a heavy punch only when it was pressed with O (or is still winding up): tiles are never spent by a leftover key
+  if (inp.lk || t - a.lkT <= CONFIG.EASY_PAIR) a.eM |= 1;
+  if (t - a.hpT <= CONFIG.EASY_PAIR || (inp.hp && (a.eK & 2 || (a.st === ST.MOVE && a.mv === MV.HEAVY && !a.chain && t - a.hpT <= CONFIG.EASY_LATE)))) a.eM |= 2;
+  a.eD |= (inp.down ? 1 : 0) | (inp.left ? 2 : 0) | (inp.right ? 4 : 0);
+  a.eK |= raw & a.eM;
+  if (a.eM & 2) { a.pressH = -99; a.hsBuf &= ~4; }
+  if (a.eM & 1) a.hsBuf &= ~2;
+  if (t - a.eT >= CONFIG.EASY_PAIR) a.eQ = 2;
+}
+const _mi = [makeInput(), makeInput()];
+// the keys without the partner keys of an Easy move
+function unpaired(a, inp) {
+  if (!a.eK) return inp;
+  const o = _mi[a.side]; o.left = inp.left; o.right = inp.right; o.up = inp.up; o.down = inp.down; o.lp = inp.lp; o.hk = inp.hk; o.df = inp.df;
+  o.lk = inp.lk && !(a.eK & 1); o.hp = inp.hp && !(a.eK & 2); return o;
+}
+// a kick or punch that has not reached its hit yet turns back into the Easy move it was half of
+function windingUp(a) {
+  if (a.st !== ST.MOVE || a.hitDone || a.mf > moveData(a)[0]) return false;
+  return a.eM & 2 ? a.mv === MV.HEAVY : a.eM & 1 ? a.mv === MV.LIGHT || a.mv === MV.LOW : false;
 }
 
 function logHit(g, att, def, mv, dmg, blocked, isProj, start) {
@@ -777,10 +818,14 @@ function stepFighter(g, a, b, inp) {
   a.pAtk = btn;
   if (fresh & 10) a.pressH = g.frame;
   if ((fresh & (a.p.special.btn === 'k' ? 12 : 3)) && motionF(g, a, 3)) a.pressS = g.frame;
-  // EASY1: a fresh Easy press; it also counts as the special's press for a combo
-  if (inp.ez && !a.pEz) a.pressE = a.pressS = g.frame;
-  a.pEz = !!inp.ez;
   if (a.st === ST.KO) return;
+  // EASY3: the partner key came first and started its own kick or punch: that one is taken back. Later than that, the wish waits for the end of the move
+  if (a.eQ && a.eM && a.st === ST.MOVE) {
+    if (windingUp(a)) { if (a.chain && b.stun > CONFIG.HITSTUN) b.stun = CONFIG.HITSTUN; a.st = ST.IDLE; a.mv = MV.NONE; a.chain = 0; a.vx = 0; }
+    else if (!isSpec(a.mv)) a.pressE = g.frame;
+  }
+  // an Easy wish older than its buffer is forgotten
+  if (a.eQ === 2 && g.frame - a.pressE > CONFIG.EASY_PAIR + CONFIG.CANCEL_BUF) a.eQ = 0;
   if (a.st === ST.HITSTUN || a.st === ST.BLOCKSTUN) {
     // crouch or stand while guarding
     if (a.st === ST.BLOCKSTUN) a.crouch = !!inp.down;
@@ -832,6 +877,8 @@ function stepFighter(g, a, b, inp) {
     }
     // combo: a poke that hit cancels into the special (genre rule); the defender is held in hitstun until the special can land
     const chainFrom = a.mv === MV.LIGHT || a.mv === MV.LOW || a.mv === MV.HEAVY;
+    // EASY3: O alone chains too; it waited for a partner key, so the window is that much longer for it
+    const ezc = a.eQ === 2 && a.eM === 0, wait = ezc ? CONFIG.EASY_PAIR : 0;
     if (a.st === ST.MOVE && (a.mv === MV.LIGHT || a.mv === MV.LOW) && g.frame - a.pressH <= CONFIG.CANCEL_BUF && g.frame <= a.comboUntil && b.st === ST.HITSTUN) {
       // B1 chain (SF target combo / KOF chain): a light or low poke that hit cancels into the heavy; the defender is held until it can land
       startMove(g, a, MV.HEAVY); a.chain = 1; a.comboUntil = -1; a.crouch = false;
@@ -839,8 +886,8 @@ function stepFighter(g, a, b, inp) {
     } else if (a.st === ST.MOVE && (a.mv === MV.LIGHT || a.mv === MV.LOW) && a.mf <= CONFIG.THROW_PAIR_F && pair && a.hitDone === 0) {
       // LP then LK a frame or two apart still counts as LP+LK: the poke turns into the throw
       startMove(g, a, MV.THROW); a.tback = backHeld ? 1 : 0; a.crouch = false;
-    } else if (a.st === ST.MOVE && chainFrom && g.frame - a.pressS <= CONFIG.CANCEL_BUF && a.cd === 0 && g.frame <= a.comboUntil && b.st === ST.HITSTUN) {
-      const ez = a.pressE === a.pressS; startSpec(g, a, MV.SPECIAL, !ez && (a.p.special.btn === 'k' ? inp.hk : inp.hp)); a.ez = ez ? 1 : 0; a.pressE = -99; a.combo = 1; a.comboUntil = -1; a.mq = 0;
+    } else if (a.st === ST.MOVE && chainFrom && (ezc || g.frame - a.pressS <= CONFIG.CANCEL_BUF) && a.cd === 0 && g.frame <= a.comboUntil + wait && b.st === ST.HITSTUN) {
+      const ez = g.frame - a.pressS > CONFIG.CANCEL_BUF; startSpec(g, a, MV.SPECIAL, !ez && (a.p.special.btn === 'k' ? inp.hk : inp.hp)); a.ez = ez ? 1 : 0; a.eQ = 0; a.combo = 1; a.comboUntil = -1; a.mq = 0;
       const hold = moveData(a)[0] + CONFIG.COMBO_HOLD; if (b.stun < hold) b.stun = hold;
     } else if (a.st === ST.MOVE && a.mf >= su + ac + re && (a.mv !== MV.AIR || a.landed)) { a.st = ST.IDLE; a.mv = MV.NONE; a.defOn = false; a.grab = 0; a.combo = 0; a.landed = 0; }
   } else if (a.y === 0) {
@@ -852,7 +899,9 @@ function stepFighter(g, a, b, inp) {
     const P = a.p, mv = motionMove(g, a, P, punch, kick);
     if (mv && isSuper(mv)) { startMove(g, a, mv); wipe(g, a.side, superWipe(mv)); a.mq = 0; a.m8 = 0; a.m4 = 0; }
     else if (mv) { startSpec(g, a, mv, P[SLOT[mv]].btn === 'k' ? inp.hk : inp.hp); a.mq = 0; a.m6 = 0; a.m4 = 0; }
-    else if (g.frame - a.pressE <= CONFIG.EASY_BUF && easyMove(g, a, inp.down, fwd, back)) { a.pressE = -99; a.mq = 0; }
+    // EASY3: O is down and its partner key may still come: stand, crouch or guard until then
+    else if (a.eQ === 1) { a.vx = 0; a.crouch = !!inp.down; a.blocking = back; }
+    else if (a.eQ === 2 && g.frame - a.pressE <= CONFIG.EASY_PAIR + CONFIG.EASY_BUF && easyMove(g, a)) { a.eQ = 0; a.mq = 0; }
     else if (pair) { startMove(g, a, MV.THROW); a.tback = back ? 1 : 0; }
     else if (inp.df) startMove(g, a, MV.DEFENCE);
     else if (inp.hk) { startMove(g, a, inp.down ? MV.SWEEP : MV.HEAVY); if (inp.down) a.crouch = true; }
@@ -907,14 +956,20 @@ function motionMove(g, a, P, punch, kick) {
   if (motionF(g, a, 3)) { if (fam(P, MV.SPECIAL, punch, kick)) return MV.SPECIAL; if (M) return MV.SPECIAL2; }
   return 0;
 }
-// EASY1: the one Easy button. Down = rising special, away = third special, toward = main special;
-// no direction = the super when the bar is full, else the main special. Always the light version. False while the special recharges.
-function easyMove(g, a, down, fwd, back) {
-  // (level 3 when the stage pays for it, else level 2; level 1 and the second specials are rolled, as Street Fighter 6's Modern controls leave moves out)
-  const share = shareOf(g, a.side), sv = CONFIG.MORE_MOVES && share >= CONFIG.SUPER3_SHARE ? MV.SUPER3 : MV.SUPER;
-  if (!down && !fwd && !back && share >= CONFIG.SUPER_SHARE) { startMove(g, a, sv); wipe(g, a.side, superWipe(sv)); a.ez = 1; return true; }
+// EASY1 + EASY3: the Easy button. No direction or toward = first special, down = rising, away = third; with the light kick the other one of the pair.
+// With the heavy punch a super: down = biggest, away = middle, else small; too few tiles: nothing comes out, and a.eNo / a.eNeed tell the screen why.
+// Always the light version. False while the special recharges.
+function easyMove(g, a) {
+  const down = a.eD & 1, back = a.eD & (a.face === 1 ? 2 : 4), M = CONFIG.MORE_MOVES;
+  if (a.eM & 2) {
+    const sv = !M ? MV.SUPER : down ? MV.SUPER3 : back ? MV.SUPER : MV.SUPER1;
+    if (shareOf(g, a.side) < superNeed(sv)) { a.eNo = g.frame; a.eNeed = Math.ceil(CONFIG.TILES * superNeed(sv)); return true; }
+    startMove(g, a, sv); wipe(g, a.side, superWipe(sv)); a.ez = 1; a.m8 = 0; a.m4 = 0;
+    return true;
+  }
   if (a.cd > 0) return false;
-  startSpec(g, a, down ? MV.RISE : back ? MV.BACK : MV.SPECIAL, 0); a.ez = 1;
+  const two = M && a.eM & 1;
+  startSpec(g, a, down ? (two ? MV.RISE2 : MV.RISE) : back ? (two ? MV.BACK2 : MV.BACK) : two ? MV.SPECIAL2 : MV.SPECIAL, 0); a.ez = 1;
   return true;
 }
 const SEQ623 = [6, 2, 3], SEQ214 = [2, 1, 4], SEQ8 = [2, 1, 4, 2, 1, 4];
@@ -1118,6 +1173,7 @@ function step(g, in0, in1) {
   if (g.over) return;
   // FEEL1 hitstop: while frozen nothing moves and the clock stops; presses are buffered for the step after the freeze
   const f0 = g.f[0], f1 = g.f[1];
+  readEasy(g, f0, in0); readEasy(g, f1, in1); in0 = unpaired(f0, in0); in1 = unpaired(f1, in1);
   if (f0.hs > 0 || f1.hs > 0) {
     if (f0.hs > 0) f0.hs--;
     if (f1.hs > 0) f1.hs--;

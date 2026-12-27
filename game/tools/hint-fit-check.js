@@ -65,10 +65,10 @@ const HOOK = wide => {
         // everything expected must really be drawn, so nothing passes by being absent: each strip entry with its keys, and this state's own hint
         const has = (L, t) => !!L && L.some(x => x === t || x.split('/').includes(t));
         for (const t of ['move', 'jump', 'hold back: block', 'Wash Guard', 'special', R.up, R.df, ...R.at, ...(easy ? [R.ez] : [])]) chk(has(strip, t), `${tag}, state ${what}: the strip does not draw "${t}"`);
-        const want = what === 3 ? [R.lines.chipS] : what === 4 ? [R.lines.chipW] : what === 2 ? [R.df, R.lines.chipG] : what > 4 ? [] : easy ? [R.ez, 'special', 'rising', 'third'] : ['Special:'];
+        const want = what === 3 ? [R.lines.chipS] : what === 4 ? [R.lines.chipW] : what === 2 ? [R.df, R.lines.chipG] : what > 4 ? [] : easy ? [R.ez, 'special', 'rising', 'third', 'the other of each'] : ['Special:'];
         chk(chip && chip.length > 0, `${tag}, state ${what}: no hint chip`); for (const t of want) chk(has(chip, t), `${tag}, state ${what}: the hint does not draw "${t}"`);
         if (what < 2 && !easy) chk(chip && chip.length === 5, `${tag}, state ${what}: the roll hint draws ${chip && chip.length} of 5 pieces`);
-        if (what < 2 && chip) { const last = chip[chip.length - 1], bt = R.kick ? R.at.slice(2) : R.at.slice(0, 2); chk(easy ? last === 'third' : last.includes(bt[0]) && last.includes(bt[1]), `${tag}: the last step of the special hint is missing: "${last}"`); }
+        if (what < 2 && chip) { const last = chip[chip.length - 1], bt = R.kick ? R.at.slice(2) : R.at.slice(0, 2); chk(easy ? last === 'the other of each' : last.includes(bt[0]) && last.includes(bt[1]), `${tag}: the last step of the special hint is missing: "${last}"`); }
         if (what < 2 && !easy && strip) chk(strip.some(t => t === (R.face > 0 ? '\u2193\u2198\u2192' : '\u2193\u2199\u2190')), `${tag}, state ${what}: the strip's arrows do not follow the side`);
         const tags = R.main.filter(t => /tile|guard|ran out/i.test(t.t)); if (what > 4) chk(tags.length >= 2, `${tag}, state ${what}: only ${tags.length} tags drawn`);
         for (const t of tags) { chk(t.l >= 0 && t.r <= 960, `${tag}, state ${what}: tag "${t.t}" is cut at the screen edge`); seen.push(t); }

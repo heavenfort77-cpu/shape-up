@@ -267,11 +267,11 @@ function one() {
     if (!s) return;
     if (s.stats.lost) { A.endState = 'netlost'; scene = 'end'; return; }
     if (s.stats.desyncs) { A.endState = 'desync'; scene = 'end'; return; }
-    readPlayer(inp[0]); padRead(0, inp[0]);
+    readMe(inp[0]);
     s.tick(NET.packInput(inp[0]), performance.now());
   } else {
-    if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); root.ShapeDummy.tick(g, S, inp[1], inp[0]); }
-    else { readPlayer(inp[0]); padRead(0, inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); }
+    if (A.mode === 'training') { readMe(inp[0]); root.ShapeDummy.tick(g, S, inp[1], inp[0]); }
+    else { readMe(inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); }
     // training dummy never goes down: refilled below TRAIN_REFILL of full HP, before the step so no single hit can KO it
     if (A.mode === 'training' && g.f[1].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[1].hp = S.CONFIG.HP;
     // TEACH1: the guard lesson strikes the player, so the player is refilled the same way
@@ -302,6 +302,13 @@ function finish() {
   A.endState = 'done'; scene = 'end';
 }
 function idle(i) { i.left = i.right = i.up = i.down = i.lp = i.lk = i.hp = i.hk = i.df = i.ez = false; }
+// this device's player: keys or touch, the pad, and on Easy one kick per press of the light kick however long it is held (EASY3: it is also the key
+// that picks the other special, sent again while the Easy button is down). Held together with LP it is a throw, as before
+let lkN = 0;
+function readMe(i) {
+  readPlayer(i); padRead(0, i);
+  if (!i.lk) lkN = 0; else if (++lkN > S.CONFIG.EASY_HOLD && CTLMODE.easy && !i.ez && !i.lp) i.lk = false;
+}
 // gamepads: pad n adds to player n's input (never clears keyboard input)
 function padRead(n, i) {
   if (!A.pads) return;
