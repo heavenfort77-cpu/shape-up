@@ -1,0 +1,8 @@
+allchecks run 52058980872 commit aec76ba0e2e5a684377960620dccb351b018f7cd ref claude/project-thread-rwd00q
+PASS coach-check-classic (45 s)
+    COACH CHECK: PASS (29 of 29)
+PASS coach-check-easy (52 s)
+    COACH CHECK: PASS (32 of 32)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (166 per-frame functions)
+ALLCHECKS: 3 PASS, 0 FAIL, 0 MEASURE of 3 jobs (expected 99 jobs)
