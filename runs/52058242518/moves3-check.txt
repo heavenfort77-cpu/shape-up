@@ -1,0 +1,8 @@
+MOVES3 CHECK: PASS (177 of 177)
+SELF-TEST PASS: planted fault failed as it must
+JOB SECONDS 0
+af26265219eb1482eff597041b6864fa  index.html
+d2751e04a9b31b46dd4f02558ac93e02  audio.js
+203c927081ad5f3fc509d1c284094216  sim.js
+8525e82b127b6f9126bdbcc180ca0109  arcade.js
+08fb3d67e70aa118299dfb085b385bd3  build/shape-up.html
