@@ -50,7 +50,7 @@ const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m
       // the floor lesson is on now: rival tiles set, my tags fly
       chk(await ev(() => COACH.id === 'floor' && COACH.tags > 0), 'easy: no floor lesson or no tile tag');
       // EASY3: O alone never spends tiles; the middle super is away + O + I at a full bar; asking for the biggest says how many tiles it needs
-      await ev(() => { for (let i = 0; i < 16; i++) g.tiles[i] = 0; }); await fr(3);
+      await ev(() => { g.tiles.fill(-1); for (let i = 0; i < 16; i++) g.tiles[i] = 0; }); await fr(3);
       chk(await ev(() => HUD.prompt === 'PRESS A+O+I' && HUD.promptL === 'PRESS D+O+I'), 'easy: ready prompt is not A+O+I');
       await K.down('KeyS'); await fr(4); await K.down('KeyI'); await K.press('KeyO', { delay: 60 }); await K.up('KeyI'); await K.up('KeyS'); await fr(6); chk(await ev(() => g.f[0].eNeed === 24 && g.frame - g.f[0].eNo < 30 && !S.isSuper(g.f[0].mv) && NEED.t === 'Needs 24 tiles, you have 16'), 'easy: no word about the missing tiles'); await calm();
       await K.down('KeyA'); await fr(4); await K.down('KeyO'); await K.press('KeyI', { delay: 60 }); await K.up('KeyO'); chk(await until(() => g.f[0].mv === S.MV.SUPER && g.f[0].ez === 1), 'easy: A+O+I gave no super at a full bar'); await K.up('KeyA'); await fr(4); await shot('floor-done'); await calm();
