@@ -12,6 +12,11 @@ ok(C.MORE_MOVES === true, 'the new moves are switched on');
 ok(SP.every((k, i) => i % 2 || P.every(p => (p[k].btn || 'p') !== (p[SP[i + 1]].btn || 'p'))), 'each roll gives one special on a punch and another on a kick');
 ok(P.every(p => (p.sup1.btn || 'p') !== (p.sup.btn || 'p')), 'small and middle super share a roll, on punch and kick');
 ok([C.SUPER1_SHARE, C.SUPER_SHARE, C.SUPER3_SHARE].map(v => v * C.TILES).join() === '8,16,24' && C.TILES === 32, 'supers need 8, 16 and 24 of the 32 floor tiles');
+// all nine moves on Easy: the build's own check plays every key pair of the text for all seven, both sides, and tries each super one tile short
+const e9 = fs.existsSync(G + '/tools/easy9-check.js') ? require('child_process').spawnSync('node', [G + '/tools/easy9-check.js'], { encoding: 'utf8' }) : { status: 1, stdout: 'no easy9-check' };
+ok(e9.status === 0 && /PASS/.test(e9.stdout), 'all nine moves on Easy with O, O + J, O + I and a direction; O alone spends no tiles (' + e9.stdout.trim().split('\n').pop() + ')');
+ok(/>SP<\/button>/.test(html) && /data-k="ez2">SP2</.test(html) && /data-k="ezs">SUPER</.test(html), 'phone buttons SP, SP2 and SUPER on Easy');
+ok(/TELL_TILES: 'Needs \{n\} tiles/.test(html), 'the screen says how many tiles a super needs');
 ok(C.EASY_DMG === 0.8, 'Easy specials and supers do 20% less damage');
 ok(C.SUPER_FREEZE > 0 && /SUPER_DARK: 0\.[1-9]/.test(html) && /SUPER_CUTIN: true/.test(html), 'a super stops the fight, darkens the arena and shows its name');
 ok(/SHARP: true/.test(rd('look.js')) && /MAX_W: 1920/.test(rd('look.js')), 'sharp picture up to 1920 pixels wide');
