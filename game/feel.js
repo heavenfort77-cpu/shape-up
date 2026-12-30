@@ -6,16 +6,12 @@
 
 // ===================== CONFIG =====================
 const FEEL_CONFIG = {
-  // master switch for all view effects below (off = the game draws as before)
-  ON: true,
   // screen shake on/off
   SHAKE_ON: true,
   // screen shake peak in screen px per hit kind (blocked hits use block)
   SHAKE: { light: 3, special: 7, super: 12, air: 5, throw: 9, block: 2, multi: 2, wash: 3, ko: 16, heavy: 6, low: 2, sweep: 6 },
   // screen shake fade per second (exponential; higher = shorter)
   SHAKE_FADE: 14,
-  // paint splash on/off
-  SPLASH_ON: true,
   // splash pool size (fixed; the oldest piece is reused when full)
   POOL: 120,
   // splash pieces per hit kind
@@ -25,7 +21,6 @@ const FEEL_CONFIG = {
   // low poke: a small flat splat ring at the foe's feet instead of a burst; its speed factor
   LOW_FLAT: 0.45,
   // the foe wears the paint: a mark of the attacker's colour stays on the body after a heavy, sweep, special or super (recordings keep it 3 s+)
-  MARK_ON: true,
   // mark life in s, the last part fading; mark size in world px
   MARK_LIFE: 3.5, MARK_FADE: 1, MARK_SIZE: 13,
   // splash speed px/s (world) at its fastest, and gravity px/s^2
@@ -38,7 +33,6 @@ const FEEL_CONFIG = {
   JOLT_ON: true,
   JOLT: 3,
   // KO: punch-in zoom factor on top of the camera, ease in seconds, and the white flash alpha and length in seconds
-  KO_ON: true,
   KO_ZOOM: 1.14, KO_EASE: 0.35,
   KO_FLASH: 0.45, KO_FLASH_T: 0.12,
   // SF6-GUIDE (leo 2026-12-26 "refer to street figher"): a level 3 super leans the camera in on its painter: zoom, frames in, frames out after the freeze
@@ -58,7 +52,7 @@ const FEEL_CONFIG = {
   // hit flash (leo 2026-12-26 "Cut it to 2 or 3 frames"): seconds the victim is white, and the shortest time between two flashes in one combo
   FLASH_S: 0.05, FLASH_GAP: 0.13,
   // shadows (leo 2026-12-26 "Add one soft shadow each"): width and height on the floor (world px), width of a lying body, darkness, and the height at which it is down to SHADOW_MIN of its size
-  SHADOW_ON: true, SHADOW_W: 96, SHADOW_H: 20, SHADOW_LYING: 1.5, SHADOW_A: 0.75, SHADOW_AIR: 170, SHADOW_MIN: 0.45, SHADOW_COL: '8,8,18',
+  SHADOW_W: 96, SHADOW_H: 20, SHADOW_LYING: 1.5, SHADOW_A: 0.75, SHADOW_AIR: 170, SHADOW_MIN: 0.45, SHADOW_COL: '8,8,18',
   // splash colours per painter: bright picks from each artist's own palette (leo: effects brighter than the muted stages)
   PAL: {
     swirl: ['#ffe14d', '#fff6b8', '#4f8fff', '#9fd3ff', '#f7b733'],
@@ -100,7 +94,6 @@ function kindOf(mv, blocked, multi, wash) {
 }
 function addShake(k) { const v = K.SHAKE[k]; if (K.SHAKE_ON && v > F.shake) F.shake = v; }
 function burst(id, x, y, dir, k) {
-  if (!K.SPLASH_ON) return;
   const flat = k === 'low';
   const n = K.BITS[k], pal = K.PAL[id] || K.PAL.swirl, kind = K.KIND[id] || 0, big = k === 'super' || k === 'ko' ? 1.6 : k === 'heavy' || k === 'sweep' ? K.BIG_HEAVY : k === 'special' || k === 'throw' ? 1.25 : 1;
   for (let i = 0; i < n; i++) {
@@ -113,7 +106,6 @@ function burst(id, x, y, dir, k) {
 }
 // sim onHit hook: (g, att, def, mv, dmg, blocked, isProj, start). y is world height above the ground (sim units).
 function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
-  if (!K.ON) return;
   // B2 Wash Guard: the defender's own paint takes the hit, so the splash is in the defender's colours
   const wash = def.st === F.S.ST.MOVE && def.mv === F.S.MV.DEFENCE && def.defOn;
   const k = kindOf(mv, blocked, !isProj && att.multiLeft > 1 && mv !== F.S.MV.LIGHT, wash);
@@ -121,7 +113,7 @@ function onHit(g, att, def, mv, dmg, blocked, isProj, start) {
   if (k !== 'wash' && k !== 'block' && F.flGap[def.side] <= 0) { F.fl[def.side] = K.FLASH_S; F.flGap[def.side] = K.FLASH_GAP; }
   const dir = att.x < def.x ? 1 : -1, low = k === 'low' || k === 'sweep';
   burst(k === 'wash' ? def.p.id : att.p.id, def.x - dir * 18, def.y + (low ? 6 : 62), dir, k);
-  if (K.MARK_ON && (k === 'heavy' || k === 'sweep' || k === 'special' || k === 'super')) {
+  if (k === 'heavy' || k === 'sweep' || k === 'special' || k === 'super') {
     const m = MARKS[def.side], pal = K.PAL[att.p.id] || K.PAL.swirl;
     m.on = true; m.t = 0; m.col = pal[0]; m.kind = K.KIND[att.p.id] || 0; m.dx = -dir * 10; m.oy = low ? 22 : 62; m.rot = rnd() * 6.283;
   }
@@ -171,9 +163,8 @@ function koView(g, t, dt) {
 }
 // once per drawn frame while the fight scene runs (not while paused)
 function step(dt) {
-  if (!K.ON) { F.sx = 0; F.sy = 0; F.zoom = 1; return; }
   const g = F.g;
-  if (g && g.over && g.winner >= 0 && !F.koSeen && K.KO_ON) {
+  if (g && g.over && g.winner >= 0 && !F.koSeen) {
     koBegin(g); F.flash = K.KO_FLASH_T; addShake('ko');
     const w = g.f[g.winner], l = g.f[1 - g.winner];
     burst(w.p.id, l.x, l.y + 62, w.x < l.x ? 1 : -1, 'ko');
@@ -194,7 +185,7 @@ function step(dt) {
 }
 // sprite offset for a fighter frozen by the sim's hitstop (only the one that got hit shakes)
 function jolt(a) {
-  if (!K.ON || !K.JOLT_ON || !a.hs || (a.st !== F.S.ST.HITSTUN && a.st !== F.S.ST.BLOCKSTUN && a.st !== F.S.ST.DOWN)) return 0;
+  if (!K.JOLT_ON || !a.hs || (a.st !== F.S.ST.HITSTUN && a.st !== F.S.ST.BLOCKSTUN && a.st !== F.S.ST.DOWN)) return 0;
   return (a.hs & 2) ? K.JOLT : -K.JOLT;
 }
 // one soft shadow on the floor (world space, before the fighters): smaller and paler the higher the fighter is, wider under a lying one
@@ -206,13 +197,12 @@ function softPicture() {
   q.fillStyle = r; q.fillRect(0, 0, 128, 128);
 }
 function shadow(cx, x, y, ground, lying) {
-  if (!K.ON || !K.SHADOW_ON || !soft) return;
+  if (!soft) return;
   const u = Math.max(K.SHADOW_MIN, 1 - (1 - K.SHADOW_MIN) * y / K.SHADOW_AIR), w = K.SHADOW_W * u * (lying ? K.SHADOW_LYING : 1), h = K.SHADOW_H * u;
   cx.globalAlpha = K.SHADOW_A * u; cx.drawImage(soft, x - w / 2, ground - h * 0.45, w, h); cx.globalAlpha = 1;
 }
 // draw the splash in world space (call inside the fight transform). gy(y) maps sim height to world y.
 function draw(cx, gy) {
-  if (!K.ON) return;
   for (let i = 0; i < K.POOL; i++) {
     const p = PIECES[i]; if (!p.on) continue;
     const u = p.t / p.life, s = p.s * (1 - 0.5 * u), x = p.x, y = gy(p.y);
@@ -252,7 +242,7 @@ function draw(cx, gy) {
 }
 // KO white flash over the whole screen (call in screen space)
 function drawFlash(cx) {
-  if (!K.ON || F.flash <= 0) return;
+  if (F.flash <= 0) return;
   cx.globalAlpha = K.KO_FLASH * F.flash / K.KO_FLASH_T; cx.fillStyle = '#fff'; cx.fillRect(0, 0, 960, 540); cx.globalAlpha = 1;
 }
 function liveCount() { let n = 0; for (let i = 0; i < K.POOL; i++) if (PIECES[i].on) n++; return n; }

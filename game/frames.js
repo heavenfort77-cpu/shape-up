@@ -1,5 +1,5 @@
 // LOAD1 (2026-12-23): painted fighter art, loaded per fighter just before it is needed (files and sizes: frames-meta.js, made by
-// tools/split_moves.py). The title no longer waits for any of it. want([a, b]) on the VS card (or the ladder screen) downloads and
+// tools/pack_fighter.py). The title no longer waits for any of it. want([a, b]) on the VS card (or the ladder screen) downloads and
 // decodes two fighters and lets the others go, so memory holds two painted fighters at most; the downloaded bytes are kept (about
 // 4 MB for all seven), so a rematch never downloads again. background() fetches the rest quietly while the player is in the menus.
 // A file that fails is tried again; after the last try the fight starts with the small standing sprites, and the next fight tries again.
@@ -81,7 +81,7 @@ function create(o) {
   function measure(row, x) {
     for (let j = 0; j < x.at.length; j++) { const e = x.at[j], q = j * 5; if (e) { e.w = x.t[q + 1]; e.h = x.t[q + 2]; e.ax = x.t[q + 3]; e.ay = x.t[q + 4]; } }
     // NEW1: the repainted fighters have a fixed scale (u = picture px per body height), so a low stance does not change their size
-    const k = x.u ? o.bodyH / x.u : row[0].h ? o.bodyH / row[0].h : 0; for (const e of row) e.k = k;
+    const k = o.bodyH / x.u; for (const e of row) e.k = k;
   }
   const FLASH = o.poses.map(n => o.flash.indexOf(n) >= 0), spare = ids.map(() => null), WANT = [];
   const R = { SPR, MFR, state: st, err: '', spare: false };

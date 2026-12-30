@@ -32,6 +32,15 @@ const PAINT_CONFIG = {
   OP_ZONE: 'multiply', OPE_ZONE: 'overlay',
   // a patch lands within this many world px of the middle of the view (half the view is 264), so every hit is seen; the view stays inside CAM_MIN and CAM_MAX
   NEAR: 190, CAM_MIN: 264, CAM_MAX: 696,
+  // the bands flow into each other over this many world px above MID_Y and ZONE_Y, in so many steps (a hard change cut every outline at a straight line)
+  FADE: 30, FADE_N: 6,
+  // world y of the straight line where each arena's near picture begins. The two pictures slide at different speeds, so a shape across that line was cut and
+  // shifted there: paint thins out to nothing over SEAM_FADE world px on both sides of it, in SEAM_N steps
+  SEAM: { swirl: 414, grid: 366, constellation: 372, mosaic: 400, wave: 380, howl: 402, dot: 372 }, SEAM_FADE: 26, SEAM_N: 10,
+  // a spot stays at least this many world px above or below that line, so that a small patch is not lost in the fade; below only while it stays above SPOT_Y1
+  SEAM_UP: 80, SEAM_DOWN: 52, SPOT_Y1: 446,
+  // where the floor is too shallow for that, the lowest row of spots sits this many world px above the line with patches this much bigger, so they reach the floor too
+  LOW_UP: 40, LOW_SIZE: 1.6,
   // world y where the middle band and the fighter zone start, and the arena's top and bottom
   MID_Y: 305, ZONE_Y: 335, Y0: 120, Y1: 480,
   // size of the prepared shape and brushwork pictures against the largest patch
@@ -39,15 +48,15 @@ const PAINT_CONFIG = {
 };
 // ===================== end PAINT CONFIG =====================
 const K = PAINT_CONFIG, N = K.COLS * K.ROWS, M = K.POOL;
-// spots in painting order (centre as a share of the layer) and who painted there last (-1 nobody)
-const cxs = new Float32Array(N), cys = new Float32Array(N), own = new Int8Array(N);
+// spots in painting order (centre as a share of the layer) and who painted there last (-1 nobody), and how much bigger its patches are
+const cxs = new Float32Array(N), cys = new Float32Array(N), own = new Int8Array(N), grow = new Float32Array(N).fill(1);
 // patches still spreading: side, spot, steps left, seconds to the next step, which layer the step still owes (1 = near done, far next), size share, mirrored
 const side = new Int8Array(M), spot = new Uint8Array(M), left = new Uint8Array(M), wait = new Float32Array(M), half = new Uint8Array(M), size = new Float32Array(M), mir = new Uint8Array(M);
 // per attacker: the victim's health already painted, health last seen and since which sim frame, sim frame of the last paint, its patch, its damage
 // (health is kept in full precision: rounded copies never equal a scaled damage value such as 87.6, and the paint would wait for ever)
 const done = new Float64Array(2), seen = new Float64Array(2), since = new Int32Array(2), last = new Int32Array(2), cur = new Int8Array(2), dmg = new Float32Array(2);
 const layer = [null, null], lctx = [null, null], ART = {};
-let S = null, tmp = null, tctx = null, brushes = null, built = 0, next = 0, turn = 0, fresh = true, full0 = 0, stamps = 0, patches = 0;
+let S = null, tmp = null, tctx = null, brushes = null, built = 0, next = 0, turn = 0, fresh = true, full0 = 0, stamps = 0, patches = 0, seam = 0;
 
 // fixed random so every device paints the same shapes
 let seed = 1; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -98,12 +107,25 @@ function shape(pid) {
       for (let y = -4; y <= 4; y++) for (let x = -6; x <= 6; x++) { const r = Math.hypot(x / 6.4, y / 4.4) + rnd() * 0.22; if (r <= t * 1.02) k.fillRect(x * 23 - 10.5, y * 23 - 10.5, 21, 21); }
     } else if (pid === 'wave') {
       // Namiko: one great wave: the body swells up from the left, the crest hooks over, foam claws at the lip
-      const n = 26, z = Math.max(2, Math.ceil(n * t)); k.beginPath(); k.moveTo(-154, 108);
-      // outer line up and over, then back along the hollow; the crest thins toward its tip
-      for (let q = 0; q <= z; q++) { const u = q / n, a = Math.PI * (1.08 + 1.02 * u); k.lineTo(8 + Math.cos(a) * (150 - 34 * u), 34 + Math.sin(a) * (138 - 22 * u)); }
-      for (let q = z; q >= 0; q--) { const u = q / n, a = Math.PI * (1.08 + 1.02 * u), v = 1 - 0.86 * u * u; k.lineTo(8 + Math.cos(a) * ((150 - 34 * u) - 92 * v), 34 + Math.sin(a) * ((138 - 22 * u) - 70 * v)); }
-      k.quadraticCurveTo(-20, 92, -154 + 306 * t, 98); k.lineTo(-154 + 306 * t, 110); k.lineTo(-154, 110); k.closePath(); k.fill();
-      for (let i = 0; i < 9; i++) { const u = z / n - i * 0.052; if (u < 0.1) break; const a = Math.PI * (1.08 + 1.02 * u), v = 1 - 0.86 * u * u, r1 = 150 - 34 * u - 92 * v, r2 = 138 - 22 * u - 70 * v; k.beginPath(); k.arc(6 + Math.cos(a) * r1, 38 + Math.sin(a) * r2, 12 - i * 0.7, 0, 6.2832); k.fill(); }
+      const n = 26, A = u => Math.PI * (1.08 + 1.02 * u), V = u => 1 - 0.86 * u * u; k.beginPath();
+      // outer line up and over, then back along the hollow; the crest thins toward its tip, and the first foam ball sits on that tip and rounds it off
+      for (let q = 0; q <= n; q++) { const u = q / n; k.lineTo(8 + Math.cos(A(u)) * (150 - 34 * u), 34 + Math.sin(A(u)) * (138 - 22 * u)); }
+      for (let q = n; q >= 0; q--) { const u = q / n; k.lineTo(8 + Math.cos(A(u)) * ((150 - 34 * u) - 92 * V(u)), 34 + Math.sin(A(u)) * ((138 - 22 * u) - 70 * V(u))); }
+      // the foot runs out to a thin tip and comes back in one round belly: a flat base with a straight side read as a cut-off picture (laptop test 2026-12-30)
+      k.quadraticCurveTo(-20, 92, 152, 90); k.bezierCurveTo(36.4, 116, -166, 128, 8 + Math.cos(A(0)) * 150, 34 + Math.sin(A(0)) * 138); k.closePath(); k.fill();
+      for (let i = 0; i < 9; i++) { const u = 1 - i * 0.052, m = i ? 1 : 0.5; k.beginPath(); k.arc(6 + Math.cos(A(u)) * (150 - 34 * u - 92 * V(u) * m), 38 + Math.sin(A(u)) * (138 - 22 * u - 70 * V(u) * m), 12 - i * 0.7, 0, 6.2832); k.fill(); }
+      // it spreads as a round brush would paint it: from the root along the crest and along the foot at once, so both ends are round in every step
+      if (t < 1) {
+        k.globalCompositeOperation = 'destination-in'; k.beginPath(); const ball = (x, y, r) => { k.moveTo(x + r, y); k.arc(x, y, r, 0, 6.2832); };
+        // a little wider than the wave behind the end, exactly as wide at the end; the foot's end runs out to a tip, like the finished foot
+        for (let u = 0; u <= t; u += 0.01) ball(8 + Math.cos(A(u)) * (150 - 34 * u - 46 * V(u)), 34 + Math.sin(A(u)) * (138 - 22 * u - 35 * V(u)), (Math.abs(Math.cos(A(u))) * 11 + 35) * V(u) + 16 * Math.min(1, (t - u) * 5));
+        const x0 = 8 + Math.cos(A(0)) * 58, y0 = 34 + Math.sin(A(0)) * 68, x1 = 8 + Math.cos(A(0)) * 150, y1 = 34 + Math.sin(A(0)) * 138;
+        for (let u = 0; u <= t; u += 0.01) {
+          const q = 1 - u, ax = q * q * x0 - 40 * q * u + 152 * u * u, ay = q * q * y0 + 184 * q * u + 90 * u * u, bx = q * q * q * x1 - 498 * q * q * u + 109.2 * q * u * u + 152 * u * u * u, by = q * q * q * y1 + 384 * q * q * u + 348 * q * u * u + 90 * u * u * u;
+          ball((ax + bx) / 2, (ay + by) / 2, Math.hypot(ax - bx, ay - by) / 2 * Math.sqrt(1 - Math.pow(u / t, 3)) + 12 * Math.min(1, (1 - u / t) * 1.5));
+        }
+        k.fill();
+      }
     } else if (pid === 'howl') {
       // Wail: a wavy band of long strokes running across
       k.lineWidth = 27; for (let j = -2; j <= 2; j++) { const x1 = -142 + 284 * Math.min(1, t * 1.25 - Math.abs(j) * 0.1); k.beginPath(); for (let x = -142 + Math.abs(j) * 12; x <= x1 - Math.abs(j) * 6; x += 6) k.lineTo(x, j * 23 + Math.sin(x / 33) * 32); k.stroke(); }
@@ -144,9 +166,18 @@ function brush(pid, fx) {
 
 // STG = the page's stage state, fxOf(side) = that painter's [ink, colour 1, 2, 3]
 function init(STG, fxOf) { S = STG; brushes = fxOf; reset(0); }
+// spots too near the line move to the side they are on
+function offSeam() {
+  for (let i = 0; i < N; i++) {
+    const y = K.Y0 + cys[i] * (K.Y1 - K.Y0), low = seam + K.SEAM_DOWN, deep = low <= K.SPOT_Y1, floor = !deep && y > seam + K.SEAM_FADE * 0.5;
+    grow[i] = floor ? K.LOW_SIZE : 1;
+    cys[i] = ((floor ? seam - K.LOW_UP : y > seam && deep ? Math.max(y, low) : Math.min(y, seam - K.SEAM_UP)) - K.Y0) / (K.Y1 - K.Y0);
+  }
+}
 // building steps, one per call: the two combined layers, then each painter's brushwork. true when all are ready
 function build() {
   if (built < 2) {
+    if (!built) { seam = K.SEAM[S.id.split('_')[0]]; offSeam(); }
     const im = built ? S.near : S.far; let c = layer[built];
     if (!c) { c = layer[built] = canvas(im.width, im.height); lctx[built] = c.getContext('2d'); }
     if (c.width !== im.width || c.height !== im.height) { c.width = im.width; c.height = im.height; }
@@ -165,18 +196,30 @@ function stamp(i, L) {
   q.globalCompositeOperation = 'color'; q.drawImage(f, -x, -y, im.width, im.height);
   q.globalCompositeOperation = 'overlay';
   // the brushwork in three bands, quieter behind the fighters
-  const y1 = Math.min(h, Math.max(0, (K.MID_Y - K.Y0) * py - y)), y2 = Math.min(h, Math.max(0, (K.ZONE_Y - K.Y0) * py - y));
+  const y1 = (K.MID_Y - K.Y0) * py - y, y2 = (K.ZONE_Y - K.Y0) * py - y, fd = K.FADE * py;
   if (mir[i]) q.setTransform(-1, 0, 0, 1, w, 0);
-  const bw = A.brush.width; band(A.brush, 0, bw, 0, y1, w, h, K.BRUSH_SKY); band(A.brush, 0, bw, y1, y2, w, h, K.BRUSH_MID); q.globalCompositeOperation = K.OP_ZONE; band(A.brush, 0, bw, y2, h, w, h, K.BRUSH_ZONE);
+  const bw = A.brush.width; bands(A.brush, 0, bw, y1, y2, fd, w, h, K.BRUSH_SKY, K.BRUSH_MID, K.BRUSH_ZONE, K.OP_ZONE);
   // the outline, mixed into the paint, then everything cut to the shape
-  const ex = (K.GROW - 1 - left[i]) * mw; q.globalCompositeOperation = 'source-over'; band(A.edge, ex, mw, 0, y1, w, h, K.EDGE_SKY); band(A.edge, ex, mw, y1, y2, w, h, K.EDGE_MID); q.globalCompositeOperation = K.OPE_ZONE; band(A.edge, ex, mw, y2, h, w, h, K.EDGE_ZONE);
+  const ex = (K.GROW - 1 - left[i]) * mw; q.globalCompositeOperation = 'source-over'; bands(A.edge, ex, mw, y1, y2, fd, w, h, K.EDGE_SKY, K.EDGE_MID, K.EDGE_ZONE, K.OPE_ZONE);
   q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; q.drawImage(A.mask, ex, 0, mw, A.mask.height, 0, 0, w, h);
   q.setTransform(1, 0, 0, 1, 0, 0);
   if (L) q.drawImage(im, -x, -y);
+  // the clean arena comes back toward the line where the near picture begins
+  const ys = (seam - K.Y0) * py - y, st = K.SEAM_FADE * py / K.SEAM_N; q.globalCompositeOperation = 'source-atop';
+  for (let s = -K.SEAM_N; s < K.SEAM_N; s++) clean(im, x, y, ys + s * st, ys + (s + 1) * st, w, h, 1 - Math.abs(s + 0.5) / K.SEAM_N);
   lctx[L].drawImage(tmp, 0, 0, w, h, x, y, w, h);
   stamps++;
 }
-function band(b, bx, bw, y0, y1, w, h, a) { if (y1 - y0 < 1) return; tctx.globalAlpha = a; tctx.drawImage(b, bx, y0 / h * b.height, bw, (y1 - y0) / h * b.height, 0, y0, w, y1 - y0); }
+// the three bands: above y1 - fd, at y1 and from y2 down at full strength of their own, a slope of FADE_N steps in between; op = how the lowest one mixes in
+function bands(b, bx, bw, y1, y2, fd, w, h, sky, mid, zone, op) {
+  const n = K.FADE_N, a = y1 - fd, c = Math.max(y1, y2 - fd);
+  band(b, bx, bw, 0, a, w, h, sky); for (let s = 0; s < n; s++) band(b, bx, bw, a + (y1 - a) * s / n, a + (y1 - a) * (s + 1) / n, w, h, sky + (mid - sky) * (s + 0.5) / n);
+  band(b, bx, bw, y1, c, w, h, mid); for (let s = 0; s < n; s++) band(b, bx, bw, c + (y2 - c) * s / n, c + (y2 - c) * (s + 1) / n, w, h, mid * (1 - (s + 0.5) / n));
+  tctx.globalCompositeOperation = op; for (let s = 0; s < n; s++) band(b, bx, bw, c + (y2 - c) * s / n, c + (y2 - c) * (s + 1) / n, w, h, zone * (s + 0.5) / n);
+  band(b, bx, bw, y2, h, w, h, zone);
+}
+function band(b, bx, bw, y0, y1, w, h, a) { y0 = Math.min(h, Math.max(0, Math.round(y0))); y1 = Math.min(h, Math.max(0, Math.round(y1))); if (y1 - y0 < 1) return; tctx.globalAlpha = a; tctx.drawImage(b, bx, y0 / h * b.height, bw, (y1 - y0) / h * b.height, 0, y0, w, y1 - y0); }
+function clean(im, x, y, y0, y1, w, h, a) { y0 = Math.min(h, Math.max(0, Math.round(y0))); y1 = Math.min(h, Math.max(0, Math.round(y1))); if (y1 - y0 < 1) return; tctx.globalAlpha = a; tctx.drawImage(im, x, y + y0, w, y1 - y0, 0, y0, w, y1 - y0); }
 // size share of a patch for d = damage as a share of full health
 function share(d) { return Math.min(1, Math.max(K.MIN, Math.sqrt(d * K.COVER * S.near.width * S.near.height / (K.W * K.H * S.sc * S.sc)))); }
 // the next spot for this painter that is on screen (vx = middle of the view): one nobody painted, else one the other painter holds, else simply the next
@@ -192,11 +235,11 @@ function claim(i) {
 }
 function hit(o, d, f, vx) {
   // the same move is still landing: its patch gets bigger, no second patch
-  if (f - last[o] <= K.JOIN && cur[o] >= 0 && left[cur[o]] > 0) { dmg[o] += d; size[cur[o]] = share(dmg[o]); claim(cur[o]); last[o] = f; return; }
+  if (f - last[o] <= K.JOIN && cur[o] >= 0 && left[cur[o]] > 0) { dmg[o] += d; size[cur[o]] = Math.min(1, share(dmg[o]) * grow[spot[cur[o]]]); claim(cur[o]); last[o] = f; return; }
   let i = 0; for (let j = 0; j < M; j++) { if (!left[j] && !half[j]) { i = j; break; } if (left[j] < left[i]) i = j; }
   // every slot busy (more hits than can spread): finish the most finished one now
   if (left[i] || half[i]) { left[i] = 0; half[i] = 0; stamp(i, 1); stamp(i, 0); }
-  side[i] = o; left[i] = K.GROW; wait[i] = 0; dmg[o] = d; size[i] = share(d); spot[i] = pickSpot(o, vx); mir[i] = spot[i] & 1; cur[o] = i; last[o] = f; claim(i); patches++;
+  side[i] = o; left[i] = K.GROW; wait[i] = 0; dmg[o] = d; spot[i] = pickSpot(o, vx); size[i] = Math.min(1, share(d) * grow[spot[i]]); mir[i] = spot[i] & 1; cur[o] = i; last[o] = f; claim(i); patches++;
 }
 // once per drawn frame of a fight (not while paused). hp0, hp1 = health left, full = full health, f = sim frame, x0, x1 = where they stand. dt 0 = the loading card's rehearsal: no waiting
 function step(dt, hp0, hp1, full, f, x0, x1) {
@@ -223,7 +266,7 @@ function near() { return K.ON && built > 1 ? layer[1] : S.near; }
 // graphics memory lost: build everything again; the arena starts clean and the next hits paint it
 function lost() { for (const k in ART) delete ART[k]; reset(0); }
 
-const API = { PAINT_CONFIG, init, reset, step, far, near, lost, own, left, size, side, spot, stamps: () => stamps, patches: () => patches,
+const API = { PAINT_CONFIG, init, reset, step, far, near, lost, own, left, size, side, spot, shape, seam: () => seam, stamps: () => stamps, patches: () => patches,
   // for the checks: health points of damage already turned into paint by attacker o
   spent: o => full0 - done[o], ready: () => built >= 6 };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PAINT = API;

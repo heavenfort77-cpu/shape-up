@@ -35,8 +35,6 @@ const AUD_CONFIG = {
   PREVIEW_S: 1.2,
   // F2: the packed sample kit (VSCO 2 CE CC0, MuldjordKit CC BY 4.0), fetched from page load; seconds unlock waits for it before giving up
   KIT_URL: 'audio-kit', KIT_WAIT: 8,
-  // HITCH2: open the sound device in the background at page load (muted silence), so the first press does not wait for it (false = old behaviour)
-  WAKE_DEVICE: true,
   // opening (leo 2026-12-22, "grand and flourish"): the pre-rendered cue (tools/opening_cue.py) and the narrator's lines, fetched from page load
   OPENING_URL: 'audio-opening', NARRATOR_URL: 'audio-narrator',
   // opening cue level, and the music level under a narrator line (the dip), in gain (0.35: speech 10-13 dB over the music, opening-check)
@@ -47,8 +45,6 @@ const AUD_CONFIG = {
   NARRATOR_GAIN: 1, OPENING_STOP: 0.03,
   // end scenes (leo 2026-12-22: "winning can use their own music"; defeat "simple chiptune sad", one for all): winner's ending level, dip under a line,
   // the lighter dip under the spoken name (the flourish lands on it), and the second narrator file (ending and game-over lines, kit format)
-  // end-scene audio on/off (Gemini pack 6 APPROVE 2026-12-22, leo: merge approved): prepare() also renders the defeat chiptune
-  END_SCENES: true,
   ENDING_LEVEL: 1, ENDING_DIP: 0.22, ENDING_NAME_DIP: 0.3, NARRATOR2_URL: 'audio-narrator-ending',
   // ending shape in beats (4/4): base layer only until the winner's bloom; each bloom (winner + 6 rivals, every 2 beats) lifts the layers;
   // NAME on a bar line (spoken in a breath), then the full band and the painter's Masterstroke; the final hit comes ENDING_TAIL beats after NAME, then rings out
@@ -394,7 +390,7 @@ function keepAlive() {
 // even on an empty page (runs 51452952615, 51457945354). Called at page load: the keep-alive plays muted, which browsers allow before any press, so the
 // device is opened in the background. unlock() turns the same element's sound on. If the browser refuses, the first press waits as before
 function wakeDevice() {
-  if (!AUD_CONFIG.WAKE_DEVICE || A.ctx) return;
+  if (A.ctx) return;
   try { const s = keepAlive(); s.muted = true; s.play().catch(() => {}); } catch (e) { /* no media element: nothing to wake */ }
 }
 // One-time unlock: call inside the first tap / key. Creates the context, starts the iOS keep-alive, bakes every buffer.
@@ -1232,9 +1228,10 @@ async function bakeFight(sr) {
 // preparePainters([p1, p2]) there and waits, capped). Other painters are let go, so memory holds the core kit plus two painters at most.
 const PREP = {}; let PREPQ = Promise.resolve();
 // every painter has its own kit file on top of the core kit (Nocturne's holds the concert grand, solo cello, heavy drums and long horn and string leads)
-const OWN_KIT = id => true;
 function preparePainters(ids) { PREPQ = PREPQ.then(() => prepare(ids)).catch(e => { KIT.err = String(e); return false; }); return PREPQ; }
 async function prepare(ids) {
+  // sound unlocked but the core sounds still on their way (a fast player, a slow line): wait for them, or this fight would stay without music
+  if (A.bake) await A.bake;
   if (A.ready) {
     for (let p = 0; p < VO.buf.length; p++) if (VO.buf[p] && ids.indexOf(PAINTER_IDS[p]) < 0) VO.buf[p] = null;
     for (const id of ids) if (PAINTER_IDS.indexOf(id) >= 0) await loadVoices(id);
@@ -1242,19 +1239,19 @@ async function prepare(ids) {
   if (!A.ready || !KIT.buf || !FM.ready) return false;
   const want = ids.filter(id => PAINTER_IDS.indexOf(id) >= 0);
   for (const id in PREP) if (want.indexOf(id) < 0 && !(FM.on && FM.cur === FM.tr[PAINTER_IDS.indexOf(id)])) release(id);
-  for (const id of want) if (!PREP[id] && OWN_KIT(id)) await loadPainterKit(id);
+  for (const id of want) if (!PREP[id]) await loadPainterKit(id);
   buildInstruments();
   const sr = A.ctx.sampleRate;
   for (const id of want) {
     if (PREP[id]) continue;
     // a painter whose own kit failed gets no fight music, and its sounds render from the core kit's layers alone (its tint layers drop out)
-    const p = PAINTER_IDS.indexOf(id), kitOk = !OWN_KIT(id) || !!KIT.pk[id];
+    const p = PAINTER_IDS.indexOf(id), kitOk = !!KIT.pk[id];
     if (kitOk) { const T = FIGHT[id]; FM.tr[p] = { score: compileScore(T, T.compose, FM.keys), rip: compileScore(T, T.rip, FM.keys), duck: T.duck || 0 }; await maybeYield(); }
     for (const e in HIT2[id]) { A.buf[p][EV[e]] = await renderHit2(HIT2[id][e], sr); await maybeYield(); }
     PREP[id] = 1;
   }
   // the defeat chiptune, once, on the first fight's loading card
-  if (AUD_CONFIG.END_SCENES && !EN.lose) await renderDefeat();
+  if (!EN.lose) await renderDefeat();
   for (const key in FM.keys) if (!FM.strip[key]) { const [l, pan] = key.split('|'), pn = A.ctx.createStereoPanner(); pn.pan.value = +pan; pn.connect(FM.lay[+l]); FM.strip[key] = pn; }
   if (FM.want >= 0 && !FM.on && FM.tr[FM.want]) startFight(PAINTER_IDS[FM.want]);
   return true;
@@ -1578,7 +1575,7 @@ async function renderHit2(r, sr) {
   return normalise(b, r.peak || 0.85);
 }
 
-root.ShapeAudio = { get voices() { return VO; }, wakeDevice, preloadOpening, fetchAhead, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
+root.ShapeAudio = { get voices() { return VO; }, wakeDevice, preloadOpening, fetchAhead, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightMusic() { return FM.on ? PAINTER_IDS.find((id, p) => FM.tr[p] === FM.cur) : ''; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
   renderSfx, renderSet, renderTheme, UI, THEME_CHORDS, THEME_MEL, mtof };

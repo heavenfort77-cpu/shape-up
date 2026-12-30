@@ -5,8 +5,6 @@
 'use strict';
 // ===================== LOOK CONFIG =====================
 const LOOK_CONFIG = {
-  // draw at the shown screen size (false = always 960 x 540, stretched, as before)
-  SHARP: true,
   // largest drawing size in px, and the most device pixels per CSS px that are used (owner's rule: 1.25)
   MAX_W: 1920, MAX_DPR: 1.25,
   // a gain under this factor is not worth more pixels
@@ -15,8 +13,7 @@ const LOOK_CONFIG = {
   SLOW_MS: 20, SLOW_S: 3,
   // display font of headings, menu rows, banners and results (Dela Gothic One, SIL OFL 1.1, inlined in index.html; see CREDITS.md)
   FONT: '"Shape Display", "Arial Black", Impact, system-ui, sans-serif',
-  // painted stripes behind the menus (false = the plain colour)
-  STRIPES: true,
+  // painted stripes behind the menus
   // ink panel over the stripes that carries the text: fill, rim colour, rim width, slant (px over its height)
   PANEL: 'rgba(11,10,13,0.93)', RIM: '#f3d98b', RIM_W: 3, SLANT: 26,
 };
@@ -28,7 +25,7 @@ const coarse = root.matchMedia && root.matchMedia('(pointer: coarse)').matches;
 // k = drawing px per unit now; s = 2 when this device may draw sharp (pictures made once at load use it), else 1; tries of the slow test
 const L = { k: 1, s: 1, slow: false, slowT: 0, back: null, FONT: K.FONT };
 function wanted() {
-  if (!K.SHARP || locked || coarse || L.slow) return 1;
+  if (locked || coarse || L.slow) return 1;
   const css = Math.min(root.innerWidth, root.innerHeight * 16 / 9), k = Math.min(css * Math.min(root.devicePixelRatio || 1, K.MAX_DPR), K.MAX_W) / 960;
   return k < K.MIN_GAIN ? 1 : k;
 }
@@ -55,7 +52,7 @@ function hd(w, h, opt) { const c = document.createElement('canvas'); c.width = w
 // menu background: the stripes (two halves, never one opaque picture over the whole canvas: see draw() in index.html), then the ink panel x0..x1, y0..y1
 function menu(cx, x0, y0, x1, y1) {
   const b = L.back;
-  if (!b || !K.STRIPES) { cx.fillStyle = '#0b0a0d'; cx.fillRect(0, 0, 480, 540); cx.fillRect(480, 0, 480, 540); return; }
+  if (!b) { cx.fillStyle = '#0b0a0d'; cx.fillRect(0, 0, 480, 540); cx.fillRect(480, 0, 480, 540); return; }
   const w = b.width / 2, h = b.height; cx.drawImage(b, 0, 0, w, h, 0, 0, 480, 540); cx.drawImage(b, w, 0, w, h, 480, 0, 480, 540);
   panel(cx, x0, y0, x1, y1);
 }

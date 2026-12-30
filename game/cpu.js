@@ -55,8 +55,6 @@ const CPU_CONFIG = {
   SHOT_SPAM: 3,
   // it walks in down to this distance (world px) instead of waiting far away for the next shot
   SHOT_WALK: 200,
-  // switch: rubber band and visible defence on (false = the plain tested bot)
-  ON: true,
 };
 
 // one CPU: the tested bot plus its band state; base = the level the difficulty sets for this fight
@@ -137,23 +135,20 @@ function cpuIntent(g, me, opp, c, inp, myWins, oppWins) {
   const K = CPU_CONFIG;
   // FEEL1: no new choices during the sim's hitstop freeze (see bot.js botInput)
   if (me.hs > 0 || opp.hs > 0) { inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.x = ''; return; }
-  if (K.ON) {
-    // rubber band, recomputed only when health or score changes
-    const key = me.hp * 4096 + opp.hp * 16 + (myWins - oppWins + 8);
-    if (key !== c.hpKey) {
-      c.hpKey = key;
-      let band = -K.BAND_HP * (me.hp - opp.hp) / C.HP - K.BAND_ROUND * (myWins - oppWins);
-      band = band < -K.BAND_MAX ? -K.BAND_MAX : band > K.BAND_MAX ? K.BAND_MAX : band;
-      let lv = c.base + band;
-      // an adapting CPU has one dial for all of it
-      if (c.track) { c.push = MO.trackPush(c.track, (me.hp - opp.hp) / C.HP, myWins - oppWins); lv = MO.trackLevel(c.track, c.push); }
-      if (lv > c.peak) lv = c.peak;
-      if (lv < -1) lv = -1;
-      if (lv !== c.level) { c.level = lv; MO.ladderProfile(B.PROFILES, lv, c.prof); c.prof.grab += c.hGrab; if (c.track) MO.trackSharp(c.track, c.push, c.prof); if (c.prof.react < c.reactMin) c.prof.react = c.reactMin; }
-    }
+  // rubber band, recomputed only when health or score changes
+  const key = me.hp * 4096 + opp.hp * 16 + (myWins - oppWins + 8);
+  if (key !== c.hpKey) {
+    c.hpKey = key;
+    let band = -K.BAND_HP * (me.hp - opp.hp) / C.HP - K.BAND_ROUND * (myWins - oppWins);
+    band = band < -K.BAND_MAX ? -K.BAND_MAX : band > K.BAND_MAX ? K.BAND_MAX : band;
+    let lv = c.base + band;
+    // an adapting CPU has one dial for all of it
+    if (c.track) { c.push = MO.trackPush(c.track, (me.hp - opp.hp) / C.HP, myWins - oppWins); lv = MO.trackLevel(c.track, c.push); }
+    if (lv > c.peak) lv = c.peak;
+    if (lv < -1) lv = -1;
+    if (lv !== c.level) { c.level = lv; MO.ladderProfile(B.PROFILES, lv, c.prof); c.prof.grab += c.hGrab; if (c.track) MO.trackSharp(c.track, c.push, c.prof); if (c.prof.react < c.reactMin) c.prof.react = c.reactMin; }
   }
   B.botIntent(g, me, opp, c.bot, inp);
-  if (!K.ON) return;
   const f = g.frame, R = c.R;
   // the bot just chose to block a close attack: sometimes show the defence move instead (armour or wall)
   const newBlock = c.bot.blockUntil > c.lastBlock && c.bot.blockUntil - f >= 20;

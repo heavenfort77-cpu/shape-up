@@ -3,7 +3,7 @@
 // Walks every screen a new player meets on a phone, from the opening through the first fight, Training, Settings and the end screens, and measures each one:
 // words at least 12 px tall, buttons at least 44 px, nothing cut off, nothing outside the screen, no card or button on top of another.
 // Words painted on the picture count too: their size on the glass is measured as they are painted.
-// Usage: node tools/phone-check.js [outdir|-] [640x360 740x360w turn ...]     MUT=old (the old small screens) | cut (a card wider than its box) | tall (small text on the choice page) plants a fault: the check must fail
+// Usage: node tools/phone-check.js [outdir|-] [640x360 740x360w turn ...]     MUT=old (the old small screens) | cut (a card wider than its box) | tall (small text on the choice page) | pads (the arena does not slide away from the buttons) | pull (the camera does not step back) plants a fault: the check must fail
 'use strict';
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), serve = require('./serve.js');
 const G = path.join(__dirname, '..'), OUT = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : '', MUT = process.env.MUT || '';
@@ -144,6 +144,39 @@ async function turnCheck(srv, b) {
     for (let i = 0; i <= L; i++) { await ev(i => { LES.i = i; LES.tick = 0; }, i); await look('lesson-' + (i + 1)); }
     await ev(() => { ShapeArcade.toMenu(); ShapeArcade.chooseMode('cpu'); startMatch(); }); await until(() => scene === 'fight' && bannerT <= 0); await ev(() => { TEACH.jump(99); const m = ShapeArcade.A.m; m.done = true; m.winner = 0; }); await until(() => scene === 'end'); await look('won');
     await tapPic(0.5, 0.5); chk(await until(() => scene === 'select'), size + ': the end screen goes on');
+    // both fighters stand clear of the thumb pads (leo's laptop test 2026-12-30: the buttons covered them near the walls): bodies at the start of a round, at each wall and at the widest distance, on every size
+    // MUT=pads: the arena stands still; MUT=pull: the camera does not step back
+    await ev(m => { if (m === 'pads') { window.padRoom = () => {}; PAD_L = PAD_R = 0; } if (m === 'pull') VIEW.PULL_MIN = 1; startMatch(); }, MUT); await until(() => scene === 'fight');
+    await ev(() => { TEACH.jump(99); window.STEPS = ShapeArcade.steps; ShapeArcade.steps = () => {}; });
+    for (const [at, a, c] of [['round start'], ['left wall', 40, 120], ['right wall', 850, 920], ['widest distance', 270, 690], ['widest at the left wall', 30, 450], ['widest at the right wall', 510, 930]]) {
+      if (a) await ev(([a, c]) => { for (const [f, x] of [[g.f[0], a], [g.f[1], c]]) { f.x = x; f.y = 0; f.st = S.ST.IDLE; } }, [a, c]);
+      // the camera has come to rest: the same place over 20 drawn camera steps
+      await ev(() => { if (!window.CAMN) { const c = camUpdate; window.CAMN = 1; camUpdate = d => { c(d); const p = camX * 9 + padX + PULL * 999; if (Math.abs(p - window.WASP) > 0.02) window.CAMN = 1; else window.CAMN++; window.WASP = p; }; } window.CAMN = 1; }); await until(() => window.CAMN > 20);
+      const R = await ev(() => { const r = cv.getBoundingClientRect(), k = r.width / 960, x = g.f.map(f => r.left + k * (480 + VIEW.ZOOM * PULL * FEEL.F.zoom * (f.x - camX) + padX)); return [x[0], x[1], document.querySelector('#touch .tp-pad').getBoundingClientRect().right, document.querySelector('#touch .tp-act').getBoundingClientRect().left, 25 * VIEW.ZOOM * PULL * k]; });
+      chk(R[0] - R[4] >= R[2] && R[1] + R[4] <= R[3], `${size}: a button covers a fighter at the ${at}: bodies ${R.slice(0, 2).map(Math.round)}, pads end ${Math.round(R[2])} and ${Math.round(R[3])}`);
+      if (OUT) await pg.screenshot({ path: path.join(OUT, `phone-${size}-pads-${at.replace(/[ ,]+/g, '-')}.png`) });
+    }
+    // a super's freeze with the camera leaning in, near each wall: nobody under a button
+    for (const [at, w, a, c] of [['left wall', 0, 40, 130], ['left wall, by the rival', 1, 40, 130], ['right wall', 0, 830, 920], ['right wall, by the rival', 1, 830, 920]]) {
+      await ev(([w, a, c]) => { for (const [f, x] of [[g.f[0], a], [g.f[1], c]]) { f.x = x; f.y = 0; f.st = S.ST.IDLE; f.hs = 0; } const f = g.f[w]; f.st = S.ST.MOVE; f.mv = S.MV.SUPER3; f.mf = 1; f.hs = 20; window.CAMN = 1; }, [w, a, c]); await until(() => window.CAMN > 20);
+      const R = await ev(() => { const r = cv.getBoundingClientRect(), k = r.width / 960, x = g.f.map(f => r.left + k * (480 + VIEW.ZOOM * PULL * FEEL.F.zoom * (f.x - camX) + padX)); return [x[0], x[1], document.querySelector('#touch .tp-pad').getBoundingClientRect().right, document.querySelector('#touch .tp-act').getBoundingClientRect().left, 25 * VIEW.ZOOM * PULL * k, FEEL.F.zoom]; });
+      chk(R[0] - R[4] >= R[2] && R[1] + R[4] <= R[3], `${size}: a button covers a fighter in a super's freeze at the ${at}: bodies ${R.slice(0, 2).map(Math.round)}, pads end ${Math.round(R[2])} and ${Math.round(R[3])}, zoom ${R[5].toFixed(2)}`);
+      if (OUT) await pg.screenshot({ path: path.join(OUT, `phone-${size}-pads-super-${at.replace(/[ ,]+/g, '-')}.png`) });
+    }
+    // a knockout at each wall (laptop retest of 184b9db: the fallen rival lay under the buttons): the thumb pads are gone until the next round, and a finger held down all the while still counts
+    for (const [at, w, a, c] of [['left wall', 1, 40, 130], ['right wall', 0, 830, 920]]) {
+      await ev(() => { ShapeArcade.steps = window.STEPS; ShapeArcade.toMenu(); ShapeArcade.chooseMode('cpu'); startMatch(); }); await until(() => scene === 'fight' && bannerT <= 0); await pg.waitForTimeout(400);
+      const tp = await ctx.newCDPSession(pg), q = await ev(() => { const r = document.querySelector('#touch button[data-k="df"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+      const pads = () => ev(() => +getComputedStyle(document.querySelector('#touch')).opacity); chk(await pads() === 1, `${size}: the buttons are not there in a fight`);
+      await tp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q] });
+      await ev(([w, a, c]) => { g.f[0].x = a; g.f[1].x = c; g.over = true; g.winner = w; g.f[1 - w].hp = 0; g.f[1 - w].st = S.ST.KO; }, [w, a, c]);
+      const gone = await until(() => FEEL.F.koSeen && FEEL.F.koT > 0.35); chk(gone && await pads() < 0.05, `${size}: the buttons lie over the fallen fighter at the ${at} as the fall begins`);
+      if (OUT) await pg.screenshot({ path: path.join(OUT, `phone-${size}-pads-ko-${at.replace(/ /g, '-')}-1.png`) });
+      await until(() => FEEL.F.koT > 1.5 || !FEEL.F.koSeen); chk(await ev(() => FEEL.F.koSeen) && await pads() < 0.05, `${size}: the buttons lie over the fallen fighter at the ${at}`);
+      if (OUT) await pg.screenshot({ path: path.join(OUT, `phone-${size}-pads-ko-${at.replace(/ /g, '-')}-2.png`) });
+      chk(await until(() => scene === 'fight' && !g.over), `${size}: no next round after the knockout`); await pg.waitForTimeout(400); chk(await pads() === 1, `${size}: the buttons do not come back for the next round`);
+      chk(await ev(() => keys.df === true), `${size}: a finger held through the knockout is lost`); await tp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); chk(await ev(() => !keys.df), `${size}: a finger lifted after the knockout still counts`);
+    }
     chk(seen.length >= 42, `${size}: only ${seen.length} screens seen`); chk(!errs.length, size + ': page errors: ' + errs.slice(0, 3).join(' | ')); await ctx.close();
   }));
   await b.close(); srv.close && srv.close();

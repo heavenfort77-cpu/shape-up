@@ -1,14 +1,31 @@
 """NEW1: one repainted fighter -> game files. python3 tools/pack_fighter.py ID DIR [PAINTING.png]
   DIR/<pose>/g400.png g200.png g120.png and DIR/anchors.json {pose: {"400": [w, h, ax, ay], "200": ..., "120": ...}} (finish.py of the repaint kit)
-  -> frames/<id>_n<size>_<hash>.webp (picture 0 = the stance as the standing sprite), tools/frames-new.json, and FRAME_META.n in frames-meta.js.
+  -> frames/<id>_n<size>_<hash>.webp (picture 0 = the stance as the standing sprite), and FRAME_META.f in frames-meta.js.
   PAINTING = 1280 x 1120, facing right -> vs/<id>_n_<hash>.webp (640 x 560) and cards/<id>_n_<hash>.jpg (390 x 340).
-The older art stays (VIEW.FIGHTER_ART 'old' shows it). Clears this fighter's earlier new files."""
-import glob, hashlib, io, json, os, sys
+Clears this fighter's earlier files."""
+import glob, hashlib, io, json, os, struct, sys
 import numpy as np
 from PIL import Image, ImageChops
-G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); ns = {'__file__': f'{G}/tools/split_moves.py'}
-src = open(ns['__file__']).read(); exec(src[:src.index('def save(')], ns)
-chunk, u24 = ns['chunk'], ns['u24']
+G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+# ms per picture if somebody opens the file in a viewer
+VIEW_MS = 200
+def u24(n): return struct.pack('<I', n)[:3]
+def chunk(cc, d): return cc + struct.pack('<I', len(d)) + d + (b'\0' if len(d) & 1 else b'')
+def picture(b):
+    """still WebP -> (w, h, its ALPH/VP8/VP8L chunks untouched)"""
+    assert b[:4] == b'RIFF' and b[8:12] == b'WEBP' and b[12:16] == b'VP8X', 'expected an extended WebP (with alpha)'
+    w, h, i, body = int.from_bytes(b[24:27], 'little') + 1, int.from_bytes(b[27:30], 'little') + 1, 30, b''
+    while i < len(b):
+        n = struct.unpack('<I', b[i + 4:i + 8])[0]; e = i + 8 + n + (n & 1)
+        if b[i:i + 4] in (b'ALPH', b'VP8 ', b'VP8L'): body += b[i:e]
+        i = e
+    return w, h, body
+def pack(stills):
+    P = [picture(b) for b in stills]; W, H = max(p[0] for p in P), max(p[1] for p in P)
+    # frame flags: 2 = do not blend, 1 = clear after showing
+    out = chunk(b'VP8X', bytes([0x12, 0, 0, 0]) + u24(W - 1) + u24(H - 1)) + chunk(b'ANIM', b'\0\0\0\0\0\0')
+    for w, h, body in P: out += chunk(b'ANMF', u24(0) + u24(0) + u24(w - 1) + u24(h - 1) + u24(VIEW_MS) + b'\3' + body)
+    return b'RIFF' + struct.pack('<I', len(out) + 4) + b'WEBP' + out
 # WebP quality of colour and of the edge, per size
 Q = {400: (80, 90), 200: (90, 95), 120: (90, 95)}
 # picture px per body height (sim BODY_H) at each size
@@ -43,23 +60,21 @@ def main():
                 b2 = A[p]['200']; a = [round(b2[0] * .6), round(b2[1] * .6), round(b2[2] * .6), round(b2[3] * .6)]; im = shrink(Image.open(f'{D}/{p}/g400.png').convert('RGBA'), a[0], a[1])
             else: im = Image.open(f).convert('RGBA')
             assert [im.width, im.height] == a[:2], (p, z, im.size, a); pics.append(webp(im, Q[z])); t += [meta['poses'].index(p)] + a
-        b = ns['pack']([pics[0]] + pics); o[str(z)] = {'src': save('frames', f'{pid}_n{z}', 'webp', b), 'bytes': len(b), 'u': round(U[z] * SMALLER.get(pid, 1), 2), 't': t}
-    was = meta.setdefault('n', {}).get(pid, {})
+        b = pack([pics[0]] + pics); o[str(z)] = {'src': save('frames', f'{pid}_n{z}', 'webp', b), 'bytes': len(b), 'u': round(U[z] * SMALLER.get(pid, 1), 2), 't': t}
+    was = meta['f'][pid]
     if len(sys.argv) > 3:
         im = Image.open(sys.argv[3]).convert('RGB'); assert im.size == (1280, 1120), im.size
         b = io.BytesIO(); im.resize((640, 560), Image.LANCZOS).save(b, 'WEBP', quality=VS_Q, method=6); o['vs'] = save('vs', f'{pid}_n', 'webp', b.getvalue())
         b = io.BytesIO(); im.resize((390, 341), Image.LANCZOS).crop((0, 0, 390, 340)).save(b, 'JPEG', quality=CARD_Q); o['card'] = save('cards', f'{pid}_n', 'jpg', b.getvalue())
     else: o.update({k: was[k] for k in ('vs', 'card') if k in was})
-    meta['n'][pid] = o
-    if len(meta['n']) == len(meta['f']):
-        # all repainted: the stand-ins (frames/spare) are the new stances too, copied from each 120 file's first picture without coding them again
-        first = []
-        for i in meta['ids']:
-            b = open(f"{G}/{meta['n'][i]['120']['src']}", 'rb').read(); k = b.index(b'ANMF'); n = int.from_bytes(b[k + 4:k + 8], 'little'); first.append(b[k:k + 8 + n + n % 2])
-        W, H = (max(int.from_bytes(f[j:j + 3], 'little') for f in first) for j in (14, 17))
-        out = chunk(b'VP8X', bytes([0x12, 0, 0, 0]) + u24(W) + u24(H)) + chunk(b'ANIM', b'\0\0\0\0\0\0') + b''.join(first); b = b'RIFF' + (len(out) + 4).to_bytes(4, 'little') + b'WEBP' + out
-        meta['spare'] = save('frames', 'spare', 'webp', b); meta['spareBytes'] = len(b)
-    json.dump({'poses': meta['poses'], 'n': meta['n']}, open(f'{G}/tools/frames-new.json', 'w'), separators=(',', ':'))
+    meta['f'][pid] = o
+    # the stand-ins (frames/spare) are the stances, copied from each 120 file's first picture without coding them again
+    first = []
+    for i in meta['ids']:
+        b = open(f"{G}/{meta['f'][i]['120']['src']}", 'rb').read(); k = b.index(b'ANMF'); n = int.from_bytes(b[k + 4:k + 8], 'little'); first.append(b[k:k + 8 + n + n % 2])
+    W, H = (max(int.from_bytes(f[j:j + 3], 'little') for f in first) for j in (14, 17))
+    out = chunk(b'VP8X', bytes([0x12, 0, 0, 0]) + u24(W) + u24(H)) + chunk(b'ANIM', b'\0\0\0\0\0\0') + b''.join(first); b = b'RIFF' + (len(out) + 4).to_bytes(4, 'little') + b'WEBP' + out
+    meta['spare'] = save('frames', 'spare', 'webp', b); meta['spareBytes'] = len(b)
     open(mp, 'w').write(head + 'FRAME_META = ' + json.dumps(meta, separators=(',', ':')) + tail)
     print(pid, len(names), 'poses,', ', '.join(f"{z}: {o[str(z)]['bytes'] // 1024} KB" for z in U), '; card' if 'card' in o else '; NO new card picture', '; not painted yet:' if lost else '', *lost)
 main()

@@ -2,7 +2,7 @@
 # The one full check round, from one command. Run it in a clone of the repo, on the branch that holds the finished build, after pushing it.
 #   bash game/tools/allchecks/start-round.sh            checks that it may start, then starts all jobs at once on GitHub runners
 #   bash game/tools/allchecks/start-round.sh status RUN  how far the round is; the full result once it is done (never trust the green tick, read the lines)
-#   FORCE=1 starts although other runs hold runners or a fighter is still in the old art
+#   FORCE=1 starts although other runs hold runners
 # It replaces go-round.sh, which copied the game from the project folder: that copy is the build of 22 December.
 set -u
 R=heavenfort77-cpu/shape-up; cd "$(dirname "$0")/../../.." || exit 1
@@ -22,7 +22,7 @@ W=.github/workflows/allchecks.yml; N=$(grep -c '^          - { name: ' $W); E=$(
 [ "$N" = "$E" ] || stop "$W lists $N jobs but its summary expects $E"
 D=$(grep -o '^          - { name: [^,]*' $W | sort | uniq -d); [ -z "$D" ] || stop "two jobs with one name:$D"
 (cd game && node tools/static-check.js | tail -3) | grep -q 'STATIC CHECK: PASS' || stop "static-check fails"
-O=$(cd game && ALLNEW=1 node tools/files-check.js); echo "$O" | grep -E '^(FAIL|HEAVIEST|FILES)'; echo "$O" | grep -q 'FILES CHECK: PASS' || stop "files-check fails (or a fighter is not repainted yet)" soft
+O=$(cd game && node tools/files-check.js); echo "$O" | grep -E '^(FAIL|HEAVIEST|FILES)'; echo "$O" | grep -q 'FILES CHECK: PASS' || stop "files-check fails (or a fighter is not repainted yet)" soft
 Q=$(for s in in_progress queued; do gh api "repos/$R/actions/runs?status=$s&per_page=50" --jq '.workflow_runs[]|"  \(.name) \(.id) \(.head_branch) \(.status)"'; done)
 [ -z "$Q" ] || { echo "$Q"; stop "other runs hold GitHub runners (20 at once): the round would wait behind them" soft; }
 T=$(date -u +%Y-%m-%dT%H:%M:%SZ)

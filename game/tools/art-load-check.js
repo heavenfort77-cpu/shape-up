@@ -1,4 +1,4 @@
-// LOAD1 check: painted fighters and cards loaded as files. Same pictures as the source art, retry and fallback, slow and stopped downloads,
+// LOAD1 check: painted fighters and cards loaded as files. Every pose shows its own picture of the file, retry and fallback, slow and stopped downloads,
 // quick changes of mind, rematches, memory. Usage: node tools/art-load-check.js [page, default index.html]   MUT=1: planted fault, must fail
 'use strict';
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
@@ -11,8 +11,6 @@ function serve() {
     const u = decodeURIComponent(q.url.split('?')[0]), f = u === '/' ? PAGE : path.join(ROOT, u); S.hits[u] = (S.hits[u] || 0) + 1;
     fs.readFile(f, (e, d) => {
       const m = S.rule(u, S.hits[u]);
-      // NEW1: the page with the art before the repaint, whose sources are kept
-      if (m === 'old') d = Buffer.from(String(d).replace(/FIGHTER_ART: 'new'/, "FIGHTER_ART: 'old'"));
       if (e || m === '404') { r.writeHead(404); return r.end(); }
       const h = { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' };
       if (m === 'hang') return;
@@ -37,25 +35,43 @@ function serve() {
   const tests = {
     async same() {
       for (const w of [960, 600]) {
-        const s = await open(u => u === '/' ? 'old' : '', w), p = s.p; if (process.env.MUT) await p.evaluate(() => { const t = FR.state[2].at; const x = t[3]; t[3] = t[4]; t[4] = x; });
-        const all = await p.evaluate(() => FR.all()); await p.addScriptTag({ url: '/moves7.js' }); await p.addScriptTag({ url: '/sprites.js' }); await p.addScriptTag({ url: '/cards.js' });
-        const r = await p.evaluate(async () => {
-          const px = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d'); k.drawImage(im, 0, 0); return new Uint32Array(k.getImageData(0, 0, c.width, c.height).data.buffer); };
-          const img = async src => { const im = new Image(); im.src = src; await im.decode(); return im; }, bad = [], h = MOVE_SMALL ? 'h120' : 'h200'; let n = 0;
-          const cmp = async (src, c, name) => { n++; const a = px(await img(src)), d = c ? px(c) : []; if (a.length !== d.length || a.some((v, i) => v !== d[i])) bad.push(name); };
-          for (let i = 0; i < P.length; i++) {
-            const M = MOVE_SRC7[P[i].id]; await cmp(SPRITE_SRC[P[i].id][h], SPR[i].img, P[i].id + ' sprite'); await cmp(CARD_SRC[P[i].id], await img(FRAME_META.cards[P[i].id]), P[i].id + ' card'); if (SPR[i].ax !== SPRITE_SRC[P[i].id].ax) bad.push(P[i].id + ' sprite anchor');
-            for (const pose in M) { const o = MFR[i][MOVE_POSES.indexOf(pose)], q = M[pose][h]; if (!o) { bad.push(pose + ' not in MOVE_POSES'); continue; } await cmp(q.src, o.img, P[i].id + ' ' + pose); if (o.ax !== q.ax || o.ay !== q.ay || o.w !== q.w || o.h !== q.h) bad.push(P[i].id + ' ' + pose + ' anchor'); }
+        const s = await open(null, w), p = s.p; if (process.env.MUT) await p.evaluate(() => { const t = FR.state[2].at; const x = t[3]; t[3] = t[4]; t[4] = x; });
+        const all = await p.evaluate(() => FR.all());
+        // the files cut into single pictures a second time, here, apart from the game's own cutter
+        const cut = f => {
+          const u = fs.readFileSync(path.join(ROOT, f)), out = [];
+          for (let i = 12; i + 8 <= u.length;) {
+            const n = u.readUInt32LE(i + 4);
+            if (u.toString('latin1', i, i + 4) === 'ANMF') { const h = Buffer.alloc(30); h.write('RIFF', 0); h.writeUInt32LE(22 + n - 16, 4); h.write('WEBPVP8X', 8); h.writeUInt32LE(10, 16); h[20] = 16; u.copy(h, 24, i + 14, i + 20); out.push('data:image/webp;base64,' + Buffer.concat([h, u.subarray(i + 24, i + 8 + n)]).toString('base64')); }
+            i += 8 + n + (n & 1);
           }
-          return { n, bad };
-        });
-        say(all && r.n === 421 && !r.bad.length, `${w} px page: ${r.n} pictures compared pixel by pixel with the source art, ${r.bad.length} differ ${r.bad.slice(0, 4).join(', ')}`); await s.close();
+          return out;
+        };
+        const FILES = (await p.evaluate(() => P.map(q => FRAME_META.f[q.id][MOVE_SMALL ? 120 : 200].src))).map(cut);
+        const r = await p.evaluate(async FILES => {
+          const px = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d'); k.drawImage(im, 0, 0); return new Uint32Array(k.getImageData(0, 0, c.width, c.height).data.buffer); };
+          const bad = [], z = MOVE_SMALL ? 120 : 200; let n = 0;
+          for (let i = 0; i < P.length; i++) {
+            const F = FRAME_META.f[P[i].id][z];
+            const see = async (j, im, w, h, name) => {
+              n++; const v = new Image(); v.src = FILES[i][j]; await v.decode(); const a = px(v), b = im ? px(im) : [];
+              if (v.width !== w || v.height !== h || a.length !== b.length || a.some((q, k) => q !== b[k])) bad.push(P[i].id + ' ' + name);
+            };
+            await see(0, SPR[i].img, F.t[1], F.t[2], 'sprite');
+            for (let j = 0; j < F.t.length; j += 5) {
+              const pose = FRAME_META.poses[F.t[j]], o = MFR[i][MOVE_POSES.indexOf(pose)]; if (!o) { bad.push(pose + ' not in MOVE_POSES'); continue; }
+              if (o.w !== F.t[j + 1] || o.h !== F.t[j + 2] || o.ax !== F.t[j + 3] || o.ay !== F.t[j + 4]) bad.push(P[i].id + ' ' + pose + ' size or anchor'); await see(j / 5 + 1, o.img, o.w, o.h, pose);
+            }
+          }
+          return { n, bad, want: P.reduce((s, q) => s + FRAME_META.f[q.id][z].t.length / 5 + 1, 0) };
+        }, FILES);
+        say(all && r.n > 400 && r.n === r.want && !r.bad.length, `${w} px page: ${r.n} pictures compared pixel by pixel with the files, ${r.bad.length} differ ${r.bad.slice(0, 4).join(', ')}`); await s.close();
       }
     },
     async gone() {
       let dead = true; const s = await open(u => dead && /frames\/wave/.test(u) ? '404' : ''), p = s.p; await start(p, 0, 4); let ok = await inFight(p), r = await state(p);
       // the stand-in is the 120 px stance, as tall as the table says
-      const tall = await p.evaluate(() => { const m = (FRAME_META.n && FRAME_META.n.wave) || FRAME_META.f.wave; return m[120].t[2]; });
+      const tall = await p.evaluate(() => { return FRAME_META.f.wave[120].t[2]; });
       say(ok && r.painted[0] === r.need[0] && r.painted[4] === 0 && r.spr[4] === tall && !s.errs.length, `Namiko's file missing: the fight starts after ${r.t.toFixed(1)} s with her small standing sprite (${r.spr[4]} px), the other fighter painted ${r.painted[0]}/${r.need[0]}, page errors ${s.errs.length}`);
       await p.waitForTimeout(1500); say(await p.evaluate(() => scene) === 'fight', 'that fight keeps running');
       dead = false; await start(p, 0, 4); ok = await inFight(p); r = await state(p); say(ok && r.painted[4] === r.need[4], `file back: the next fight paints her (${r.painted[4]}/${r.need[4]})`); await s.close();

@@ -51,8 +51,7 @@ const CONFIG = {
   SUPER_SHARE: 0.5,
   SUPER_WIPE: 0.5,
   // MORE1 2026-12-26 (leo: "the number of super and special while have same button scheme is not comparable" to Street Fighter):
-  // each motion now gives one move on a punch and another on a kick (6 specials), and there are three supers. On/off switch
-  MORE_MOVES: true,
+  // each motion now gives one move on a punch and another on a kick (6 specials), and there are three supers
   // share of the stage a level 1 / level 3 super needs, and wipes back to neutral (level 2 is SUPER_SHARE / SUPER_WIPE above).
   // 0.25 / 0.5 / 0.75 = one, two and three parts of the bar, as in Street Fighter 6
   SUPER1_SHARE: 0.25,
@@ -83,8 +82,7 @@ const CONFIG = {
   // soak values: stop = attacker frozen this many extra frames (Quadra); push = attacker knockback factor (Vektor glance, Namiko carry x2);
   // wrap = attacker stagger frames (Wail); gild = tiles stolen by Gilda (her wash recovers gildSlow frames later); scatter = extra tiles Pointelle paints
   WASH: { startup: 1, active: 36, recovery: 16, fresh: 6, costLight: 1, costHeavy: 2, costSuper: 3, steal: 2, stop: 8, push: 2.5, wrap: 14, gild: 3, gildSlow: 6, scatter: 3 },
-  // leo 2026-12-20 (option A): a lunging special rides through light pokes during its lunge; the poke still deals damage (on/off)
-  LUNGE_ARMOR_LIGHT: true,
+  // leo 2026-12-20 (option A): a lunging special rides through light pokes during its lunge; the poke still deals damage
   // longest forward lunge of any special, px
   LUNGE_MAX: 220,
   // projectile pool size
@@ -94,8 +92,7 @@ const CONFIG = {
   // ---- N1 2026-12-21 (leo: "dash and crouch, an air attack and a throw (to beat blocking), simple combos (light into special)") ----
   // crouch: hurtbox height px while crouching (standing pokes, 56-84 px up, pass over it); crouch guard blocks all but air attacks
   CROUCH_H: 54,
-  // FIT1: true = a strike made to pass over a crouch still does: its fitted hit area ends at CROUCH_H even where its paint hangs lower; false = it hits what its paint touches
-  DUCK: true,
+  // FIT1: a strike made to pass over a crouch still does: its fitted hit area ends at CROUCH_H even where its paint hangs lower
   // dash: frames allowed between the two taps (press to press). leo 2026-12-21 (fresh-player FP1 M4): 10 (0.17 s) was too tight for new players, 16 = 0.27 s
   DASH_TAP: 16,
   // dash: the first tap must be let go within this many frames (8 = 0.13 s); a longer hold is a walk and never dashes
@@ -153,8 +150,7 @@ const CONFIG = {
   // extra recovery frames after a combo follow-up (the combo hands the turn back)
   COMBO_END: 0,
   // ---- FEEL1 2026-12-21 (leo: "the fight feel lackluster", "it does not feel like a fighting game") ----
-  // hitstop on/off: on every hit both fighters and all shots freeze, the round clock stops, presses made in the freeze still count
-  HITSTOP_ON: true,
+  // hitstop: on every hit both fighters and all shots freeze, the round clock stops, presses made in the freeze still count
   // hitstop frames per hit kind (genre: light ~8, heavy 12-16); multi = each stab of a multi-hit special; armor = hit taken through armour
   HITSTOP: { light: 8, special: 11, super: 16, air: 9, throw: 14, block: 5, multi: 3, armor: 6, heavy: 11, low: 7, sweep: 12 },
   // KO1 (leo 2026-12-26 "Add a short freeze"): the whole fight freezes on the first frame of a super, then the wind-up runs in full, so the rival gets
@@ -165,13 +161,10 @@ const CONFIG = {
   // SIZE1 (leo 2026-12-26 "super should not take up such large space"): the most room any attack takes at one moment, px: width (a quarter of the 528 px
   // screen) and height (1.25 fighters). A strike whose reach or height is larger is a shape of this size that runs through it while it is active
   ATTACK_W: 132, ATTACK_H: 138,
-  // per-move knockback on/off (off = KNOCK for every hit)
-  KNOCK_MV_ON: true,
   // knockback factor on KNOCK per move kind (a poke nudges, a special shoves)
   // proj = any shot (spam-check run 50855131441: a big shove on shots gave Vektor's back-off K spam 38-41%, so shots keep the old push)
   KNOCK_MV: { light: 0.8, special: 1.7, super: 2.2, air: 1.2, proj: 1, heavy: 1.3, low: 0.6, sweep: 1 },
-  // a super that hits clean launches into a knockdown: on/off, upward speed px/s, sideways speed px/s
-  SUPER_LAUNCH_ON: true,
+  // a super that hits clean launches into a knockdown: upward speed px/s, sideways speed px/s
   SUPER_LAUNCH_VY: 620,
   SUPER_LAUNCH_VX: 300,
   // ---- B1 2026-12-22 (leo: moves "refer to street fighter and kof"; fix 5 "refer to fighting game") ----
@@ -594,7 +587,7 @@ function meleeBox(a) {
 // FIT1: where a strike really hits: the box above moved and resized onto its painting (FIT, all shares of the box's half sizes)
 function hitBox(a) {
   const bx = meleeBox(a), F = a.p.fit[a.mv]; if (!F) return bx;
-  const r = Math.min(bx[2], bx[3]), hw = bx[4] ? r : bx[2], hh = bx[4] ? r : bx[3], over = CONFIG.DUCK && bx[1] - hh - a.y >= CONFIG.CROUCH_H;
+  const r = Math.min(bx[2], bx[3]), hw = bx[4] ? r : bx[2], hh = bx[4] ? r : bx[3], over = bx[1] - hh - a.y >= CONFIG.CROUCH_H;
   bx[0] += a.face * F[0] * hw; bx[1] += F[1] * hh;
   bx[4] = F.length === 3 ? 1 : 0; bx[2] = F[2] * (bx[4] ? Math.min(hw, hh) : hw); bx[3] = bx[4] ? bx[2] : F[3] * hh;
   if (over && !bx[4]) { const low = a.y + CONFIG.CROUCH_H - (bx[1] - bx[3]); if (low > 0) { bx[1] += low / 2; bx[3] -= low / 2; } }
@@ -663,7 +656,7 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start, hl, shot) {
     return applyHit(g, def, att, B.dmg * easyK(def), def.mv, att.x, false, def.moveStart, 0) || true;
   }
   if (def.mv === MV.DEFENCE && def.st === ST.MOVE && def.defOn) return washHit(g, att, def, dmg, mv, x, isProj, start);
-  if (CONFIG.LUNGE_ARMOR_LIGHT && mv === MV.LIGHT && def.st === ST.MOVE && (def.mv === MV.SPECIAL || isSuper(def.mv) || (isSpec(def.mv) && specOf(def, def.mv).armor)) && specOf(def, def.mv).lunge > 0 && def.mf <= moveData(def)[0]) {
+  if (mv === MV.LIGHT && def.st === ST.MOVE && (def.mv === MV.SPECIAL || isSuper(def.mv) || (isSpec(def.mv) && specOf(def, def.mv).armor)) && specOf(def, def.mv).lunge > 0 && def.mf <= moveData(def)[0]) {
     logHit(g, att, def, mv, dmg, false, isProj, start); def.hp -= dmg; paint(g, att.side, x, 1); hitstop(att, def, CONFIG.HITSTOP.armor);
     if (def.hp <= 0) { def.hp = 0; def.st = ST.KO; g.over = true; g.winner = att.side; }
     return true;
@@ -698,7 +691,7 @@ function applyHit(g, att, def, dmg, mv, x, isProj, start, hl, shot) {
   // Rip Current: a clean hit drags the rival in instead of pushing them off
   if (!blocked && !isProj && isSpec(mv) && specOf(att, mv).pull) def.vx = -def.vx;
   // FEEL1: a clean super launches into a knockdown (same floor time and no-hit rule as a throw)
-  if (!blocked && isSuper(mv) && CONFIG.SUPER_LAUNCH_ON) { def.st = ST.DOWN; def.stun = CONFIG.KNOCKDOWN + Math.round(2 * CONFIG.SUPER_LAUNCH_VY / CONFIG.GRAVITY * CONFIG.HZ); def.vy = CONFIG.SUPER_LAUNCH_VY; def.y = def.y > 0.01 ? def.y : 0.01; def.vx = back * CONFIG.SUPER_LAUNCH_VX; }
+  if (!blocked && isSuper(mv)) { def.st = ST.DOWN; def.stun = CONFIG.KNOCKDOWN + Math.round(2 * CONFIG.SUPER_LAUNCH_VY / CONFIG.GRAVITY * CONFIG.HZ); def.vy = CONFIG.SUPER_LAUNCH_VY; def.y = def.y > 0.01 ? def.y : 0.01; def.vx = back * CONFIG.SUPER_LAUNCH_VX; }
   // B1: a sweep that hits knocks down (same floor time and no-hit rule as a throw)
   // (Black Line too: kd)
   if (!blocked && (mv === MV.SWEEP || (!isProj && isSpec(mv) && specOf(att, mv).kd))) { def.st = ST.DOWN; def.stun = CONFIG.KNOCKDOWN; }
@@ -727,7 +720,6 @@ function stopOf(att, mv, isProj) {
   return mv === MV.LIGHT ? H.light : isSuper(mv) ? H.super : mv === MV.AIR ? H.air : mv === MV.THROW ? H.throw : mv === MV.HEAVY ? H.heavy : mv === MV.LOW ? H.low : mv === MV.SWEEP ? H.sweep : H.special;
 }
 function knockOf(mv, isProj) {
-  if (!CONFIG.KNOCK_MV_ON) return 1;
   const K = CONFIG.KNOCK_MV;
   if (isProj) return K.proj;
   return mv === MV.LIGHT ? K.light : isSuper(mv) ? K.super : mv === MV.AIR ? K.air : mv === MV.HEAVY ? K.heavy : mv === MV.LOW ? K.low : mv === MV.SWEEP ? K.sweep : K.special;
@@ -743,7 +735,6 @@ function scaleOf(def, mv, i) {
 }
 // both fighters freeze for n frames (the longer freeze wins if two hits land together)
 function hitstop(att, def, n) {
-  if (!CONFIG.HITSTOP_ON) return;
   if (att.hs < n) att.hs = n;
   if (def.hs < n) def.hs = n;
 }
@@ -944,31 +935,31 @@ function fam(p, mv, punch, kick) { return p[SLOT[mv]].btn === 'k' ? kick : punch
 // each motion gives one skill on a punch and the other on a kick (MORE1)
 function motionMove(g, a, P, punch, kick) {
   if (!punch && !kick) return 0;
-  const share = shareOf(g, a.side), M = CONFIG.MORE_MOVES;
-  if (M && a.m8 === 6 && g.frame - a.m8F <= CONFIG.MOTION_WIN && fam(P, MV.SUPER3, punch, kick) && share >= CONFIG.SUPER3_SHARE) return MV.SUPER3;
+  const share = shareOf(g, a.side);
+  if (a.m8 === 6 && g.frame - a.m8F <= CONFIG.MOTION_WIN && fam(P, MV.SUPER3, punch, kick) && share >= CONFIG.SUPER3_SHARE) return MV.SUPER3;
   if (motionF(g, a, 6)) {
     if (fam(P, MV.SUPER, punch, kick) && share >= CONFIG.SUPER_SHARE) return MV.SUPER;
-    if (M && fam(P, MV.SUPER1, punch, kick) && share >= CONFIG.SUPER1_SHARE) return MV.SUPER1;
+    if (fam(P, MV.SUPER1, punch, kick) && share >= CONFIG.SUPER1_SHARE) return MV.SUPER1;
   }
   if (a.cd > 0) return 0;
-  if (a.m6 === 3 && g.frame - a.m6F <= CONFIG.MOTION_WIN) { if (fam(P, MV.RISE, punch, kick)) return MV.RISE; if (M) return MV.RISE2; }
-  if (a.m4 === 3 && g.frame - a.m4F <= CONFIG.MOTION_WIN) { if (fam(P, MV.BACK, punch, kick)) return MV.BACK; if (M) return MV.BACK2; }
-  if (motionF(g, a, 3)) { if (fam(P, MV.SPECIAL, punch, kick)) return MV.SPECIAL; if (M) return MV.SPECIAL2; }
+  if (a.m6 === 3 && g.frame - a.m6F <= CONFIG.MOTION_WIN) { if (fam(P, MV.RISE, punch, kick)) return MV.RISE; return MV.RISE2; }
+  if (a.m4 === 3 && g.frame - a.m4F <= CONFIG.MOTION_WIN) { if (fam(P, MV.BACK, punch, kick)) return MV.BACK; return MV.BACK2; }
+  if (motionF(g, a, 3)) { if (fam(P, MV.SPECIAL, punch, kick)) return MV.SPECIAL; return MV.SPECIAL2; }
   return 0;
 }
 // EASY1 + EASY3: the Easy button. No direction or toward = first special, down = rising, away = third; with the light kick the other one of the pair.
 // With the heavy punch a super: down = biggest, away = middle, else small; too few tiles: nothing comes out, and a.eNo / a.eNeed tell the screen why.
 // Always the light version. False while the special recharges.
 function easyMove(g, a) {
-  const down = a.eD & 1, back = a.eD & (a.face === 1 ? 2 : 4), M = CONFIG.MORE_MOVES;
+  const down = a.eD & 1, back = a.eD & (a.face === 1 ? 2 : 4);
   if (a.eM & 2) {
-    const sv = !M ? MV.SUPER : down ? MV.SUPER3 : back ? MV.SUPER : MV.SUPER1;
+    const sv = down ? MV.SUPER3 : back ? MV.SUPER : MV.SUPER1;
     if (shareOf(g, a.side) < superNeed(sv)) { a.eNo = g.frame; a.eNeed = Math.ceil(CONFIG.TILES * superNeed(sv)); return true; }
     startMove(g, a, sv); wipe(g, a.side, superWipe(sv)); a.ez = 1; a.m8 = 0; a.m4 = 0;
     return true;
   }
   if (a.cd > 0) return false;
-  const two = M && a.eM & 1;
+  const two = a.eM & 1;
   startSpec(g, a, down ? (two ? MV.RISE2 : MV.RISE) : back ? (two ? MV.BACK2 : MV.BACK) : two ? MV.SPECIAL2 : MV.SPECIAL, 0); a.ez = 1;
   return true;
 }

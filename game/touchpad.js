@@ -12,6 +12,10 @@
 const TOUCH_CFG = {
   // size of every touch button, css px (44 px minimum target; 52 keeps both pads inside a 360 px wide phone)
   CELL: 52,
+  // a phone held sideways (screen lower than PHONE_H): the least that keeps 44 px targets, close to the sides, so the fighters stay in view (leo 2026-12-30)
+  PHONE_H: 480, PHONE_CELL: 44, PHONE_ACT: 48, PHONE_GAP: 3, PHONE_SIDE: 4, PHONE_BOTTOM: 6,
+  // and a clearer button, so a fighter behind one still shows
+  PHONE_FILL: '#0005',
   // gap between the action buttons, css px
   GAP: 6,
   // distance of the pads from the screen sides, css px
@@ -59,22 +63,24 @@ const DIAG_CELL = [[0, 0, '\u2196', 'up', 'left'], [2, 0, '\u2197', 'up', 'right
 const ACT_AREA = { lp: 'lp', hp: 'hp', lk: 'lk', hk: 'hk', df: 'df', throw: 'throw', ez: 'ez', ez2: 'ez2', ezs: 'ezs' };
 
 function css(C) {
-  const pad = 3 * C.CELL, act = 3 * C.CELL + 2 * C.GAP;
-  return '#touch.tp{left:0;right:0;bottom:' + C.BOTTOM + 'px;padding:0 ' + C.SIDE + 'px;justify-content:space-between;align-items:flex-end;pointer-events:none}' +
-    '#touch.tp .tp-pad{position:relative;display:block;width:' + pad + 'px;height:' + pad + 'px;pointer-events:auto;touch-action:none}' +
-    '#touch.tp .tp-act{display:grid;grid-template-columns:repeat(3,' + C.CELL + 'px);grid-auto-rows:' + C.CELL + 'px;gap:' + C.GAP + 'px;width:' + act + 'px;' +
+  // --c d-pad cell, --a action button, --g gap: every size below is made of these three
+  const v = (c, a, g, s, b) => '--c:' + c + 'px;--a:' + a + 'px;--g:' + g + 'px;padding:0 ' + s + 'px;bottom:' + b + 'px', D = Math.round(C.DIAG_SIZE * 100) / 100;
+  return '#touch.tp{' + v(C.CELL, C.CELL, C.GAP, C.SIDE, C.BOTTOM) + '}@media(max-height:' + C.PHONE_H + 'px){#touch.tp{' + v(C.PHONE_CELL, C.PHONE_ACT, C.PHONE_GAP, C.PHONE_SIDE, C.PHONE_BOTTOM) + '}#touch.tp .tp-act button{border-width:1px}#touch.tp button{background:' + C.PHONE_FILL + ';text-shadow:0 0 3px #000,0 0 3px #000}#touch.tp button.tp-small{letter-spacing:-.3px}}' +
+    '#touch.tp{left:0;right:0;justify-content:space-between;align-items:flex-end;pointer-events:none}' +
+    '#touch.tp .tp-pad{position:relative;display:block;width:calc(3*var(--c));height:calc(3*var(--c));pointer-events:auto;touch-action:none}' +
+    '#touch.tp .tp-act{display:grid;grid-template-columns:repeat(3,var(--a));grid-auto-rows:var(--a);gap:var(--g);width:calc(3*var(--a) + 2*var(--g));' +
     // EASY1 + EASY3: a row over the block, shown only with Easy controls: the special, the other special of the pair, the super (one thumb each)
     'grid-template-areas:"lp hp df" "lk hk throw";pointer-events:auto;touch-action:none}' +
     '#touch.tp.tp-easy .tp-act{grid-template-areas:"ez ez2 ezs" "lp hp df" "lk hk throw"}' +
-    '#touch.tp button{box-sizing:border-box;width:' + C.CELL + 'px;height:' + C.CELL + 'px;padding:0;margin:0;border-radius:12px;border:2px solid ' + C.EDGE +
+    '#touch.tp button{box-sizing:border-box;width:var(--a);height:var(--a);padding:0;margin:0;border-radius:12px;border:2px solid ' + C.EDGE +
     ';background:' + C.FILL + ';color:#fff;font:bold ' + C.FONT + 'px system-ui,sans-serif;overflow:hidden;white-space:normal;line-height:1.15;touch-action:none;pointer-events:none}' +
     '#touch.tp .tp-act button[data-k^=ez]{display:none;border-color:' + C.EASY_EDGE + '}#touch.tp.tp-easy .tp-act button[data-k^=ez]{display:block}' +
-    '#touch.tp .tp-pad button{position:absolute}' +
-    '#touch.tp .tp-base{position:absolute;left:0;top:0;width:' + pad + 'px;height:' + pad + 'px;border-radius:50%;background:' + C.PAD_BASE + ';border:2px solid ' + C.EDGE + ';box-sizing:border-box}' +
-    '#touch.tp .tp-diag{position:absolute;box-sizing:border-box;width:' + Math.round(C.CELL * C.DIAG_SIZE) + 'px;height:' + Math.round(C.CELL * C.DIAG_SIZE) + 'px;border-radius:50%;border:2px solid ' + C.EDGE +
+    '#touch.tp .tp-pad button{position:absolute;width:var(--c);height:var(--c)}' +
+    '#touch.tp .tp-base{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background:' + C.PAD_BASE + ';border:2px solid ' + C.EDGE + ';box-sizing:border-box}' +
+    '#touch.tp .tp-diag{position:absolute;box-sizing:border-box;width:calc(var(--c)*' + D + ');height:calc(var(--c)*' + D + ');border-radius:50%;border:2px solid ' + C.EDGE +
     ';background:' + C.DIAG_FILL + ';color:#fff;font:bold ' + C.DIAG_FONT + 'px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;pointer-events:none}' +
     '#touch.tp .tp-diag.tp-on{background:' + C.LIT + '}' +
-    '#touch.tp button.tp-small{font-size:' + C.SMALL_FONT + 'px;letter-spacing:0}' +
+    '#touch.tp button.tp-small{font-size:' + C.SMALL_FONT + 'px}' +
     '#touch.tp button.tp-on{background:' + C.LIT + '}';
 }
 
@@ -91,13 +97,13 @@ function attach(el, keys, onFirst, cfg) {
   const act = document.createElement('div'); act.className = 'tp-act';
   const base = document.createElement('div'); base.className = 'tp-base'; pad.appendChild(base);
   // diagonal cells sit in the pad's corners, pulled toward its centre so the 8 cells read as one round pad
-  const dOff = (C.CELL - Math.round(C.CELL * C.DIAG_SIZE)) / 2, dIn = C.CELL * 0.18, diag = [];
+  const dOff = (1 - C.DIAG_SIZE) / 2, dIn = 0.18, diag = [], at = n => 'calc(var(--c)*' + n.toFixed(3) + ')';
   for (const d of DIAG_CELL) {
     const e = document.createElement('div'); e.className = 'tp-diag'; e.textContent = d[2];
-    e.style.left = (d[0] * C.CELL + dOff + (d[0] ? -dIn : dIn)) + 'px'; e.style.top = (d[1] * C.CELL + dOff + (d[1] ? -dIn : dIn)) + 'px';
+    e.style.left = at(d[0] + dOff + (d[0] ? -dIn : dIn)); e.style.top = at(d[1] + dOff + (d[1] ? -dIn : dIn));
     pad.appendChild(e); diag.push({ e, m: BIT[d[3]] | BIT[d[4]], on: false });
   }
-  for (const k in PAD_CELL) { const b = btn[k]; if (!b) continue; b.style.left = PAD_CELL[k][0] * C.CELL + 'px'; b.style.top = PAD_CELL[k][1] * C.CELL + 'px'; pad.appendChild(b); }
+  for (const k in PAD_CELL) { const b = btn[k]; if (!b) continue; b.style.left = at(PAD_CELL[k][0]); b.style.top = at(PAD_CELL[k][1]); pad.appendChild(b); }
   for (const k in ACT_AREA) { const b = btn[k]; if (!b) continue; b.style.gridArea = ACT_AREA[k]; if (b.textContent.length > 2) b.classList.add('tp-small'); act.appendChild(b); }
   while (el.firstChild) el.removeChild(el.firstChild);
   el.appendChild(pad); el.appendChild(act); el.classList.add('tp');
@@ -125,7 +131,7 @@ function attach(el, keys, onFirst, cfg) {
     if (dirty && !readRects()) return 0;
     const s = C.SLOP;
     if (x >= padR[0] - s && x <= padR[0] + padR[2] + s && y >= padR[1] - s && y <= padR[1] + padR[3] + s) {
-      const dx = (x - (padR[0] + padR[2] / 2)) / C.CELL, dy = (y - (padR[1] + padR[3] / 2)) / C.CELL;
+      const dx = (x - (padR[0] + padR[2] / 2)) / padR[2] * 3, dy = (y - (padR[1] + padR[3] / 2)) / padR[3] * 3;
       const ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
       if (ax < C.DEAD && ay < C.DEAD) return 0;
       let m = 0;

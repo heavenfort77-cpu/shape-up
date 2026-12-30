@@ -33,7 +33,7 @@ let fails = 0, narFail = false; const say = (ok, m) => { console.log((ok ? 'PASS
       AudioBufferSourceNode.prototype.stop = function (w) { if (!(this.context instanceof OfflineAudioContext)) L.sp.push({ n: this, w, t: this.context.currentTime }); return p0.call(this, w); };
     });
     await pg.addScriptTag({ url: '/audio.js' });
-    await pg.evaluate(async () => { ShapeAudio.CONFIG.END_SCENES = true; ShapeAudio.unlock(); await ShapeAudio.ctx.resume(); await ShapeAudio.themeDone && 0; await ShapeAudio.preloadKit(); });
+    await pg.evaluate(async () => { ShapeAudio.unlock(); await ShapeAudio.ctx.resume(); await ShapeAudio.themeDone && 0; await ShapeAudio.preloadKit(); });
     return pg;
   };
   let pg = await open();

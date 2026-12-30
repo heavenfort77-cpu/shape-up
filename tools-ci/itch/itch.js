@@ -230,6 +230,8 @@ const WATCH = quota => {
       const sup = S.isSuper(a.mv), stop = S.superStop(a), su = S.moveData(a)[0];
       if (sup && stop > 0) { const u = 1 - stop / S.superFreeze(a.mv); if (u > 0.45 && u < 0.75) keep('plate' + lv(a.mv), 'plate' + a.side, 30, a); continue; }
       const on = a.mf - su; if (on < 2 || on > 14) continue;
+      // the attacker stands whole in the picture: the camera is down on the ground, and there is room for the attack before the wall
+      if (camY > 30 || a.x < 130 || a.x > C.ARENA_W - 130) continue;
       if (sup) keep('super' + lv(a.mv), 'sup' + a.side, 2, a); else keep('special', 'sp' + a.side, 6, a);
     }
   };

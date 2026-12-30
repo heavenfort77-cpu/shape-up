@@ -3,8 +3,6 @@
 (function (root) {
   'use strict';
   const FXART_CONFIG = {
-    // master switch
-    ON: true,
     // most game frames a landed set-down attack keeps its picture (its own live frames when they are fewer)
     KEEP: 12,
     // most game frames a thrown shot keeps its picture when it lands in the same step it was made (point blank): it was never drawn before that
@@ -55,7 +53,7 @@
   function want(a, b, warm) {
     const small = innerWidth < CF.SMALL_BELOW ? 1 : 0;
     for (const id of IDS) {
-      const A = ART[id], need = CF.ON && (id === a || id === b), S = CF.SHEETS[id];
+      const A = ART[id], need = id === a || id === b, S = CF.SHEETS[id];
       if (need && !A.on && S) {
         const L = S[small].concat(id === 'wave' ? (small ? W.SMALL : W.FILES) : []);
         A.on = true; A.im = []; A.n = 0; A.need = L.length; A.half = small ? 0.5 : 1; A.super0 = S[small].length;

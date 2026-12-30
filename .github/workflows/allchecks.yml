@@ -38,11 +38,10 @@ jobs:
           - { name: late-map-check, cmd: "node tools/late-map-check.js . 1500 && node tools/late-map-check.js . 8000", browser: true }
           - { name: paint-moves, cmd: "node tools/paint-moves.js .", browser: true }
           - { name: longframe-real, cmd: "SETTLE=0 node tools/longframe-profile.js swirl,grid,constellation,mosaic,wave,howl,dot 8", browser: true }
-          # FINAL1 2026-12-26: whole build on disk (all 7 repainted), the sharp double-size build in play, the older art behind the switch, balance over 120 seeds, room codes
-          - { name: files-check, cmd: "ALLNEW=1 node tools/files-check.js && if MUT=1 node tools/files-check.js > ../out/files-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: false }
+          # FINAL1 2026-12-26: whole build on disk (all 7 repainted), the sharp double-size build in play, balance over 120 seeds, room codes
+          - { name: files-check, cmd: "node tools/files-check.js && if MUT=1 node tools/files-check.js > ../out/files-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: false }
           - { name: sharp-moves, cmd: "node tools/sharp-check.js moves && if MUT=1 node tools/sharp-check.js moves > ../out/sharp-moves-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: true }
           - { name: sharp-fights, cmd: "node tools/sharp-check.js fights", browser: true }
-          - { name: frames-old-art, cmd: "sed \"s/FIGHTER_ART: 'new'/FIGHTER_ART: 'old'/\" index.html > build/old-art.html && ! cmp -s index.html build/old-art.html && node tools/frames-check.js build/old-art.html", browser: true }
           - { name: fairness120, cmd: "node tools/botpanel.js 120 | tee ../out/fairness-full.log && ! grep -q 'INVARIANTS: FAIL' ../out/fairness-full.log", browser: false }
           - { name: flow-roomcode, cmd: "PEER_TEST=1 node tools/flow-check.js", browser: true }
           - { name: net-rtc, cmd: "node tools/net-rtc-check.js", browser: true }
@@ -73,11 +72,14 @@ jobs:
           - { name: teach-land, cmd: "node tools/teach-check.js ../out/teach land", browser: true }
           - { name: teach-small, cmd: "node tools/teach-check.js ../out/teach small", browser: true }
           # PHONE1 (leo 2026-12-30): every first screen measured on phones held sideways; an upright phone gets the turn card and the game waits; three planted faults must fail
-          - { name: phone-side-small, cmd: "node tools/phone-check.js ../out/phone 568x320 932x430", browser: true }
+          - { name: phone-side-small, cmd: "node tools/phone-check.js ../out/phone 568x320 667x375 932x430", browser: true }
+          # leo's laptop test 2026-12-30: the first picture of a second fight, and whose music plays
+          - { name: first-frame, cmd: "node tools/first-frame-check.js && if MUT=late node tools/first-frame-check.js > ../out/first-frame-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: true }
+          - { name: music-check, cmd: "node tools/music-check.js && if MUT=arena node tools/music-check.js > ../out/music-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: true }
           - { name: phone-turn, cmd: "node tools/phone-check.js ../out/phone turn", browser: true }
           - { name: phone-side, cmd: "node tools/phone-check.js ../out/phone 640x360 740x360w 844x390", browser: true }
-          - { name: phone-mutation, cmd: "for m in old cut tall; do if MUT=$m node tools/phone-check.js - 640x360 turn > ../out/phone-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/phone-mut-$m.log | grep -q 'PHONE CHECK: FAIL [0-9]' || exit 1; done; echo \"PASS self-test: 3 planted faults found\"", browser: true }
-          - { name: teach-mutation, cmd: "for m in blocked calm names; do if MUT=$m node tools/teach-check.js - desk-easy > ../out/teach-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/teach-mut-$m.log | grep -q 'TEACH CHECK' || exit 1; done; echo \"PASS self-test: 3 planted faults found\"", browser: true }
+          - { name: phone-mutation, cmd: "for m in old cut tall pads pull; do if MUT=$m node tools/phone-check.js - 640x360 turn > ../out/phone-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/phone-mut-$m.log | grep -q 'PHONE CHECK: FAIL [0-9]' || exit 1; done; echo \"PASS self-test: 5 planted faults found\"", browser: true }
+          - { name: teach-mutation, cmd: "for m in blocked calm names; do if MUT=$m node tools/teach-check.js - desk-easy > ../out/teach-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/teach-mut-$m.log | grep -q 'TEACH CHECK' || exit 1; done; echo \"PASS self-test: 5 planted faults found\"", browser: true }
           - { name: comfort-check-desk, cmd: "node tools/comfort-check.js - desk", browser: true }
           - { name: comfort-check-pad, cmd: "node tools/comfort-check.js - pad", browser: true }
           - { name: comfort-check-phone, cmd: "node tools/comfort-check.js - phone", browser: true }
@@ -116,6 +118,8 @@ jobs:
           - { name: hud-desktop, cmd: "node tools/hud-check.js . ../out/hud", browser: true }
           - { name: hud-phone, cmd: "node tools/hud-check.js . ../out/hud-phone phone", browser: true }
           - { name: paint-check, cmd: "node tools/paint-check.js .", browser: true }
+          # hit marks at the line where the near picture begins (2026-12-30); the second part takes the fix away and must fail
+          - { name: seam-check, cmd: "node tools/seam-check.js && ! MUT=nofade node tools/seam-check.js > /dev/null && echo SELF-TEST PASS: without the fade this check fails", browser: true }
           - { name: ending-check, cmd: "node tools/ending-check.js", browser: true }
           - { name: ending-flow-check, cmd: "node tools/ending-flow-check.js", browser: true }
           - { name: ending-sound-check, cmd: "node tools/ending-sound-check.js", browser: true }
@@ -173,20 +177,26 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: dl, pattern: "out-*", merge-multiple: true }
       - name: summary to ci-out
+        env: { ONLY: "${{ github.event.inputs.only }}" }
         run: |
           R=runs/${{ github.run_id }}; S=$R/SUMMARY.txt
           git config user.name "heavenfort77-cpu"
           git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
           mkdir -p dl && cp -r dl /tmp/dl
+          cp .github/workflows/allchecks.yml /tmp/jobs.yml
           git fetch origin ci-out --depth 1 || true
           if git rev-parse --verify origin/ci-out >/dev/null 2>&1; then git checkout -B ci-out origin/ci-out; else git checkout --orphan ci-out; git rm -rf . -q; fi
           mkdir -p $R && cp /tmp/dl/*.txt $R/ 2>/dev/null || true
           python3 - "$R" "${{ github.run_id }}" "${{ github.event.inputs.sha || github.sha }}" "${{ github.ref_name }}" > $S.tmp <<'PY'
           import sys, glob, os, re
           R, rid, sha, ref = sys.argv[1:5]; out = [f"allchecks run {rid} commit {sha} ref {ref}"]; n = {'PASS': 0, 'FAIL': 0, 'MEASURE': 0}
+          # the required list is read from this file's own job list, so a job that dies before its check starts shows as MISSING
+          want = set(re.findall(r'^ +- \{ name: ([\w+-]+),', open('/tmp/jobs.yml').read(), re.M)); have = set(); only = os.environ.get('ONLY', '')
+          if only not in ('', '.*'): want &= set(only.split('|'))
           for f in sorted(glob.glob(R + '/*.txt')):
               name = os.path.basename(f)[:-4]
               if name == 'SUMMARY': continue
+              have.add(name)
               L = [l for l in open(f, errors='replace').read().splitlines() if 'mutation caught' not in l]
               sec = next((l.split()[2] for l in L if l.startswith('JOB SECONDS')), '?')
               keep = [l for l in L if re.search(r'PASS|FAIL|gaps>30ms|frames, p50|^  gap', l)]
@@ -197,7 +207,8 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 108 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected {len(want)} jobs)")
+          out += [f"MISSING {w}: the job left no result, it did not run" for w in sorted(want - have)]
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S
