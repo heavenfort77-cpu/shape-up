@@ -107,11 +107,12 @@ function shape(pid) {
       for (let y = -4; y <= 4; y++) for (let x = -6; x <= 6; x++) { const r = Math.hypot(x / 6.4, y / 4.4) + rnd() * 0.22; if (r <= t * 1.02) k.fillRect(x * 23 - 10.5, y * 23 - 10.5, 21, 21); }
     } else if (pid === 'wave') {
       // Namiko: one great wave: the body swells up from the left, the crest hooks over, foam claws at the lip
-      const n = 26, z = Math.max(2, Math.ceil(n * t)); k.beginPath(); k.moveTo(-154, 108);
+      const n = 26, z = Math.max(2, Math.ceil(n * t)); k.beginPath();
       // outer line up and over, then back along the hollow; the crest thins toward its tip
       for (let q = 0; q <= z; q++) { const u = q / n, a = Math.PI * (1.08 + 1.02 * u); k.lineTo(8 + Math.cos(a) * (150 - 34 * u), 34 + Math.sin(a) * (138 - 22 * u)); }
       for (let q = z; q >= 0; q--) { const u = q / n, a = Math.PI * (1.08 + 1.02 * u), v = 1 - 0.86 * u * u; k.lineTo(8 + Math.cos(a) * ((150 - 34 * u) - 92 * v), 34 + Math.sin(a) * ((138 - 22 * u) - 70 * v)); }
-      k.quadraticCurveTo(-20, 92, -154 + 306 * t, 98); k.lineTo(-154 + 306 * t, 110); k.lineTo(-154, 110); k.closePath(); k.fill();
+      // the foot runs out to a thin tip and comes back in one round belly: a flat base with a straight side read as a cut-off picture (laptop test 2026-12-30)
+      const e = -132 + 284 * t; k.quadraticCurveTo(-20 - 60 * (1 - t), 92, e, 90); k.bezierCurveTo(e - (e + 137) * 0.4, 116, -166, 128, 8 + Math.cos(Math.PI * 1.08) * 150, 34 + Math.sin(Math.PI * 1.08) * 138); k.closePath(); k.fill();
       for (let i = 0; i < 9; i++) { const u = z / n - i * 0.052; if (u < 0.1) break; const a = Math.PI * (1.08 + 1.02 * u), v = 1 - 0.86 * u * u, r1 = 150 - 34 * u - 92 * v, r2 = 138 - 22 * u - 70 * v; k.beginPath(); k.arc(6 + Math.cos(a) * r1, 38 + Math.sin(a) * r2, 12 - i * 0.7, 0, 6.2832); k.fill(); }
     } else if (pid === 'howl') {
       // Wail: a wavy band of long strokes running across
@@ -125,6 +126,9 @@ function shape(pid) {
     }
     k.restore();
   }
+  // the wave's early steps are fuller than the finished wave: cut to it, or that paint would stay on the arena beside it
+  k.globalCompositeOperation = 'destination-in';
+  if (pid === 'wave') for (let s = 0; s < G - 1; s++) { k.save(); k.beginPath(); k.rect(s * w, 0, w, h); k.clip(); k.drawImage(m, (G - 1) * w, 0, w, h, s * w, 0, w, h); k.restore(); }
   return m;
 }
 function brush(pid, fx) {
@@ -253,7 +257,7 @@ function near() { return K.ON && built > 1 ? layer[1] : S.near; }
 // graphics memory lost: build everything again; the arena starts clean and the next hits paint it
 function lost() { for (const k in ART) delete ART[k]; reset(0); }
 
-const API = { PAINT_CONFIG, init, reset, step, far, near, lost, own, left, size, side, spot, stamps: () => stamps, patches: () => patches,
+const API = { PAINT_CONFIG, init, reset, step, far, near, lost, own, left, size, side, spot, shape, seam: () => seam, stamps: () => stamps, patches: () => patches,
   // for the checks: health points of damage already turned into paint by attacker o
   spent: o => full0 - done[o], ready: () => built >= 6 };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PAINT = API;
