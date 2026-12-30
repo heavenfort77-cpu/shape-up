@@ -1,0 +1,63 @@
+allchecks run 52729016500 commit 88fd614bf6219647d18d6ba16f7dd09f110ff32e ref claude/project-thread-sg13jx
+PASS art-load-check (42 s)
+    PASS slow download (6 s): the card waits past its 4 s cap, both painted at 8.2 s
+    PASS 14 quick changes of fighters: the last two are complete (84/84, 87/87), the others let go (0 left over), page errors 0 
+    PASS both players on the same fighter: loaded once
+    PASS 7 fighter files came in the background; 6 fights and rematches asked for 0 more
+    PASS never more than 2 painted fighters in memory; the same pair costs the same 25 MB on its first and last fight
+    PASS rehearsal restored every match, page errors 0
+    ART LOAD CHECK: PASS
+    SELF-TEST PASS: planted fault failed as it must
+PASS files-check (1 s)
+    FILES CHECK: PASS (1700 checks)
+    SELF-TEST PASS: planted fault found
+PASS ko-check (72 s)
+    KO CHECK: PASS (3889 of 3889)
+    SELF-TEST PASS (4 planted faults caught)
+MEASURE longframe-real (93 s)
+    swirl: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 0.6 ms
+    grid: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 0.8 ms
+    constellation: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 0.8 ms
+    mosaic: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 0.7 ms
+    wave: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 0.7 ms
+    howl: 481 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 0.7 ms
+    dot: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 0.7 ms
+PASS paint-check (8 s)
+    PAINT-CHECK: PASS
+PASS paint-moves (66 s)
+    PAINT-MOVES: PASS
+PASS seam-check (87 s)
+    SEAM CHECK: PASS 47 of 47
+    SELF-TEST PASS: without the fade this check fails
+PASS sharp-fights (47 s)
+    PASS constellation against wave: 120 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+    PASS the card runs out of time in its rehearsal (step 330): the fight starts with 1 0-0 100-100 bare new function, not 1 0-0 100-100 bare new function
+    PASS the heaviest pair costs the same on its last visit (120 MB)
+    PASS script memory after each fight, MB: 3.9 4.1 4.3 4.3 4.4
+    PASS most picture draws in a frame: 26 (under 500), 1393 frames, 10 supers
+    PASS at least one super was played
+    PASS fights: page errors 0 
+    SHARP CHECK: PASS
+PASS sharp-moves (11 s)
+    PASS 267 of 267 picture tests over 63 skills and supers (35 with their own pictures)
+    PASS moves: page errors 0 
+    SHARP CHECK: PASS
+    SELF-TEST PASS: planted fault found
+PASS stage-perf-1 (106 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-2 (106 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-3 (105 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-4 (54 s)
+    STAGE PERF: PASS (1 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (166 per-frame functions)
+MEASURE trace-wave (10 s)
+    wave: 480 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.1 ms
+    wave rAF events 970 gaps>30ms 2
+      gap 33.0 ms: OfflineAudioRender thread:RunTask 291.8, CrRendererMain:RunTask 33.9, CrRendererMain:Commit 3.3
+      gap 38.5 ms: OfflineAudioRender thread:RunTask 291.8, CrRendererMain:RunTask 39.5, CrRendererMain:Commit 3.6, Compositor:RunTask 3.4
+PASS win-pictures (1 s)
+    WIN PICTURES: PASS (98 of 98 match the source, worst difference 1.32 of 255)
+ALLCHECKS: 14 PASS, 0 FAIL, 2 MEASURE of 16 jobs (expected 16 jobs)

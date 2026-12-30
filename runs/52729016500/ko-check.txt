@@ -1,0 +1,8 @@
+KO CHECK: PASS (3889 of 3889)
+SELF-TEST PASS (4 planted faults caught)
+JOB SECONDS 72
+4afe4074b45f8dbf08385252bccc563a  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+966dacad2fe938b6b69cee9999d28dde  build/shape-up.html

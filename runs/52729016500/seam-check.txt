@@ -1,0 +1,21 @@
+  mark of swirl: flat 12%, side 11%, outside 0
+  mark of constellation: flat 3%, side 1%, outside 0
+  mark of wave: flat 11%, side 9%, outside 0
+  mark of howl: flat 6%, side 5%, outside 8
+  mark of dot: flat 3%, side 3%, outside 0
+  corners of the spreading wave, px per step: 9 7 7 12 6 19 46 95 23
+  swirl: line 0.3 / 0.6, above 9.1, below 10.6
+  grid: line 0.4 / 0.5, above 18.9, below 13.5
+  constellation: line 0.5 / 0.7, above 23.3, below 12.7
+  mosaic: line 0.3 / 0.5, above 11.8, below 9.3
+  wave: line 0.1 / 0.2, above 28.9, below 9.2
+  howl: line 0.4 / 0.9, above 29.4, below 13.9
+  dot: line 0.2 / 0.2, above 27.5, below 8.3
+SEAM CHECK: PASS 47 of 47
+SELF-TEST PASS: without the fade this check fails
+JOB SECONDS 87
+4afe4074b45f8dbf08385252bccc563a  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+966dacad2fe938b6b69cee9999d28dde  build/shape-up.html

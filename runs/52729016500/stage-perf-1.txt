@@ -1,0 +1,12 @@
+stage          art  p50ms p95ms worst  draws/f  heapMB start>end  decoded
+swirl          off   16.7  16.7    17      5.6  48.3>35.0  - fight
+swirl          on    16.7  16.7    17      9.0  47.9>35.2  4 fight
+grid           off   16.7  16.7    17      5.6  102.0>35.2  - fight
+grid           on    16.7  16.7    17      8.9  36.6>37.1  4 fight
+STAGE PERF: PASS (2 stages, art on vs off)
+JOB SECONDS 106
+4afe4074b45f8dbf08385252bccc563a  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+966dacad2fe938b6b69cee9999d28dde  build/shape-up.html
