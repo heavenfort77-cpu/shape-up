@@ -1,0 +1,7 @@
+PASS self-test: 3 planted faults found
+JOB SECONDS 131
+bfe7d004fd8ca801c45f6f789091870e  index.html
+1cf03cc37f360ab01edc3636bb0cda27  audio.js
+203c927081ad5f3fc509d1c284094216  sim.js
+d129ef30f9bd7a3d3dc07c4274066c14  arcade.js
+eccdd0725a8834212b4b05ed22e0405e  build/shape-up.html
