@@ -1,0 +1,8 @@
+allchecks run 52691513045 commit 9d231a0da82af3b40a40a846cb9fc9e8efd4c140 ref claude/project-thread-sg13jx
+PASS phone-mutation (130 s)
+    PASS self-test: 3 planted faults found
+PASS phone-turn (25 s)
+    PHONE CHECK: PASS 36 of 36, 1 screen sizes
+PASS teach-mutation (96 s)
+    PASS self-test: 3 planted faults found
+ALLCHECKS: 3 PASS, 0 FAIL, 0 MEASURE of 3 jobs (expected 108 jobs)
