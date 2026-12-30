@@ -30,4 +30,13 @@ ok(/Tab: 1/.test(html) && html.includes("AWAY_TEXT: 'Click the game to use your 
 const rep = P.filter(p => M.n && M.n[p.id]), at = k => rep.filter(p => { const t = M.n[p.id][200].t, i = M.poses.indexOf(k); return t.some((v, j) => j % 5 === 0 && v === i); }).length;
 ok(rep.length === 7 && /FIGHTER_ART: 'new'/.test(html), `all seven fighters repainted (in this build: ${rep.map(p => p.name).join(', ') || 'none'})`);
 ok(at('koFloor') === 7 && at('win') === 7, `floor and win picture for all seven (${at('koFloor')} and ${at('win')} of 7)`);
+// 2026-12-30: the numbers and names of the text that had no line here yet
+const N = rd('net.js'), K = rd('controls.js'), AU = rd('audio.js'), PH = fs.existsSync(G + '/phone.js') ? rd('phone.js') : '', MO = require(G + '/modes.js');
+ok(/for \(let i = 0; i < 5; i\+\+\) c \+= A\[/.test(N), 'online room codes have 5 letters');
+ok(new Set(MO.makeLadder(7, 0, 1).order).size === 6, 'arcade: the other six painters, each once');
+ok(/<canvas id="c" width="960" height="540"/.test(html), 'game picture 960 x 540, as the page size in the text');
+ok(["KeyA: 'left'", "KeyD: 'right'", "KeyW: 'up'", "Space: 'up'", "KeyS: 'down'", "KeyU: 'lp'", "KeyI: 'hp'", "KeyJ: 'lk'", "KeyK: 'hk'", "KeyL: 'df'", "KeyO: 'ez'"].every(k => K.includes(k)), 'keyboard: the keys of the text are the game\'s own');
+ok(C.ATTACK_W === 132, 'no attack wider than a quarter of the 528 px screen');
+ok(PH.includes("TURN: 'Turn your phone sideways'"), 'phones: sideways only, an upright phone is asked to turn');
+ok(fs.existsSync(G + '/audio-kit-swirl.mp3') && /Moonlight/.test(rd('CREDITS.md')) && /Salamander/.test(rd('CREDITS.md')), 'Nocturne has his Beethoven music, credited');
 console.log(bad ? `RESULT FAIL ${bad}` : 'RESULT PASS'); process.exit(bad ? 1 : 0);

@@ -279,8 +279,40 @@ async function shots() {
   await br.close(); gs.close();
 }
 
+// One staged store picture per "painter:rival:move" (move: ez keys as in the store text, e.g. ez+left+hp): the real game, both fighters put near the
+// middle, the rival standing still, the player's own keys doing the move. Every picture from its first to its last active frame lands in out/cand/pose_*.png
+async function pose() {
+  const gs = serveGame(), dir = OUT + '/cand'; fs.mkdirSync(dir, { recursive: true });
+  const br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), pg = await br.newPage({ viewport: { width: 1920, height: 1080 } });
+  await pg.addInitScript(INIT);
+  await pg.addInitScript(() => { window.SHARP_TEST = true; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => raf(t => { cb(t); if (window.__after) window.__after(); }); });
+  await pg.goto(`http://localhost:${gs.address().port}/html/1/index.html`); await until(pg, () => typeof ShapeArcade === 'object', null, 30000);
+  await pg.evaluate(() => { LOOK.tooSlow = () => false; }); await pg.mouse.click(5, 5); check(await toMenu(pg, pg), 'pose: menu');
+  await pg.evaluate(() => { COACH.drawTags = () => {}; TEACH.jump(99); CTLMODE.easy = true; ShapeCPU.cpuInput = (gg, me, foe, c, i) => { for (const k in i) i[k] = typeof i[k] === 'boolean' ? false : i[k]; }; });
+  for (const job of process.argv[3].split(',')) {
+    const [a, b, keys, gap = '120'] = job.split(':');
+    await pg.evaluate(b => { const n = P.findIndex(p => p.id === b), r = Math.random; window.__rnd = r; Math.random = () => { const m = P.length - 1, i = n > pick ? n - 1 : n; return (i + 0.5) / m; }; }, b);
+    const ok = await startCpuFight(pg, a); await pg.evaluate(() => { Math.random = window.__rnd; });
+    if (!ok) { check(false, `pose: ${job} did not start`); continue; }
+    await until(pg, () => bannerT <= 0, null, 20000);
+    await pg.evaluate(([keys, gap]) => {
+      const A = g.f[0], B = g.f[1], ks = keys.split('+'); A.x = 480 - gap / 2; B.x = 480 + gap / 2; A.face = 1; B.face = -1; for (let i = 0; i < g.tiles.length; i++) g.tiles[i] = i < 26 ? 0 : 1;
+      let f = 0, n = 0; window.__got = []; const c = document.getElementById('c');
+      window.readPlayer = i => { f++; for (const k in i) if (typeof i[k] === 'boolean') i[k] = false; if (f > 40 && f < 48) for (const k of ks) i[k] = true; };
+      window.__after = () => { if (scene !== 'fight' || FEEL.F.fl[0] > 0 || FEEL.F.fl[1] > 0 || A.st !== S.ST.MOVE || !S.isSpec(A.mv) || S.superStop(A) > 0) return; const on = A.mf - S.moveData(A)[0]; if (on < 0 || on > 44 || n > 14) return; n++; window.__got.push([S.specOf(A, A.mv).name, on, c.toDataURL('image/png')]); };
+    }, [keys, +gap]);
+    await wait(12000);
+    const got = await pg.evaluate(() => { window.__after = null; return window.__got; });
+    const who = await pg.evaluate(() => g.f.map(f => f.p.name).join(' vs ')); console.log(`INFO ${job}: ${who}, ${got.length} pictures, ${got[0] && got[0][0]}`);
+    got.forEach(([m, on, d], i) => fs.writeFileSync(`${dir}/pose_${a}_${b}_${keys.replace(/\+/g, '')}_${String(i).padStart(2, '0')}_f${on}.png`, Buffer.from(d.split(',')[1], 'base64')));
+    await pg.evaluate(() => ShapeArcade.toMenu()); await wait(300);
+  }
+  const e = await pg.evaluate(() => window.__errs); check(e.length === 0, `pose: no page errors (${e.length} ${e[0] || ''})`);
+  await br.close(); gs.close();
+}
+
 (async () => {
-  try { await ({ test, shots, journey })[MODE](); } catch (e) { check(false, 'crash ' + (e && e.stack || e)); }
+  try { await ({ test, shots, journey, pose })[MODE](); } catch (e) { check(false, 'crash ' + (e && e.stack || e)); }
   fs.mkdirSync(OUT, { recursive: true });
     console.log(fails ? `RESULT FAIL ${fails}` : 'RESULT PASS'); process.exit(fails ? 1 : 0);
 })();
