@@ -11,8 +11,9 @@
   canvas { display: block; margin: 0 auto; background: #1b1d2e; image-rendering: auto; }
   /* LOAD1: seen while the page is still arriving on a slow connection; the first drawn frame removes it */
   #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #a9acc4; pointer-events: none; }
-  body.vs #touch { opacity: 0; }
-  #touch { position: fixed; left: 0; right: 0; bottom: 8px; display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
+  /* nobody can act (VS card, knockout until the next round, end of the match): the thumb pads fade out, so they never lie over a fallen fighter. Only the look: a finger held down is still followed */
+  body.vs #touch, body.idle #touch { opacity: 0; }
+  #touch { position: fixed; left: 0; right: 0; bottom: 8px; display: none; transition: opacity .2s; justify-content: space-between; padding: 0 10px; pointer-events: none; }
   #touch div { display: flex; gap: 8px; pointer-events: auto; }
   #touch button { width: 56px; height: 56px; border-radius: 12px; border: 2px solid #888; background: #0008; color: #fff; font-size: 16px; }
 </style>
@@ -558,6 +559,12 @@ function sceneAudio() {
   else if (lastScene === 'champion' && SA.startEnding) { if (SA.stopEnding) SA.stopEnding(); SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); }
   lastScene = scene; document.body.classList.toggle('vs', scene === 'load');
 }
+// touch: the thumb pads are out of the way while nobody can act (see body.idle above); written only when it changes
+let padsIdle = false;
+function touchIdle() {
+  const v = scene === 'end' || (scene === 'fight' && g.over);
+  if (v !== padsIdle) { padsIdle = v; document.body.classList.toggle('idle', v); }
+}
 
 let SX_Z = 1, SX_C = 480;
 function screenX(f) { return (480 + SX_Z * (f.x - SX_C)) / 960; }
@@ -782,7 +789,7 @@ function frame(now) {
     // LOOK1: a machine too slow for the sharp picture goes back to 960 x 540, but only while a banner is up or outside a fight (a new size is one slow frame)
     if (scene === 'fight') LOOK.tooSlow(rawDt);
     if (LOOK.slow && LOOK.k !== 1 && (scene !== 'fight' || bannerT > 0)) resize();
-    sceneAudio();
+    sceneAudio(); touchIdle();
     if (scene === 'opening') OPN.step(dt);
     // the winner ending (champion) and the arcade defeat scene (end) step in fixed steps inside arcade.js too
     if (scene === 'fight' || scene === 'load' || scene === 'champion' || scene === 'end') ShapeArcade.steps(dt);
