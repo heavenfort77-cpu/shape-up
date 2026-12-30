@@ -1,0 +1,10 @@
+OK   mutation caught: 4-way pad, no diagonal FAIL Pixel 7 landscape: slide gave down > down > right > right > right > right+lp (want down > down+right > ri
+OK   mutation caught: phone cells 40 px (under the 44 px thumb target) FAIL Pixel 7 landscape: up smaller than 44 px 40x40
+OK   mutation caught: allocation in move (static) 
+TOUCH CHECKS: 3 of 3 PASS
+JOB SECONDS 263
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+842bd0f2d62d9dda887cbadec89faa9f  build/shape-up.html
