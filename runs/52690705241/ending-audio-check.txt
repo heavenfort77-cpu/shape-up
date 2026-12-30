@@ -1,0 +1,16 @@
+PASS 1 prepare grid: 2222 ms, NAME at 14.21 s, length 22.45 s, longest task 0 ms, narrator lines 11
+PASS 2 start offset 0, music bus true, line to narrator gain true
+PASS 3 E1 dip 0.220 (want 0.220), back 0.993
+PASS 4 ENDING/HOLD start 0; NAME plays n_grid true, dip 0.300
+PASS 5 skip: gains 0.000,0.000, sources stopped true
+PASS 6 stopEnding frees the buffer true
+PASS 7 late render: not early true, offset 2.20 vs elapsed 2.21
+PASS 8 defeat 2.40,3.80 s; game over + D1 voice true, dip 0.088 (want 0.088); skip gains 0.000,0.000, stopped true
+PASS 9 narrator missing: loaded false, music starts true, no voice true, error ''
+ALL PASS
+JOB SECONDS 12
+bfe7d004fd8ca801c45f6f789091870e  index.html
+1cf03cc37f360ab01edc3636bb0cda27  audio.js
+203c927081ad5f3fc509d1c284094216  sim.js
+d129ef30f9bd7a3d3dc07c4274066c14  arcade.js
+d5265f8719347ae45754c35267d725eb  build/shape-up.html

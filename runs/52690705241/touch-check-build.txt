@@ -1,0 +1,6 @@
+FAIL iPhone SE landscape: right covers a pause tap zone
+FAIL iPhone SE landscape: lp covers a pause tap zone
+FAIL iPhone SE landscape: ez covers a pause tap zone
+FAIL iPhone SE landscape: right covers a pause tap zone
+FAIL iPhone SE landscape: lp covers a pause tap zone
+touch-check: 823 of 828  FAIL

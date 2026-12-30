@@ -1,0 +1,21 @@
+swirl: 466 frames, p50 16.7 p95 16.8 worst 67 ms, long 11, max draw() JS 1.1 ms
+  long 67 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 1.0ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 3.2ms | first draw 3200x224 HTMLCanvasElement 0.2ms
+  long 67 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 1.0ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 3.2ms | first draw 3200x224 HTMLCanvasElement 0.2ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.1 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.8 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO
+swirl rAF events 939 gaps>30ms 2
+  gap 66.4 ms: OfflineAudioRender thread:RunTask 765.3, CrRendererMain:RunTask 67.3, CrRendererMain:Commit 7.7
+  gap 65.2 ms: OfflineAudioRender thread:RunTask 765.3, CrRendererMain:RunTask 67.8, CrRendererMain:Commit 7.9
+JOB SECONDS 9
+bfe7d004fd8ca801c45f6f789091870e  index.html
+1cf03cc37f360ab01edc3636bb0cda27  audio.js
+203c927081ad5f3fc509d1c284094216  sim.js
+d129ef30f9bd7a3d3dc07c4274066c14  arcade.js
+d5265f8719347ae45754c35267d725eb  build/shape-up.html

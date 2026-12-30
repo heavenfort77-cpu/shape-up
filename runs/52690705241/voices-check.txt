@@ -1,0 +1,32 @@
+PASS only the two fighters are loaded: 2
+PASS special, rising, third, super play clips 0 1 2 3: 0,1,2,3
+PASS the second specials and the level 1 and 3 supers play clips 4 to 8: 4,5,6,7,8
+PASS Swallowed Echo and Silent Scream are silent in their stance and shout on the catch: -1>6,-1>7
+PASS a frozen first frame (hitstop) shouts once
+PASS a second special inside the cooldown is silent
+PASS light attack is silent
+PASS Scream Counter is silent in its stance and shouts on the catch
+PASS being hit cuts only that fighter
+PASS KO cuts both
+PASS round end cuts
+PASS a new match cuts
+PASS other painters are released: 1,2
+PASS mirror match side 2 rate 0.96
+PASS 400 supers in a row leave at most one shout per fighter: 2
+PASS step cost ms 0.007
+PASS decoded clips 18 peak 0.67
+PASS all 7 painters: 9 shouts each, none missing or silent 
+PASS main page errors 
+PASS off: no shouts, no error
+PASS off page errors 
+PASS blocked: no shouts, no error
+PASS blocked page errors 
+PASS without the second file the first four still shout: 2,0,0
+PASS no2 page errors 
+ALL PASS
+JOB SECONDS 2
+bfe7d004fd8ca801c45f6f789091870e  index.html
+1cf03cc37f360ab01edc3636bb0cda27  audio.js
+203c927081ad5f3fc509d1c284094216  sim.js
+d129ef30f9bd7a3d3dc07c4274066c14  arcade.js
+d5265f8719347ae45754c35267d725eb  build/shape-up.html

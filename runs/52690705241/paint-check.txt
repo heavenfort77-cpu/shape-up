@@ -1,0 +1,29 @@
+pass phone warmed under the VS card: 64 steps drawn there, 0 patches left on the arena
+pass desktop warmed under the VS card: 64 steps drawn there, 0 patches left on the arena
+pass phone one hit, one patch: hit 1, six-hit rush 1, three-shot volley 1
+pass phone cost per frame: at most 1 step a frame, 0 steps in 120 frames once painted
+pass phone new round is clean: true
+pass phone training refill: 1 then 2
+pass phone both players see the same: 7,1969602854,-1637943980 | 7,1969602854,-1637943980
+pass phone graphics memory lost: true, 1 patch after
+pass phone switch off: true
+pass phone paused: 0 steps while paused, 6 after
+pass phone page errors: none
+info phone: two combined pictures 7.9 MB
+pass desktop one hit, one patch: hit 1, six-hit rush 1, three-shot volley 1
+pass desktop cost per frame: at most 1 step a frame, 0 steps in 120 frames once painted
+pass desktop new round is clean: true
+pass desktop training refill: 1 then 2
+pass desktop both players see the same: 7,1969602854,-1637943980 | 7,1969602854,-1637943980
+pass desktop graphics memory lost: true, 1 patch after
+pass desktop switch off: true
+pass desktop paused: 0 steps while paused, 6 after
+pass desktop page errors: none
+info desktop: two combined pictures 7.9 MB
+PAINT-CHECK: PASS
+JOB SECONDS 6
+bfe7d004fd8ca801c45f6f789091870e  index.html
+1cf03cc37f360ab01edc3636bb0cda27  audio.js
+203c927081ad5f3fc509d1c284094216  sim.js
+d129ef30f9bd7a3d3dc07c4274066c14  arcade.js
+d5265f8719347ae45754c35267d725eb  build/shape-up.html
