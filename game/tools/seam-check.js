@@ -44,6 +44,17 @@ async function arena(b, url, i) {
     console.log(`  mark of ${id}: flat ${(flat * 100).toFixed(0)}%, side ${(side * 100).toFixed(0)}%, outside ${out}`);
     chk(flat < 0.3 && side < 0.3, `${id}: the mark ends in a flat edge`); chk(out <= 20, `${id}: ${out} px painted outside the finished mark`);
   }
+  // 5: the wave has no cut-off corner in any step while it spreads (d2ed204 looked round when finished, square on the way): what a small round brush
+  // cannot reach inside the shape is a corner; the finished wave's own thin tip and foam are left out
+  const corner = await p.evaluate(() => {
+    const m = PAINT.shape('wave'), G = PAINT.PAINT_CONFIG.GROW, w = m.width / G, h = m.height, x = m.getContext('2d'), R = Math.round(w * 0.025), disc = [];
+    for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) if (a * a + b * b <= R * R) disc.push([a, b]);
+    const rest = s => { const D = x.getImageData(s * w, 0, w, h).data, on = (a, b) => a >= 0 && b >= 0 && a < w && b < h && D[(b * w + a) * 4 + 3] > 127, hit = new Uint8Array(w * h), out = [];
+      for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if (on(a, b) && disc.every(d => on(a + d[0], b + d[1]))) for (const d of disc) hit[(b + d[1]) * w + a + d[0]] = 1;
+      for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if (on(a, b) && !hit[b * w + a]) out.push(b * w + a); return out; };
+    const own = new Set(rest(G - 1)), r = []; for (let s = 0; s < G - 1; s++) r.push(rest(s).filter(i => !own.has(i)).length); return r;
+  });
+  console.log(`  corners of the spreading wave, px per step: ${corner.join(' ')}`); chk(Math.max(...corner) <= 110, `wave: a square corner of ${Math.max(...corner)} px while it spreads`);
   await p.close();
   for (let i = 0; i < 7; i++) ids.add(await arena(b, s.url, i));
   chk(ids.size === 7, 'arenas seen: ' + [...ids].join(' '));
