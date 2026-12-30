@@ -73,7 +73,8 @@ async function turnCheck(srv, b) {
     // coming back from another app while still upright must not start the sound or the fight
     await ev(() => { window.PAU = null; const o = SA.pause; SA.pause = v => { window.PAU = v; return o(v); }; document.dispatchEvent(new Event('visibilitychange')); }); chk(await ev(() => window.PAU === true) && !await frames(), tag + 'coming back to the game while upright starts it');
     await turn(SIDE); chk(!await card() && await frames(), tag + 'the fight does not carry on after the phone is turned back');
-    chk(await ev(() => { const r = cv.getBoundingClientRect(); return r.width > 640 && r.right <= innerWidth && r.bottom <= innerHeight; }), tag + 'the picture does not fit after turning');
+    // as large as the screen allows, less the 12% it may give up for the thumb pads (VIEW.PAD_SHRINK, 2026-12-30)
+    chk(await ev(() => { const r = cv.getBoundingClientRect(); return r.width >= 0.88 * Math.min(innerWidth, innerHeight * 16 / 9) && r.right <= innerWidth && r.bottom <= innerHeight; }), tag + 'the picture does not fit after turning');
     // a fight the player had paused is still paused
     await ev(() => { paused = true; }); await turn(UP); await turn(SIDE); chk(await ev(() => paused) && !await frames(), tag + 'a paused fight runs after turning'); await ev(() => { paused = false; });
     // an online fight cannot wait for one player
