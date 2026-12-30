@@ -175,20 +175,26 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: dl, pattern: "out-*", merge-multiple: true }
       - name: summary to ci-out
+        env: { ONLY: "${{ github.event.inputs.only }}" }
         run: |
           R=runs/${{ github.run_id }}; S=$R/SUMMARY.txt
           git config user.name "heavenfort77-cpu"
           git config user.email "344901505+heavenfort77-cpu@users.noreply.github.com"
           mkdir -p dl && cp -r dl /tmp/dl
+          cp .github/workflows/allchecks.yml /tmp/jobs.yml
           git fetch origin ci-out --depth 1 || true
           if git rev-parse --verify origin/ci-out >/dev/null 2>&1; then git checkout -B ci-out origin/ci-out; else git checkout --orphan ci-out; git rm -rf . -q; fi
           mkdir -p $R && cp /tmp/dl/*.txt $R/ 2>/dev/null || true
           python3 - "$R" "${{ github.run_id }}" "${{ github.event.inputs.sha || github.sha }}" "${{ github.ref_name }}" > $S.tmp <<'PY'
           import sys, glob, os, re
           R, rid, sha, ref = sys.argv[1:5]; out = [f"allchecks run {rid} commit {sha} ref {ref}"]; n = {'PASS': 0, 'FAIL': 0, 'MEASURE': 0}
+          # the required list is read from this file's own job list, so a job that dies before its check starts shows as MISSING
+          want = set(re.findall(r'^ +- \{ name: ([\w-]+),', open('/tmp/jobs.yml').read(), re.M)); have = set(); only = os.environ.get('ONLY', '')
+          if only not in ('', '.*'): want &= set(only.split('|'))
           for f in sorted(glob.glob(R + '/*.txt')):
               name = os.path.basename(f)[:-4]
               if name == 'SUMMARY': continue
+              have.add(name)
               L = [l for l in open(f, errors='replace').read().splitlines() if 'mutation caught' not in l]
               sec = next((l.split()[2] for l in L if l.startswith('JOB SECONDS')), '?')
               keep = [l for l in L if re.search(r'PASS|FAIL|gaps>30ms|frames, p50|^  gap', l)]
@@ -199,7 +205,8 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 108 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected {len(want)} jobs)")
+          out += [f"MISSING {w}: the job left no result, it did not run" for w in sorted(want - have)]
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S
