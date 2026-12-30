@@ -16,7 +16,7 @@ if [ "$1" = deliver ]; then
   R=runs/itch-$2; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; git fetch -q origin ci-out --depth 1; git archive FETCH_HEAD "$R" | tar x -C "$T"; R=$T/$R
   if ! grep -q '^TOTAL .* 0 FAIL' "$R/SUMMARY.txt"; then echo "REFUSED: run $2 is not all green"; exit 1; fi
   SHA=$(awk '/^game commit/{print $3}' "$R/pack.txt"); git fetch -q origin "$SHA"; git worktree add -q --detach "$T/b" "$SHA"; trap 'git worktree remove --force "$T/b"; rm -rf "$T"' EXIT
-  node tools-ci/itch/claims-check.js "$T/b" > "$T/claims" || { grep FAIL "$T/claims"; echo "REFUSED: the text says things this build does not have"; exit 1; }
+  node tools-ci/itch/claims-check.js "$T/b" > "$T/claims" || { grep FAIL "$T/claims" || true; echo "REFUSED: the text says things this build does not have"; exit 1; }
   mkdir -p "$T/o/screenshots"; cp "$R/shape-up-itch.zip" "$T/o/shape-up-itch-${SHA:0:7}.zip"; cp "$R"/media/store/cover-630x500.png "$T/o/"; cp "$R"/media/store/shape-up-*.png "$T/o/screenshots/"; cp tools-ci/itch/CREDITS.txt "$T/o/"
   [ -z "${5:-}" ] || { rm "$T"/o/screenshots/shape-up-1-*; cp "$5" "$T/o/screenshots/"; }
   for f in itch-page.md devlog.md; do sed "s/{BUILD}/${SHA:0:7}/g; s/{DATE}/$(date -u +%F)/g" "$3/$f" > "$T/o/$f"; done

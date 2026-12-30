@@ -33,7 +33,7 @@ ok(at('koFloor') === 7 && at('win') === 7, `floor and win picture for all seven 
 // 2026-12-30: the numbers and names of the text that had no line here yet
 const N = rd('net.js'), K = rd('controls.js'), AU = rd('audio.js'), PH = fs.existsSync(G + '/phone.js') ? rd('phone.js') : '', MO = require(G + '/modes.js');
 ok(/for \(let i = 0; i < 5; i\+\+\) c \+= A\[/.test(N), 'online room codes have 5 letters');
-ok(new Set(MO.makeLadder(7, 0, 1).order).size === 6, 'arcade: the other six painters, each once');
+ok(new Set(MO.makeLadder(7, 0, 1, s => () => 0.5).order).size === 6, 'arcade: the other six painters, each once');
 ok(/<canvas id="c" width="960" height="540"/.test(html), 'game picture 960 x 540, as the page size in the text');
 ok(["KeyA: 'left'", "KeyD: 'right'", "KeyW: 'up'", "Space: 'up'", "KeyS: 'down'", "KeyU: 'lp'", "KeyI: 'hp'", "KeyJ: 'lk'", "KeyK: 'hk'", "KeyL: 'df'", "KeyO: 'ez'"].every(k => K.includes(k)), 'keyboard: the keys of the text are the game\'s own');
 ok(C.ATTACK_W === 132, 'no attack wider than a quarter of the 528 px screen');
