@@ -1,0 +1,11 @@
+PASS no gzip-marked file (itch would unpack it)
+ZIP 59371949 bytes, 286 files, md5 c13e988e54156da8f780ddc69f261ace
+game commit 0076b51ecef0f0c7d4b739c3725aef2ff54f77e7
+PASS index.html at the zip root
+PASS the page loads no outside script
+PASS every picture the page names is in the zip or on the left-out list
+INFO frames, cards, vs, fx: 84 files, 42.9 MB
+FILES CHECK: PASS (1700 checks)
+PASS files-check of the build
+PASS itch limits: 286 files, 62063243 bytes unzipped, largest 3544878
+PASS no private mail address or key in the package
