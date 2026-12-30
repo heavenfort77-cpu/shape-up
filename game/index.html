@@ -981,7 +981,9 @@ function drawFighter(a) {
   // N1 tells: the break key over a held fighter (0.4 s window), COMBO over a combo follow-up special
   if (a.st === S.ST.GRABBED || (a.st === S.ST.MOVE && (a.mv === S.MV.SPECIAL || a.mv === S.MV.SPECIAL2) && a.combo)) {
     cx.font = VIEW.TELL_FONT; cx.textAlign = 'center'; cx.fillStyle = KPS[a.side ? cpu : pick].fx[a.combo ? 1 : 2];
-    cx.fillText(a.st === S.ST.GRABBED ? TELL_BREAK : VIEW.TELL_COMBO, a.x, top - 16); cx.textAlign = 'left';
+    // a dark edge, as on the other floating words: gold on Gilda's gold wall could not be read
+    const t = a.st === S.ST.GRABBED ? TELL_BREAK : VIEW.TELL_COMBO; cx.lineWidth = 5; cx.lineJoin = 'round'; cx.strokeStyle = '#0b0a0d'; cx.strokeText(t, a.x, top - 16);
+    cx.fillText(t, a.x, top - 16); cx.textAlign = 'left'; cx.lineJoin = 'miter';
   }
   if (!under && !moveBehind(a)) drawMove(a);
 }
