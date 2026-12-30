@@ -34,7 +34,6 @@
     // pattern feature size as a share of V height
     PATTERN_UNIT: 0.045,
     // faint shapes behind the V (circle, square, triangle: the game's counter loop)
-    BACK_SHAPES: true,
     BACK_SHAPE_COL: 'rgba(243,217,139,0.22)',
     // the spark where both strokes meet: one point, one winner
     SPARK_COL: '#fff6d8',
@@ -271,12 +270,10 @@
     const c = makeCanvas(boxW, boxH), g = c.getContext('2d', CPU_2D), r = rng(cfg.SEED);
     const cx = boxW / 2, top = s * 0.1, tipY = s * 0.97;
     const lx = cx - s * cfg.ARM_SPREAD, rx = cx + s * cfg.ARM_SPREAD;
-    if (cfg.BACK_SHAPES) {
-      g.strokeStyle = cfg.BACK_SHAPE_COL; g.lineWidth = Math.max(1, s * 0.008);
-      g.beginPath(); g.arc(cx, s * 0.48, s * 0.44, 0, 7); g.stroke();
-      g.strokeRect(cx - s * 0.3, s * 0.18, s * 0.6, s * 0.6);
-      g.beginPath(); g.moveTo(cx - s * 0.55, top * 0.6); g.lineTo(cx + s * 0.55, top * 0.6); g.lineTo(cx, s * 1.0); g.closePath(); g.stroke();
-    }
+    g.strokeStyle = cfg.BACK_SHAPE_COL; g.lineWidth = Math.max(1, s * 0.008);
+    g.beginPath(); g.arc(cx, s * 0.48, s * 0.44, 0, 7); g.stroke();
+    g.strokeRect(cx - s * 0.3, s * 0.18, s * 0.6, s * 0.6);
+    g.beginPath(); g.moveTo(cx - s * 0.55, top * 0.6); g.lineTo(cx + s * 0.55, top * 0.6); g.lineTo(cx, s * 1.0); g.closePath(); g.stroke();
     // thick stroke first, thin stroke over it: they cross at one point
     drawArm(g, cfg, s, lx, top, cx + s * 0.02, tipY, s * cfg.LEFT_W_TOP, s * cfg.LEFT_W_TIP, -1, cfg.LEFT_STYLES, cfg.LEFT_CUTS, r);
     drawArm(g, cfg, s, rx, top, cx - s * 0.02, tipY, s * cfg.RIGHT_W_TOP, s * cfg.RIGHT_W_TIP, 1, cfg.RIGHT_STYLES, cfg.RIGHT_CUTS, r);
@@ -287,10 +284,7 @@
 
   // ===================== OPENING CONFIG =====================
   const OP = {
-    // turn the opening off (the game then starts on the title card)
-    ON: true,
     // a returning player starts on the title card (saved after the first full view or skip)
-    SKIP_IF_SEEN: true,
     // localStorage key for that
     SEEN_KEY: 'shapeup.openingSeen',
     // beat start times in seconds: studio V, empty frame, seven styles, duels (winner takes colour), survivor enters the frame, frame glows, title card
@@ -310,7 +304,6 @@
     // SHAPE UP shows through the gap from this time, fully in by SPLIT_GONE
     T_REVEAL: 18.8,
     // a first-time player sees a "press to begin" card first: browsers keep sound off until a key or tap, so the voice and music start on that press
-    TAP_GATE: true,
     // sound cues fired through opts.onCue(name) when the opening clock passes each time (seconds); names are fixed strings
     CUES: [[0, 'MUSIC'], [2.9, 'OP_FRAME'], [6.3, 'OP_SEVEN'], [10.2, 'OP_TAKE'], [14.9, 'OP_LAST'], [18.2, 'CUT'], [20.6, 'TITLE']],
     // inputs are ignored for this long after the opening starts (so the key that opened the page does not skip)
@@ -485,9 +478,9 @@
 
     st.begin = function () {
       st.started = true;
-      st.t = (!OP.ON || (OP.SKIP_IF_SEEN && seen())) ? OP.T_TITLE : 0;
+      st.t = seen() ? OP.T_TITLE : 0;
       st.atTitle = st.t >= OP.T_TITLE;
-      st.gated = OP.TAP_GATE && !st.atTitle;
+      st.gated = !st.atTitle;
       st.cue = 0; st.revealed = false;
       // the cues before the clock: past ones are not replayed for a returning player
       while (st.cue < OP.CUES.length && OP.CUES[st.cue][0] < st.t) st.cue++;

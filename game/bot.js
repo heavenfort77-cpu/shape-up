@@ -124,7 +124,7 @@ function fits(me, slot, d, opp, g, f, bot) {
 }
 // MORE1: a rival that knows its whole list: a share of its 236 skills becomes another skill whose range fits (tried from a random one on)
 function mixed(g, me, opp, bot) {
-  if (!C.MORE_MOVES || !bot.prof.b214 || bot.same >= SAME_MAX || bot.mash >= SAME_MAX || bot.R() >= MIX_RATE * bot.prof.b214) return 'special';
+  if (!bot.prof.b214 || bot.same >= SAME_MAX || bot.mash >= SAME_MAX || bot.R() >= MIX_RATE * bot.prof.b214) return 'special';
   const n = MIX.length, k0 = Math.floor(bot.R() * n), d = Math.abs(opp.x - me.x);
   for (let i = 0; i < n; i++) if (fits(me, MIX[(k0 + i) % n], d, opp, g, g.frame, bot)) return MIX[(k0 + i) % n];
   return 'special';
@@ -237,7 +237,7 @@ function botCore(g, me, opp, bot, inp) {
     if (dist < -30) { bot.tracked.splice(i, 1); continue; }
     if (p.ground && n.plan < .6 && t < 14 && t > 4) { bot.jumpAt = f; continue; }
     // MORE1 Swallowed Echo: a shot seen early enough is taken into the stance and sent back
-    if (C.MORE_MOVES && me.p.back2.shots && pr.b214 && n.plan < ECHO_RATE && me.cd === 0 && me.st === ST.IDLE && me.y === 0 && t < 30 && t > C.STEP_MIN + 5) { bot.echoAt = f; continue; }
+    if (me.p.back2.shots && pr.b214 && n.plan < ECHO_RATE && me.cd === 0 && me.st === ST.IDLE && me.y === 0 && t < 30 && t > C.STEP_MIN + 5) { bot.echoAt = f; continue; }
     // B2: every painter's wash takes a shot (Nocturne's fresh wash sends it back)
     // a wash with too few tiles is thin (chip), so then it blocks and keeps walking in between shots instead
     if (n.plan >= .4 && t < 22 && t > C.WASH.startup + 1 && S.shareOf(g, me.side) * C.TILES >= C.WASH.costHeavy) { bot.defAt = f; continue; }
@@ -252,7 +252,7 @@ function botCore(g, me, opp, bot, inp) {
   if (opp.y > 0 && opp.airT >= pr.react && bot.aaJump !== f - opp.airT) {
     bot.aaJump = f - opp.airT;
     const dx = opp.x - me.x, coming = opp.vx * dx < 0;
-    if (actionableBot(me) && me.cd === 0 && coming && Math.abs(dx) < 240 && opp.airT < 20 && R() < (pr.aa || 0)) { const r2 = me.p.rise2; if (C.MORE_MOVES && !r2.hop && r2.kind !== 'mine' && R() < 0.4) inp.x = 'rise2'; else inp.rise = true; return; }
+    if (actionableBot(me) && me.cd === 0 && coming && Math.abs(dx) < 240 && opp.airT < 20 && R() < (pr.aa || 0)) { const r2 = me.p.rise2; if (!r2.hop && r2.kind !== 'mine' && R() < 0.4) inp.x = 'rise2'; else inp.rise = true; return; }
   }
   // B2 Dot Field: a rival field on the floor is low; standing in it, guard crouching; walking up to it, hop over or hold short
   for (let i = 0; i < g.proj.length; i++) {
@@ -368,7 +368,7 @@ function botCore(g, me, opp, bot, inp) {
     if (b4.kind === 'counter' && dist < C.HEAVY.reach + C.BODY_W + 40 && f - bot.oppAtkAt < 60) { inp.back = true; return; }
   }
   // MORE1: a second special where its range fits, then the supers (a bot with half the bar sometimes waits for level 3)
-  if (C.MORE_MOVES && bot.same < SAME_MAX && bot.mash < SAME_MAX && actionableBot(me)) {
+  if (bot.same < SAME_MAX && bot.mash < SAME_MAX && actionableBot(me)) {
     if (me.cd === 0 && R() < (pr.b214 || 0) * MORE_RATE) { const k = PICK[Math.floor(R() * 3)]; if (fits(me, k, dist, opp, g, f, bot)) { inp.x = k; return; } }
     const sh = S.shareOf(g, me.side), sm = pr.b214 ? 1 : 0.3;
     if (sh >= C.SUPER3_SHARE && R() < SUPER3_RATE * sm && fits(me, 'sup3', dist, opp, g, f, bot)) { inp.x = 'sup3'; return; }

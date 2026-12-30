@@ -38,11 +38,10 @@ jobs:
           - { name: late-map-check, cmd: "node tools/late-map-check.js . 1500 && node tools/late-map-check.js . 8000", browser: true }
           - { name: paint-moves, cmd: "node tools/paint-moves.js .", browser: true }
           - { name: longframe-real, cmd: "SETTLE=0 node tools/longframe-profile.js swirl,grid,constellation,mosaic,wave,howl,dot 8", browser: true }
-          # FINAL1 2026-12-26: whole build on disk (all 7 repainted), the sharp double-size build in play, the older art behind the switch, balance over 120 seeds, room codes
-          - { name: files-check, cmd: "ALLNEW=1 node tools/files-check.js && if MUT=1 node tools/files-check.js > ../out/files-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: false }
+          # FINAL1 2026-12-26: whole build on disk (all 7 repainted), the sharp double-size build in play, balance over 120 seeds, room codes
+          - { name: files-check, cmd: "node tools/files-check.js && if MUT=1 node tools/files-check.js > ../out/files-check-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: false }
           - { name: sharp-moves, cmd: "node tools/sharp-check.js moves && if MUT=1 node tools/sharp-check.js moves > ../out/sharp-moves-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: true }
           - { name: sharp-fights, cmd: "node tools/sharp-check.js fights", browser: true }
-          - { name: frames-old-art, cmd: "sed \"s/FIGHTER_ART: 'new'/FIGHTER_ART: 'old'/\" index.html > build/old-art.html && ! cmp -s index.html build/old-art.html && node tools/frames-check.js build/old-art.html", browser: true }
           - { name: fairness120, cmd: "node tools/botpanel.js 120 | tee ../out/fairness-full.log && ! grep -q 'INVARIANTS: FAIL' ../out/fairness-full.log", browser: false }
           - { name: flow-roomcode, cmd: "PEER_TEST=1 node tools/flow-check.js", browser: true }
           - { name: net-rtc, cmd: "node tools/net-rtc-check.js", browser: true }

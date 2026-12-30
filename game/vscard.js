@@ -8,14 +8,8 @@
 'use strict';
 // ===================== VS CONFIG =====================
 const VS_CONFIG = {
-  // master switch (false = the old plain card)
-  ON: true,
-  // folder of the pictures
-  DIR: 'vs/',
-  // file per painter, written by fixes/vs/export_pictures.py (a hash of the content in the name, so an old copy is never shown)
-  FILES: { swirl: 'swirl_7606a00e.webp', grid: 'grid_f368f87b.webp', wave: 'wave_b0f6eafa.webp', mosaic: 'mosaic_006cd574.webp', howl: 'howl_fe39f7f2.webp', dot: 'dot_aad24961.webp', constellation: 'constellation_a9680072.webp' },
   // screen px of the picture on each half, and how much of its outer side is cut off (brings the fighter to the middle of the half)
-  PIC_W: 618, PIC_H: 541, CUT: { swirl: 92, grid: 60, wave: 88, mosaic: 36, howl: 88, dot: 50, constellation: 78 },
+  PIC_W: 618, PIC_H: 541, CUT: { swirl: 92, grid: 60, wave: 88, mosaic: 36, howl: 88, dot: 12, constellation: 78 },
   // the slash leans: px it is off the middle at the top (right) and the bottom (left)
   LEAN: 40,
   // half width of the ink slash (px), its bristles, and the raw-canvas rim on both sides
@@ -40,9 +34,7 @@ const VS_CONFIG = {
   // SF6-GUIDE by super level 1, 2, 3: level 1 shows the name only, 2 and 3 the face too. CUT_H is also the row height of the three plates in one picture
   CUT_W: 372, CUT_WS: [262, 372, 372], CUT_H: 78, CUT_HS: [46, 78, 78], CUT_Y: 136, CUT_LEAN: 22, CUT_RIM: 3,
   // picture part: width, size of the painting in it, and the middle of the face per painter (px of the 640 x 560 painting)
-  CUT_PIC: 138, CUT_Z: 0.5, FACE: { swirl: [425, 130], grid: [350, 110], wave: [425, 140], mosaic: [325, 120], howl: [390, 95], dot: [370, 105], constellation: [415, 105] },
-  // NEW1: the repainted pictures (leo 2026-12-26 "Yes, use both", "Yes to both"): their own cut and face where they differ
-  NEW_CUT: { dot: 12 }, NEW_FACE: { grid: [345, 115], mosaic: [330, 130], dot: [372, 120], constellation: [415, 110] },
+  CUT_PIC: 138, CUT_Z: 0.5, FACE: { swirl: [425, 130], grid: [345, 115], wave: [425, 140], mosaic: [330, 130], howl: [390, 95], dot: [372, 120], constellation: [415, 110] },
   // move name: size, longest width, baseline from the plate's top, distance from its inner end; ink outline
   CUT_PX: 27, CUT_NAME_W: 186, CUT_NAME_Y: [32, 49, 49], CUT_NAME_X: 32, CUT_LINE: 6,
   // shares of the freeze it takes to slide in and out, by level (level 3 stays until the freeze ends)
@@ -78,7 +70,7 @@ function ensure() {
 // called once all fighters are in (after FR.background): the pictures download, decode and get their first draw in the menus only,
 // one at a time; one that arrives in a fight waits for the next menu, and the card keeps the small copy
 function warm() {
-  if (started || !O || !K.ON) return; started = true; ensure(); next();
+  if (started || !O) return; started = true; ensure(); next();
 }
 function next() {
   let i = 0; while (i < PIC.length && (PIC[i].im || PIC[i].tries >= K.TRIES)) i++;
@@ -87,7 +79,7 @@ function next() {
   const p = PIC[i]; p.tries++;
   const menu = im => { if (O.busy()) { setTimeout(menu, K.NEXT_MS * 4, im); return; } p.im = im; O.warm(im); setTimeout(next, K.NEXT_MS); };
   // CARD3: decoded off the main thread (an Image decoded again, 5 to 7 ms each, in the card's first frame)
-  root.ShapeFrames.picture(O.own(O.painters[i].id) || K.DIR + K.FILES[O.painters[i].id], menu, () => setTimeout(next, K.RETRY_MS));
+  root.ShapeFrames.picture(O.file(O.painters[i].id), menu, () => setTimeout(next, K.RETRY_MS));
 }
 
 // ---------- one mark in a painter's own shape, at 0,0, radius r; f = flight direction (1 right, -1 left) ----------
@@ -121,7 +113,7 @@ function mark(k, id, fx, r, f) {
 }
 // ---------- one painter's canvas, drawn as the left half; side 1 is mirrored, so the two always face each other ----------
 function drawHalf(side, i) {
-  const c = half[side], k = c.getContext('2d', CPU_2D), p = O.painters[i], fx = O.fx(p.id), im = PIC[i].im || O.card(i), cut = (O.own(p.id) && K.NEW_CUT[p.id]) || K.CUT[p.id] || 0;
+  const c = half[side], k = c.getContext('2d', CPU_2D), p = O.painters[i], fx = O.fx(p.id), im = PIC[i].im || O.card(i), cut = K.CUT[p.id];
   base(k); k.globalAlpha = 1; k.clearRect(0, 0, K.PIC_W, H); k.save();
   // local x = screen x for the left half; the right half is its mirror image
   if (side) { k.translate(K.PIC_W, 0); k.scale(-1, 1); }
@@ -179,7 +171,7 @@ function drawLetters() {
 }
 // a fight was picked: paint this pairing (left painter i, right painter j)
 function begin(i, j) {
-  if (!K.ON || !O) return; ensure();
+  if (!O) return; ensure();
   // a rematch with the same pictures keeps the finished card
   const key = i + '|' + j + '|' + srcOf(i) + srcOf(j); if (key === used) return; used = key;
   drawHalf(0, i); drawHalf(1, j); drawName(0, i); drawName(1, j); drawClash(i, j); drawBands(0, i); drawBands(1, j);
@@ -197,7 +189,7 @@ function drawBand(side, i, lv, name) {
   for (let j = 0; j < 16; j++) { const y = R(0, h), x = R(110, W); k.globalAlpha = R(0.25, 0.7); k.strokeStyle = fx[1 + (j % 3)]; k.lineWidth = R(1.5, 5); k.beginPath(); k.moveTo(x, y); k.lineTo(x + R(50, 170), y - 2); k.stroke(); }
   k.globalAlpha = 1;
   if (lv && im && im.width) {
-    const z = im.width / 640, w = K.CUT_PIC, sw = w / K.CUT_Z, sh = h / K.CUT_Z, c = (O.own(p.id) && K.NEW_FACE[p.id]) || K.FACE[p.id]; k.save(); k.beginPath(); k.moveTo(0, 0); k.lineTo(w, 0); k.lineTo(w - e, h); k.lineTo(0, h); k.closePath(); k.clip();
+    const z = im.width / 640, w = K.CUT_PIC, sw = w / K.CUT_Z, sh = h / K.CUT_Z, c = K.FACE[p.id]; k.save(); k.beginPath(); k.moveTo(0, 0); k.lineTo(w, 0); k.lineTo(w - e, h); k.lineTo(0, h); k.closePath(); k.clip();
     k.drawImage(im, (c[0] - sw / 2) * z, (c[1] - sh / 2) * z, sw * z, sh * z, 0, 0, w, h); k.restore();
     k.strokeStyle = K.RIM; k.lineWidth = r; k.beginPath(); k.moveTo(w, 0); k.lineTo(w - e, h); k.stroke();
   }

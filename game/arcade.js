@@ -18,11 +18,8 @@ const AR_CONFIG = {
   BTN_CONTROLS: [690, 196, 230, 50],
   // EASY2: the CPU level button under it: a tap steps easy, normal, hard (phones had no way to change it); 62 high = 44 px on a 390 px phone
   BTN_DIFF: [690, 256, 230, 62],
-  // EASY2 (leo 2026-12-23 picked Easy controls and met the Normal CPU): choosing Easy controls also sets the CPU to Easy (false = not linked)
-  LINK_EASY: true,
+  // EASY2 (leo 2026-12-23 picked Easy controls and met the Normal CPU): choosing Easy controls also sets the CPU to Easy (linkDiff)
   BTN_LADDER_FIGHT: [560, 448, 160, 56], BTN_LADDER_MENU: [740, 448, 160, 56],
-  // leo 2026-12-22: the arcade winner gets the painted ending (ending.js), a lost arcade fight the generic defeat scene
-  ENDING: true,
   // defeat scene: Retry and Menu buttons sit under the frame from the first frame (Retry is reachable at once)
   BTN_DEF_RETRY: [240, 452, 220, 70], BTN_DEF_MENU: [500, 452, 220, 70], BTN_DEF_MENU_ONLY: [370, 452, 220, 70],
   // PeerJS (short room codes), loaded only when online play opens
@@ -40,16 +37,15 @@ const AR_CONFIG = {
   F_TITLE: '62px ' + root.LOOK.FONT, F_HEAD: '30px ' + root.LOOK.FONT, F_ROW: '20px ' + root.LOOK.FONT, F_BTN: '22px ' + root.LOOK.FONT, F_SMALL: '15px ' + root.LOOK.FONT, F_RESULT: '44px ' + root.LOOK.FONT,
   PANEL_MENU: [210, 34, 944, 526], PANEL_LADDER: [18, 18, 942, 534], RESULT_INK: '#0b0a0d', RESULT_LINE: 10,
   // W1 (leo 2026-12-21 "fix it", laptop trace 79/54/49 ms): a VS card before each fight; under it the stage layers, floor tiles,
-  // winner-colour fields and the 'color' blend get their first draws, so none of them lands in a fight frame. Off = old start.
+  // winner-colour fields and the 'color' blend get their first draws, so none of them lands in a fight frame.
   // leo 2026-12-21 kept the VS card (decision card, 14:39)
-  LOAD_CARD: true,
   // shortest time the VS card shows (s), so it reads as a card and not a flash
   LOAD_MIN_S: 0.5,
   // longest time it may show (s): a stage file that never loads starts the fight anyway (flat floor fallback)
   LOAD_CAP_S: 4,
   // LOAD1: a slow connection: from this many seconds on, the VS card shows a bar while the fighters' art arrives. The cap above counts from
   // the moment the art is in (or has failed for good), so a slow download never starts a fight without its painted fighters
-  LOAD_BAR_S: 1, LOAD_BAR: [340, 420, 280, 8],
+  LOAD_BAR_S: 1,
   // W2 (laptop trace 14:10: the post-banner freezes are the GPU process building a draw pipeline the first time a draw state is
   // used): under the VS card every draw state the fight uses is drawn once (2 px or off in the corner, covered by the card)
   WARM_ALPHAS: [1, 0.5],
@@ -66,7 +62,6 @@ const AR_CONFIG = {
   // W4 dress rehearsal under the VS card (laptop W3: single-state warm-ups miss the GPU work, which depends on the frame's mix of draws):
   // two expert bots fight REH_FRAMES sim frames on the real match state, drawn with the real drawFight every REH_STEPS frames,
   // through each look a fight has (banner, open fight, supers, KO, winner colour fading in and out); then the state is restored exactly
-  REH: true,
   REH_FRAMES: 432,
   REH_STEPS: 6,
   // rehearsal phases (sim frame from which each look starts): open fight, both supers ready, a KO, round-2 look with the winner colour, fade out
@@ -83,7 +78,7 @@ const TEXT = {
   DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: 'Left/right: change', DIFF_TAP: 'Tap: change',
   CTL_EASY: 'Controls: Easy', CTL_CLASSIC: 'Controls: Classic', CTL_KEY: 'E: change   C: all moves', CTL_TAP: 'Tap: change',
   MENU_TITLE: 'SHAPE UP', MENU_SUB: 'Seven styles. One frame.', MENU_KEYS: 'Up/down choose, Enter starts',
-  BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS', LOAD_ART: 'Loading the painters',
+  BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_ART: 'Loading the painters',
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
   LADDER_STORY: ['Six rivals stand between you and the frame.', 'Beat each one and take their colour.', 'Only the last style standing hangs on the wall.'],
   LOST: ' wins this fight', RETRY: 'Enter: continue (retry this fight)    Esc: menu', OVER: 'Game over    Enter: menu',
@@ -132,7 +127,7 @@ function startFight(p0, p1, stageOf) {
   root.ShapeAudio.preparePainters([P[p0].id, P[p1].id]).then(() => { A.prep = true; }, () => { A.prep = true; });
   MO.matchStart(m, p0, p1); A.seenRound = -1; A.prevKo = 0; A.endState = '';
   acc = 0;
-  if (AR_CONFIG.LOAD_CARD) { root.ShapeVs.begin(p0, p1); scene = 'load'; LW.t = 0; LW.img.fill(null); LW.win = 0; LW.ws = 0; RH.r = 0; RH.done = !AR_CONFIG.REH; } else scene = 'fight';
+  root.ShapeVs.begin(p0, p1); scene = 'load'; LW.t = 0; LW.img.fill(null); LW.win = 0; LW.ws = 0; RH.r = 0; RH.done = false;
 }
 // W1 warm state: the stage images already given a first draw under the card (by object, so a reloaded tile counts again),
 // the winner fields drawn with the 'color' blend this match, and counters the checks read (proof the warm-up ran)
@@ -242,7 +237,7 @@ function au(name, a, b) { const f = root.ShapeAudio && root.ShapeAudio[name]; if
 // the last ladder fight's VS card also builds the winner's painting (~0.4 s on a software GPU, once per run);
 // true when ready or not needed. A.ending is dropped if the run ends another way (toMenu, back)
 function endingPrep() {
-  if (!AR_CONFIG.ENDING || A.mode !== 'arcade' || A.L.idx !== A.L.order.length - 1) return true;
+  if (A.mode !== 'arcade' || A.L.idx !== A.L.order.length - 1) return true;
   const w = P[A.L.pick].id;
   if (A.ending && A.ending.winner === w) return true;
   A.ending = makeEnding(w);
@@ -271,7 +266,7 @@ function one() {
     s.tick(NET.packInput(inp[0]), performance.now());
   } else {
     if (A.mode === 'training') { readMe(inp[0]); root.ShapeDummy.tick(g, S, inp[1], inp[0]); }
-    else { readMe(inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); if (VIEW.TEACH_IN_PLAY && TEACH.calm(g.frame, m.round)) { const q = inp[1]; q.left = q.right = q.up = q.down = q.lp = q.hp = q.lk = q.hk = q.ez = q.df = false; } }
+    else { readMe(inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); if (TEACH.calm(g.frame, m.round)) { const q = inp[1]; q.left = q.right = q.up = q.down = q.lp = q.hp = q.lk = q.hk = q.ez = q.df = false; } }
     // training dummy never goes down: refilled below TRAIN_REFILL of full HP, before the step so no single hit can KO it
     if (A.mode === 'training' && g.f[1].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[1].hp = S.CONFIG.HP;
     // TEACH1: the guard lesson strikes the player, so the player is refilled the same way
@@ -290,8 +285,7 @@ function finish() {
   if (A.mode === 'arcade') {
     const r = MO.ladderResult(A.L, won);
     A.endState = r; scene = r === 'champion' ? 'champion' : 'end'; if (r === 'next') toLadder();
-    if (!AR_CONFIG.ENDING) return;
-    // built under the VS card; a run that reached the champion without that card (LOAD_CARD off) builds it here, counted
+    // built under the VS card; a run whose card was cut short builds it here, counted
     if (r === 'champion' && !(A.ending && A.ending.winner === P[A.L.pick].id)) { A.ending = makeEnding(P[A.L.pick].id); A.endLate = (A.endLate || 0) + 1; }
     if (r === 'retry' || r === 'over') {
       const over = r === 'over';
@@ -498,7 +492,7 @@ function rehearse() {
   const lift = r >= K.REH_WIN && (r / K.REH_STEPS) & 1 ? K.REH_LIFT : 0; camY += lift;
   cx.setTransform(1, 0, 0, 1, 0, 0); drawFight(); RH.drawn++; camY -= lift;
   // KO1: both super pictures, whether or not a bot used its super
-  if (VIEW.SUPER_CUTIN && r >= K.REH_SUPER0 && r < K.REH_KO) for (let lv = 0; lv < 3; lv++) { root.ShapeVs.cutIn(cx, 0, 0.5, lv); root.ShapeVs.cutIn(cx, 1, 0.5, lv); }
+  if (r >= K.REH_SUPER0 && r < K.REH_KO) for (let lv = 0; lv < 3; lv++) { root.ShapeVs.cutIn(cx, 0, 0.5, lv); root.ShapeVs.cutIn(cx, 1, 0.5, lv); }
   if (r < K.REH_FRAMES) return false;
   rehearseEnd(); return true;
 }
@@ -516,20 +510,11 @@ function rehearseEnd() {
 function drawLoad() {
   const K = AR_CONFIG;
   // VS1 (leo 2026-12-23): two paintings clash instead of words on blue; the bar shows on a slow download only
-  if (root.ShapeVs.VS_CONFIG.ON) { root.ShapeVs.draw(cx, LW.t, LW.t >= K.LOAD_BAR_S && FR.busy() ? FR.progress() : -1, TEXT.LOAD_ART); return; }
-  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 480, 540); cx.fillRect(480, 0, 480, 540); cx.textAlign = 'center';
-  cx.font = 'bold 48px system-ui'; cx.fillStyle = P[pick].color; cx.fillText(P[pick].name, 480, 210);
-  cx.fillStyle = K.COL_HI; cx.font = 'bold 36px system-ui'; cx.fillText(TEXT.LOAD_VS, 480, 275);
-  cx.font = 'bold 48px system-ui'; cx.fillStyle = P[cpu].color; cx.fillText(P[cpu].name, 480, 345);
-  if (LW.t >= K.LOAD_BAR_S && FR.busy()) {
-    const b = K.LOAD_BAR; cx.fillStyle = K.COL_PANEL; cx.fillRect(b[0], b[1], b[2], b[3]); cx.fillStyle = K.COL_HI; cx.fillRect(b[0], b[1], b[2] * FR.progress(), b[3]);
-    cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.LOAD_ART, 480, b[1] + 34);
-  }
-  cx.textAlign = 'left';
+  root.ShapeVs.draw(cx, LW.t, LW.t >= K.LOAD_BAR_S && FR.busy() ? FR.progress() : -1, TEXT.LOAD_ART);
 }
 function drawMenu() {
   const K = AR_CONFIG, ctl = CTLMODE.easy ? 'easy' : 'classic';
-  if (K.LINK_EASY && CTLMODE.known && linked !== ctl) linkDiff(ctl);
+  if (CTLMODE.known && linked !== ctl) linkDiff(ctl);
   const Q = K.PANEL_MENU; root.LOOK.menu(cx, Q[0], Q[1], Q[2], Q[3]);
   cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = K.F_TITLE; cx.fillText(TEXT.MENU_TITLE, 480, 118);
   cx.fillStyle = K.COL_DIM; cx.font = 'italic 20px system-ui'; cx.fillText(TEXT.MENU_SUB, 480, 160);

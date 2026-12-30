@@ -81,8 +81,6 @@ const VIEW = {
   FALL_TELL_Y: 60,
   // SF6-GUIDE: while the camera leans in on a level 3 super, world px kept free beside each fighter, and how much quicker the camera moves
   SUPER_ROOM: 45, SUPER_CAM_EASE: 3,
-  // KO1: the VS picture slides in with the move's name while the super freezes the fight
-  SUPER_CUTIN: true,
   // SIZE1 (leo 2026-12-26, Street Fighter as the reference): the three super levels differ in the show, not in size: darkness by level, share of SUPER_DARK
   SUPER_DARK_LV: [0.6, 1, 1.25],
   // SIZE1: largest ring (radius, px) drawn round a grab or a counter
@@ -104,8 +102,6 @@ const VIEW = {
   CAM_EASE: 8,
   // highest screen y a fighter's head may reach before the camera lifts (keeps jumps under the HUD)
   HEAD_TOP: 86,
-  // select cards (leo approved 2026-12-20): painted card art on/off (off = the old shape icons)
-  CARD_ART: true,
   // LOAD1: wait before a card picture that failed to load is asked for again (ms)
   CARD_RETRY_MS: 1500,
   // name band at the bottom of each card: height px and colour
@@ -128,8 +124,6 @@ const VIEW = {
   // NEW1: the repainted fighters: frames per breathing picture; the jab's wind-up and swing (last frames of the startup), share of its recovery
   // the hit and the pull-back are held to, frames the settle stays after the move; frames a super's first pose takes to reach its wind-up
   BREATH_F: 16, JAB_SWING_N: 2, JAB_HIT_TO: 0.5, JAB_REC_TO: 0.8, JAB_END_F: 3, SUPER_IN_F: 4,
-  // NEW1: which fighters are drawn: 'new' = the repainted ones where a fighter has them, 'old' = the art before 2026-12-26 for everyone
-  FIGHTER_ART: 'new',
   // A2: jump speed (px/s) under which the top-of-jump picture shows
   JUMP_TOP_V: 230,
   // A2: frames the landing, guard in/out and end-of-hit pictures show
@@ -141,8 +135,6 @@ const VIEW = {
   // I3 perf: pixels of queued images (fighter frames, stage layers) given their first draw per frame, from load on, so no first draw lands in a fight
   // (times 4 for the double-size pictures, so the VS card warms as many pictures a frame as at normal size and does not run into its time cap)
   WARM_PX_PER_FRAME: 150000,
-  // the paint of punches and kicks on the ground lies behind the attacker's own body (false = over it, as before the repaint)
-  FX_UNDER: true,
   // N1: px a held (thrown) fighter shakes, and the tell text over them in the 0.4 s break window ({key} = the defence key)
   GRAB_SHAKE: 3,
   // ({key} = the player's own throw keys, LP + LK)
@@ -156,9 +148,7 @@ const VIEW = {
   // N1: font of the two tells above
   TELL_FONT: 'bold 22px system-ui',
   // T1 (leo 2026-12-21: "no combo, no tutorial for combo"): lessons shown in Training mode, one at a time, ticked when done
-  LESSONS: true,
   // TEACH2 (leo 2026-12-30 "Yes, use them", player feedback): the first fights teach one or two moves at a time (teach.js); no key strip, no pages of keys before the menu
-  TEACH_IN_PLAY: true,
   // lesson order and text ({lp} etc. = the player's real keys or touch buttons; {throw} = both throw keys)
   // R2 2026-12-22: each line fits the 600 px room in a wide fallback font too (DejaVu Sans on the Linux runner, run 51063964538)
   LESSON_LIST: [
@@ -221,8 +211,6 @@ const VIEW = {
   STAGE_CAM_MIN: 264,
   // phone layer scale (fighters 120 px)
   STAGE_PHONE_SCALE: 0.6,
-  // LOOK1: double-size stage layers (_2x) for the sharp canvas; false = the normal ones everywhere
-  STAGE_2X: true,
   // repaint tile: texture variants per painter, tile size in strip px, and the wipe-in time in seconds
   TILE_VARIANTS: 4, TILE_PX_W: 56, TILE_PX_H: 47, TILE_WIPE: 0.25,
   // COLOR1 (leo 2026-12-22 "color is lacking", approved 04:31): arenas use the full-colour files <id>_c_*; the grey files and grey path were removed (leo 05:04 "remove all dead and unused or rejected code")
@@ -385,17 +373,15 @@ const WARM = { q: new Array(512).fill(null), n: 0, i: 0, drawn: 0 };
 function warmPush(im) { WARM.q[WARM.n++] = im; }
 // LOAD1: painted fighters load as one file per fighter (frames.js): the title waits for none, a fight's VS card for its two.
 // The white hit flash is only ever drawn over stance, jumpUp, jumpTop, jumpDown and hit (held or in hitstun), so only those get a silhouette
-// NEW1: today's art table, with the repainted fighters put over it where there are any (tools/pack_fighter.py)
-const ART = Object.assign({}, FRAME_META, { f: Object.assign({}, FRAME_META.f, VIEW.FIGHTER_ART === 'new' ? FRAME_META.n : null) });
-const FR = ShapeFrames.create({ meta: ART, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpTop', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, hd: LOOK.s === 2, playing: () => scene === 'fight' || scene === 'load', warm: warmPush, next: () => pick });
+const FR = ShapeFrames.create({ meta: FRAME_META, painters: P, poses: MOVE_POSES, flash: ['stance', 'jumpUp', 'jumpTop', 'jumpDown', 'hit'], bodyH: C.BODY_H, small: MOVE_SMALL, hd: LOOK.s === 2, playing: () => scene === 'fight' || scene === 'load', warm: warmPush, next: () => pick });
 const SPR = FR.SPR, MFR = FR.MFR;
 // painted select cards: decoded once at load, in PAINTERS order (drawSelect only reads this array)
 // W1: each card gets its first draw from the warm-up queue (the select screen's first frame was 30 ms on the laptop)
 // LOAD1: files now, asked for right after the title; one more try if one fails (the select screen shows a colour block until then)
-const CARD_IMG = P.map(p => { const im = new Image(), src = ART.f[p.id].card || FRAME_META.cards[p.id]; let again = true; im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); };
+const CARD_IMG = P.map(p => { const im = new Image(), src = FRAME_META.f[p.id].card; let again = true; im.onload = () => { im.decode().then(() => warmPush(im), () => warmPush(im)); };
   im.onerror = () => { if (again) { again = false; setTimeout(() => { im.src = src; }, VIEW.CARD_RETRY_MS); } }; im.src = src; return im; });
 // VS1: the painted VS card (vscard.js); its pictures download from the menu on, the small select cards stand in until then
-ShapeVs.init({ painters: P, own: id => ART.f[id].vs || '', fx: id => VIEW.COLOR_FX[id], card: i => CARD_IMG[i].complete && CARD_IMG[i].naturalWidth ? CARD_IMG[i] : null, busy: () => FR.busy() || scene === 'load' || scene === 'fight', warm: warmPush, still: () => !FEEL.FEEL_CONFIG.SHAKE_ON });
+ShapeVs.init({ painters: P, file: id => FRAME_META.f[id].vs, fx: id => VIEW.COLOR_FX[id], card: i => CARD_IMG[i].complete && CARD_IMG[i].naturalWidth ? CARD_IMG[i] : null, busy: () => FR.busy() || scene === 'load' || scene === 'fight', warm: warmPush, still: () => !FEEL.FEEL_CONFIG.SHAKE_ON });
 // ---------- painted stage (batch S3): loaded per match, drawn as 3 images per frame ----------
 // stage layers of the picked painter; floor cache = one canvas of all owned tiles, redrawn only where an owner changed
 const STG = { id: '', bigFail: false, far: null, near: null, sc: 1, ready: 0, tiles: [null, null], cache: null, cctx: null,
@@ -422,7 +408,7 @@ function winLost() { STG.winFail = true; }
 Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => SA.fetchAhead(P[pick].id)).then(() => FR.background()).then(() => ShapeVs.warm());
 function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
-  const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, big = !small && VIEW.STAGE_2X && LOOK.s === 2 && !STG.bigFail, suf = small ? '_p' : big ? '_2x' : '';
+  const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, big = !small && LOOK.s === 2 && !STG.bigFail, suf = small ? '_p' : big ? '_2x' : '';
   if (STG.id !== pid + suf) {
     const art = pid + '_c';
     STG.id = pid + suf; STG.ready = 0; STG.sc = small ? VIEW.STAGE_PHONE_SCALE : big ? 2 : 1;
@@ -542,7 +528,7 @@ const CTL = ShapeControls.createControls({ keymap: KEYMAP, mode: CTLMODE, easyLe
 function myPainter() { const A = ShapeArcade.A; return g.f[A.mode === 'online' ? A.net.side : 0].p; }
 // opening done: show the controls card once, then the mode menu
 // the menu theme starts after the opening (L2: the opening has its own cue), once sound is unlocked
-function openingDone() { if (audioUnlock.done) SA.startTheme(); if (VIEW.TEACH_IN_PLAY && CTLMODE.known) { scene = 'menu'; return; } scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(null, VIEW.TEACH_IN_PLAY ? 'menu' : !CTLMODE.known); }
+function openingDone() { if (audioUnlock.done) SA.startTheme(); if (CTLMODE.known) { scene = 'menu'; return; } scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(null, 'menu'); }
 function tapOpening() { if (OPN.input() === 'start') openingDone(); }
 function cardKey(code) { if (CTL.key(code) === 'close') cardDone(); }
 function cardClose(x, y) { if (CTL.input(x, y) === 'close') cardDone(); }
@@ -563,7 +549,7 @@ function sceneAudio() {
   lastScene = scene; document.body.classList.toggle('vs', scene === 'load');
 }
 
-let TEACH_ON = false, SX_Z = 1, SX_C = 480;
+let SX_Z = 1, SX_C = 480;
 function screenX(f) { return (480 + SX_Z * (f.x - SX_C)) / 960; }
 function resize() {
   let s = Math.min(innerWidth / 960, innerHeight / 540);
@@ -573,7 +559,7 @@ function resize() {
   cv.style.width = (960 * s) + 'px'; cv.style.height = (540 * s) + 'px';
   if (LOOK.fit(cv, cx)) HUD.sharp();
   PHONE.resize(); padRoom();
-  if (TEACH_ON) teachPlace();
+  teachPlace();
 }
 // the hint card follows the picture
 function teachPlace() { const b = cv.getBoundingClientRect(); TEACH.place(b.top, b.width, b.height, CTL.helpBtn ? 2 * (CTL.helpBtn.getBoundingClientRect().left - 6 - innerWidth / 2) : innerWidth - 16); }
@@ -685,13 +671,13 @@ function relabel() {
   TEACH.label(TOUCH, keyLabel, myPainter() || P[0], CTLMODE.easy, Math.ceil(C.TILES * C.SUPER1_SHARE));
 }
 // after a rebind on the controls card: lessons, the break tell and the Masterstroke ready prompt follow the new keys
-function keysChanged() { relabel(); TP.setEasy(CTLMODE.easy); if (TEACH_ON) teachPlace(); if (typeof HUD !== 'undefined') superPrompt(); }
+function keysChanged() { relabel(); TP.setEasy(CTLMODE.easy); teachPlace(); if (typeof HUD !== 'undefined') superPrompt(); }
 function superPrompt() { const w = TOUCH && CTLMODE.easy ? 'TAP ' : 'PRESS ', t = a => w + keyLabel(a); if (CTLMODE.easy) HUD.setPrompt(t('sup'), t('sup3'), t('supL'), t('sup3L')); else HUD.setPrompt(t('sup'), t('sup3')); }
 {
   const kn = keyLabel, fill = lessonFill;
   relabel();
   TP.setEasy(CTLMODE.easy);
-  TEACH_ON = VIEW.TEACH_IN_PLAY; if (TEACH_ON) teachPlace();
+  teachPlace();
   HUD.init(TOUCH); superPrompt();
   LES.all = fill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
 }
@@ -709,12 +695,12 @@ function lessonDone(i) {
   return false;
 }
 function lessonStep(dt) {
-  if (!VIEW.LESSONS || scene !== 'fight' || ShapeArcade.A.mode !== 'training' || ShapeDummy.free || LES.i >= LES.text.length) return;
+  if (scene !== 'fight' || ShapeArcade.A.mode !== 'training' || ShapeDummy.free || LES.i >= LES.text.length) return;
   if (LES.tick > 0) { LES.tick -= dt; if (LES.tick <= 0) { LES.tick = 0; LES.i++; } return; }
   if (lessonDone(LES.i)) { LES.tick = COACH.LESSONS.includes(LES.ids[LES.i]) ? VIEW.ROLL_TICK : VIEW.LESSON_TICK; SA.play(0, SA.EV.UI_OK, 0); }
 }
 function lessonDraw() {
-  if (!VIEW.LESSONS || ShapeArcade.A.mode !== 'training' || (scene !== 'fight' && scene !== 'end')) return;
+  if (ShapeArcade.A.mode !== 'training' || (scene !== 'fight' && scene !== 'end')) return;
   ShapeDummy.draw(cx); if (ShapeDummy.free) return;
   const done = LES.i >= LES.text.length;
   if (!done && COACH.LESSONS.includes(LES.ids[LES.i])) { if (bannerT <= 0) COACH.draw(cx, g, keys, LES.ids[LES.i]); return; }
@@ -782,7 +768,7 @@ function frame(now) {
     ShapeDummy.frame();
     // leo 12-22: the touch pads hide while a card is open, so the command list is not read through the D-pad and buttons (written on change only)
     if (cardOpen !== TOUCH_HID) { TOUCH_HID = cardOpen; TOUCH_EL.style.visibility = cardOpen ? 'hidden' : ''; if (CTL.helpBtn) CTL.helpBtn.style.visibility = TOUCH_EL.style.visibility; if (cardOpen) TP.release(); }
-    if ((cardOpen || paused) && TEACH_ON && TEACH.shown) TEACH.step(0, false);
+    if ((cardOpen || paused) && TEACH.shown) TEACH.step(0, false);
     if (cardOpen) { CTL.step(dt); draw(); return; }
     if (paused) { draw(); return; }
     if (scene === 'fight') playedAt = now;
@@ -795,10 +781,10 @@ function frame(now) {
     if (scene === 'fight' || scene === 'load' || scene === 'champion' || scene === 'end') ShapeArcade.steps(dt);
     lessonStep(dt);
     // TEACH2: no floor tags before the floor's own card. TEACH1: tile tags and first-fight hints; never online, where a rollback may take a hit back
-    if (scene === 'fight' && TEACH_ON && TEACH.quiet && ShapeArcade.A.mode !== 'training') COACH.sync(g);
+    if (scene === 'fight' && TEACH.quiet && ShapeArcade.A.mode !== 'training') COACH.sync(g);
     else if (scene === 'fight' && ShapeArcade.A.mode !== 'online') COACH.view(dt, g, S, ShapeArcade.A.mode === 'training', keys);
     if (scene === 'fight' || scene === 'end') { FEEL.step(dt); if (scene === 'fight' || FEEL.F.koSeen) camUpdate(dt); if (VIEW.STAGE_ART && STG.cctx) stageTiles(dt); }
-    if (TEACH_ON) TEACH.step(dt, scene === 'fight' && bannerT <= 0 && !ShapeArcade.match.ko && (ShapeArcade.A.mode === 'arcade' || ShapeArcade.A.mode === 'cpu') && S.superStop(g.f[0]) <= 0 && S.superStop(g.f[1]) <= 0, g, S, keys);
+    TEACH.step(dt, scene === 'fight' && bannerT <= 0 && !ShapeArcade.match.ko && (ShapeArcade.A.mode === 'arcade' || ShapeArcade.A.mode === 'cpu') && S.superStop(g.f[0]) <= 0 && S.superStop(g.f[1]) <= 0, g, S, keys);
     draw();
     warmStep();
   } catch (err) { scene = 'error'; banner = String(err && err.message || err); draw(); }
@@ -850,7 +836,7 @@ function drawSelect() {
     const p = P[i], x = 60 + (i % 4) * 215, y = 120 + Math.floor(i / 4) * 190;
     cx.fillStyle = '#26283a'; cx.fillRect(x, y, 195, 170);
     const im = CARD_IMG[i];
-    if (VIEW.CARD_ART && im.complete && im.naturalWidth) {
+    if (im.complete && im.naturalWidth) {
       cx.drawImage(im, x, y, 195, 170);
       cx.fillStyle = VIEW.CARD_BAND; cx.fillRect(x, y + 170 - VIEW.CARD_BAND_H, 195, VIEW.CARD_BAND_H);
     } else {
@@ -916,7 +902,7 @@ function moveBehind(a) {
   const s = S.specOf(a, a.mv); return s.kind === 'step' || s.kind === 'paint' || s.kind === 'counter' || !!s.around;
 }
 // punches and kicks on the ground: the paint lies between the rival and the attacker, so the attacker's face, hand and leg stay in front of it
-function moveUnder(a) { return VIEW.FX_UNDER && a.st === S.ST.MOVE && (a.mv === S.MV.LIGHT || (a.mv >= S.MV.HEAVY && a.mv <= S.MV.SWEEP)); }
+function moveUnder(a) { return a.st === S.ST.MOVE && (a.mv === S.MV.LIGHT || (a.mv >= S.MV.HEAVY && a.mv <= S.MV.SWEEP)); }
 function superLevel(mv) { return mv === S.MV.SUPER1 ? 0 : mv === S.MV.SUPER3 ? 2 : 1; }
 
 function drawFight() {
@@ -955,15 +941,13 @@ function drawFight() {
   // over both fighters: drawn with its own fighter, the word lay behind the other one
   drawTell(g.f[0]); drawTell(g.f[1]);
   cx.setTransform(1, 0, 0, 1, 0, 0);
-  if (VIEW.SUPER_CUTIN) {
-    // mv tells the plate which super it is (its level and its name)
-    const f0 = S.superStop(g.f[0]), f1 = S.superStop(g.f[1]);
-    if (f0 > 0) ShapeVs.cutIn(cx, 0, 1 - f0 / S.superFreeze(g.f[0].mv), superLevel(g.f[0].mv)); if (f1 > 0) ShapeVs.cutIn(cx, 1, 1 - f1 / S.superFreeze(g.f[1].mv), superLevel(g.f[1].mv));
-  }
+  // mv tells the plate which super it is (its level and its name)
+  const f0 = S.superStop(g.f[0]), f1 = S.superStop(g.f[1]);
+  if (f0 > 0) ShapeVs.cutIn(cx, 0, 1 - f0 / S.superFreeze(g.f[0].mv), superLevel(g.f[0].mv)); if (f1 > 0) ShapeVs.cutIn(cx, 1, 1 - f1 / S.superFreeze(g.f[1].mv), superLevel(g.f[1].mv));
   drawHud();
   FEEL.drawFlash(cx);
   if (scene === 'fight') needTell(zk);
-  if (scene === 'fight' && TEACH_ON) { SX_Z = zk; SX_C = camX - padX / zk; TEACH.cover(g.f[0], g.f[1], screenX); }
+  if (scene === 'fight') { SX_Z = zk; SX_C = camX - padX / zk; TEACH.cover(g.f[0], g.f[1], screenX); }
   if (scene === 'fight' && ShapeArcade.A.mode !== 'online') { COACH.drawTags(cx, zk, camX - padX / zk, VIEW.GROUND_SCREEN + camY); }
   if (bannerT > 0) {
     cx.font = VIEW.BANNER_FONT; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = 12; cx.strokeStyle = VIEW.BANNER_INK; cx.strokeText(banner, 480, 220);
@@ -1303,7 +1287,7 @@ const KPS = P.map(p => {
   return {
     low: on && st.low || 0,
     tip: on && st.tip || 0,
-    hand: on && VIEW.FIGHTER_ART === 'new' ? st.hand : null,
+    hand: on ? st.hand : null,
     stance: k('stance', KP.stance), lightWind: k('lightWind', KP.lightWind), lightHit: k('lightHit', KP.lightHit),
     specWind: k('specWind', sk ? KP.meleeWind : KP.projWind), specHit: k('specHit', sk ? KP.meleeHit : KP.projRel),
     def: k('def', dk === 'reflect' ? KP.defReflect : dk === 'wall' ? KP.defWall : KP.defArmor),
