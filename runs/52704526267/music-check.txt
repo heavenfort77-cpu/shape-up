@@ -1,0 +1,8 @@
+MUSIC-CHECK: PASS (28 of 28)
+SELF-TEST PASS: planted fault found
+JOB SECONDS 18
+1b2093dba7d81f7014e843cac788eaf3  index.html
+7f2e6b463a7edf8344b544e3a55e038a  audio.js
+203c927081ad5f3fc509d1c284094216  sim.js
+f113a7e45ea0e46d3fdc64c080c70993  arcade.js
+94d52f401d5a51c5b05269afb527387e  build/shape-up.html
