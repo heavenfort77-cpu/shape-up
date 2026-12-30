@@ -36,7 +36,11 @@ const PAINT_CONFIG = {
   FADE: 30, FADE_N: 6,
   // world y of the straight line where each arena's near picture begins. The two pictures slide at different speeds, so a shape across that line was cut and
   // shifted there: paint thins out to nothing over SEAM_FADE world px on both sides of it, in SEAM_N steps
-  SEAM: { swirl: 414, grid: 366, constellation: 372, mosaic: 400, wave: 380, howl: 402, dot: 372 }, SEAM_FADE: 34, SEAM_N: 12,
+  SEAM: { swirl: 414, grid: 366, constellation: 372, mosaic: 400, wave: 380, howl: 402, dot: 372 }, SEAM_FADE: 26, SEAM_N: 10,
+  // a spot stays at least this many world px above or below that line, so that a small patch is not lost in the fade; below only while it stays above SPOT_Y1
+  SEAM_UP: 80, SEAM_DOWN: 52, SPOT_Y1: 446,
+  // where the floor is too shallow for that, the lowest row of spots sits this many world px above the line with patches this much bigger, so they reach the floor too
+  LOW_UP: 40, LOW_SIZE: 1.6,
   // world y where the middle band and the fighter zone start, and the arena's top and bottom
   MID_Y: 305, ZONE_Y: 335, Y0: 120, Y1: 480,
   // size of the prepared shape and brushwork pictures against the largest patch
@@ -44,8 +48,8 @@ const PAINT_CONFIG = {
 };
 // ===================== end PAINT CONFIG =====================
 const K = PAINT_CONFIG, N = K.COLS * K.ROWS, M = K.POOL;
-// spots in painting order (centre as a share of the layer) and who painted there last (-1 nobody)
-const cxs = new Float32Array(N), cys = new Float32Array(N), own = new Int8Array(N);
+// spots in painting order (centre as a share of the layer) and who painted there last (-1 nobody), and how much bigger its patches are
+const cxs = new Float32Array(N), cys = new Float32Array(N), own = new Int8Array(N), grow = new Float32Array(N).fill(1);
 // patches still spreading: side, spot, steps left, seconds to the next step, which layer the step still owes (1 = near done, far next), size share, mirrored
 const side = new Int8Array(M), spot = new Uint8Array(M), left = new Uint8Array(M), wait = new Float32Array(M), half = new Uint8Array(M), size = new Float32Array(M), mir = new Uint8Array(M);
 // per attacker: the victim's health already painted, health last seen and since which sim frame, sim frame of the last paint, its patch, its damage
@@ -149,10 +153,18 @@ function brush(pid, fx) {
 
 // STG = the page's stage state, fxOf(side) = that painter's [ink, colour 1, 2, 3]
 function init(STG, fxOf) { S = STG; brushes = fxOf; reset(0); }
+// spots too near the line move to the side they are on
+function offSeam() {
+  for (let i = 0; i < N; i++) {
+    const y = K.Y0 + cys[i] * (K.Y1 - K.Y0), low = seam + K.SEAM_DOWN, deep = low <= K.SPOT_Y1, floor = !deep && y > seam + K.SEAM_FADE * 0.5;
+    grow[i] = floor ? K.LOW_SIZE : 1;
+    cys[i] = ((floor ? seam - K.LOW_UP : y > seam && deep ? Math.max(y, low) : Math.min(y, seam - K.SEAM_UP)) - K.Y0) / (K.Y1 - K.Y0);
+  }
+}
 // building steps, one per call: the two combined layers, then each painter's brushwork. true when all are ready
 function build() {
   if (built < 2) {
-    seam = K.SEAM[S.id.split('_')[0]];
+    if (!built) { seam = K.SEAM[S.id.split('_')[0]]; offSeam(); }
     const im = built ? S.near : S.far; let c = layer[built];
     if (!c) { c = layer[built] = canvas(im.width, im.height); lctx[built] = c.getContext('2d'); }
     if (c.width !== im.width || c.height !== im.height) { c.width = im.width; c.height = im.height; }
@@ -210,11 +222,11 @@ function claim(i) {
 }
 function hit(o, d, f, vx) {
   // the same move is still landing: its patch gets bigger, no second patch
-  if (f - last[o] <= K.JOIN && cur[o] >= 0 && left[cur[o]] > 0) { dmg[o] += d; size[cur[o]] = share(dmg[o]); claim(cur[o]); last[o] = f; return; }
+  if (f - last[o] <= K.JOIN && cur[o] >= 0 && left[cur[o]] > 0) { dmg[o] += d; size[cur[o]] = Math.min(1, share(dmg[o]) * grow[spot[cur[o]]]); claim(cur[o]); last[o] = f; return; }
   let i = 0; for (let j = 0; j < M; j++) { if (!left[j] && !half[j]) { i = j; break; } if (left[j] < left[i]) i = j; }
   // every slot busy (more hits than can spread): finish the most finished one now
   if (left[i] || half[i]) { left[i] = 0; half[i] = 0; stamp(i, 1); stamp(i, 0); }
-  side[i] = o; left[i] = K.GROW; wait[i] = 0; dmg[o] = d; size[i] = share(d); spot[i] = pickSpot(o, vx); mir[i] = spot[i] & 1; cur[o] = i; last[o] = f; claim(i); patches++;
+  side[i] = o; left[i] = K.GROW; wait[i] = 0; dmg[o] = d; spot[i] = pickSpot(o, vx); size[i] = Math.min(1, share(d) * grow[spot[i]]); mir[i] = spot[i] & 1; cur[o] = i; last[o] = f; claim(i); patches++;
 }
 // once per drawn frame of a fight (not while paused). hp0, hp1 = health left, full = full health, f = sim frame, x0, x1 = where they stand. dt 0 = the loading card's rehearsal: no waiting
 function step(dt, hp0, hp1, full, f, x0, x1) {
