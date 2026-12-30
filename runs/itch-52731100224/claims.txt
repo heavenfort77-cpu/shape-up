@@ -1,0 +1,28 @@
+PASS seven painters, names as in the text
+PASS six specials and three supers per painter, 63 different names
+PASS each roll gives one special on a punch and another on a kick
+PASS small and middle super share a roll, on punch and kick
+PASS supers need 8, 16 and 24 of the 32 floor tiles
+PASS all nine moves on Easy with O, O + J, O + I and a direction; O alone spends no tiles (EASY9 CHECK: PASS (5418 of 5418))
+PASS phone buttons carry the plain names in the text
+PASS new players learn one or two moves at a time in the fight; the key strip is gone
+PASS Training starts with the punches
+PASS the screen says how many tiles a super needs
+PASS Easy specials and supers do 20% less damage
+PASS a super stops the fight, darkens the arena and shows its name
+PASS sharp picture up to 1920 pixels wide
+PASS double-size arenas for all seven
+PASS painted attacks for all seven
+PASS five new shouts per painter, 35 in all
+PASS two seconds of knockout before the next round
+PASS Tab stays in the game, a line tells when the keyboard is outside
+PASS all seven fighters repainted (in this build: Nocturne, Quadra, Vektor, Gilda, Namiko, Wail, Pointelle)
+PASS floor and win picture for all seven (7 and 7 of 7)
+PASS online room codes have 5 letters
+PASS arcade: the other six painters, each once
+PASS game picture 960 x 540, as the page size in the text
+PASS keyboard: the keys of the text are the game's own
+PASS no attack wider than a quarter of the 528 px screen
+PASS phones: sideways only, an upright phone is asked to turn
+PASS Nocturne has his Beethoven music, credited
+RESULT PASS
