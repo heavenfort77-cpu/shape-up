@@ -1,0 +1,22 @@
+allchecks run 52694262551 commit d22aea2fd1ff899d7823b048bd739bb6782ff1ae ref claude/project-thread-sg13jx
+PASS hud-desktop (4 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS hud-phone (6 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS phone-mutation (130 s)
+    PASS self-test: 3 planted faults found
+PASS phone-side-small (55 s)
+    PHONE CHECK: PASS 122 of 122, 2 screen sizes
+PASS phone-side (59 s)
+    PHONE CHECK: PASS 183 of 183, 3 screen sizes
+PASS phone-turn (26 s)
+    PHONE CHECK: PASS 36 of 36, 1 screen sizes
+PASS static-check (0 s)
+    STATIC CHECK: PASS (166 per-frame functions)
+PASS teach-mutation (100 s)
+    PASS self-test: 3 planted faults found
+PASS touch-check-build (130 s)
+    touch-check: 828 of 828  PASS
+PASS touch-pause-gaps (77 s)
+    TOUCH PAUSE CHECK+GAPS: PASS (82 of 82)
+ALLCHECKS: 10 PASS, 0 FAIL, 0 MEASURE of 10 jobs (expected 108 jobs)
