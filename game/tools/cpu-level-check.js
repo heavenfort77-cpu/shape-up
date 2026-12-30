@@ -39,7 +39,8 @@ const level = p => p.evaluate(() => ShapeModes.MODES_CONFIG.DIFFICULTY);
     p = await menu(false, E); check(await level(p) === 'easy', 'returning player with Easy controls who never set a level: CPU ' + await level(p)); await p.context().close();
     p = await menu(false, { ...E, 'shapeup.difficulty': 'hard' }); check(await level(p) === 'hard', 'returning player with Easy controls who set Hard: CPU ' + await level(p)); await p.context().close();
     p = await menu(true, K); if (OUT) await p.screenshot({ path: path.join(OUT, 'menu-phone.png') });
-    const box = await p.evaluate(() => { const c = [...document.querySelectorAll('canvas')].map(e => e.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0], B = ShapeArcade.AR_CONFIG.BTN_DIFF, s = c.width / 960; return { x: c.x + (B[0] + B[2] / 2) * s, y: c.y + (B[1] + B[3] / 2) * s, h: B[3] * s }; });
+    // PHONE1: the phone's own menu page, second button of its last row
+    const box = await p.evaluate(() => { const r = document.querySelectorAll('#ph .more button')[1].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, h: r.height }; });
     check(box.h >= 44, `phone: CPU button is ${box.h.toFixed(0)} px high (>= 44)`); const got = []; for (let i = 0; i < 3; i++) { await p.touchscreen.tap(box.x, box.y); await p.waitForTimeout(200); got.push(await level(p)); }
     check(got.join() === 'hard,easy,normal', 'phone: taps step the CPU level: ' + got.join(', ')); await p.context().close();
     check(!errs.length, 'no page errors ' + errs.slice(0, 2).join(' | '));

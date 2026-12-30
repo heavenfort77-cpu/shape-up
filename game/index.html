@@ -44,6 +44,7 @@
 <script src="hud.js"></script>
 <script src="coach.js"></script>
 <script src="teach.js"></script>
+<script src="phone.js"></script>
 <script src="dummy.js"></script>
 <script src="paint.js"></script>
 <script src="feel.js"></script>
@@ -151,7 +152,7 @@ const VIEW = {
   // EASY3: over your own fighter when a super was asked for with too few tiles: {n} = its price, {have} = your tiles; frames it stays, height on the screen
   TELL_TILES: 'Needs {n} tiles, you have {have}', TELL_TILES_F: 75, TELL_TILES_Y: 286,
   // N1: font of the two tells above
-  TELL_FONT: 'bold 22px system-ui',
+  TELL_FONT: 'bold 22px system-ui', TELL_FONT_UP: 'bold 36px system-ui',
   // T1 (leo 2026-12-21: "no combo, no tutorial for combo"): lessons shown in Training mode, one at a time, ticked when done
   LESSONS: true,
   // TEACH2 (leo 2026-12-30 "Yes, use them", player feedback): the first fights teach one or two moves at a time (teach.js); no key strip, no pages of keys before the menu
@@ -531,12 +532,15 @@ const TOUCH = matchMedia('(pointer: coarse)').matches;
 // N1: the break-throw tell shows the real defence key (from KEYMAP)
 let TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', ShapeControls.throwText(KEYMAP, TOUCH));
 const CTL = ShapeControls.createControls({ keymap: KEYMAP, mode: CTLMODE, easyLess: EASY_LESS, touch: TOUCH, onKeys: () => keysChanged(), touchButtons: [...document.querySelectorAll('#touch button')].map(b => ({ k: b.dataset.k, label: b.textContent })),
+  onPick: (x, y) => { audioUnlock(); cardClose(x, y); },
   onHelp: () => { if (scene === 'fight') { paused = true; SA.pause(true); } cardFromPause = scene === 'fight'; cardOpen = true; CTL.show(scene === 'fight' ? myPainter() : null); } });
 // the painter this device plays (online: its own side), for the command list
 function myPainter() { const A = ShapeArcade.A; return g.f[A.mode === 'online' ? A.net.side : 0].p; }
 // opening done: show the controls card once, then the mode menu
 // the menu theme starts after the opening (L2: the opening has its own cue), once sound is unlocked
 function openingDone() { if (audioUnlock.done) SA.startTheme(); if (VIEW.TEACH_IN_PLAY && CTLMODE.known) { scene = 'menu'; return; } scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(null, VIEW.TEACH_IN_PLAY ? 'menu' : !CTLMODE.known); }
+function tapOpening() { if (OPN.input() === 'start') openingDone(); }
+function cardKey(code) { if (CTL.key(code) === 'close') cardDone(); }
 function cardClose(x, y) { if (CTL.input(x, y) === 'close') cardDone(); }
 // from the menu: only the choice page, then back to the menu
 function chooseControls() { scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(null, 'menu'); }
@@ -561,10 +565,11 @@ function resize() {
   const s = Math.min(innerWidth / 960, innerHeight / 540);
   cv.style.width = (960 * s) + 'px'; cv.style.height = (540 * s) + 'px';
   if (LOOK.fit(cv, cx)) HUD.sharp();
+  PHONE.resize();
   if (TEACH_ON) teachPlace();
 }
 // the hint card follows the picture; on an upright phone it goes between the picture and the buttons
-function teachPlace() { const b = cv.getBoundingClientRect(), p = TOUCH ? document.getElementById('touch').getBoundingClientRect() : null; TEACH.place(b.left, b.top, b.width, b.height, p && p.height ? p.top : innerHeight, CTL.helpBtn ? 2 * (CTL.helpBtn.getBoundingClientRect().left - 6 - innerWidth / 2) : innerWidth - 16); }
+function teachPlace() { PHONE.coach(); const b = cv.getBoundingClientRect(), p = TOUCH ? document.getElementById('touch').getBoundingClientRect() : null; TEACH.place(b.left, b.top, b.width, b.height + PHONE.below, p && p.height ? p.top : innerHeight, CTL.helpBtn ? 2 * (CTL.helpBtn.getBoundingClientRect().left - 6 - innerWidth / 2) : innerWidth - 16); }
 addEventListener('resize', resize); resize();
 if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').style.display = 'flex';
 
@@ -621,7 +626,7 @@ cv.addEventListener('pointerdown', e => {
   audioUnlock();
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 960, y = (e.clientY - r.top) / r.height * 540;
   if (cardOpen) { cardClose(x, y); return; }
-  if (scene === 'opening') { if (OPN.input() === 'start') openingDone(); return; }
+  if (scene === 'opening') { tapOpening(); return; }
   // P1: the paused fight's tap zones (Resume, Menu); any other tap while paused does nothing
   if (paused && (scene === 'fight' || scene === 'end')) {
     if (inBox(VIEW.PAUSE_RESUME_BOX, x, y)) { paused = false; SA.pause(false); }
@@ -705,6 +710,7 @@ function lessonDraw() {
   ShapeDummy.draw(cx); if (ShapeDummy.free) return;
   const done = LES.i >= LES.text.length;
   if (!done && COACH.LESSONS.includes(LES.ids[LES.i])) { if (bannerT <= 0) COACH.draw(cx, g, keys, LES.ids[LES.i]); return; }
+  if (PHONE.up) { if (done) COACH.card(LES.all, '', ShapeDummy.DUMMY_TEXT.AFTER_TOUCH, true); else COACH.card(LES.head[LES.i], LES.tick > 0 ? VIEW.LESSON_DONE : LES.text[LES.i], '', LES.tick > 0); return; }
   cx.fillStyle = VIEW.LESSON_BG; cx.fillRect(170, 86, 620, 62);
   cx.strokeStyle = VIEW.LESSON_EDGE; cx.lineWidth = 2; cx.strokeRect(170, 86, 620, 62);
   cx.textAlign = 'center';
@@ -760,6 +766,7 @@ function frame(now) {
   try {
     if (BOOT_EL) { BOOT_EL.remove(); BOOT_EL = null; }
     COMFORT.frame();
+    PHONE.frame();
     const rawDt = (now - last) / 1000; let dt = Math.min(VIEW.DT_MAX, rawDt); last = now;
     // Training dummy: its menu, touch button and pad button
     ShapeDummy.frame();
@@ -820,6 +827,7 @@ function drawPause() {
   cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.textAlign = 'center';
   if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; ShapeDummy.drawPause(cx); return; }
   cx.font = VIEW.PAUSE_FONT; cx.fillText(VIEW.PAUSE_TOUCH, 480, 240);
+  if (PHONE.up) { cx.textAlign = 'left'; return; }
   const R = VIEW.PAUSE_RESUME_BOX, M = VIEW.PAUSE_MENU_BOX;
   cx.fillStyle = '#f3d98b'; cx.fillRect(R[0], R[1], R[2], R[3]); cx.strokeStyle = '#f3d98b'; cx.lineWidth = 3; cx.strokeRect(M[0], M[1], M[2], M[3]);
   cx.font = VIEW.PAUSE_BTN_FONT; cx.fillStyle = '#0b0a0d'; cx.fillText(VIEW.PAUSE_RESUME, R[0] + R[2] / 2, R[1] + R[3] / 2 + 10);
@@ -951,7 +959,7 @@ function drawShot(p) {
 const NEED = { at: -1, t: '', w: 0 };
 function needTell(z) {
   const a = g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0]; if (g.frame - a.eNo >= VIEW.TELL_TILES_F) return;
-  cx.font = VIEW.TELL_FONT;
+  cx.font = PHONE.up ? VIEW.TELL_FONT_UP : VIEW.TELL_FONT;
   if (NEED.at !== a.eNo || !NEED.t) { NEED.at = a.eNo; NEED.t = VIEW.TELL_TILES.replace('{n}', a.eNeed).replace('{have}', Math.round(S.shareOf(g, a.side) * C.TILES)); NEED.w = cx.measureText(NEED.t).width / 2 + 10; }
   const x = Math.max(NEED.w, Math.min(960 - NEED.w, 480 + z * (a.x - camX))), y = VIEW.TELL_TILES_Y;
   cx.textAlign = 'center'; cx.lineWidth = 5; cx.lineJoin = 'round'; cx.strokeStyle = '#0b0a0d'; cx.strokeText(NEED.t, x, y); cx.fillStyle = '#ffb36b'; cx.fillText(NEED.t, x, y); cx.textAlign = 'left';

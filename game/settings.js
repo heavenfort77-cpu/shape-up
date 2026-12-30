@@ -203,7 +203,7 @@ function makeButton() {
 }
 // once per drawn frame: writes to the page only when something changed
 function frame() {
-  const want = !canOpen() ? 0 : scene === 'menu' ? 1 : 2;
+  const want = !canOpen() || root.PHONE.up || (root.PHONE.small && scene === 'menu') ? 0 : scene === 'menu' ? 1 : 2;
   if (want !== st.shown) { st.shown = want; if (want) place(); st.btn.style.display = want ? 'block' : 'none'; }
   if (st.padOn) padStep();
 }

@@ -13,7 +13,7 @@ const AR_CONFIG = {
   TRAIN_ROUND_FRAMES: 5184000,
   TRAIN_REFILL: 0.5,
   // tap buttons (x, y, w, h on the 960x540 canvas; 56+ px tall so a phone thumb hits them): arcade loss screen and ladder card
-  BTN_END_RETRY: [240, 340, 220, 64], BTN_END_MENU: [500, 340, 220, 64], BTN_END_MENU_ONLY: [370, 340, 220, 64],
+  BTN_END_RETRY: [240, 340, 220, 70], BTN_END_MENU: [500, 340, 220, 70], BTN_END_MENU_ONLY: [370, 340, 220, 70],
   // menu: the line that shows the chosen controls (tap or click it to change)
   BTN_CONTROLS: [690, 196, 230, 50],
   // EASY2: the CPU level button under it: a tap steps easy, normal, hard (phones had no way to change it); 62 high = 44 px on a 390 px phone
@@ -24,7 +24,7 @@ const AR_CONFIG = {
   // leo 2026-12-22: the arcade winner gets the painted ending (ending.js), a lost arcade fight the generic defeat scene
   ENDING: true,
   // defeat scene: Retry and Menu buttons sit under the frame from the first frame (Retry is reachable at once)
-  BTN_DEF_RETRY: [240, 452, 220, 64], BTN_DEF_MENU: [500, 452, 220, 64], BTN_DEF_MENU_ONLY: [370, 452, 220, 64],
+  BTN_DEF_RETRY: [240, 452, 220, 70], BTN_DEF_MENU: [500, 452, 220, 70], BTN_DEF_MENU_ONLY: [370, 452, 220, 70],
   // PeerJS (short room codes), loaded only when online play opens
   PEER_LIB: 'lib/peerjs-1.5.4.min.js',
   // gamepad buttons (standard mapping), d-pad down crouch, d-pad up jump
@@ -87,7 +87,7 @@ const TEXT = {
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
   LADDER_STORY: ['Six rivals stand between you and the frame.', 'Beat each one and take their colour.', 'Only the last style standing hangs on the wall.'],
   LOST: ' wins this fight', RETRY: 'Enter: continue (retry this fight)    Esc: menu', OVER: 'Game over    Enter: menu',
-  WIN_CPU: ' shapes up!', WIN_P: ' wins', AGAIN: 'Enter or tap: choose again',
+  WIN_CPU: ' shapes up!', WIN_P: ' wins', AGAIN: 'Enter or tap: choose again', TAP_AGAIN: 'Tap: choose again', TAP_REMATCH: 'Tap: rematch',
   ONLINE_AGAIN: 'Enter: rematch    Esc: pick again', ONLINE_WAIT_AGAIN: 'Waiting for the other player...',
   TAG_CPU: ' (CPU)', TAG_DUMMY: ' (dummy)', TAG_YOU: ' (you)', TAG_RIVAL: ' (rival)',
   NET_WAIT_PICK: 'Waiting for the other painter...', NET_LOST: 'Connection lost. Enter: menu', NET_PING: 'ping ', NET_MS: ' ms',
@@ -404,6 +404,7 @@ const DIFFS = ['easy', 'normal', 'hard'];
 // menu rows (built once)
 const MENU = AR_CONFIG.MODES;
 function setDiff(d) { saveDiff(DIFFS[Math.max(0, Math.min(DIFFS.length - 1, DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + d))]); }
+function nextDiff() { saveDiff(DIFFS[(DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + 1) % DIFFS.length]); }
 function saveDiff(v) {
   MO.MODES_CONFIG.DIFFICULTY = v;
   try { localStorage.setItem('shapeup.difficulty', v); } catch (e) { /* storage off */ }
@@ -436,7 +437,7 @@ function tap(x, y) {
   if (scene === 'menu') {
     for (let i = 0; i < MENU.length; i++) { const y0 = 196 + i * 62; if (x > 300 && x < 660 && y > y0 && y < y0 + 50) { if (A.menu === i) chooseMode(MENU[i]); else A.menu = i; } }
     if (inBtn(AR_CONFIG.BTN_CONTROLS, x, y)) chooseControls();
-    if (inBtn(AR_CONFIG.BTN_DIFF, x, y)) saveDiff(DIFFS[(DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + 1) % DIFFS.length]);
+    if (inBtn(AR_CONFIG.BTN_DIFF, x, y)) nextDiff();
     return true;
   }
   if (scene === 'ladder') { if (inBtn(AR_CONFIG.BTN_LADDER_MENU, x, y)) back(); else ladderFight(); return true; }
@@ -579,7 +580,8 @@ function drawDefeat() {
   const K = AR_CONFIG;
   A.defeat.draw(cx);
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.textAlign = 'center';
-  cx.fillText(A.endState === 'over' ? TEXT.OVER : TEXT.RETRY, 480, 444); cx.textAlign = 'left';
+  const ph = root.PHONE; if (!ph.small) cx.fillText(A.endState === 'over' ? TEXT.OVER : TEXT.RETRY, 480, 444);
+  cx.textAlign = 'left'; if (ph.up) return;
   if (A.endState === 'over') button(K.BTN_DEF_MENU_ONLY, TEXT.BTN_MENU, true);
   else { button(K.BTN_DEF_RETRY, TEXT.BTN_RETRY, true); button(K.BTN_DEF_MENU, TEXT.BTN_MENU, false); }
 }
@@ -590,6 +592,10 @@ function selectOverlay() {
   if (A.mode === 'online' && A.net.picked) { cx.fillStyle = K.COL_HI; cx.fillText(TEXT.NET_WAIT_PICK, 480, 520); }
   cx.textAlign = 'left';
 }
+// a phone has no keys: the same words without the key names
+let nkIn = null, nkUp = false, nkOut = '';
+function noKeys(s) { if (s !== nkIn || root.PHONE.up !== nkUp) { nkIn = s; nkUp = root.PHONE.up; nkOut = keyless(s); } return nkOut; }
+function keyless(s) { return s === TEXT.AGAIN ? root.PHONE.up ? '' : TEXT.TAP_AGAIN : s.replace(/\s*(Enter|Esc)( or tap)?:.*$/, '') || (root.PHONE.up || A.mode === 'arcade' ? '' : TEXT.TAP_REMATCH); }
 // end-of-match text for the page's end screen
 function endText() {
   const m = A.m, K = AR_CONFIG;
@@ -603,7 +609,7 @@ function endText() {
     t2 = A.net.again[A.net.side] ? TEXT.ONLINE_WAIT_AGAIN : TEXT.ONLINE_AGAIN;
   } else { t1 = m.winner === 0 ? P[m.p0].name + TEXT.WIN_CPU : P[m.p1].name + TEXT.WIN_P; t2 = TEXT.AGAIN; }
   cx.font = K.F_RESULT; cx.lineJoin = 'round'; cx.lineWidth = K.RESULT_LINE; cx.strokeStyle = K.RESULT_INK; cx.strokeText(t1, 480, 250, 900); cx.fillStyle = K.COL_HI; cx.fillText(t1, 480, 250, 900); cx.lineJoin = 'miter';
-  cx.fillStyle = K.COL_TEXT; cx.font = '18px system-ui'; cx.fillText(t2, 480, 300);
+  cx.fillStyle = K.COL_TEXT; cx.font = root.PHONE.small ? '28px system-ui' : '18px system-ui'; if (root.PHONE.small) t2 = noKeys(t2); A.say = t2; if (root.PHONE.up) { cx.textAlign = 'left'; return; } cx.fillText(t2, 480, 300);
   if (A.mode === 'arcade' && !A.endState.startsWith('net') && A.endState !== 'desync') {
     if (A.endState === 'over') button(K.BTN_END_MENU_ONLY, TEXT.BTN_MENU, true);
     else { button(K.BTN_END_RETRY, TEXT.BTN_RETRY, true); button(K.BTN_END_MENU, TEXT.BTN_MENU, false); }
@@ -777,5 +783,5 @@ function roomProbe(done) {
 // read-only test hooks: menu rows and the highlighted row's mode
 A.menuRows = () => MENU.slice();
 A.menuMode = () => MENU[A.menu];
-root.ShapeArcade = { AR_CONFIG, TEXT, A, LW, RH, startMatch, toMenu, steps, key, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
+root.ShapeArcade = { AR_CONFIG, TEXT, A, LW, RH, chooseMode, nextDiff, startMatch, toMenu, steps, key, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

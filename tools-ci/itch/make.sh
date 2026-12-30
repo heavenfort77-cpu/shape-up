@@ -11,6 +11,7 @@ if [ "$1" = status ]; then
   git fetch -q origin ci-out --depth 1; git show "FETCH_HEAD:runs/itch-$2/SUMMARY.txt" 2>/dev/null || echo "no summary yet"; exit 0
 fi
 MODE=$1; SHA=$2; [[ $MODE =~ ^(test|final)$ && $SHA =~ ^[0-9a-f]{40}$ ]] || { sed -n 2,7p "$0"; exit 1; }
+bash tools-ci/itch/faults.sh || { echo "NOT STARTED: fix the open faults first"; exit 1; }
 git fetch -q origin "$SHA" || { echo "NOT STARTED: commit $SHA is not on GitHub"; exit 1; }
 if [ "$MODE" = final ]; then
   D=$(mktemp -d); trap 'git worktree remove --force "$D/b"' EXIT; git worktree add -q --detach "$D/b" "$SHA"

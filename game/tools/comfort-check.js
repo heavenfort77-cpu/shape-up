@@ -18,7 +18,7 @@ const PAD = () => { const b = Array.from({ length: 16 }, () => ({ pressed: false
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(url); await p.waitForFunction(() => typeof COMFORT !== 'undefined' && STG);
     return p;
   };
-  const menu = p => p.evaluate(() => { cardOpen = false; scene = 'menu'; }).then(() => p.waitForFunction(() => document.getElementById('cfOpen').style.display === 'block'));
+  const menu = p => p.evaluate(() => { cardOpen = false; scene = 'menu'; }).then(() => p.waitForFunction(() => document.getElementById('cfOpen').style.display === 'block' || (PHONE.small && !!document.querySelector('#ph .more'))));
   // a fight with the VS card behind it and the real stage in place
   const fight = async (p, a, z) => {
     await p.evaluate(([a, z]) => { cardOpen = false; paused = false; ShapeArcade.A.mode = 'cpu'; pick = a; const r = Math.random; Math.random = () => ((z - a - 1 + 7) % 7 + 0.5) / 6; ShapeArcade.startMatch(); Math.random = r; }, [a, z]);
@@ -155,11 +155,13 @@ const PAD = () => { const b = Array.from({ length: 16 }, () => ({ pressed: false
   if (on('phone')) for (const [w, h] of [[390, 844], [844, 390], [360, 640]]) {
     p = await start(Object.assign({}, devices['Pixel 7'], { viewport: { width: w, height: h } })); await menu(p); const tag = `phone ${w}x${h}`;
     for (const where of ['menu', 'pause']) {
-      if (where === 'pause') { await fight(p, 0, 4); await p.evaluate(() => { paused = true; }); await p.waitForFunction(() => document.getElementById('cfOpen').style.display === 'block'); }
-      const r = await p.evaluate(() => { const q = document.getElementById('cfOpen').getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { w: q.width, h: q.height, in: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, top: hit && hit.id }; });
-      chk(r.w >= 44 && r.h >= 44 && r.in && r.top === 'cfOpen', `${tag} ${where}: Settings button`, r);
+      if (where === 'pause') { await fight(p, 0, 4); await p.evaluate(() => { paused = true; }); await p.waitForTimeout(200); }
+      // PHONE1: Settings stands on the phone's own menu page and, upright, in the bar under the paused picture
+      const SET = await p.evaluate(w => { const e = w === 'menu' ? document.querySelectorAll('#ph .more button')[3] : PHONE.up ? document.querySelectorAll('#phb button')[2] : document.getElementById('cfOpen'); if (e && !e.id) e.id = 'cfPhone'; return e ? '#' + e.id : '#none'; }, where);
+      const r = await p.evaluate(s => { const q = document.querySelector(s).getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { w: q.width, h: q.height, in: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, top: hit && '#' + hit.id }; }, SET);
+      chk(r.w >= 44 && r.h >= 44 && r.in && r.top === SET, `${tag} ${where}: Settings button`, r);
       if (OUT) await p.screenshot({ path: `${OUT}/phone-${w}-${where}.png` });
-      await p.tap('#cfOpen'); chk(await open(p), `${tag} ${where}: tap did not open`);
+      await p.tap(SET); chk(await open(p), `${tag} ${where}: tap did not open`);
       const small = await p.evaluate(() => [...document.querySelectorAll('#cfBox input,#cfBox button')].map(e => { const q = e.getBoundingClientRect(); return [e.id || e.className, q.width, q.height]; }).filter(x => x[1] < 44 || x[2] < 44)); chk(!small.length, `${tag}: targets under 44 px`, small);
       const dn = await p.evaluate(() => { const q = document.querySelector('#cfBox .done').getBoundingClientRect(); return q.bottom <= innerHeight && q.top >= 0; }); chk(dn, `${tag}: Done is off the screen when the panel opens`);
       const wide = await p.evaluate(() => { const x = document.getElementById('cfBox'); return x.scrollWidth - x.clientWidth; }); chk(wide <= 0, `${tag}: panel wider than the screen`, wide);

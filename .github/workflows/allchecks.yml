@@ -72,7 +72,12 @@ jobs:
           - { name: teach-desk-classic, cmd: "node tools/teach-check.js ../out/teach desk-classic", browser: true }
           - { name: teach-land, cmd: "node tools/teach-check.js ../out/teach land", browser: true }
           - { name: teach-port, cmd: "node tools/teach-check.js ../out/teach port", browser: true }
-          - { name: teach-mutation, cmd: "for m in blocked calm names; do if MUT=$m node tools/teach-check.js - desk-easy > ../out/teach-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/teach-mut-$m.log | grep -q 'TEACH CHECK' || exit 1; done; echo \"PASS self-test: 3 planted faults found\"", browser: true }
+          # PHONE1 (leo 2026-12-30, a build went out with a tiny screen on an upright phone): every first screen measured at seven phone sizes; two planted faults must fail
+          - { name: phone-up-small, cmd: "node tools/phone-check.js ../out/phone 320x480 360x560", browser: true }
+          - { name: phone-up, cmd: "node tools/phone-check.js ../out/phone 390x844 360x740w", browser: true }
+          - { name: phone-side, cmd: "node tools/phone-check.js ../out/phone 640x360 740x360 844x390", browser: true }
+          - { name: phone-mutation, cmd: "for m in old cut; do if MUT=$m node tools/phone-check.js - 360x560 > ../out/phone-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/phone-mut-$m.log | grep -q 'PHONE CHECK: FAIL [0-9]' || exit 1; done; echo \"PASS self-test: 2 planted faults found\"", browser: true }
+          - { name: teach-mutation, cmd: "for m in blocked calm names; do if MUT=$m node tools/teach-check.js - desk-easy > ../out/teach-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/teach-mut-$m.log | grep -q 'TEACH CHECK' || exit 1; done; if MUT=tall node tools/teach-check.js - port > ../out/teach-mut-tall.log 2>&1; then echo \"FAIL self-test: planted fault tall not found\"; exit 1; fi; tail -1 ../out/teach-mut-tall.log | grep -q 'TEACH CHECK' || exit 1; echo \"PASS self-test: 4 planted faults found\"", browser: true }
           - { name: comfort-check-desk, cmd: "node tools/comfort-check.js - desk", browser: true }
           - { name: comfort-check-pad, cmd: "node tools/comfort-check.js - pad", browser: true }
           - { name: comfort-check-phone, cmd: "node tools/comfort-check.js - phone", browser: true }
@@ -192,7 +197,7 @@ jobs:
               elif meas: st = 'MEASURE' if any('frames, p50' in l for l in L) and not any('FAIL' in l for l in L) else 'FAIL'
               else: st = 'FAIL' if not v or 'FAIL' in v[-1] else 'PASS'
               n[st] += 1; out.append(f"{st} {name} ({sec} s)"); out += ['    ' + l[:170] for l in keep[-8:]]
-          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 104 jobs)")
+          out.append(f"ALLCHECKS: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['MEASURE']} MEASURE of {sum(n.values())} jobs (expected 108 jobs)")
           print('\n'.join(out))
           PY
           mv $S.tmp $S; cat $S

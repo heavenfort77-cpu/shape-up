@@ -1,0 +1,3 @@
+# Known faults of the game that are not fixed yet. One line each: date, screen, what is wrong, who saw it.
+# While there is one line here that does not start with #, no itch zip is made (faults.sh, called by make.sh and pack.sh).
+# Write a fault down the moment it is seen; take the line out in the commit that fixes it. (leo, 2026-12-30: "having fault what for you send me")

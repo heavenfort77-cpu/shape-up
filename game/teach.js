@@ -11,7 +11,9 @@ const TEACH_CFG = {
   // top edge of the card over the picture, as a share of its height (just under the health bars)
   TOP: 0.185,
   // room needed under the picture to put the card there instead (css px, on top of the touch buttons), and the gap above it
-  UNDER_PX: 130, UNDER_GAP: 14,
+  UNDER_PX: 84, UNDER_GAP: 10,
+  // less room than this (px): the card is set tighter
+  FLAT_PX: 150,
   // see-through while a jumping fighter is behind the card (0 to 1): fighter higher than this (world px) and nearer to the middle than this (share of the picture)
   THIN: 0.35, THIN_Y: 40, THIN_X: 0.3,
   // seconds the ticked card stays before the next one; seconds the last card stays
@@ -46,13 +48,13 @@ const ORDER = { easy: ['punch', 'heavy', 'kick', 'block', 'special', 'more', 'gu
 const Q = TEACH_CFG, T = TEACH_TEXT;
 let el = null, sub = null, count = null, rows = [], touch = false, key = null, order = ORDER.easy, painter = null, need = 8;
 // at = card shown, got = its moves done (bits), t = time left of a finished card, sig = what is drawn, shown, writes = page writes so far (for the check)
-let at = 0, got = 0, t = 0, sig = '', shown = false, writes = 0, btns = 0, lastBtn = 0, x0 = -1, size = 24, wide = 9999, inPic = true, thin = false, loaded = false, side = 0, glow = [];
+let at = 0, got = 0, t = 0, sig = '', shown = false, writes = 0, btns = 0, lastBtn = 0, x0 = -1, size = 24, flat = false, wide = 9999, inPic = true, thin = false, loaded = false, side = 0, glow = [];
 const BTN = ['lp', 'hp', 'lk', 'hk'];
 function mk(tag, cls, up) { const e = document.createElement(tag); e.className = cls; up.appendChild(e); return e; }
 function build() {
   const st = document.createElement('style');
   st.textContent = `#teach{position:fixed;left:50%;transform:translateX(-50%);visibility:hidden;box-sizing:border-box;max-width:96vw;padding:.45em .9em .5em;background:${Q.BG};border:2px solid ${Q.EDGE};border-radius:.5em;color:${Q.TEXT};font:bold 24px system-ui,sans-serif;text-align:center;pointer-events:none;z-index:4;white-space:nowrap}` +
-    `#teach.thin{opacity:${Q.THIN}}#teach.under{width:94vw}#teach.under .tr{flex-direction:column;align-items:center;gap:.45em}` +
+    `#teach.thin{opacity:${Q.THIN}}#teach.under{width:94vw;padding:.3em .5em}#teach.under .tr{flex-direction:column;align-items:center;gap:.45em}#teach.under .ts{font-size:max(12.5px,.68em)}#teach.flat{font-size:15px!important}#teach.under.flat{padding:.2em .5em}#teach.under.flat .tr{gap:.15em}` +
     '#teach.on{visibility:visible}#teach .tr{display:flex;justify-content:center;gap:1.4em}#teach .ti{display:flex;align-items:center;gap:.35em}#teach .ti.off,#teach kbd.off{display:none}' +
     `#teach kbd{font:inherit;min-width:1.7em;box-sizing:border-box;padding:.12em .4em;border:2px solid ${Q.EDGE};border-radius:.3em;background:${Q.CAP}}#teach kbd.held{background:${Q.HELD};color:${Q.HELD_TEXT}}` +
     `#teach .ok{color:${Q.OK}}#teach .ok kbd{border-color:${Q.OK}}#teach .ts{margin-top:.3em;font-size:.68em;font-weight:600;color:${Q.DIM};white-space:normal}#teach.done{border-color:${Q.OK}}#teach.done .ts{color:${Q.OK}}` +
@@ -75,7 +77,7 @@ function label(isTouch, k, p, easy, tiles) {
 function place(left, top, w, h, padTop, room) {
   if (!el) build();
   const px = Math.max(Q.MIN_PX, Math.min(Q.MAX_PX, w * Q.SIZE)), under = padTop - (top + h) > Q.UNDER_PX;
-  size = px; wide = under ? 9999 : room; sig = ''; el.style.fontSize = px + 'px'; el.style.top = (under ? top + h + Q.UNDER_GAP : top + h * Q.TOP) + 'px'; el.classList.toggle('under', under); inPic = !under; writes++;
+  size = px; wide = under ? 9999 : room; sig = ''; el.style.fontSize = px + 'px'; el.style.top = (under ? top + h + Q.UNDER_GAP : top + h * Q.TOP) + 'px'; el.classList.toggle('under', under); flat = under && padTop - (top + h) < Q.FLAT_PX; el.classList.toggle('flat', flat); inPic = !under; writes++;
 }
 function dir(a) { return a === 'fw' ? (side ? 'left' : 'right') : a === 'bk' ? (side ? 'right' : 'left') : a; }
 function name(n) { return n === 'sp' ? painter.special.name : n === 'rise' ? painter.rise.name : n === 'back' ? painter.back.name : T[n]; }

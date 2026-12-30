@@ -4,6 +4,7 @@
 # Usage: bash tools-ci/itch/pack.sh <repo clone at the build's commit> <out dir> [final]  -> <out>/shape-up-itch.zip, <out>/pkg/ (unzipped copy), <out>/pack.txt
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); SRC=$(realpath "$1"); OUT=$(realpath -m "$2"); mkdir -p "$OUT"
+bash "$HERE/faults.sh"
 cd "$SRC/game"
 mkdir -p build && python3 tools/build_single.py > /dev/null
 rm -rf "$OUT/pkg"; mkdir -p "$OUT/pkg/lib"

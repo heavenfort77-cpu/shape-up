@@ -26,6 +26,8 @@
     // command list on Easy: where 'or roll' and the roll start (further right when the player's keys have long names)
     CMD_OR_X: 478, CMD_ROLL_X: 536,
     // choice page: the example keys
+    // text size of the upright phone's choice page: follows the narrower of width and height
+    TALL_FONT: 'min(4.8vw,2.5vh)', TALL_SIDE: 'min(2.5vw,4.6vh)',
     CH_CAP: 52, CH_CAP_FONT: 'bold 24px system-ui, sans-serif',
     // specials page and Easy panel: keycap size, and how far the keys stand above the row's middle on the specials page, clear of the notes (px)
     CAP_TIGHT: 26, CMD_KEY_UP: 3,
@@ -387,6 +389,7 @@
       const easy = !!(opts.mode && opts.mode.easy);
       const C = root.ShapeSim ? root.ShapeSim.CONFIG : null, B0 = sets[0].b, sup = w => superText(opts.keymap, opts.touch, null, easy, w, B0, 1), tl = s => C ? String(Math.ceil(C.TILES * C[s])) : '?';
       const subs = { super: sup('sup'), sup1: sup('sup1'), sup: sup('sup'), sup3: sup('sup3'), n1: tl('SUPER1_SHARE'), n2: tl('SUPER_SHARE'), n3: tl('SUPER3_SHARE'), lk: B0.lk[0] || '?', pause: EXTRA_KEYS.pause.map(keyName).join(' or '), card: keyName(EXTRA_KEYS.card[0]) };
+      st.subs = subs;
 
       // ---- card: built once, and again only after a rebind ----
       const g = card.getContext('2d'); g.clearRect(0, 0, W, H);
@@ -453,7 +456,7 @@
       g2.fillStyle = CTRL.BG; g2.fillRect(0, 0, W, H);
       g2.strokeStyle = CTRL.EDGE; g2.lineWidth = 3; g2.strokeRect(14, 14, W - 28, H - 28);
       g2.fillStyle = CTRL.TEXT; g2.font = CTRL.TITLE_FONT; g2.textAlign = 'center'; g2.fillText(CTRL_TEXT.TITLE2, W / 2, 66); g2.textAlign = 'left';
-      shown.push(CTRL_TEXT.TITLE2);
+      shown.push(CTRL_TEXT.TITLE2); const pr1 = [], pr2 = []; st.rows = [pr1, pr2];
       g2.font = CTRL.HEAD_FONT; g2.fillStyle = CTRL.GOLD;
       sets.forEach((s, i) => g2.fillText(s.head, x0 + i * colW, 108));
       ROWS2.forEach((r, ri) => {
@@ -469,11 +472,12 @@
         g2.fillStyle = CTRL.TEXT; g2.font = CTRL.ROW_FONT; g2.textBaseline = 'middle';
         const t2 = fill(CTRL_TEXT[easy && r.text === 'COMBO' ? 'COMBO_EASY' : opts.touch && r.text === 'THROW' ? 'THROW_TOUCH' : r.text], subs2);
         wrap(g2, t2, textX, y - (g2.measureText(t2).width > W - 40 - textX ? 9 : 0), W - 40 - textX, 18); g2.textBaseline = 'alphabetic';
-        shown.push(t2);
+        shown.push(t2); pr2.push({ keys: r.keys(sets[0].b).filter(Boolean).map((c, i, L) => easy && r.text === 'COMBO' && i === L.length - 1 ? sets[0].b.ez[0] || '?' : c), sep: r.sep, text: t2 });
       });
       st.promptMore = opts.touch ? CTRL_TEXT.PROMPT_MORE_TOUCH : CTRL_TEXT.PROMPT_MORE_KEYS;
       shown.push(st.promptMore);
 
+      (easy ? ROWS_EASY : ROWS).forEach(r => pr1.push({ keys: r.keys(sets[0].b), sep: r.sep, text: fill(CTRL_TEXT[opts.touch && r.text === 'SPEC2_EASY' ? 'SPEC2_EASY_TOUCH' : r.text], subs) }));
       if (opts.mode) { modeLine(g); modeLine(g2); buildChoice(); }
 
     }
@@ -486,8 +490,38 @@
       k.textBaseline = 'middle'; k.textAlign = 'left'; k.font = CTRL.SMALL_FONT; k.fillStyle = e ? CTRL.CH_LESS : CTRL.CH_FULL; k.fillText(t, B[0] + 10, B[1] + B[3] / 2 + 1);
       k.textAlign = 'right'; k.fillStyle = CTRL.GOLD; k.fillText(c, B[0] + B[2] - 10, B[1] + B[3] / 2 + 1); k.textAlign = 'left'; k.textBaseline = 'alphabetic';
     }
+    // TALL1 (coordinator 2026-12-30): on an upright phone the 16:9 card is a tiny strip, so the choice is two big page buttons over the whole screen.
+    // CSS alone picks upright or sideways; the page is written only when the choice opens, changes or closes
+    let tall = null, tallB = [];
+    function buildTall() {
+      const T = CTRL_TEXT, C = CTRL, css = document.createElement('style'), mk = (tag, cls, up, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text || ''; up.appendChild(e); return e; };
+      css.textContent = `#tall{display:none;position:fixed;inset:0;z-index:8;box-sizing:border-box;padding:max(1em,env(safe-area-inset-top)) 1em max(1em,env(safe-area-inset-bottom));flex-direction:column;gap:.9em;background:${C.BG};color:${C.TEXT};font:600 ${C.TALL_FONT} system-ui,sans-serif;text-align:center;touch-action:none}` +
+        `@media (orientation:portrait){#tall.on{display:flex}}@media (orientation:landscape){body.ph #tall.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;font-size:${C.TALL_SIDE}}#tall .th,#tall .tf{grid-column:1/3}}#tall .th{font:1.35em "Shape Display",system-ui,sans-serif}` +
+        `#tall button{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:.6em;border:3px solid ${C.EDGE};border-radius:.8em;background:${C.PANEL};color:inherit;font:inherit;touch-action:none}#tall button.pick{border-color:${C.GOLD};background:${C.SEL_BG}}` +
+        `#tall .tn{font:1.9em "Shape Display",system-ui,sans-serif;color:${C.GOLD}}#tall .tk{display:flex;align-items:center;gap:.4em}#tall kbd{font:inherit;padding:.3em .6em;border:2px solid ${C.CAP_EDGE};border-radius:.4em;background:${C.CAP_BG};color:${C.CAP_TEXT}}#tall .td{font-weight:400;line-height:1.4}#tall .tf{font-weight:400;color:${C.DIM}}`;
+      document.head.appendChild(css);
+      tall = document.createElement('div'); tall.id = 'tall'; mk('div', 'th', tall, T.CH_TITLE);
+      for (let i = 0; i < 2; i++) {
+        const b = document.createElement('button'), B = C.CH_BOX[i]; b.tabIndex = -1; tall.appendChild(b);
+        mk('div', 'tn', b, i ? T.CH_CLASSIC : T.CH_EASY); mk('div', '', b, i ? T.CH_CLASSIC_SUB_TOUCH : T.CH_EASY_SUB);
+        const keys = mk('div', 'tk', b), d = mk('div', 'td', b);
+        mk('div', '', d, i ? T.CH_CPU_CLASSIC : T.CH_CPU_EASY); const p = mk('div', '', d, i ? T.CH_FULL_1 : pct(T.CH_LESS_1)); p.style.color = i ? C.CH_FULL : C.CH_LESS; p.style.fontWeight = '700';
+        const go = e => { e.preventDefault(); e.stopPropagation(); if (st.open && st.page === 4 && opts.onPick && window.PHONE.mine(e)) opts.onPick(B[0] + B[2] / 2, B[1] + B[3] / 2); };
+        b.addEventListener('click', go); tallB.push({ b, keys });
+      }
+      mk('div', 'tf', tall, T.CH_LATER_TOUCH); document.body.appendChild(tall);
+    }
+    function showTall(on) {
+      if (!opts.touch || !opts.onPick || typeof document === 'undefined') return;
+      if (!on) { if (tall) tall.className = ''; return; }
+      if (!tall) buildTall();
+      const b = st.sets[0].b, f = a => b[a][0] || a.toUpperCase();
+      for (let i = 0; i < 2; i++) { const r = tallB[i]; r.b.className = st.pick === i + 1 ? 'pick' : ''; r.keys.textContent = ''; for (const c of i ? [f('down'), f('right'), f('lp')] : [f('ez')]) { const k = document.createElement('kbd'); k.textContent = c; r.keys.appendChild(k); } }
+      tall.className = 'on';
+    }
     // ---- page 4: Easy or Classic. Drawn into card5 on each change, never per frame ----
     function buildChoice() {
+      if (st.open && st.page === 4) showTall(true);
       const k = card5.getContext('2d'), b = st.sets[0].b, T = CTRL_TEXT, f = a => b[a][0] || a.toUpperCase();
       k.clearRect(0, 0, W, H); k.fillStyle = CTRL.BG; k.fillRect(0, 0, W, H);
       k.strokeStyle = CTRL.EDGE; k.lineWidth = 3; k.strokeRect(14, 14, W - 28, H - 28);
@@ -516,6 +550,7 @@
       opts.mode.easy = st.pick === 1; saveMode(opts.mode);
       build(); if (st.cmdFor) buildCmd(st.cmdFor);
       if (opts.onKeys) opts.onKeys();
+      showTall(false);
       if (st.back < 0) { st.open = false; return 'close'; }
       st.page = st.back; st.t = 0; return 'page';
     }
@@ -523,6 +558,13 @@
     build();
     // MORE1: two parts, the six specials (part 0) and the three supers with the defence (part 1)
     // ---- page 3: command list of painter p, drawn into card4 when it opens (an event, never per frame) ----
+    // PHONE1: the same rows as text, for phone.js: the painter's own moves when the card was opened in a fight, then how to fight
+    st.phoneRows = function () {
+      const T = CTRL_TEXT, parts = [], p = st.page === 3 ? st.cmdFor : null, easy = !!(opts.mode && opts.mode.easy), add = (head, rows) => parts.push({ head, rows });
+      if (p) add('', commandRows(p, st.sets[0].b, !!opts.touch, easy, st.face).map(r => ({ name: r.name, keys: r.keys, text: r.note })));
+      add(p ? T.TITLE : '', st.rows[0]); add(T.HEAD_METER, [T.METER_1, T.METER_2, fill(easy ? T.METER_3_EASY : T.METER_3, st.subs)].map(t => ({ keys: [], text: t }))); add(T.TITLE2, st.rows[1]);
+      return { who: p ? p.name : T.TITLE, parts };
+    };
     function buildCmd(p) {
       st.cmdFor = p; st.shownCmd.length = 0;
       const k = card4.getContext('2d'), easy = !!(opts.mode && opts.mode.easy), rows = commandRows(p, st.sets[0].b, !!opts.touch, easy, st.face).filter(r => /^(sup|def)/.test(r.slot) === (st.part === 1)), sh = st.shownCmd;
@@ -549,7 +591,7 @@
     // touch: a '?' button (pauses and opens this card), since phones have no pause key. Made once; the game passes onHelp.
     if (opts.touch && typeof document !== 'undefined') {
       const h = document.createElement('button');
-      h.textContent = CTRL_TEXT.HELP_BTN; h.setAttribute('aria-label', CTRL_TEXT.HELP_LABEL);
+      h.id = 'helpbtn'; h.textContent = CTRL_TEXT.HELP_BTN; h.setAttribute('aria-label', CTRL_TEXT.HELP_LABEL);
       h.style.cssText = 'position:fixed;top:calc(min(56.25vw,100vh)*0.16 + 6px);right:8px;width:' + CTRL.HELP_PX + 'px;height:' + CTRL.HELP_PX +
         'px;border-radius:50%;border:2px solid ' + CTRL.EDGE + ';background:#000a;color:#fff;font:bold 22px system-ui;z-index:5;touch-action:none';
       h.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (opts.onHelp) opts.onHelp(); });
@@ -557,7 +599,7 @@
       st.helpBtn = h;
     }
     // p (a painter, when a fight is on): open on that painter's command list; without one, on how to fight
-    st.show = function (p, ask) { st.open = true; st.t = 0; st.page = p ? 3 : 0; st.wait = false; st.msg = ''; st.part = 0; if (p) buildCmd(p); if (ask) openChoice(ask === 'menu' ? -1 : 0); };
+    st.show = function (p, ask) { showTall(false); st.open = true; st.t = 0; st.page = p ? 3 : 0; st.wait = false; st.msg = ''; st.part = 0; if (p) buildCmd(p); if (ask) openChoice(ask === 'menu' ? -1 : 0); };
     st.step = function (dt) { if (st.open) st.t += dt; };
     // a tap (touch, mouse): page 1 -> page 2 -> close. Returns 'close', 'page' or '' (ignored)
     // x, y: where on the 960x540 card (choice page and the controls line need it)

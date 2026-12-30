@@ -74,7 +74,7 @@ const DEVS = [['desktop', { viewport: { width: 960, height: 540 } }], ['portrait
       chk(await ev(() => { const r = CTL.helpBtn.getBoundingClientRect(), q = document.getElementById('dummybtn').getBoundingClientRect(); return q.right <= r.left; }), dev + ': DUMMY sits on the ? button');
       await ev(() => CTL.helpBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))); await fr(); chk(await ev(() => cardOpen && getComputedStyle(document.getElementById('dummybtn')).display === 'none'), dev + ': ? does not open the card, or DUMMY stays over it');
       await ev(() => { cardDone(); }); await fr(); chk((await st()).paused, dev + ': not paused after the card');
-      const M = await ev(() => { const r = cv.getBoundingClientRect(), m = VIEW.PAUSE_MENU_BOX; return [r.left + (m[0] + m[2] / 2) / 960 * r.width, r.top + (m[1] + m[3] / 2) / 540 * r.height]; }); await pg.touchscreen.tap(M[0], M[1]);
+      const M = await ev(() => { const r = cv.getBoundingClientRect(), m = VIEW.PAUSE_MENU_BOX; if (PHONE.up) { const q = document.querySelectorAll('#phb button')[1].getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; } return [r.left + (m[0] + m[2] / 2) / 960 * r.width, r.top + (m[1] + m[3] / 2) / 540 * r.height]; }); await pg.touchscreen.tap(M[0], M[1]);
     } else {
       await K.press('Escape'); await fr(); chk((await st()).paused, dev + ': Esc does not pause'); await shot('8-pause'); await K.press('Tab'); await fr(); chk((await st()).open, dev + ': Tab on the pause screen does not open the menu');
       await K.press('Escape'); await fr(); s = await st(); chk(!s.open && !s.paused, dev + ': Esc does not close the menu'); await K.press('KeyP'); await fr(); await K.press('KeyQ');

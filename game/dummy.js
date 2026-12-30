@@ -31,7 +31,7 @@ const DUMMY_CFG = {
   // colours: panel, edge, text, quiet text, chosen row
   BG: 'rgba(11,10,13,0.8)', PANEL: '#0b0a0d', EDGE: '#f3d98b', TEXT: '#f4ecd8', DIM: '#a39a8a', ROW: '#3a2f1a',
   // smallest tap target, css px (44 is the floor); touch button width, css px
-  TAP: 46, BTN_W: 46,
+  TAP: 46, BTN_W: 58,
 };
 // every string shown to the player ({throw}, {down} = the player's own keys; {move} = the repeated move)
 const DUMMY_TEXT = {
@@ -281,7 +281,7 @@ function frame() {
 }
 // the mirror of controls.js' ? button, on the left
 function makeBtn() {
-  btn = el('button', 'position:fixed;top:calc(min(56.25vw,100vh)*0.16 + 6px);left:4px;width:' + Q.BTN_W + 'px;height:' + Q.TAP + 'px;padding:0;border-radius:10px;border:2px solid ' + Q.EDGE + ';background:#000a;color:#fff;font:bold 10px system-ui;z-index:5;touch-action:manipulation', X.BTN);
+  btn = el('button', 'position:fixed;top:calc(min(56.25vw,100vh)*0.16 + 6px);left:4px;width:' + Q.BTN_W + 'px;height:' + Q.TAP + 'px;padding:0;border-radius:10px;border:2px solid ' + Q.EDGE + ';background:#000a;color:#fff;font:bold 12px system-ui;z-index:5;touch-action:manipulation', X.BTN);
   btn.id = 'dummybtn'; btn.setAttribute('aria-label', X.BTN_LABEL); btn.tabIndex = -1;
   btn.addEventListener('mousedown', e => e.preventDefault()); btn.onclick = show;
   document.body.appendChild(btn);
