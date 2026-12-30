@@ -1,0 +1,7 @@
+FAIL desktop: Training does not start with the lessons
+FAIL desktop: the lessons did not come back
+FAIL portrait: Training does not start with the lessons
+FAIL portrait: the lessons did not come back
+FAIL landscape: Training does not start with the lessons
+FAIL landscape: the lessons did not come back
+DUMMY UI CHECK: FAIL 92 of 98
