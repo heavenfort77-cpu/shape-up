@@ -437,12 +437,13 @@ function stageResetTiles() {
 }
 // bake tile i (owner o) into the floor cache, or clear it
 function stageBake(i, o) {
-  const k = STG.cctx, tw = C.ARENA_W / C.TILES * VIEW.ZOOM, x = Math.round(i * tw);
-  k.clearRect(x, 0, Math.round((i + 1) * tw) - x, VIEW.TILE_PX_H);
+  const k = STG.cctx, tw = C.ARENA_W / C.TILES * VIEW.ZOOM, x = Math.round(i * tw), w = Math.round((i + 1) * tw) - x;
+  k.clearRect(x, 0, w, VIEW.TILE_PX_H);
   if (o < 0 || !STG.tiles[o].complete) return;
-  k.drawImage(STG.tiles[o], (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H, x, 0, VIEW.TILE_PX_W, VIEW.TILE_PX_H);
+  // only as wide as its own place: the picture is up to a pixel wider, and that column stayed on the floor as a dotted line after the tile was lost
+  k.drawImage(STG.tiles[o], (i % VIEW.TILE_VARIANTS) * VIEW.TILE_PX_W, 0, w, VIEW.TILE_PX_H, x, 0, w, VIEW.TILE_PX_H);
   // COMFORT: whose tile it is, as a pattern (colour-blind help)
-  const m = COMFORT.mark(o); if (m) k.drawImage(m, x, 0);
+  const m = COMFORT.mark(o); if (m) k.drawImage(m, 0, 0, w, VIEW.TILE_PX_H, x, 0, w, VIEW.TILE_PX_H);
 }
 // COMFORT: a setting that changes the tiles was switched: bake the settled ones again (a wiping one bakes itself when it lands)
 function stageRebake() { for (let i = 0; i < C.TILES; i++) if (STG.wipe[i] <= 0) stageBake(i, STG.prev[i]); }
