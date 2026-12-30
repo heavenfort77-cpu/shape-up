@@ -107,13 +107,25 @@ function shape(pid) {
       for (let y = -4; y <= 4; y++) for (let x = -6; x <= 6; x++) { const r = Math.hypot(x / 6.4, y / 4.4) + rnd() * 0.22; if (r <= t * 1.02) k.fillRect(x * 23 - 10.5, y * 23 - 10.5, 21, 21); }
     } else if (pid === 'wave') {
       // Namiko: one great wave: the body swells up from the left, the crest hooks over, foam claws at the lip
-      const n = 26, z = Math.max(2, Math.ceil(n * t)); k.beginPath();
+      const n = 26, A = u => Math.PI * (1.08 + 1.02 * u), V = u => 1 - 0.86 * u * u; k.beginPath();
       // outer line up and over, then back along the hollow; the crest thins toward its tip, and the first foam ball sits on that tip and rounds it off
-      for (let q = 0; q <= z; q++) { const u = q / n, a = Math.PI * (1.08 + 1.02 * u); k.lineTo(8 + Math.cos(a) * (150 - 34 * u), 34 + Math.sin(a) * (138 - 22 * u)); }
-      for (let q = z; q >= 0; q--) { const u = q / n, a = Math.PI * (1.08 + 1.02 * u), v = 1 - 0.86 * u * u; k.lineTo(8 + Math.cos(a) * ((150 - 34 * u) - 92 * v), 34 + Math.sin(a) * ((138 - 22 * u) - 70 * v)); }
+      for (let q = 0; q <= n; q++) { const u = q / n; k.lineTo(8 + Math.cos(A(u)) * (150 - 34 * u), 34 + Math.sin(A(u)) * (138 - 22 * u)); }
+      for (let q = n; q >= 0; q--) { const u = q / n; k.lineTo(8 + Math.cos(A(u)) * ((150 - 34 * u) - 92 * V(u)), 34 + Math.sin(A(u)) * ((138 - 22 * u) - 70 * V(u))); }
       // the foot runs out to a thin tip and comes back in one round belly: a flat base with a straight side read as a cut-off picture (laptop test 2026-12-30)
-      const e = -132 + 284 * t; k.quadraticCurveTo(-20 - 60 * (1 - t), 92, e, 90); k.bezierCurveTo(e - (e + 137) * 0.4, 116, -166, 128, 8 + Math.cos(Math.PI * 1.08) * 150, 34 + Math.sin(Math.PI * 1.08) * 138); k.closePath(); k.fill();
-      for (let i = 0; i < 9; i++) { const u = z / n - i * 0.052; if (u < 0.1) break; const a = Math.PI * (1.08 + 1.02 * u), v = 1 - 0.86 * u * u, m = i ? 1 : 0.5, r1 = 150 - 34 * u - 92 * v * m, r2 = 138 - 22 * u - 70 * v * m; k.beginPath(); k.arc(6 + Math.cos(a) * r1, 38 + Math.sin(a) * r2, 12 - i * 0.7, 0, 6.2832); k.fill(); }
+      k.quadraticCurveTo(-20, 92, 152, 90); k.bezierCurveTo(36.4, 116, -166, 128, 8 + Math.cos(A(0)) * 150, 34 + Math.sin(A(0)) * 138); k.closePath(); k.fill();
+      for (let i = 0; i < 9; i++) { const u = 1 - i * 0.052, m = i ? 1 : 0.5; k.beginPath(); k.arc(6 + Math.cos(A(u)) * (150 - 34 * u - 92 * V(u) * m), 38 + Math.sin(A(u)) * (138 - 22 * u - 70 * V(u) * m), 12 - i * 0.7, 0, 6.2832); k.fill(); }
+      // it spreads as a round brush would paint it: from the root along the crest and along the foot at once, so both ends are round in every step
+      if (t < 1) {
+        k.globalCompositeOperation = 'destination-in'; k.beginPath(); const ball = (x, y, r) => { k.moveTo(x + r, y); k.arc(x, y, r, 0, 6.2832); };
+        // a little wider than the wave behind the end, exactly as wide at the end; the foot's end runs out to a tip, like the finished foot
+        for (let u = 0; u <= t; u += 0.01) ball(8 + Math.cos(A(u)) * (150 - 34 * u - 46 * V(u)), 34 + Math.sin(A(u)) * (138 - 22 * u - 35 * V(u)), (Math.abs(Math.cos(A(u))) * 11 + 35) * V(u) + 16 * Math.min(1, (t - u) * 5));
+        const x0 = 8 + Math.cos(A(0)) * 58, y0 = 34 + Math.sin(A(0)) * 68, x1 = 8 + Math.cos(A(0)) * 150, y1 = 34 + Math.sin(A(0)) * 138;
+        for (let u = 0; u <= t; u += 0.01) {
+          const q = 1 - u, ax = q * q * x0 - 40 * q * u + 152 * u * u, ay = q * q * y0 + 184 * q * u + 90 * u * u, bx = q * q * q * x1 - 498 * q * q * u + 109.2 * q * u * u + 152 * u * u * u, by = q * q * q * y1 + 384 * q * q * u + 348 * q * u * u + 90 * u * u * u;
+          ball((ax + bx) / 2, (ay + by) / 2, Math.hypot(ax - bx, ay - by) / 2 * Math.sqrt(1 - Math.pow(u / t, 3)) + 12 * Math.min(1, (1 - u / t) * 1.5));
+        }
+        k.fill();
+      }
     } else if (pid === 'howl') {
       // Wail: a wavy band of long strokes running across
       k.lineWidth = 27; for (let j = -2; j <= 2; j++) { const x1 = -142 + 284 * Math.min(1, t * 1.25 - Math.abs(j) * 0.1); k.beginPath(); for (let x = -142 + Math.abs(j) * 12; x <= x1 - Math.abs(j) * 6; x += 6) k.lineTo(x, j * 23 + Math.sin(x / 33) * 32); k.stroke(); }
@@ -126,9 +138,6 @@ function shape(pid) {
     }
     k.restore();
   }
-  // the wave's early steps are fuller than the finished wave: cut to it, or that paint would stay on the arena beside it
-  k.globalCompositeOperation = 'destination-in';
-  if (pid === 'wave') for (let s = 0; s < G - 1; s++) { k.save(); k.beginPath(); k.rect(s * w, 0, w, h); k.clip(); k.drawImage(m, (G - 1) * w, 0, w, h, s * w, 0, w, h); k.restore(); }
   return m;
 }
 function brush(pid, fx) {
