@@ -15,19 +15,19 @@ const srv = http.createServer((q, r) => {
 const fails = []; let checks = 0;
 const chk = (c, m) => { checks++; if (!c) fails.push(m); };
 const KEYS = ['left', 'up', 'down', 'right', 'lp', 'hp', 'lk', 'hk', 'df', 'throw'];
-// phones: the FP1 Pixel 7 both ways, plus a small 360 x 740 phone both ways
-const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pixel 7 landscape']],
-  ['Galaxy S8', devices['Galaxy S8']], ['Galaxy S8 landscape', devices['Galaxy S8 landscape']]];
+// phones held sideways (the game is not played upright, leo 2026-12-30): the FP1 Pixel 7, a small 740 x 360 one and the smallest iPhone
+const DEVS = [['Pixel 7 landscape', devices['Pixel 7 landscape']],
+  ['iPhone SE landscape', devices['iPhone SE landscape']], ['Galaxy S8 landscape', devices['Galaxy S8 landscape']]];
 (async () => {
   const b = await chromium.launch();
   for (const [dev, opt] of DEVS) {
-    let ezR = null; const portrait = opt.viewport.height > opt.viewport.width;
+    let ezR = null, ezB = null; const portrait = opt.viewport.height > opt.viewport.width;
     const ctx = await b.newContext({ ...opt }); const pg = await ctx.newPage();
     const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('http://localhost:' + PORT + '/'); await pg.waitForTimeout(1200);
     const ev = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms);
     // ---- 1. layout: every button on screen, >= 44 px, not overlapping, label not clipped (M2, m8) ----
-    // EASY1 (leo 12-22 "player choose"): once with Classic (10 buttons, SP hidden) and once with Easy (11, SP over the block)
+    // EASY1 (leo 12-22 "player choose"): once with Classic (10 buttons, SP hidden) and once with Easy (13, SP, SP2 and SUPER over the block)
     let L = null;
     for (const easy of [true, false]) {
     await ev(e => { CTLMODE.easy = e; keysChanged(); }, easy);
@@ -35,11 +35,13 @@ const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pi
       const r = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; };
       const bs = [...document.querySelectorAll('#touch button')].filter(e => e.offsetWidth > 0).map(e => ({ k: e.dataset.k, r: r(e), clip: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1, vis: getComputedStyle(e).visibility !== 'hidden' }));
       const help = CTL.helpBtn ? r(CTL.helpBtn) : null, cv = r(document.getElementById('c'));
-      return { bs, help, cv, vw: innerWidth, vh: innerHeight, pr: VIEW.PAUSE_RESUME_BOX, pm: VIEW.PAUSE_MENU_BOX };
+      // PHONE1: on a small phone the buttons are gone while the game is paused (touch-pause-gaps.js taps the edges of both zones there)
+      const B = document.body.classList, was = B.contains('phoff'); B.add('phoff'); const gone = B.contains('ph') && [...document.querySelectorAll('#touch button')].every(e => getComputedStyle(e).visibility === 'hidden'); if (!was) B.remove('phoff');
+      return { gone, bs, help, cv, vw: innerWidth, vh: innerHeight, pr: VIEW.PAUSE_RESUME_BOX, pm: VIEW.PAUSE_MENU_BOX };
     });
     const ov = (a, c) => a[0] < c[0] + c[2] && c[0] < a[0] + a[2] && a[1] < c[1] + c[3] && c[1] < a[1] + a[3];
     const toPage = bx => [L.cv[0] + bx[0] / 960 * L.cv[2], L.cv[1] + bx[1] / 540 * L.cv[3], bx[2] / 960 * L.cv[2], bx[3] / 540 * L.cv[3]];
-    chk(L.bs.length === (easy ? 11 : 10) && L.bs.some(x => x.k === 'ez') === easy, dev + (easy ? ' Easy' : ' Classic') + ': found ' + L.bs.length + ' touch buttons');
+    chk(L.bs.length === (easy ? 13 : 10) && L.bs.some(x => x.k === 'ez') === easy, dev + (easy ? ' Easy' : ' Classic') + ': found ' + L.bs.length + ' touch buttons');
     chk(await ev(() => document.querySelectorAll('#touch .tp-diag').length) === 4, dev + ': the D-pad does not show its 4 diagonal cells');
     for (const x of L.bs) {
       const [l, t, w, h] = x.r;
@@ -47,12 +49,12 @@ const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pi
       chk(w >= 44 && h >= 44, dev + ': ' + x.k + ' smaller than 44 px ' + Math.round(w) + 'x' + Math.round(h));
       chk(!x.clip, dev + ': ' + x.k + ' label clipped');
       if (L.help) chk(!ov(x.r, L.help), dev + ': ' + x.k + ' covers the ? button');
-      chk(!ov(x.r, toPage(L.pr)) && !ov(x.r, toPage(L.pm)), dev + ': ' + x.k + ' covers a pause tap zone');
+      chk(L.gone || !ov(x.r, toPage(L.pr)) && !ov(x.r, toPage(L.pm)), dev + ': ' + x.k + ' covers a pause tap zone');
       if (portrait) chk(!ov(x.r, L.cv), dev + ': ' + x.k + ' covers the game in portrait');
     }
     for (let i = 0; i < L.bs.length; i++) for (let j = i + 1; j < L.bs.length; j++) chk(!ov(L.bs[i].r, L.bs[j].r), dev + ': ' + L.bs[i].k + ' overlaps ' + L.bs[j].k);
     if (easy) L.ez = L.bs.find(x => x.k === 'ez').r;
-    if (easy) ezR = L.ez;
+    if (easy) { ezR = L.ez; ezB = L.bs; }
     }
 
     // ---- 2. fight: Training by a state jump (this check is about touch input, not menus) ----
@@ -110,16 +112,19 @@ const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pi
     }
     await wait(400);
     chk(await held() === '-', dev + ': keys still held after both fingers lifted: ' + await held());
-    // ---- 3b. EASY1: SP alone, with down, with away: the three specials, by touch ----
+    // ---- 3b. EASY1 + EASY3: all nine by touch: SP, SP2, SUPER alone, with down, with away; then SP with LK and HP under two fingers of the same hand ----
     await ev(() => { CTLMODE.easy = true; keysChanged(); });
-    for (const [dir, mv] of [['', 'SPECIAL'], ['down', 'RISE'], ['left', 'BACK']]) {
+    const eb = k => { const r = ezB.find(x => x.k === k).r; return [r[0] + r[2] / 2, r[1] + r[3] / 2]; };
+    const NINE = [['', 'SPECIAL', ['ez']], ['down', 'RISE', ['ez']], ['left', 'BACK', ['ez']], ['', 'SPECIAL2', ['ez2']], ['down', 'RISE2', ['ez2']], ['left', 'BACK2', ['ez2']],
+      ['', 'SUPER1', ['ezs']], ['left', 'SUPER', ['ezs']], ['down', 'SUPER3', ['ezs']], ['', 'SPECIAL2', ['ez', 'lk']], ['down', 'RISE2', ['lk', 'ez']], ['left', 'SUPER', ['ez', 'hp']], ['down', 'SUPER3', ['hp', 'ez']]];
+    for (const [dir, mv, bs] of NINE) {
       await pg.waitForFunction(() => g.f[0].cd === 0 && g.f[0].st === S.ST.IDLE && g.f[1].st === S.ST.IDLE, null, { timeout: 8000 }).catch(() => {});
-      await ev(() => { g.f[0].x = 300; g.f[1].x = 560; g.f[0].face = 1; });
+      await ev(() => { g.f[0].x = 300; g.f[1].x = 560; g.f[0].face = 1; for (let t = 0; t < 24; t++) g.tiles[t] = 0; });
       if (dir) { await tdown('m', 1, xy(dir)); await wait(60); }
-      await tdown('k', 2, [ezR[0] + ezR[2] / 2, ezR[1] + ezR[3] / 2]); await wait(60); await tup('k');
+      await tdown('k', 2, eb(bs[0])); if (bs[1]) await tdown('k2', 3, eb(bs[1])); await wait(60); if (bs[1]) await tup('k2'); await tup('k');
       const ok = await pg.waitForFunction(m => g.f[0].mv === S.MV[m] && g.f[0].ez === 1, mv, { timeout: 2000 }).then(() => true, () => false);
       if (dir) await tup('m');
-      chk(ok, dev + ': SP ' + (dir || 'alone') + ' did not start ' + mv);
+      chk(ok, dev + ': ' + bs.join('+') + ' ' + (dir || 'alone') + ' did not start ' + mv);
     }
     await ev(() => { CTLMODE.easy = false; keysChanged(); }); await wait(400);
     // ---- 4. hold down with one finger, tap LP with another; lifting LP keeps down ----

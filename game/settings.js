@@ -59,9 +59,9 @@ function save() { try { localStorage.setItem(CFG.STORE, JSON.stringify(V)); st.s
 function applyVolume(ch) { root.ShapeAudio.setVolume(V.mus / 100, V.fx / 100, ch); }
 function applyShake() {
   const F = root.FEEL.FEEL_CONFIG;
-  if (!st.feel) st.feel = { SHAKE_ON: F.SHAKE_ON, JOLT_ON: F.JOLT_ON, KO_ZOOM: F.KO_ZOOM, KO_FLASH: F.KO_FLASH };
+  if (!st.feel) st.feel = { SHAKE_ON: F.SHAKE_ON, JOLT_ON: F.JOLT_ON, KO_ZOOM: F.KO_ZOOM, SUP_ZOOM: F.SUP_ZOOM, KO_FLASH: F.KO_FLASH };
   F.SHAKE_ON = V.shake && st.feel.SHAKE_ON; F.JOLT_ON = V.shake && st.feel.JOLT_ON;
-  F.KO_ZOOM = V.shake ? st.feel.KO_ZOOM : 1; F.KO_FLASH = V.shake ? st.feel.KO_FLASH : 0;
+  F.KO_ZOOM = V.shake ? st.feel.KO_ZOOM : 1; F.SUP_ZOOM = V.shake ? st.feel.SUP_ZOOM : 1; F.KO_FLASH = V.shake ? st.feel.KO_FLASH : 0;
 }
 function applyMarks() { if (STG.cctx) stageRebake(); root.HUD.refresh(); }
 // the side this device plays
@@ -90,13 +90,13 @@ function tileArt(id, other) { return clash(id, other) ? CFG.CLASH[2] : 'tiles_' 
 function el(tag, txt, cls) { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; }
 function style() {
   const C = CFG, m = C.MIN_PX, s = el('style');
-  s.textContent = '#cfOpen{position:fixed;display:none;z-index:4;box-sizing:border-box;min-width:88px;min-height:' + m + 'px;padding:0 6px;border:1px solid ' + C.HI + ';background:' + C.PANEL + ';color:' + C.TEXT + ';font:bold 15px system-ui;cursor:pointer;touch-action:manipulation}' +
+  s.textContent = '#cfOpen{position:fixed;display:none;z-index:4;box-sizing:border-box;min-width:88px;min-height:' + m + 'px;padding:0 6px;border:1px solid ' + C.HI + ';background:' + C.PANEL + ';color:' + C.TEXT + ';font:14px ' + root.LOOK.FONT + ';cursor:pointer;touch-action:manipulation}' +
     '#cfWrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:' + C.SHADE + ';z-index:6}' +
     '#cfBox{box-sizing:border-box;width:min(520px,94vw);max-height:96vh;overflow:auto;padding:12px 18px;border:2px solid ' + C.HI + ';border-radius:12px;background:' + C.PANEL + ';color:' + C.TEXT + ';font:16px system-ui;touch-action:pan-y}' +
     '#cfBox h2{margin:0 0 4px;font-size:22px}#cfBox .row{display:flex;align-items:center;gap:12px;min-height:' + m + 'px;padding:0 8px;border-radius:8px}' +
     '#cfBox .row:focus-within{outline:2px solid ' + C.HI + '}#cfBox label,#cfBox .name{flex:1 1 45%}#cfBox .val{width:84px;text-align:right}' +
     '#cfBox input{flex:1 1 45%;min-width:110px;height:' + m + 'px;margin:0;accent-color:' + C.HI + ';outline:none;touch-action:none}' +
-    '#cfBox button{min-width:84px;min-height:' + m + 'px;border:2px solid ' + C.HI + ';border-radius:8px;background:none;color:' + C.TEXT + ';font:bold 16px system-ui;cursor:pointer;outline:none}' +
+    '#cfBox button{min-width:84px;min-height:' + m + 'px;border:2px solid ' + C.HI + ';border-radius:8px;background:none;color:' + C.TEXT + ';font:15px ' + root.LOOK.FONT + ';cursor:pointer;outline:none}' +
     '#cfBox button.on,#cfBox button.done{background:' + C.HI + ';color:' + C.ON_HI + '}#cfBox button.done{width:100%;margin-top:8px;position:sticky;bottom:0}#cfBox button.done:focus{outline:3px solid ' + C.TEXT + '}' +
     '#cfBox p{margin:0 8px 6px;color:' + C.DIM + ';font-size:14px}#cfBox .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 8px 6px;font-size:14px}#cfBox .legend canvas{height:24px;vertical-align:middle;margin-right:6px}';
   return s;
@@ -172,12 +172,13 @@ function onKey(e) {
   }
   // the panel is up: no key reaches the game behind it
   e.stopImmediatePropagation();
-  if (e.ctrlKey || e.metaKey || e.altKey || e.code === 'Tab') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   const L = st.ui.list, c = e.code; let n = L.indexOf(document.activeElement); if (n < 0) n = 0;
   const r = st.ui.rows[n], num = r && typeof V[r.ch] === 'number';
   e.preventDefault();
-  if (c === 'ArrowUp' || c === 'KeyW') L[(n + L.length - 1) % L.length].focus();
-  else if (c === 'ArrowDown' || c === 'KeyS') L[(n + 1) % L.length].focus();
+  // Tab goes round the panel: past its last line it would leave the game's frame, and the keys with it
+  if (c === 'ArrowUp' || c === 'KeyW' || (c === 'Tab' && e.shiftKey)) L[(n + L.length - 1) % L.length].focus();
+  else if (c === 'ArrowDown' || c === 'KeyS' || c === 'Tab') L[(n + 1) % L.length].focus();
   else if (c === 'ArrowLeft' || c === 'KeyA' || c === 'ArrowRight' || c === 'KeyD') {
     const d = c === 'ArrowLeft' || c === 'KeyA' ? -1 : 1;
     if (num) setTo(r.ch, Math.max(0, Math.min(100, V[r.ch] + d * CFG.STEP))); else if (r) setTo(r.ch, d > 0);
@@ -202,7 +203,7 @@ function makeButton() {
 }
 // once per drawn frame: writes to the page only when something changed
 function frame() {
-  const want = !canOpen() ? 0 : scene === 'menu' ? 1 : 2;
+  const want = !canOpen() || (root.PHONE.small && scene === 'menu') ? 0 : scene === 'menu' ? 1 : 2;
   if (want !== st.shown) { st.shown = want; if (want) place(); st.btn.style.display = want ? 'block' : 'none'; }
   if (st.padOn) padStep();
 }

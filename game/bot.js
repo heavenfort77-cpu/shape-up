@@ -27,7 +27,7 @@ function actionableBot(a) { return a.st === ST.IDLE && a.y === 0; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 function makeBot(prof, R) {
-  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, wasDown: false, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99, aaJump: -1, zoneMs: -1, zoneOn: false, zoneAt: 0 };
+  return { prof, R, notices: [], blockUntil: 0, jumpAt: -1, defAt: -1, lastOppMoveStart: -1, same: 0, sameMv: -1, mash: 0, mashMv: -1, seenProj: new Set(), tracked: [], punishMs: -1, punishFrom: -1, punishOn: false, readMs: -1, readOn: false, inBlock: false, counterOn: false, pokeBlocked: false, pokedAt: -999, low: false, dashStep: 0, breakAt: -1, grabSeen: false, comboMs: -1, comboOn: false, oppAtkAt: -99, duckPoked: false, mseq: 0, mbtn: 'special', mpress: 0, wasDown: false, it: makeIntent(), pL: false, pR: false, tL: -99, tR: -99, aaJump: -1, zoneMs: -1, zoneOn: false, zoneAt: 0 };
 }
 
 function sampleReactN(pr, R) { return Math.max(6, Math.round(pr.react + (R() * 2 - 1) * pr.spread)); }
@@ -42,9 +42,11 @@ function threatReach(opp) {
   if (opp.mv === MV.SWEEP) return C.SWEEP.reach + C.BODY_W;
   if (opp.mv === MV.SPECIAL) return s.kind === 'proj' ? 9999 : s.reach + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W;
   // B2 623 and 214: a set-down or flying shot is answered when it flies (tracked); a grab or a counter stance is no strike to guard
-  if (opp.mv === MV.RISE || opp.mv === MV.BACK || opp.mv === MV.SUPER) {
+  if (S.isSpec(opp.mv)) {
     const t = S.specOf(opp, opp.mv);
-    return t.kind === 'melee' ? t.reach + Math.min(t.lunge || 0, C.LUNGE_MAX) + C.BODY_W : 0;
+    // MORE1: a mine set down ahead is guarded from its wind-up on
+    if (t.kind === 'mine' && !t.onFoe) return t.at + (t.lunge || 0) + t.size + C.BODY_W / 2;
+    return t.kind === 'melee' && t.around ? t.reach / 2 : t.kind === 'melee' ? t.reach + Math.min(t.lunge || 0, C.LUNGE_MAX) + C.BODY_W : 0;
   }
   return 0;
 }
@@ -53,34 +55,34 @@ function threatReach(opp) {
 function botIntent(g, me, opp, bot, inp) {
   // FEEL1: during the sim's hitstop freeze the bot presses nothing and rolls no new choices (a press here would be buffered;
   // spam-check run 50855131441: random presses buffered in the freeze lifted Vektor's back-off K spam to 38-41%)
-  if (me.hs > 0 || opp.hs > 0) { inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; return; }
+  if (me.hs > 0 || opp.hs > 0) { inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.x = ''; return; }
   const planned = bot.dashStep === 2;
   const f = g.frame;
   // motion in progress (leo 12-22: no special button): one numpad step per frame, then the move's own button (toAct presses it).
   // A combo cancel rolls its motion during the poke (MOVE), so only a hit, a fall or leaving the ground stops it.
   if (bot.mseq > 0) {
-    inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false;
+    inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.x = '';
     const q = MSEQ[bot.mbtn], k = bot.mseq - 1;
     if ((me.st !== ST.IDLE && me.st !== ST.MOVE) || me.y !== 0) bot.mseq = 0;
     else if (k < q.length) { const n = q[k]; inp.down = n < 4; const fw = n === 3 || n === 6, bk = n === 1 || n === 4; inp.right = me.face === 1 ? fw : bk; inp.left = me.face === 1 ? bk : fw; bot.mseq++; }
-    else { inp[bot.mbtn] = true; bot.mpress = 1; bot.mseq = 0; }
+    else { if (bot.mbtn in MORE) inp.x = bot.mbtn; else inp[bot.mbtn] = true; bot.mpress = 1; bot.mseq = 0; }
     bot.pL = inp.left; bot.pR = inp.right;
     return;
   }
   botCore(g, me, opp, bot, inp);
   if (bot.prof.masher) return;
   // every special, rising special, third special and super is a motion (3 or 6 frames) then the button
-  const want = inp.sup ? 'sup' : inp.special ? 'special' : inp.rise ? 'rise' : inp.back ? 'back' : '';
+  const want = inp.sup ? 'sup' : inp.special ? 'special' : inp.rise ? 'rise' : inp.back ? 'back' : inp.x;
   // inside a rival's heavy reach a 3-frame motion plus the special's startup gets poked out (spam-check 12-22: HP mashing won 29-31% vs the
   // average CPU, 16-18% before motions), so there, while the rival keeps attacking, the CPU pokes instead (low at a crouching rival: a standing
   // poke let crouch-poke mashing win 40%), as a player would; a combo cancel (rolled during its poke) still goes
   const close = want === 'special' && me.st === ST.IDLE && Math.abs(opp.x - me.x) < C.HEAVY.reach + C.BODY_W + 20 && g.frame - bot.oppAtkAt < 20;
   if (close) { inp.special = false; inp.light = true; if (opp.crouch) inp.down = true; }
-  else if (want && me.y === 0 && (me.st === ST.IDLE || (want === 'special' && me.st === ST.MOVE)) && (want === 'sup' ? S.shareOf(g, me.side) >= C.SUPER_SHARE : me.cd === 0)) {
-    bot.mbtn = want; bot.mseq = 1;
+  else if (want && me.y === 0 && (me.st === ST.IDLE || (want === 'special' && me.st === ST.MOVE)) && (NEED[want] ? S.shareOf(g, me.side) >= C[NEED[want]] : me.cd === 0)) {
+    bot.mbtn = want === 'special' && me.st === ST.IDLE ? mixed(g, me, opp, bot) : want; bot.mseq = 1;
     return botIntent(g, me, opp, bot, inp);
   }
-  if (want) inp.special = inp.sup = inp.rise = inp.back = false;
+  if (want) inp.special = inp.sup = inp.rise = inp.back = false; inp.x = '';
   // a short unplanned step BACK is held on until DASH_HOLD frames (unless the bot turns or ducks), so sim never reads it as a first tap
   // and the bot keeps its guard; forward steps keep the drop filter below (holding them on too moved fairness to 46-56)
   if (!bot.dashStep && me.face === 1 && bot.pL && !inp.left && !inp.right && !inp.down && f - bot.tL <= C.DASH_HOLD) inp.left = true;
@@ -95,17 +97,48 @@ function botIntent(g, me, opp, bot, inp) {
 // B1 buttons (leo 12-22: four attack buttons LP HP LK HK, no special on them): bots still decide in intents (light, special, defence, sup, heavy)
 // and toAct turns them into the button actions (LP HP LK HK SP DEF) a player would press, so bots play exactly as before
 // numpad steps of each motion facing right (6 forward, 3 down-forward, 2 down, 1 down-back, 4 back)
-const MSEQ = { special: [2, 3, 6], rise: [6, 2, 3], back: [2, 1, 4], sup: [2, 3, 6, 2, 3, 6] };
-function makeIntent() { return { left: false, right: false, up: false, down: false, light: false, special: false, defence: false, sup: false, heavy: false, rise: false, back: false }; }
+const MSEQ = { special: [2, 3, 6], rise: [6, 2, 3], back: [2, 1, 4], sup: [2, 3, 6, 2, 3, 6],
+  special2: [2, 3, 6], rise2: [6, 2, 3], back2: [2, 1, 4], sup1: [2, 3, 6, 2, 3, 6], sup3: [2, 1, 4, 2, 1, 4] };
+// MORE1: the skills a bot asks for by slot name (intent x), and the bar each super needs
+const MORE = { special2: 1, rise2: 1, back2: 1, sup1: 1, sup3: 1 }, NEED = { sup: 'SUPER_SHARE', sup1: 'SUPER1_SHARE', sup3: 'SUPER3_SHARE' };
+// MORE1: chance per neutral frame (times the profile's b214) for a second special, and for a super whose range fits
+const MORE_RATE = 0.08, SUPER1_RATE = 0.012, SUPER3_RATE = 0.05;
+// a long strike is used near its tip, not in the rival's face (share of its reach a bot keeps)
+const NEAR_K = 0.7;
+const PICK = ['special2', 'rise2', 'back2'];
+// MORE1: against a rival who does one move this many times in a row a bot keeps to its best skill
+const SAME_MAX = 2;
+// MORE1: share of the shots Wail's bot answers with Swallowed Echo; share of a bot's 236 skills that turn into another one (times the profile's b214), and the ones it picks from
+const ECHO_RATE = 0.3, MIX_RATE = 0.6, MIX = ['special2', 'rise2', 'back2', 'back'];
+// would this skill reach a rival d px away (up = the rival is in the air)?
+function fits(me, slot, d, opp, g, f, bot) {
+  const s = me.p[slot], up = opp.y > 0;
+  if (s.kind === 'melee') return !up && (s.around ? d < s.reach / 2 + C.BODY_W / 2 - 10 : d < s.reach + Math.min(s.lunge || 0, C.LUNGE_MAX) + C.BODY_W - 10 && (s.reach + (s.lunge || 0) < 140 || d > (s.reach + (s.lunge || 0)) * NEAR_K));
+  if (s.kind === 'proj') return s.fall ? Math.abs(d - s.at) < 70 : s.grav ? d > 170 && d < 300 : d > 170;
+  if (s.kind === 'mine') return s.onFoe ? d < C.SUPER_RANGE : Math.abs(d + (s.lunge ? -s.lunge : 0) - s.at) < s.size + 40;
+  if (s.kind === 'grab') return !s.air && d < C.BODY_W + s.reach - 4 && !up;
+  if (s.kind === 'step') return s.dist < 0 ? d < 130 && f - bot.oppAtkAt < 60 : d > 90 && d < 170;
+  if (s.kind === 'paint') return d > 250;
+  if (s.kind === 'counter') { if (!s.shots) return d < C.HEAVY.reach + C.BODY_W + 40 && f - bot.oppAtkAt < 40; for (let i = 0; i < g.proj.length; i++) { const p = g.proj[i]; if (p.on && p.owner !== me.side && p.life < 0) { const t = (me.x - p.x) * Math.sign(p.vx) / Math.max(1, Math.abs(p.vx)) * 60; if (t > 16 && t < 38) return true; } } return false; }
+  return false;
+}
+// MORE1: a rival that knows its whole list: a share of its 236 skills becomes another skill whose range fits (tried from a random one on)
+function mixed(g, me, opp, bot) {
+  if (!C.MORE_MOVES || !bot.prof.b214 || bot.same >= SAME_MAX || bot.mash >= SAME_MAX || bot.R() >= MIX_RATE * bot.prof.b214) return 'special';
+  const n = MIX.length, k0 = Math.floor(bot.R() * n), d = Math.abs(opp.x - me.x);
+  for (let i = 0; i < n; i++) if (fits(me, MIX[(k0 + i) % n], d, opp, g, g.frame, bot)) return MIX[(k0 + i) % n];
+  return 'special';
+}
+function makeIntent() { return { left: false, right: false, up: false, down: false, light: false, special: false, defence: false, sup: false, heavy: false, rise: false, back: false, x: '' }; }
 function toAct(g, me, it, o, mp) {
   o.left = it.left; o.right = it.right; o.up = it.up; o.down = it.down;
   o.lp = o.lk = o.hp = o.hk = o.df = false;
   if (it.light && it.defence) { o.lp = o.lk = true; o.down = false; }
   else if (it.defence && me.st === ST.GRABBED) { o.lp = o.lk = true; }
   // the end of a motion: the move's own button (btn 'k' = kick), no direction (the motion's steps are already read)
-  else if (mp && (it.sup || it.special || it.rise || it.back)) {
+  else if (mp && (it.sup || it.special || it.rise || it.back || it.x)) {
     // the heavy version (HP / HK) when the rival is far, for its longer reach; the light one up close (KOF)
-    const m = me.p[it.sup ? 'sup' : it.special ? 'special' : it.rise ? 'rise' : 'back'], far = Math.abs(g.f[1 - me.side].x - me.x) > C.BOT_HEAVY_V_DIST;
+    const m = me.p[it.x ? it.x : it.sup ? 'sup' : it.special ? 'special' : it.rise ? 'rise' : 'back'], far = Math.abs(g.f[1 - me.side].x - me.x) > C.BOT_HEAVY_V_DIST;
     if (m.btn === 'k') { if (far) o.hk = true; else o.lk = true; } else if (far) o.hp = true; else o.lp = true;
     o.down = o.left = o.right = false;
   }
@@ -127,12 +160,12 @@ function botInput(g, me, opp, bot, inp) {
   toAct(g, me, bot.it, inp, bot.mpress);
 }
 function botCore(g, me, opp, bot, inp) {
-  inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false;
+  inp.left = inp.right = inp.up = inp.down = inp.light = inp.special = inp.defence = inp.sup = inp.heavy = inp.rise = inp.back = false; inp.x = '';
   const pr = bot.prof, R = bot.R, f = g.frame;
   if (pr.masher) {
     const k = Math.floor(R() * 10);
     if (k === 0) inp.left = true; else if (k === 1) inp.right = true; else if (k === 2) inp.up = R() < .2;
-    else if (k === 3) inp.light = true; else if (k === 4) { if (R() < .5) inp.special = true; else if (R() < .5) inp.rise = true; else inp.back = true; } else if (k === 5) inp.defence = R() < .3; else if (k === 6) inp.sup = true;
+    else if (k === 3) inp.light = true; else if (k === 4) { if (R() < .5) inp.special = true; else if (R() < .5) inp.rise = true; else inp.back = true; } else if (k === 5) inp.defence = R() < .3; else if (k === 6) { if (R() < .5) inp.sup = true; else inp.x = R() < .5 ? PICK[Math.floor(R() * 3)] : R() < .5 ? 'sup1' : 'sup3'; }
     else if (k === 8) inp.down = true; else if (k === 9) { inp.light = true; inp.defence = R() < .3; }
     return;
   }
@@ -164,12 +197,17 @@ function botCore(g, me, opp, bot, inp) {
   // notice opponent move starts
   if (opp.st === ST.MOVE && opp.moveStart !== bot.lastOppMoveStart && opp.mv !== MV.DEFENCE) {
     bot.lastOppMoveStart = opp.moveStart;
+    // MORE1: how often in a row the rival did the same skill (the normals between them do not count)
+    // and how often in a row the same move of any kind: a mashed heavy is answered with the plain game too
+    bot.mash = opp.mv === bot.mashMv ? bot.mash + 1 : 0; bot.mashMv = opp.mv;
+    if (S.isSpec(opp.mv)) { bot.same = opp.mv === bot.sameMv ? bot.same + 1 : 0; bot.sameMv = opp.mv; }
     if (R() >= pr.skip) bot.notices.push({ at: f + sampleReact(), kind: 'move', ms: opp.moveStart });
   }
   // notice projectiles flying at me
   for (const p of g.proj) {
     if (!p.on || p.owner === me.side) continue;
-    const key = p.born * 64 + g.proj.indexOf(p) + p.moveStart * 4096;
+    // (a shot that has turned round is a new threat)
+    const key = p.born * 64 + g.proj.indexOf(p) + p.moveStart * 4096 + (p.vx < 0 ? 0.5 : 0);
     if (bot.seenProj.has(key)) continue;
     bot.seenProj.add(key);
     if (R() >= pr.skip) bot.notices.push({ at: f + sampleReact(), kind: 'proj', ref: p, ms: p.moveStart, plan: R() });
@@ -187,7 +225,7 @@ function botCore(g, me, opp, bot, inp) {
         // (a noticed low is guarded low: misses are already modelled by the reaction time and pr.skip)
         if ((opp.mv === MV.LOW || opp.mv === MV.SWEEP)) bot.low = true;
         // B2: a low or overhead special (Night Flame, Undertow; Panel Drop) is guarded crouching or standing
-        if (opp.mv === MV.RISE || opp.mv === MV.BACK) { const hl = S.specOf(opp, opp.mv).hl || 0; if (hl) bot.low = hl === 1; }
+        if (S.isSpec(opp.mv)) { const hl = S.specOf(opp, opp.mv).hl || 0; if (hl) bot.low = hl === 1; }
       }
     } else bot.tracked.push(n);
   }
@@ -198,6 +236,8 @@ function botCore(g, me, opp, bot, inp) {
     const dist = (me.x - p.x) * Math.sign(p.vx), t = dist / Math.max(1, Math.abs(p.vx)) * 60;
     if (dist < -30) { bot.tracked.splice(i, 1); continue; }
     if (p.ground && n.plan < .6 && t < 14 && t > 4) { bot.jumpAt = f; continue; }
+    // MORE1 Swallowed Echo: a shot seen early enough is taken into the stance and sent back
+    if (C.MORE_MOVES && me.p.back2.shots && pr.b214 && n.plan < ECHO_RATE && me.cd === 0 && me.st === ST.IDLE && me.y === 0 && t < 30 && t > C.STEP_MIN + 5) { bot.echoAt = f; continue; }
     // B2: every painter's wash takes a shot (Nocturne's fresh wash sends it back)
     // a wash with too few tiles is thin (chip), so then it blocks and keeps walking in between shots instead
     if (n.plan >= .4 && t < 22 && t > C.WASH.startup + 1 && S.shareOf(g, me.side) * C.TILES >= C.WASH.costHeavy) { bot.defAt = f; continue; }
@@ -207,11 +247,12 @@ function botCore(g, me, opp, bot, inp) {
   const fwd = () => { if (me.face === 1) inp.right = true; else inp.left = true; };
   if (bot.jumpAt === f) { inp.up = true; return; }
   if (bot.defAt === f) { inp.defence = true; return; }
+  if (bot.echoAt === f) { inp.x = 'back2'; return; }
   // B2 anti-air: a rival jumping in is met with the 623 (decided once per jump, after the reaction time; it is 0.4 s slow, so early)
   if (opp.y > 0 && opp.airT >= pr.react && bot.aaJump !== f - opp.airT) {
     bot.aaJump = f - opp.airT;
     const dx = opp.x - me.x, coming = opp.vx * dx < 0;
-    if (actionableBot(me) && me.cd === 0 && coming && Math.abs(dx) < 240 && opp.airT < 20 && R() < (pr.aa || 0)) { inp.rise = true; return; }
+    if (actionableBot(me) && me.cd === 0 && coming && Math.abs(dx) < 240 && opp.airT < 20 && R() < (pr.aa || 0)) { const r2 = me.p.rise2; if (C.MORE_MOVES && !r2.hop && r2.kind !== 'mine' && R() < 0.4) inp.x = 'rise2'; else inp.rise = true; return; }
   }
   // B2 Dot Field: a rival field on the floor is low; standing in it, guard crouching; walking up to it, hop over or hold short
   for (let i = 0; i < g.proj.length; i++) {
@@ -224,7 +265,9 @@ function botCore(g, me, opp, bot, inp) {
   // B4: a super set on my spot (Composition, Convergence) gathers there for its fuse: seen in time (once per super), step or dash out of it
   for (let i = 0; i < g.proj.length; i++) {
     const p = g.proj[i];
-    if (!p.on || p.owner === me.side || p.mv !== MV.SUPER || p.life < 0 || p.fuse <= 0) continue;
+    // MORE1: a rival's mine on the floor is not walked into: guard beside it until it has burst
+    if (p.on && p.owner !== me.side && p.life >= 0 && p.shape !== 'field' && !S.isSuper(p.mv) && f - p.born >= pr.react && actionableBot(me) && Math.abs(p.x - me.x) < p.size + C.BODY_W + 6) { back(); return; }
+    if (!p.on || p.owner === me.side || !S.isSuper(p.mv) || p.life < 0 || p.fuse <= 0) continue;
     if (bot.zoneMs !== p.moveStart) { bot.zoneMs = p.moveStart; bot.zoneOn = R() >= pr.skip && R() < pr.wary + 0.2; bot.zoneAt = f + sampleReact(); }
     if (!bot.zoneOn || f < bot.zoneAt || !actionableBot(me) || Math.abs(p.x - me.x) > p.size + C.BODY_W) continue;
     if (me.x < p.x) inp.left = true; else inp.right = true;
@@ -323,6 +366,13 @@ function botCore(g, me, opp, bot, inp) {
     if (b4.kind === 'grab' && dist < C.BODY_W + b4.reach - 4 && opp.y === 0 && opp.st === ST.IDLE && opp.blocking) { inp.back = true; return; }
     // Scream Counter is set ahead of a rival who keeps striking up close (its catch comes after a 0.4 s wind-up)
     if (b4.kind === 'counter' && dist < C.HEAVY.reach + C.BODY_W + 40 && f - bot.oppAtkAt < 60) { inp.back = true; return; }
+  }
+  // MORE1: a second special where its range fits, then the supers (a bot with half the bar sometimes waits for level 3)
+  if (C.MORE_MOVES && bot.same < SAME_MAX && bot.mash < SAME_MAX && actionableBot(me)) {
+    if (me.cd === 0 && R() < (pr.b214 || 0) * MORE_RATE) { const k = PICK[Math.floor(R() * 3)]; if (fits(me, k, dist, opp, g, f, bot)) { inp.x = k; return; } }
+    const sh = S.shareOf(g, me.side), sm = pr.b214 ? 1 : 0.3;
+    if (sh >= C.SUPER3_SHARE && R() < SUPER3_RATE * sm && fits(me, 'sup3', dist, opp, g, f, bot)) { inp.x = 'sup3'; return; }
+    if (sh >= C.SUPER1_SHARE && sh < C.SUPER_SHARE && R() < SUPER1_RATE * sm && fits(me, 'sup1', dist, opp, g, f, bot)) { inp.x = 'sup1'; return; }
   }
   if (S.shareOf(g, me.side) >= C.SUPER_SHARE && R() < .05) { inp.sup = true; return; }
   if (dist < C.LIGHT.reach + C.BODY_W - 5) {

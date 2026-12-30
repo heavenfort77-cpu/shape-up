@@ -46,5 +46,5 @@ async function run(b, name, opt) {
   say(name + ' paused', p[0] === 0 && p[1] > 0, `${p[0]} steps while paused, ${p[1]} after`); say(name + ' page errors', !er.length, er[0] || 'none');
   console.log(`info ${name}: two combined pictures ${r.mem.toFixed(1)} MB`); await pg.close();
 }
-(async () => { await new Promise(r => srv.listen(0, r)); const b = await chromium.launch(); await Promise.all([run(b, 'desktop', { viewport: { width: 960, height: 540 } }), run(b, 'phone', devices['Pixel 7'])]);
+(async () => { await new Promise(r => srv.listen(0, r)); const b = await chromium.launch(); await Promise.all([run(b, 'desktop', { viewport: { width: 960, height: 540 } }), run(b, 'phone', devices['Pixel 7 landscape'])]);
   console.log('PAINT-CHECK:', bad ? 'FAIL ' + bad : 'PASS'); await b.close(); srv.close(); process.exitCode = bad ? 1 : 0; })().catch(e => { console.log('PAINT-CHECK: FAIL', e.message); process.exit(1); });

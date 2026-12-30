@@ -1,5 +1,5 @@
 // HUD1 contrast check: draws the real fight HUD over every arena (colour; grey arenas removed 2026-12-22) and flat worst-case fields, then measures WCAG contrast.
-// Usage: node hud-check.js <gameDir> [outDir] [phone] (phone = touch layout; its pictures are real phone screens, portrait). Gate 3:1 (WCAG 1.4.11 for graphics) for every number; prints PASS/FAIL.
+// Usage: node hud-check.js <gameDir> [outDir] [phone] (phone = touch layout; its pictures are real phone screens, sideways: the game is not played upright, leo 2026-12-30). Gate 3:1 (WCAG 1.4.11 for graphics) for every number; prints PASS/FAIL.
 //  edge = every pixel just outside a bar against the best of the two pixels rows of its frame; worst pixel reported
 //  fill = filled part against empty part; hp-power = health colour against power colour
 'use strict';
@@ -10,7 +10,7 @@ const T = { html: 'text/html', js: 'text/javascript', json: 'application/json', 
 const srv = http.createServer((q, r) => fs.readFile(path.join(dir, decodeURIComponent(q.url.split('?')[0])), (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': T[q.url.split('.').pop()] || 'application/octet-stream' }); r.end(d); } }));
 (async () => {
   await new Promise(r => srv.listen(0, r)); const b = await chromium.launch(); let bad = 0;
-  const phone = process.argv[4] === 'phone', pg = await b.newPage(phone ? devices['Pixel 7'] : { viewport: { width: 960, height: 540 } }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+  const phone = process.argv[4] === 'phone', pg = await b.newPage(phone ? devices['Pixel 7 landscape'] : { viewport: { width: 960, height: 540 } }); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(`http://localhost:${srv.address().port}/index.html`);
   await pg.waitForFunction(() => typeof FR === 'object'); await pg.evaluate(() => FR.all());
   await pg.waitForFunction(() => typeof MFR !== 'undefined' && MFR.every(fr => fr.every(o => o.img || !o.w)), null, { timeout: 120000 });
@@ -47,14 +47,14 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(dir, decodeURIComp
   // redraw only on change: 600 still frames must redraw nothing but the clock (10 s) and nothing per frame
   const still = await pg.evaluate(() => { if (!window.HUD) return -1; wins[0] = 0; g.tiles.fill(-1); g.f[0].hp = g.f[1].hp = 100; g.frame = 0; drawHud(); const n = HUD.redraws; for (let i = 0; i < 600; i++) { g.frame++; drawHud(); } return HUD.redraws - n; });
   if (still >= 0) { const f = still > 11; if (f) bad++; console.log(`${f ? 'FAIL' : 'pass'} still fight: ${still} part redraws in 600 frames (clock only)`); }
-  if (phone) for (const [w, h] of [[360, 740], [412, 839], [740, 360], [915, 412]]) {
+  if (phone) for (const [w, h] of [[640, 360], [740, 360], [844, 390], [915, 412]]) {
     await pg.setViewportSize({ width: w, height: h });
     const gap = await pg.evaluate(() => { const c = document.querySelector('canvas').getBoundingClientRect(), t = CTL.helpBtn.getBoundingClientRect(), k = c.width / 960; return Math.max(t.top - (c.top + 86 * k), t.left - (c.left + 942 * k)); });
     if (gap < 0) bad++; console.log(`${gap < 0 ? 'FAIL' : 'pass'} phone ${w}x${h}: '?' button is ${gap.toFixed(0)} css px clear of the bars`);
   }
-  // the ready prompt follows a rebind while the bar is full, and '' leaves plain READY
+  // the ready prompt follows a rebind while the bar is full (MORE1: exactly the level 2 price; more tiles show READY 3 with the level 3 roll), and '' leaves plain READY
   const pr = await pg.evaluate(() => { if (!window.HUD) return null; const seen = [], P2 = CanvasRenderingContext2D.prototype, f = P2.fillText; P2.fillText = function (t) { if (/^READY/.test(t)) seen.push(t); return f.apply(this, arguments); };
-    const old = HUD.prompt; g.tiles.fill(0); drawHud(); for (const t of ['PRESS \u2193\u2198\u2192\u2193\u2198\u2192+J', '236236 + P', '']) { HUD.setPrompt(t); drawHud(); drawHud(); } HUD.setPrompt(old); P2.fillText = f; return seen.join('|'); });
+    const old = HUD.prompt; g.tiles.fill(-1); g.tiles.fill(0, 0, ShapeSim.CONFIG.TILES * ShapeSim.CONFIG.SUPER_SHARE); drawHud(); for (const t of ['PRESS \u2193\u2198\u2192\u2193\u2198\u2192+J', '236236 + P', '']) { HUD.setPrompt(t); drawHud(); drawHud(); } HUD.setPrompt(old); P2.fillText = f; return seen.join('|'); });
   if (pr !== null) { const f = !pr.endsWith('READY: PRESS \u2193\u2198\u2192\u2193\u2198\u2192+J|READY: 236236 + P|READY'); if (f) bad++; console.log(`${f ? 'FAIL' : 'pass'} ready prompt after rebinds: ${pr}`); }
   if (errs.length) { bad++; console.log('FAIL page error', errs[0]); }
   await b.close(); srv.close(); console.log(`HUD-CHECK: ${bad ? 'FAIL ' + bad : 'PASS'} (${rows.length} backgrounds, gate ${GATE}:1)`); process.exitCode = bad ? 1 : 0;

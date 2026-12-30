@@ -84,7 +84,7 @@
     BG: '#0b0a0d', TEXT_COL: '#f4ecd8', GOLD: '#f3d98b', DIM: '#8f8778', INK: '#120f0d',
     LINE_FONT: 'italic 24px Georgia, "Times New Roman", serif',
     NAME_FONT: 'italic bold 40px Georgia, "Times New Roman", serif',
-    SUB_FONT: 'bold 16px system-ui, sans-serif',
+    SUB_FONT: 'bold 16px system-ui, sans-serif', PHONE_FONT: '600 22px system-ui, sans-serif',
     PROMPT_FONT: '16px system-ui, sans-serif',
     // text under the frame: centre x, wrap width, narration y (block centre), line step, name / sub / prompt y
     TEXT_CX: 480, TEXT_W: 880, LINE_CY: 486, LINE_STEP: 28, NAME_Y: 490, SUB_Y: 512, PROMPT_Y: 532,
@@ -113,6 +113,7 @@
     BEST: 'BEST OF THE BEST',
     PROMPT: 'Enter or tap: back to the menu',
     SKIP: 'Any key or tap: skip',
+    TAP_MENU: 'Tap: back to the menu', TAP_SKIP: 'Tap to skip',
     DEF_LINE: '{rival} takes your colour.',
     D1: 'Your colour fades. The frame still waits.',
   };
@@ -560,6 +561,8 @@
 
   // ---------------- winner's ending ----------------
   // winnerId: sim painter id; opts: { painters (ShapeSim.PAINTERS), rivals (ids in the order they were beaten), onStart, onCue, onSkip }
+  // PHONE1: prompts on a phone are bigger and name no key
+  const small = () => !!root.PHONE && root.PHONE.small;
   function createEnding(winnerId, opts) {
     opts = opts || {};
     const K = kit(), W = 960, H = 540;
@@ -661,9 +664,9 @@
         cx.font = EN.SUB_FONT; cx.fillStyle = EN.TEXT_COL; cx.fillText(END_TEXT.BEST, EN.TEXT_CX, EN.SUB_Y);
       }
       if (st.held) {
-        cx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 3.2); cx.font = EN.PROMPT_FONT; cx.fillStyle = EN.DIM; for (let k = 0; k < TX.PROMPT.length; k++) cx.fillText(TX.PROMPT[k], EN.TEXT_CX, EN.PROMPT_Y + k * 22);
+        cx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 3.2); cx.font = small() ? EN.PHONE_FONT : EN.PROMPT_FONT; cx.fillStyle = EN.DIM; if (small()) { cx.textAlign = 'right'; cx.fillText(END_TEXT.TAP_MENU, W - 16, H - 14); } else for (let k = 0; k < TX.PROMPT.length; k++) cx.fillText(TX.PROMPT[k], EN.TEXT_CX, EN.PROMPT_Y + k * 22);
       } else {
-        cx.globalAlpha = 0.8; cx.font = EN.PROMPT_FONT; cx.fillStyle = EN.DIM; cx.textAlign = 'right'; cx.fillText(END_TEXT.SKIP, W - 16, H - 14);
+        cx.globalAlpha = 0.8; cx.font = small() ? EN.PHONE_FONT : EN.PROMPT_FONT; cx.fillStyle = EN.DIM; cx.textAlign = 'right'; cx.fillText(small() ? END_TEXT.TAP_SKIP : END_TEXT.SKIP, W - 16, H - 14);
       }
       cx.restore();
     };
@@ -708,7 +711,7 @@
       // the rival waits at the right; the player's colour flows out to it as a stroke and joins it
       const ra = K.clamp01(t / 0.3);
       cx.globalAlpha = ra; cx.drawImage(theirs, DF.RIVAL_X - theirs.width * 0.45, DF.FRAME_CY - theirs.height * 0.45, theirs.width * 0.9, theirs.height * 0.9);
-      cx.font = EN.SUB_FONT; cx.fillStyle = EN.GOLD; cx.fillText(rivalName, DF.RIVAL_X, DF.FRAME_CY + 50);
+      cx.font = small() ? EN.PHONE_FONT : EN.SUB_FONT; cx.fillStyle = EN.GOLD; cx.fillText(rivalName, DF.RIVAL_X, DF.FRAME_CY + 50);
       const f = K.clamp01((t - DF.T_DRAIN) / (DF.T_DRAINED - DF.T_DRAIN + 0.2));
       if (f > 0 && f < 1) {
         const e = f * f, x = px + PW + (DF.RIVAL_X - px - PW) * e, s = 0.7 - 0.4 * e;

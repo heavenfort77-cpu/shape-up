@@ -9,8 +9,8 @@ const G = path.join(__dirname, '..'), OUT = path.join(G, 'stages'), SRC = path.j
 // largest allowed difference per channel (0-255, colour times alpha: the browser rounds there)
 const TOL = 2;
 const html = fs.readFileSync(path.join(G, 'index.html'), 'utf8');
-// a top-level const object of index.html, read as data
-function obj(name) { const a = html.indexOf('\nconst ' + name + ' = {'), b = html.indexOf('\n};', a); if (a < 0 || b < 0) throw new Error('no ' + name); return new Function('return ' + html.slice(html.indexOf('{', a), b + 2))(); }
+// a top-level const object of index.html, read as data (LOOK only names the menu font there)
+function obj(name) { const a = html.indexOf('\nconst ' + name + ' = {'), b = html.indexOf('\n};', a); if (a < 0 || b < 0) throw new Error('no ' + name); return new Function('LOOK', 'return ' + html.slice(html.indexOf('{', a), b + 2))({ FONT: '' }); }
 const VIEW = obj('VIEW'), STYLE = obj('STYLE'), IDS = Object.keys(STYLE);
 // the winner's ramp as a 256-entry table (ink -> colour 1 -> colour 3 -> colour 2, saturation per painter)
 function ramp(pid) {

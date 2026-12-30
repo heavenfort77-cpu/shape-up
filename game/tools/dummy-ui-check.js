@@ -1,11 +1,11 @@
-// Training dummy, in the real page: menu by keyboard, touch (360 px portrait and 640x360 landscape) and gamepad; lessons first and kept; pause and exit still work.
-// Usage: node tools/dummy-ui-check.js [out dir for pictures] [desktop|portrait|landscape: that one only]
+// Training dummy, in the real page: menu by keyboard, touch (568x320 and 640x360, held sideways) and gamepad; lessons first and kept; pause and exit still work.
+// Usage: node tools/dummy-ui-check.js [out dir for pictures] [desktop|small|landscape: that one only]
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const G = path.join(__dirname, '..'), OUT = process.argv[2] || '', T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { let p = q.url.split('?')[0]; if (p === '/') p = '/index.html'; const f = G + p; if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m); console.log('FAIL ' + m); } };
-const DEVS = [['desktop', { viewport: { width: 960, height: 540 } }], ['portrait', { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ['landscape', { viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }]];
+const DEVS = [['desktop', { viewport: { width: 960, height: 540 } }], ['small', { viewport: { width: 568, height: 320 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ['landscape', { viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }]];
 (async () => {
   await new Promise(r => srv.listen(0, r)); const b = await chromium.launch();
   for (const [dev, opt] of DEVS.filter(d => !process.argv[3] || d[0] === process.argv[3])) {
@@ -19,7 +19,9 @@ const DEVS = [['desktop', { viewport: { width: 960, height: 540 } }], ['portrait
     const go = async () => { await ev(() => { CTLMODE.easy = true; CTLMODE.known = true; cardOpen = false; ShapeArcade.A.mode = 'training'; scene = 'select'; pick = 0; startMatch(); }); chk(await until(() => scene === 'fight' && bannerT <= 0), dev + ': no training fight'); await fr(); };
     await go();
     const st = () => ev(() => ({ open: ShapeDummy.open, act: ShapeDummy.D.act, move: ShapeDummy.D.move, who: ShapeDummy.D.who, paused, scene, cpu, coach: COACH.id, i: LES.i, vis: (q => q && getComputedStyle(q).display !== 'none')(document.getElementById('dummymenu')) }));
-    let s = await st(); chk(s.act === 'lessons' && s.coach === 'easy' && !s.open, dev + ': Training does not start with the lessons'); await shot('1-lessons');
+    let s = await st(); chk(s.act === 'lessons' && s.i === 0 && await ev(() => LES.ids[0] === 'punch') && !s.open, dev + ': Training does not start with the lessons');
+    // TEACH2 (leo 2026-12-30): the punches come first and need no coach; the one after them does
+    await ev(() => { LES.i = 1; LES.tick = 0; }); await fr(); chk((await st()).coach === 'easy', dev + ': the coach does not start with the second lesson'); await shot('1-lessons');
     const open = () => touch ? pg.tap('#dummybtn') : K.press('Tab');
     // one step of a row: 0 dummy, 1 move, 2 painter
     let row = 0;

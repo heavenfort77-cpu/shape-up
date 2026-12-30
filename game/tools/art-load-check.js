@@ -11,6 +11,8 @@ function serve() {
     const u = decodeURIComponent(q.url.split('?')[0]), f = u === '/' ? PAGE : path.join(ROOT, u); S.hits[u] = (S.hits[u] || 0) + 1;
     fs.readFile(f, (e, d) => {
       const m = S.rule(u, S.hits[u]);
+      // NEW1: the page with the art before the repaint, whose sources are kept
+      if (m === 'old') d = Buffer.from(String(d).replace(/FIGHTER_ART: 'new'/, "FIGHTER_ART: 'old'"));
       if (e || m === '404') { r.writeHead(404); return r.end(); }
       const h = { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' };
       if (m === 'hang') return;
@@ -35,7 +37,7 @@ function serve() {
   const tests = {
     async same() {
       for (const w of [960, 600]) {
-        const s = await open(null, w), p = s.p; if (process.env.MUT) await p.evaluate(() => { const t = FR.state[2].at; const x = t[3]; t[3] = t[4]; t[4] = x; });
+        const s = await open(u => u === '/' ? 'old' : '', w), p = s.p; if (process.env.MUT) await p.evaluate(() => { const t = FR.state[2].at; const x = t[3]; t[3] = t[4]; t[4] = x; });
         const all = await p.evaluate(() => FR.all()); await p.addScriptTag({ url: '/moves7.js' }); await p.addScriptTag({ url: '/sprites.js' }); await p.addScriptTag({ url: '/cards.js' });
         const r = await p.evaluate(async () => {
           const px = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d'); k.drawImage(im, 0, 0); return new Uint32Array(k.getImageData(0, 0, c.width, c.height).data.buffer); };
@@ -47,12 +49,14 @@ function serve() {
           }
           return { n, bad };
         });
-        say(all && !r.bad.length, `${w} px page: ${r.n} pictures compared pixel by pixel with the source art, ${r.bad.length} differ ${r.bad.slice(0, 4).join(', ')}`); await s.close();
+        say(all && r.n === 421 && !r.bad.length, `${w} px page: ${r.n} pictures compared pixel by pixel with the source art, ${r.bad.length} differ ${r.bad.slice(0, 4).join(', ')}`); await s.close();
       }
     },
     async gone() {
       let dead = true; const s = await open(u => dead && /frames\/wave/.test(u) ? '404' : ''), p = s.p; await start(p, 0, 4); let ok = await inFight(p), r = await state(p);
-      say(ok && r.painted[0] === r.need[0] && r.painted[4] === 0 && r.spr[4] === 120 && !s.errs.length, `Namiko's file missing: the fight starts after ${r.t.toFixed(1)} s with her small standing sprite (${r.spr[4]} px), the other fighter painted ${r.painted[0]}/${r.need[0]}, page errors ${s.errs.length}`);
+      // the stand-in is the 120 px stance, as tall as the table says
+      const tall = await p.evaluate(() => { const m = (FRAME_META.n && FRAME_META.n.wave) || FRAME_META.f.wave; return m[120].t[2]; });
+      say(ok && r.painted[0] === r.need[0] && r.painted[4] === 0 && r.spr[4] === tall && !s.errs.length, `Namiko's file missing: the fight starts after ${r.t.toFixed(1)} s with her small standing sprite (${r.spr[4]} px), the other fighter painted ${r.painted[0]}/${r.need[0]}, page errors ${s.errs.length}`);
       await p.waitForTimeout(1500); say(await p.evaluate(() => scene) === 'fight', 'that fight keeps running');
       dead = false; await start(p, 0, 4); ok = await inFight(p); r = await state(p); say(ok && r.painted[4] === r.need[4], `file back: the next fight paints her (${r.painted[4]}/${r.need[4]})`); await s.close();
     },

@@ -58,6 +58,8 @@
     SKIP: 'Any key or tap: skip',
     // the press-to-begin card before the opening (unlocks sound)
     OP_TAP: 'Press Enter or tap to begin',
+    // the same three on a phone held sideways (PHONE1)
+    TAP_BEGIN: 'Tap to begin', TAP_START: 'Tap to start', TAP_SKIP: 'Tap to skip',
     // fighter names if sim.js is not loaded (the game passes ShapeSim.PAINTERS)
     NAMES: { swirl: 'Nocturne', grid: 'Quadra', constellation: 'Vektor', mosaic: 'Gilda', wave: 'Namiko', howl: 'Wail', dot: 'Pointelle' },
   };
@@ -332,6 +334,8 @@
     TITLE_FONT: '900 84px "Arial Black", Impact, system-ui, sans-serif',
     PROMPT_FONT: '18px system-ui, sans-serif',
     SKIP_FONT: '12px system-ui, sans-serif',
+    // prompts on a phone held sideways, and the painters' names
+    PHONE_FONT: '600 28px system-ui, sans-serif', SIDE_NAME_FONT: 'bold 20px system-ui, sans-serif',
     // narration line y in px
     LINE_Y: 470,
     // text fade in/out time in seconds
@@ -392,22 +396,30 @@
     TITLE_DY: -16, PROMPT_DY: 52,
     // outline width of the title (px)
     TITLE_LINE: 14,
+    // LOOK1 menu background: the same stripes over the whole height, this much bigger
+    MENU_Z: 1.42,
     // stripe seeds start here (the cover uses 300 too, so card and cover match)
     SEED: 300,
   };
   // ===================== end TITLE CARD CONFIG =====================
 
   // the stripe title card, painted once when the opening is made (stripes, band, title; the prompt is drawn per frame)
+  // LOOK1: painted with root.LOOK.s times the pixels on a sharp screen, strokes included
   function buildCard(W, H, order) {
-    const c = makeCanvas(W, H), g = c.getContext('2d', CPU_2D);
+    const X = root.LOOK ? root.LOOK.s : 1, c = makeCanvas(W * X, H * X), g = c.getContext('2d', CPU_2D); g.scale(X, X);
     g.fillStyle = OP.BG; g.fillRect(0, 0, W, H);
+    // LOOK1 (leo 2026-12-26 "Carry the title's painted stripes ... through"): the menus' background, from the same strokes
+    const m = makeCanvas(W * X, H * X), b = m.getContext('2d', CPU_2D); b.scale(X, X); b.fillStyle = OP.BG; b.fillRect(0, 0, W, H);
     const step = (H - CARD.BAND) / 7, top = step * CARD.TOP, cy = top + CARD.BAND / 2;
     for (let i = 0; i < 7; i++) {
-      const s = buildStroke(order[i], CARD.SL, CARD.SW, CARD.SEED + i, OP.STROKE_TIP);
+      const s = buildStroke(order[i], CARD.SL * X, CARD.SW * X, CARD.SEED + i, OP.STROKE_TIP);
       const y = i < CARD.TOP ? step * (i + 0.5) : top + CARD.BAND + step * (i - CARD.TOP + 0.5);
       g.save(); g.translate(W / 2 + (i % 2 ? -1 : 1) * CARD.OFF, y); g.rotate(CARD.TILT); g.scale(i % 2 ? -1 : 1, 1);
-      g.drawImage(s, -s.width / 2, -s.height / 2); g.restore();
+      const w = s.width / X, h = s.height / X; g.drawImage(s, -w / 2, -h / 2, w, h); g.restore();
+      b.save(); b.translate(W / 2 + (i % 2 ? -1 : 1) * CARD.OFF, H * (i + 0.5) / 7); b.rotate(CARD.TILT); b.scale(i % 2 ? -CARD.MENU_Z : CARD.MENU_Z, CARD.MENU_Z);
+      b.drawImage(s, -w / 2, -h / 2, w, h); b.restore();
     }
+    if (root.LOOK) root.LOOK.back = m;
     g.save(); g.translate(W / 2, cy); g.rotate(CARD.TILT);
     g.fillStyle = OP.BG; g.fillRect(-W, -CARD.BAND / 2 + 6, 2 * W, CARD.BAND - 12);
     let px = CARD.TITLE_PX; g.font = `900 ${px}px "Arial Black", Impact, system-ui, sans-serif`;
@@ -442,6 +454,8 @@
   function band(t, a, b, f) { return clamp01((t - a) / f) * clamp01((b - t) / f); }
 
   // The opening. Logic advances only in step(dt); draw(cx) only reads state.
+  // PHONE1: on a phone the prompts are bigger and name no key
+  const small = () => !!root.PHONE && root.PHONE.small;
   function createOpening(opts) {
     opts = opts || {};
     const W = 960, H = 540;
@@ -503,10 +517,10 @@
     // SHAPE UP, the seven palette chips and (on the card) the prompt
     function drawTitle(cx, a, t, prompt) {
       if (prompt && card) {
-        cx.globalAlpha = a; cx.drawImage(card.c, 0, 0);
+        cx.globalAlpha = a; cx.drawImage(card.c, 0, 0, W, H);
         cx.save(); cx.translate(W / 2, card.cy); cx.rotate(CARD.TILT); cx.textAlign = 'center'; cx.textBaseline = 'middle';
-        cx.globalAlpha = a * (0.55 + 0.45 * Math.sin(t * 3.2)); cx.font = OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
-        cx.fillText(TEXT.PRESS, 0, CARD.PROMPT_DY); cx.restore();
+        cx.globalAlpha = a * (0.55 + 0.45 * Math.sin(t * 3.2)); cx.font = small() ? OP.PHONE_FONT : OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
+        cx.fillText(small() ? TEXT.TAP_START : TEXT.PRESS, 0, CARD.PROMPT_DY); cx.restore();
         return;
       }
       cx.globalAlpha = a; cx.font = OP.TITLE_FONT; cx.textAlign = 'center';
@@ -517,8 +531,8 @@
         cx.drawImage(ch, W / 2 - 3.5 * 112 + i * 112 + (112 - ch.width) / 2, 262);
       }
       if (!prompt) return;
-      cx.globalAlpha = a * (0.55 + 0.45 * Math.sin(t * 3.2)); cx.font = OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
-      cx.fillText(TEXT.PRESS, W / 2, 400);
+      cx.globalAlpha = a * (0.55 + 0.45 * Math.sin(t * 3.2)); cx.font = small() ? OP.PHONE_FONT : OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
+      cx.fillText(small() ? TEXT.TAP_START : TEXT.PRESS, W / 2, 400);
     }
 
     function line(cx, txt, a, b, font, y) {
@@ -535,8 +549,8 @@
       if (st.gated) {
         // press to begin: the studio V, dim, and the prompt
         cx.globalAlpha = 0.35; cx.drawImage(logo, W / 2 - logo.width / 2, H / 2 - logo.height / 2 - 40);
-        cx.globalAlpha = 0.6 + 0.4 * Math.sin(st.gt * 3.2); cx.font = OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
-        cx.fillText(TEXT.OP_TAP, W / 2, H - 90);
+        cx.globalAlpha = 0.6 + 0.4 * Math.sin(st.gt * 3.2); cx.font = small() ? OP.PHONE_FONT : OP.PROMPT_FONT; cx.fillStyle = OP.TEXT_COL;
+        cx.fillText(small() ? TEXT.TAP_BEGIN : TEXT.OP_TAP, W / 2, H - 90);
       } else if (t < OP.T_FRAME) {
         // studio V: fade in, spark flash, fade out
         const a = band(t, OP.T_IDENT, OP.T_FRAME - 0.1, 0.6);
@@ -628,7 +642,7 @@
             } else if (fromLeft) cx.drawImage(sc, x, y, sw, sh);
             else { cx.save(); cx.translate(x + sw, y); cx.scale(-1, 1); cx.drawImage(sc, 0, 0, sw, sh); cx.restore(); }
             if (nameA > 0) {
-              cx.globalAlpha = a * nameA; cx.font = OP.NAME_FONT; cx.fillStyle = OP.NAME_COL;
+              cx.globalAlpha = a * nameA; cx.font = small() ? OP.SIDE_NAME_FONT : OP.NAME_FONT; cx.fillStyle = OP.NAME_COL;
               cx.textAlign = fromLeft ? 'left' : 'right';
               cx.fillText(names[i], fromLeft ? x + sw + 8 : x - 8, y + sh / 2 + 5);
               cx.textAlign = 'center';
@@ -647,8 +661,8 @@
         line(cx, TEXT.OP_SEVEN, OP.CUES[2][0] - 0.1, OP.CUES[3][0] - 0.1, OP.LINE_FONT, OP.LINE_Y);
         line(cx, TEXT.OP_TAKE, OP.CUES[3][0] - 0.1, OP.CUES[4][0] - 0.1, OP.LINE_FONT, OP.LINE_Y);
         line(cx, TEXT.OP_LAST, OP.CUES[4][0] - 0.1, OP.T_REVEAL + 0.6, OP.BIG_FONT, OP.LINE_Y + 8);
-        cx.globalAlpha = 0.8; cx.font = OP.SKIP_FONT; cx.fillStyle = OP.DIM_COL; cx.textAlign = 'right';
-        cx.fillText(TEXT.SKIP, W - 16, H - 14);
+        cx.globalAlpha = 0.8; cx.font = small() ? OP.PHONE_FONT : OP.SKIP_FONT; cx.fillStyle = OP.DIM_COL; cx.textAlign = 'right';
+        cx.fillText(small() ? TEXT.TAP_SKIP : TEXT.SKIP, W - 16, H - 14);
       } else {
         // title card (already fully shown if the opening played through the cut; fades in after a skip)
         drawTitle(cx, st.revealed ? 1 : clamp01((t - OP.T_TITLE) / 0.5), t, true);

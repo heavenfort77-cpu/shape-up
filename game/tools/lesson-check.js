@@ -43,19 +43,23 @@ const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
   fam.l = KC[fam.l]; fam.h = KC[fam.h];
   const roll = async (code) => { await K.down(KC.down); await wait(34); await K.down(KC.right); await wait(34); await K.up(KC.down); await wait(34); await tap(code, 40); await K.up(KC.right); await wait(30); };
   const doLesson = {
+    // TEACH2: light punch, then heavy punch, up close
+    punch: async () => { await close(90); await tap(KC.lp, 50); await wait(500); await tap(KC.hp, 50); await wait(300); },
     // TEACH1: the special's roll (light button); EASY1: the one button, alone, with down, with away
     roll: async () => { await wait(300); await roll(fam.l); },
     easy: async () => { const z = KC.ez; for (const d of [null, KC.down, KC.left]) { if (d) { await K.down(d); await wait(80); } await tap(z, 60); await wait(60); if (d) await K.up(d); await pg.waitForFunction(() => g.f[0].cd === 0 && g.f[0].st === S.ST.IDLE); await wait(100); } },
+    // EASY3: the same three with the light kick held
+    easy2: async () => { const z = KC.ez; for (const d of [null, KC.down, KC.left]) { if (d) { await K.down(d); await wait(80); } await K.down(KC.lk); await wait(60); await tap(z, 60); await wait(60); await K.up(KC.lk); if (d) await K.up(d); await pg.waitForFunction(() => g.f[0].cd === 0 && g.f[0].st === S.ST.IDLE); await wait(100); } },
     // chain: LP, then HP pressed while the poke hits, then the special's motion + its light button while the heavy hits (leo 12-22: no SP key)
     combo: async () => { await close(100); await tap(KC.lp, 40); await wait(40); await mash(KC.hp, 5); for (let i = 0; i < 3; i++) await roll(fam.l); },
     crouch: async () => { await K.down(KC.down); await wait(250); await K.up(KC.down); },
     dash: async () => { await tap(KC.left, 40); await wait(400); await tap(KC.right, 40); await wait(160); await tap(KC.right, 40); },
     air: async () => { await tap(KC.up, 60); await wait(150); await tap(KC.lp, 60); },
     throw: async () => { await close(80); await K.down(KC.lp); await K.down(KC.lk); await wait(60); await K.up(KC.lp); await K.up(KC.lk); },
-// TEACH1 floor: poke until the bar is full, then the super the way the panel says (Easy: the one button; Classic: the roll twice)
+// TEACH1 floor: poke until the bar is full, then the super the way the panel says (Easy: the button with the heavy punch; Classic: the roll twice)
     floor: async () => {
       for (let i = 0; i < 40 && await ev(() => g.tiles.reduce((n, v) => n + (v === 0), 0) < 16); i++) { await close(85); await tap(KC.lp, 40); await wait(420); }
-      await wait(300); if (await ev(() => CTLMODE.easy)) { await tap(KC.ez, 60); return; }
+      await wait(300); if (await ev(() => CTLMODE.easy)) { await K.down(KC.hp); await tap(KC.ez, 60); await K.up(KC.hp); return; }
       for (let i = 0; i < 2; i++) { await K.down(KC.down); await wait(60); await K.down(KC.right); await wait(60); await K.up(KC.down); await wait(60); if (i) await tap(await ev(() => g.f[0].p.sup.btn === 'k') ? KC.lk : KC.lp, 50); await K.up(KC.right); }
     },
     // TEACH1 guard: press the guard as the line enters the green (the page's own strike count), as the panel says

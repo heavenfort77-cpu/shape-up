@@ -8,8 +8,8 @@
 const DUMMY_CFG = {
   // choices in menu order; the first is the start value
   ACTS: ['lessons', 'stand', 'block', 'jump', 'attack', 'repeat'],
-  // moves it can repeat (names of the painter's own four come from sim.js); 'attack' mixes all of them but the super
-  MOVES: ['light', 'low', 'heavy', 'sweep', 'air', 'throw', 'special', 'rise', 'back', 'super'],
+  // moves it can repeat (names of the painter's own nine come from sim.js); 'attack' mixes all of them but the supers, which stay last
+  MOVES: ['light', 'low', 'heavy', 'sweep', 'air', 'throw', 'special', 'special2', 'rise', 'rise2', 'back', 'back2', 'super1', 'super', 'super3'],
   // idle sim ticks between two jumps, two mixed attacks, two repeats
   REST_JUMP: 40, REST_ATTACK: 55, REST_REPEAT: 45,
   // longest walk up to its range (ticks): after that it attacks from where it stands
@@ -31,7 +31,7 @@ const DUMMY_CFG = {
   // colours: panel, edge, text, quiet text, chosen row
   BG: 'rgba(11,10,13,0.8)', PANEL: '#0b0a0d', EDGE: '#f3d98b', TEXT: '#f4ecd8', DIM: '#a39a8a', ROW: '#3a2f1a',
   // smallest tap target, css px (44 is the floor); touch button width, css px
-  TAP: 46, BTN_W: 46,
+  TAP: 46, BTN_W: 58,
 };
 // every string shown to the player ({throw}, {down} = the player's own keys; {move} = the repeated move)
 const DUMMY_TEXT = {
@@ -54,7 +54,10 @@ const DUMMY_TEXT = {
 // ===================== end CONFIG =====================
 const Q = DUMMY_CFG, X = DUMMY_TEXT;
 // numpad steps of each motion, facing right (6 forward, 3 down-forward, 2 down, 1 down-back, 4 back)
-const SEQ = { special: [2, 3, 6], rise: [6, 2, 3], back: [2, 1, 4], super: [2, 3, 6, 2, 3, 6] };
+const SEQ = { special: [2, 3, 6], rise: [6, 2, 3], back: [2, 1, 4], super: [2, 3, 6, 2, 3, 6], super3: [2, 1, 4, 2, 1, 4] };
+SEQ.special2 = SEQ.special; SEQ.rise2 = SEQ.rise; SEQ.back2 = SEQ.back; SEQ.super1 = SEQ.super;
+// painter data slot and sim move of each super
+const SUP = { super1: 'sup1', super: 'sup', super3: 'sup3' }, SUPMV = { super1: 'SUPER1', super: 'SUPER', super3: 'SUPER3' }, MIXED = Q.MOVES.indexOf('super1');
 const D = {
   act: Q.ACTS[0], move: Q.MOVES[0], who: -1, chosen: false, open: false,
   // running state: painter the ranges were built for, ticks of rest left, walk ticks, motion step, move being done, guard ticks left, low guard
@@ -66,13 +69,17 @@ let chip = '', dirty = true, cardWas = false, btnOn = false, padWas = false, row
 
 function idle(o) { o.left = o.right = o.up = o.down = o.lp = o.lk = o.hp = o.hk = o.df = o.ez = false; }
 function rnd(n) { D.seed = (Math.imul(D.seed, 1664525) + 1013904223) >>> 0; return Math.floor(D.seed / 4294967296 * n); }
-// the move data of a slot; a super with its own data (supers rework) is read from there
-function dataOf(p, m) { return m === 'super' ? (p.sup.kind ? p.sup : p.special) : p[m]; }
+// the move data of a slot
+function dataOf(p, m) { return p[SUP[m] || m]; }
 function specRange(C, s) {
   const half = C.BODY_W / 2;
   if (s.kind === 'grab') return C.BODY_W + s.reach - Q.R_THROW_IN;
-  if (s.kind === 'counter') return Q.R_STANCE;
-  if (s.at) return s.at;
+  if (s.kind === 'counter' || s.kind === 'step') return Q.R_STANCE;
+  if (s.kind === 'paint') return Q.R_SHOT;
+  // a trap set while hopping back lies that much nearer; a returning shot must reach before it turns; a strike all round reaches half its width
+  if (s.at) return s.at + Math.min(0, s.lunge || 0);
+  if (s.turn) return s.speed * s.turn / C.HZ - s.size;
+  if (s.around) return s.reach / 2;
   if (s.kind === 'proj') return s.rise ? Q.R_RISE_SHOT : Q.R_SHOT;
   return Math.min(Q.R_MAX, half + (s.reach || 0) + (s.lunge || 0) * 0.7);
 }
@@ -86,7 +93,7 @@ function build(S, p) {
   }
 }
 function reset() { D.rest = 0; D.walk = 0; D.k = 0; D.hold = 0; D.low = false; D.cur = pickMove(); }
-function pickMove() { return D.act === 'repeat' ? Q.MOVES.indexOf(D.move) : rnd(Q.MOVES.length - 1); }
+function pickMove() { return D.act === 'repeat' ? Q.MOVES.indexOf(D.move) : rnd(MIXED); }
 
 // one sim step in Training, before the step: o = the dummy's input, me = the player's
 function tick(g, S, o, me) {
@@ -113,7 +120,7 @@ function guard(g, S, a, b, o) {
   let see = false, low = false;
   if (a.st === S.ST.MOVE && a.mv !== MV.DEFENCE && Math.abs(a.x - b.x) < C.GUARD_R) {
     see = true;
-    low = a.mv === MV.LOW || a.mv === MV.SWEEP || (S.isSpec(a.mv) && (a.mv === MV.SUPER ? dataOf(a.p, 'super') : S.specOf(a, a.mv)).hl === 1);
+    low = a.mv === MV.LOW || a.mv === MV.SWEEP || (S.isSpec(a.mv) && S.specOf(a, a.mv).hl === 1);
   }
   for (let i = 0; i < g.proj.length; i++) {
     const p = g.proj[i], d = Math.abs(p.x - b.x);
@@ -135,10 +142,10 @@ function strike(g, S, a, b, o) {
   if (b.st !== ST.IDLE) { D.k = 0; D.walk = 0; return; }
   if (D.k === 0) {
     // the bar is full before the super comes, so the player gets the same warning as in a fight
-    if (m === 'super' && S.shareOf(g, 1) < S.CONFIG.SUPER_SHARE) { fillBar(g, S); root.COACH.sync(g); }
+    if (SUP[m] && S.shareOf(g, 1) < S.superNeed(S.MV[SUPMV[m]])) { fillBar(g, S, S.superNeed(S.MV[SUPMV[m]])); root.COACH.sync(g); }
     if (D.rest > 0) { D.rest--; return; }
     if (a.st === ST.DOWN || a.st === ST.GRABBED) return;
-    if (SEQ[m] && m !== 'super' && b.cd > 0) return;
+    if (SEQ[m] && !SUP[m] && b.cd > 0) return;
     if (Math.abs(a.x - b.x) > RANGE[D.cur] && D.walk < Q.WALK_MAX) { D.walk++; if (fwd) o.right = true; else o.left = true; return; }
   }
   const q = SEQ[m];
@@ -161,12 +168,12 @@ function press(p, m, o) {
   else if (m === 'sweep') { o.down = true; o.hk = true; }
   else if (m === 'air') o.up = true;
   else if (m === 'throw') { o.lp = true; o.lk = true; }
-  else if ((m === 'super' ? p.sup : p[m]).btn === 'k') o.lk = true;
+  else if (dataOf(p, m).btn === 'k') o.lk = true;
   else o.lp = true;
 }
 // gives the dummy enough tiles for its super: bare ones first, then the player's, from the right end
-function fillBar(g, S) {
-  let need = Math.ceil(S.CONFIG.TILES * S.CONFIG.SUPER_SHARE); const T = g.tiles;
+function fillBar(g, S, share) {
+  let need = Math.ceil(S.CONFIG.TILES * share); const T = g.tiles;
   for (let i = 0; i < T.length; i++) if (T[i] === 1) need--;
   for (let own = -1; own <= 0; own++) for (let i = T.length - 1; i >= 0 && need > 0; i--) if (T[i] === own) { T[i] = 1; need--; }
 }
@@ -176,7 +183,7 @@ function rival(pick, n) { if (!D.chosen) D.who = (pick + 1) % n; D.p = null; ret
 function training() { return scene === 'fight' && root.ShapeArcade.A.mode === 'training'; }
 
 // ---------- menu ----------
-function moveName(m) { return X.MOVE[m] || (D.who >= 0 ? P[D.who][m === 'super' ? 'sup' : m].name : m); }
+function moveName(m) { return X.MOVE[m] || (D.who >= 0 ? dataOf(P[D.who], m).name : m); }
 function fill(t) { return t.replace('{throw}', keyLabel('throw')).replace('{down}', keyLabel('down')).replace('{move}', moveName(D.move)); }
 function el(tag, css, txt) { const e = document.createElement(tag); e.style.cssText = css; if (txt) e.textContent = txt; return e; }
 function makeUi() {
@@ -274,7 +281,7 @@ function frame() {
 }
 // the mirror of controls.js' ? button, on the left
 function makeBtn() {
-  btn = el('button', 'position:fixed;top:calc(min(56.25vw,100vh)*0.16 + 6px);left:4px;width:' + Q.BTN_W + 'px;height:' + Q.TAP + 'px;padding:0;border-radius:10px;border:2px solid ' + Q.EDGE + ';background:#000a;color:#fff;font:bold 10px system-ui;z-index:5;touch-action:manipulation', X.BTN);
+  btn = el('button', 'position:fixed;top:calc(min(56.25vw,100vh)*0.16 + 6px);left:4px;width:' + Q.BTN_W + 'px;height:' + Q.TAP + 'px;padding:0;border-radius:10px;border:2px solid ' + Q.EDGE + ';background:#000a;color:#fff;font:bold 12px system-ui;z-index:5;touch-action:manipulation', X.BTN);
   btn.id = 'dummybtn'; btn.setAttribute('aria-label', X.BTN_LABEL); btn.tabIndex = -1;
   btn.addEventListener('mousedown', e => e.preventDefault()); btn.onclick = show;
   document.body.appendChild(btn);

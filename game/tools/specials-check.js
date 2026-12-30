@@ -42,9 +42,9 @@ for (let pi = 0; pi < P.length; pi++) {
     const slot = mv === MV.RISE ? 'rise' : 'back', own = t.btn === 'k' ? 'lk' : 'lp', other = t.btn === 'k' ? 'lp' : 'lk';
     let r = run(pi, q, 300, press(pi, slot), none, 30);
     ok(r.moves.length && r.moves[0].mv === mv, `${id} ${name}: motion + ${own} did not start (got ${r.moves.map(m => m.mv)})`);
-    // its own button only: the other family after the same motion is a normal, never this move
+    // its own button only: the other family after the same motion is the motion's second skill (MORE1), never this move
     r = run(pi, q, 300, press(pi, slot, other), none, 30);
-    ok(r.moves.length && r.moves[0].mv !== mv, `${id} ${name}: motion + ${other} started it (its button is ${own})`);
+    ok(r.moves.length && r.moves[0].mv === (mv === MV.RISE ? MV.RISE2 : MV.BACK2), `${id} ${name}: motion + ${other} started it (its button is ${own})`);
     // the tell floor: no strike before TELL_MIN frames
     { const g = S.makeGame(); S.resetRound(g, pi, q); g.f[0].mv = mv; g.f[0].st = ST.MOVE; const md = S.moveData(g.f[0]);
       ok(md[0] >= C.TELL_MIN, `${id} ${name}: startup ${md[0]} under the ${C.TELL_MIN}-frame tell`); }
@@ -111,12 +111,13 @@ for (let pi = 0; pi < P.length; pi++) for (const [slot, mv] of [['special', MV.S
   ok(a.st === ST.MOVE && a.mv === mv && a.hv === 1, `${id} ${slot}: motion + ${hb} did not start the heavy version (mv ${a.mv} hv ${a.hv})`);
   ok(hd.startup === t.startup + C.HEAVY_V.startup && hd.dmg > t.dmg && hd.name === t.name, `${id} ${slot}: heavy version data ${hd.startup} ${hd.dmg}`);
 }
-// B4 supers: each painter's own move, started by 236236 + its button (or the Easy button alone) with half the stage painted
-const fill = g => { for (let i = 0; i < C.TILES; i++) g.tiles[i] = 0; };
+// B4 supers: each painter's own move, started by 236236 + its button (or away + the Easy button + HP) with half the stage painted
+// (MORE1: exactly the level 2 price: with more tiles the Easy button gives the level 3 super, see moves-more-check)
+const fill = g => { for (let i = 0; i < C.TILES * C.SUPER_SHARE; i++) g.tiles[i] = 0; };
 function runSup(pi, qi, gap, def, frames, how) {
   return run(pi, qi, gap, (f, i, g) => {
     if (f === 0) fill(g);
-    if (how === 'motion') motionAt(i, f, 1, P[pi], 'sup', 1); else if (f === 1) i.ez = true;
+    if (how === 'motion') motionAt(i, f, 1, P[pi], 'sup', 1); else if (f === 1) { i.ez = i.hp = true; i.left = true; }
   }, def, frames);
 }
 for (let pi = 0; pi < P.length; pi++) {
@@ -140,9 +141,10 @@ for (let pi = 0; pi < P.length; pi++) {
   const hb = r.hits.find(x => x.side === 0 && x.mv === MV.SUPER);
   if (u.kind === 'grab') ok(hb && !hb.blocked, `${id} grab super stopped by a guard`);
   else ok(hb && hb.blocked, `${id} super not blocked by a guard (${hb ? 'hit' : 'missed'})`);
+  // (KO1: the super's own freeze comes first, so the dash is pressed that many steps later)
   // a set-down super can be dashed out of in its fuse (holding back near a live attack guards in place, so a walk does not leave)
   if (u.onFoe && !u.fall) {
-    r = runSup(pi, q, gap, (f, i) => { if (f === 50 || f === 52) i.right = true; }, 180, 'motion');
+    r = runSup(pi, q, gap, (f, i) => { if (f === 50 + C.SUPER_FREEZE || f === 52 + C.SUPER_FREEZE) i.right = true; }, 180, 'motion');
     ok(!r.hits.find(x => x.side === 0 && x.mv === MV.SUPER), `${id} set-down super caught a rival who dashed away in its fuse`);
   }
 }

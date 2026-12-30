@@ -17,18 +17,21 @@ const fails = []; let checks = 0;
 const chk = (c, m) => { checks++; if (!c) fails.push(m); };
 (async () => {
   const b = await chromium.launch();
-  for (const dev of ['Pixel 7 landscape', 'Pixel 7']) {
+  for (const dev of ['Pixel 7 landscape', 'iPhone SE landscape']) {
     const ctx = await b.newContext({ ...devices[dev] }); const pg = await ctx.newPage();
     const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('http://localhost:8784/'); await pg.waitForTimeout(1200);
     const ev = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms);
     const VIEW_TXT = await ev(() => ({ r: VIEW.PAUSE_RESUME, m: VIEW.PAUSE_MENU }));
-    const bb = await (await pg.$('#c')).boundingBox();
+    let bb = await (await pg.$('#c')).boundingBox();
     // tap a canvas point given in game units (960 x 540)
-    const tapAt = async (x, y) => { await pg.touchscreen.tap(bb.x + x / 960 * bb.width, bb.y + y / 540 * bb.height); await wait(350); };
+    const tapAt = async (x, y) => { bb = await (await pg.$('#c')).boundingBox(); await pg.touchscreen.tap(bb.x + x / 960 * bb.width, bb.y + y / 540 * bb.height); await wait(350); };
     const mid = async k => { const v = await ev(k => VIEW[k], k); return [v[0] + v[2] / 2, v[1] + v[3] / 2]; };
     const tapHelp = async () => { const r = await ev(() => { const h = CTL.helpBtn.getBoundingClientRect(); return [h.x + h.width / 2, h.y + h.height / 2]; }); await pg.touchscreen.tap(r[0], r[1]); await wait(350); };
-    const closeCard = async () => { for (let i = 0; i < 4 && await ev(() => cardOpen); i++) { await wait(300); await tapAt(480, 270); } };
+    const closeCard = async () => { for (let i = 0; i < 4 && await ev(() => cardOpen); i++) { await wait(300); await pg.tap('#ph .two button'); await wait(200); } };
+    const tapPause = async i => tapAt(...await mid(i ? 'PAUSE_MENU_BOX' : 'PAUSE_RESUME_BOX'));
+    // every corner of both zones works: no hidden fight button takes the tap
+    const corner = async (k, c) => { const v = await ev(k => VIEW[k], k); return [v[0] + (c & 1 ? v[2] - 12 : 12), v[1] + (c & 2 ? v[3] - 12 : 12)]; };
     for (const mode of ['training', 'cpu']) {
       const tag = dev + ' ' + mode;
       // reach the fight by a state jump: this check is about pause; the menu path is covered by flow and lesson checks
@@ -48,14 +51,17 @@ const chk = (c, m) => { checks++; if (!c) fails.push(m); };
       chk(!drawn.some(t => /\(P\)|C: controls|Esc/.test(t)), tag + ': pause screen shows keyboard text on touch: ' + JSON.stringify(drawn));
       for (const k of ['PAUSE_RESUME_BOX', 'PAUSE_MENU_BOX']) { const v = await ev(k => VIEW[k], k); const w = v[2] / 960 * bb.width, h = v[3] / 540 * bb.height; chk(w >= 44 && h >= 44, tag + ': ' + k + ' is ' + Math.round(w) + 'x' + Math.round(h) + ' css px (< 44)'); }
       const f0 = await ev(() => window.__steps);
-      await tapAt(...await mid('PAUSE_RESUME_BOX')); await wait(400);
+      await tapPause(0); await wait(400);
       chk(await ev(() => !paused && scene === 'fight'), tag + ': Resume did not resume the fight');
       const dbg = await ev(f => ({ d: window.__steps - f, scene, bannerT, banner, round: ShapeArcade.match.round, done: ShapeArcade.match.done, over: g.over, hp: [g.f[0].hp, g.f[1].hp] }), f0);
       chk(dbg.d > 10, tag + ': fight did not step after Resume ' + JSON.stringify(dbg));
       // a tap outside the zones while paused changes nothing
       await tapHelp(); await closeCard(); await tapAt(60, 60);
       chk(await ev(() => paused && scene === 'fight'), tag + ': a stray tap changed the pause');
-      await tapAt(...await mid('PAUSE_MENU_BOX')); await wait(400);
+      for (let c = 0; c < 4; c++) { await ev(() => { paused = true; }); await wait(120); await tapAt(...await corner('PAUSE_RESUME_BOX', c)); chk(await ev(() => !paused && scene === 'fight' && !Object.values(keys).some(Boolean)), tag + ': Resume does not work at corner ' + c); }
+      for (let c = 0; c < 4; c++) { await ev(() => { scene = 'fight'; paused = true; }); await wait(120); await tapAt(...await corner('PAUSE_MENU_BOX', c)); chk(await ev(() => scene === 'menu' && !paused), tag + ': Menu does not work at corner ' + c); await ev(m => { ShapeArcade.A.mode = m; scene = 'select'; pick = 0; startMatch(); }, mode); await pg.waitForFunction(() => scene === 'fight', null, { timeout: 15000 }); }
+      await ev(() => { paused = true; }); await wait(150);
+      await tapPause(1); await wait(400);
       const sc = await ev(() => scene + (paused ? ' paused' : ''));
       chk(sc === 'menu', tag + ': Menu did not reach the menu (now ' + sc + ')');
     }

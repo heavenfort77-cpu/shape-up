@@ -38,10 +38,13 @@ function still(u, p) {
   b.set([82, 73, 70, 70, size & 255, size >> 8 & 255, size >> 16 & 255, size >>> 24, 87, 69, 66, 80, 86, 80, 56, 88, 10, 0, 0, 0, 16, 0, 0, 0, w & 255, w >> 8, 0, h & 255, h >> 8, 0]);
   b.set(u.subarray(p[0], p[1]), 30); return new Blob([b], { type: 'image/webp' });
 }
-function canvasOf(im, white) {
-  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d'); k.drawImage(im, 0, 0);
-  if (white) { k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height); }
-  return c;
+// the white silhouette of a picture. The picture itself is drawn as it was decoded (CARD2: a canvas copy of each of the 80 to 90 pictures was a second drawing job for the VS card and a
+// texture of its own for the whole fight)
+// painted by the processor: on the graphics chip these two draws had a program of their own to build, a 45 to 55 ms frame under the VS card (laptop trace 2026-12-26)
+const CPU_2D = { willReadFrequently: true };
+function flashOf(im) {
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d', CPU_2D); k.drawImage(im, 0, 0);
+  k.globalCompositeOperation = 'source-in'; k.fillStyle = '#fff'; k.fillRect(0, 0, c.width, c.height); return c;
 }
 // decoded off the main thread (an Image may decode again when first drawn); old browsers take the Image way
 async function decoded(u, p) {
@@ -50,19 +53,36 @@ async function decoded(u, p) {
   try { await im.decode(); } finally { URL.revokeObjectURL(url); }
   return im;
 }
-// opts: { meta, painters, poses (index order), flash (poses that get a white hit silhouette), bodyH, small (120 px art), warm(canvas), next() (painter index to fetch first) }
+// one picture file, decoded off the main thread: ok(picture) or fail(). An Image drawn for the first time decodes on the main thread, even after decode()
+// (up to 45 ms for a double-size arena). A page without fetch or createImageBitmap takes the Image way. complete and naturalWidth as on an Image
+function picture(src, ok, fail) {
+  const plain = () => { const im = new Image(); im.onload = () => { const go = () => ok(im); im.decode().then(go, go); }; im.onerror = fail; im.src = src; };
+  if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') { plain(); return; }
+  fetch(src).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(inTurn).then(im => { im.complete = true; im.naturalWidth = im.width; return im; }).then(ok, plain);
+}
+// one arena or attack picture is decoded at a time: ten at once kept every core busy, and the VS card's own frames waited for them
+let turn = Promise.resolve();
+function inTurn(blob) { const p = turn.then(() => createImageBitmap(blob)); turn = p.catch(() => 0); return p; }
+// opts: { meta, painters, poses (index order), flash (poses that get a white hit silhouette), bodyH, small (120 px art), hd (LOOK1: double-size art where the table has it), warm(canvas), next() (painter index to fetch first) }
 function create(o) {
   const M = o.meta, ids = o.painters.map(p => p.id), size = o.small ? 120 : 200, st = [];
   // SPR: standing sprite per painter (KO pose, and the stand-in); MFR: one entry per pose, img null until painted
   const SPR = ids.map(id => ({ ax: M.f[id].ax, img: null, flash: null }));
   const MFR = ids.map((id, i) => {
-    const f = M.f[id][size], row = o.poses.map(() => ({ img: null, flash: null, w: 0, h: 0, ax: 0, ay: 0, k: 0 })), at = [];
-    for (let j = 0; j < f.t.length; j += 5) { const e = row[o.poses.indexOf(M.poses[f.t[j]])]; at.push(e || null); if (e) { e.w = f.t[j + 1]; e.h = f.t[j + 2]; e.ax = f.t[j + 3]; e.ay = f.t[j + 4]; } }
-    // world units per picture px: the stance picture's height maps to the body height (one scale per painter)
-    const k = row[0].h ? o.bodyH / row[0].h : 0; for (const e of row) e.k = k;
-    st.push({ id, file: f.src, bytes: f.bytes, at, buf: null, got: 0, load: null, ctl: null, want: false, painted: false, failed: false, tried: false, halted: false, gen: 0, job: null });
+    const f = M.f[id][size], row = o.poses.map(() => ({ img: null, flash: null, w: 0, h: 0, ax: 0, ay: 0, k: 0 }));
+    const file = f => { const at = []; for (let j = 0; j < f.t.length; j += 5) at.push(row[o.poses.indexOf(M.poses[f.t[j]])] || null); return { id, file: f.src, bytes: f.bytes, u: f.u || 0, z: f.u ? size / f.u : 1, t: f.t, at, buf: null, got: 0, load: null, ctl: null, halted: false }; };
+    // hd = the same pictures at double size: fetched only after every fighter's normal file, and used from the next fight on once it is here, so nobody waits for it
+    const big = o.hd && !o.small && M.f[id][400];
+    st.push(Object.assign(file(f), { hd: big ? file(big) : null, sharp: false, want: false, painted: false, failed: false, tried: false, gen: 0, job: null }));
+    measure(row, st[i]);
     return row;
   });
+  // sizes and anchors of the file that is about to be painted, and world units per picture px: the stance picture's height maps to the body height (one scale per file)
+  function measure(row, x) {
+    for (let j = 0; j < x.at.length; j++) { const e = x.at[j], q = j * 5; if (e) { e.w = x.t[q + 1]; e.h = x.t[q + 2]; e.ax = x.t[q + 3]; e.ay = x.t[q + 4]; } }
+    // NEW1: the repainted fighters have a fixed scale (u = picture px per body height), so a low stance does not change their size
+    const k = x.u ? o.bodyH / x.u : row[0].h ? o.bodyH / row[0].h : 0; for (const e of row) e.k = k;
+  }
   const FLASH = o.poses.map(n => o.flash.indexOf(n) >= 0), spare = ids.map(() => null), WANT = [];
   const R = { SPR, MFR, state: st, err: '', spare: false };
   // bytes of one file, or null after the last try (or when s was let go)
@@ -94,29 +114,28 @@ function create(o) {
   }
   async function paint(s) {
     if (s.painted || !s.want) return;
-    const i = st.indexOf(s), gen = s.gen;
-    let u = await download(s);
+    const i = st.indexOf(s), gen = s.gen, big = !!(s.hd && s.hd.buf), x = big ? s.hd : s;
+    let u = await download(x);
     // a background download stopped just before it was wanted starts again
     if (!u && s.want && s.gen === gen && !s.tried && s.halted) { s.tried = true; u = await download(s); }
     if (s.gen !== gen) return;
     if (!u) { s.failed = true; return; }
-    const P = pictures(u); let n = 0;
+    const P = pictures(u); let n = 0; s.sharp = big; measure(MFR[i], x);
     const lane = async () => {
       while (n < P.length && s.gen === gen) {
         const j = n++, im = await decoded(u, P[j]); if (s.gen !== gen) return;
         await slot(); if (s.gen !== gen) return;
-        const t0 = performance.now(), e = j ? s.at[j - 1] : SPR[i]; if (!e) continue;
-        const f = !j || FLASH[MFR[i].indexOf(e)] ? canvasOf(im, true) : null, c = canvasOf(im, false);
-        e.flash = f; e.img = c; o.warm(c); if (f) o.warm(f);
-        if (im.close) im.close();
+        const t0 = performance.now(), e = j ? x.at[j - 1] : SPR[i]; if (!e) continue;
+        const f = !j || FLASH[MFR[i].indexOf(e)] ? flashOf(im) : null;
+        e.flash = f; e.img = im; o.warm(im); if (f) o.warm(f);
         const ms = performance.now() - t0; SLOT.ms += ms; SLOT.n++; if (ms > SLOT.worst) SLOT.worst = ms;
       }
     };
     try { await Promise.all(Array.from({ length: FR_CONFIG.DECODE_AT_ONCE }, lane)); if (s.gen === gen) s.painted = true; }
-    catch (e) { if (s.gen !== gen) return; R.err = s.file + ': ' + e; s.buf = null; s.failed = true; }
+    catch (e) { if (s.gen !== gen) return; R.err = x.file + ': ' + e; x.buf = null; s.failed = true; if (big) s.hd = null; }
   }
-  // a canvas let go gives its memory back at once
-  function drop(e) { if (e.img) e.img.width = 0; if (e.flash) e.flash.width = 0; e.img = null; e.flash = null; }
+  // a picture let go gives its memory back at once
+  function drop(e) { if (e.img && e.img.close) e.img.close(); if (e.flash) e.flash.width = 0; e.img = null; e.flash = null; }
   function release(s) {
     const i = st.indexOf(s); s.gen++; s.want = false; s.painted = false; s.failed = false;
     for (const e of MFR[i]) drop(e);
@@ -127,7 +146,9 @@ function create(o) {
   R.want = function (a, b) {
     WANT.length = 0; WANT.push(st[a]); if (b !== a) WANT.push(st[b]);
     for (const s of st) if (WANT.indexOf(s) < 0 && (s.want || s.painted)) release(s);
-    for (const s of st) if (WANT.indexOf(s) < 0 && s.ctl) s.ctl.stop();
+    for (const s of st) { if (WANT.indexOf(s) < 0 && s.ctl) s.ctl.stop(); if (s.hd && s.hd.ctl) s.hd.ctl.stop(); }
+    // the double-size file came in after this fighter was painted: paint again from it
+    for (const s of WANT) if (s.painted && !s.sharp && s.hd && s.hd.buf) release(s);
     for (const s of WANT) if (!s.painted && !(s.job && s.want && !s.failed)) {
       // an older job of this fighter (let go, then wanted again) ends first, so two never paint at once
       const old = s.job; s.want = true; s.failed = false; s.tried = false; s.halted = false;
@@ -144,7 +165,7 @@ function create(o) {
     const u = await fetchFile(M.spare, M.spareBytes, M.ids.length, null); if (!u) return;
     const P = pictures(u);
     for (let j = 0; j < P.length; j++) {
-      const i = ids.indexOf(M.ids[j]), im = await decoded(u, P[j]), c = spare[i] = { img: canvasOf(im, false), flash: canvasOf(im, true) };
+      const i = ids.indexOf(M.ids[j]), im = await decoded(u, P[j]), c = spare[i] = { img: im, flash: flashOf(im) };
       if (!SPR[i].img) { SPR[i].img = c.img; SPR[i].flash = c.flash; }
     }
     R.spare = true;
@@ -158,12 +179,20 @@ function create(o) {
       while (R.busy()) await Promise.all(WANT.map(s => s.load || s.job));
       let s = st[o.next()]; if (s.buf || tries[st.indexOf(s)] > 1) s = st.find((x, i) => !x.buf && tries[i] < 2);
       if (s) { s.halted = false; if (!await download(s) && !s.halted) tries[st.indexOf(s)]++; }
+      if (!s) break;
+    }
+    // LOOK1: then the double-size files, the highlighted fighter first; menus only, so a fight never shares its connection or its frame with them
+    const more = st.filter(s => s.hd), fails = new Map();
+    for (;;) {
+      while (R.busy() || o.playing()) await sleep(500);
+      const left = more.filter(s => s.hd && !s.hd.buf && (fails.get(s) || 0) < 2), s = left.indexOf(st[o.next()]) >= 0 ? st[o.next()] : left[0];
       if (!s) return;
+      s.hd.halted = false; if (!await download(s.hd) && !s.hd.halted) fails.set(s, (fails.get(s) || 0) + 1);
     }
   };
   // checks only: every fighter painted at once
   R.all = async function () { WANT.length = 0; for (const s of st) { s.want = true; WANT.push(s); if (!s.painted) await (s.job = paint(s)); s.job = null; } return st.every(s => s.painted); };
   return R;
 }
-root.ShapeFrames = { FR_CONFIG, SLOT, create, pictures, still };
+root.ShapeFrames = { FR_CONFIG, SLOT, create, picture, pictures, still };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

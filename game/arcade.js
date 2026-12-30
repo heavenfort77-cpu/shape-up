@@ -13,7 +13,7 @@ const AR_CONFIG = {
   TRAIN_ROUND_FRAMES: 5184000,
   TRAIN_REFILL: 0.5,
   // tap buttons (x, y, w, h on the 960x540 canvas; 56+ px tall so a phone thumb hits them): arcade loss screen and ladder card
-  BTN_END_RETRY: [240, 340, 220, 64], BTN_END_MENU: [500, 340, 220, 64], BTN_END_MENU_ONLY: [370, 340, 220, 64],
+  BTN_END_RETRY: [240, 340, 220, 70], BTN_END_MENU: [500, 340, 220, 70], BTN_END_MENU_ONLY: [370, 340, 220, 70],
   // menu: the line that shows the chosen controls (tap or click it to change)
   BTN_CONTROLS: [690, 196, 230, 50],
   // EASY2: the CPU level button under it: a tap steps easy, normal, hard (phones had no way to change it); 62 high = 44 px on a 390 px phone
@@ -24,7 +24,7 @@ const AR_CONFIG = {
   // leo 2026-12-22: the arcade winner gets the painted ending (ending.js), a lost arcade fight the generic defeat scene
   ENDING: true,
   // defeat scene: Retry and Menu buttons sit under the frame from the first frame (Retry is reachable at once)
-  BTN_DEF_RETRY: [240, 452, 220, 64], BTN_DEF_MENU: [500, 452, 220, 64], BTN_DEF_MENU_ONLY: [370, 452, 220, 64],
+  BTN_DEF_RETRY: [240, 452, 220, 70], BTN_DEF_MENU: [500, 452, 220, 70], BTN_DEF_MENU_ONLY: [370, 452, 220, 70],
   // PeerJS (short room codes), loaded only when online play opens
   PEER_LIB: 'lib/peerjs-1.5.4.min.js',
   // gamepad buttons (standard mapping), d-pad down crouch, d-pad up jump
@@ -35,7 +35,10 @@ const AR_CONFIG = {
   // seconds between room hello messages while waiting for the other player
   ROOM_HELLO_S: 1,
   // menu colours: background, panel, text, dim text, highlight
-  COL_BG: '#16182a', COL_PANEL: '#24273d', COL_TEXT: '#ffffff', COL_DIM: '#a9acc4', COL_HI: '#ffd84a',
+  COL_BG: '#16182a', COL_PANEL: '#24273d', COL_TEXT: '#ffffff', COL_DIM: '#b9bacb', COL_HI: '#ffd84a',
+  // LOOK1 (leo 2026-12-26): display font of the headings, menu rows, buttons and result; ink panel per screen: left, top, right, bottom (px)
+  F_TITLE: '62px ' + root.LOOK.FONT, F_HEAD: '30px ' + root.LOOK.FONT, F_ROW: '20px ' + root.LOOK.FONT, F_BTN: '22px ' + root.LOOK.FONT, F_SMALL: '15px ' + root.LOOK.FONT, F_RESULT: '44px ' + root.LOOK.FONT,
+  PANEL_MENU: [210, 34, 944, 526], PANEL_LADDER: [18, 18, 942, 534], RESULT_INK: '#0b0a0d', RESULT_LINE: 10,
   // W1 (leo 2026-12-21 "fix it", laptop trace 79/54/49 ms): a VS card before each fight; under it the stage layers, floor tiles,
   // winner-colour fields and the 'color' blend get their first draws, so none of them lands in a fight frame. Off = old start.
   // leo 2026-12-21 kept the VS card (decision card, 14:39)
@@ -55,17 +58,21 @@ const AR_CONFIG = {
   // line widths and caps the fight strokes with (effects, hurtboxes, HUD frames)
   WARM_LINES: [[1, 'butt'], [3, 'round'], [7, 'round']],
   // every font the fight, HUD, banner, lessons and pause screen draw with (each gets its glyphs rasterised under the card)
-  WARM_FONTS: ['14px system-ui', 'bold 22px system-ui', 'bold 44px system-ui', 'bold 15px system-ui', 'bold 19px system-ui', 'bold 18px system-ui', 'bold 30px system-ui', 'bold 40px system-ui', '28px system-ui', '12px system-ui', '15px system-ui'],
+  WARM_FONTS: ['58px ' + root.LOOK.FONT, '46px ' + root.LOOK.FONT, '44px ' + root.LOOK.FONT, '26px ' + root.LOOK.FONT, '22px ' + root.LOOK.FONT, '14px system-ui', 'bold 22px system-ui', 'bold 15px system-ui', 'bold 19px system-ui', 'bold 18px system-ui', 'bold 30px system-ui', '28px system-ui', '12px system-ui', '15px system-ui'],
   // draw-state warm items done per VS card frame (8 = the W2 laptop run; 1 brought the post-banner freezes back, W3 runs)
   WARM_PER_FRAME: 8,
+  // of the items that draw a whole alphabet: this many per frame (8 made two frames of 49 to 73 ms on the laptop, 2026-12-26)
+  WARM_TEXT_PER_FRAME: 2,
   // W4 dress rehearsal under the VS card (laptop W3: single-state warm-ups miss the GPU work, which depends on the frame's mix of draws):
   // two expert bots fight REH_FRAMES sim frames on the real match state, drawn with the real drawFight every REH_STEPS frames,
   // through each look a fight has (banner, open fight, supers, KO, winner colour fading in and out); then the state is restored exactly
   REH: true,
-  REH_FRAMES: 360,
+  REH_FRAMES: 432,
   REH_STEPS: 6,
   // rehearsal phases (sim frame from which each look starts): open fight, both supers ready, a KO, round-2 look with the winner colour, fade out
-  REH_FIGHT: 60, REH_SUPER0: 120, REH_SUPER1: 180, REH_KO: 200, REH_WIN: 240, REH_WIN_FULL: 300, REH_FADE: 330,
+  REH_FIGHT: 60, REH_SUPER0: 120, REH_SUPER1: 186, REH_KO: 246, REH_WIN: 312, REH_WIN_FULL: 372, REH_FADE: 402,
+  // KO1: seconds of the knockout view that one rehearsed step stands for (11 looks: hit, fall, floor, win pose, camera in and out)
+  REH_KO_S: 0.026,
   // camera lift in pixels for every second rehearsed look with the winner's colour (not a whole number, so the stage edges fall between pixel rows)
   REH_LIFT: 0.4,
 };
@@ -74,13 +81,13 @@ const TEXT = {
   MODES: { arcade: 'Arcade', training: 'Training', cpu: 'Versus CPU', online: 'Online versus (2 players)' },
   MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'New here? Learn specials, the floor and the guard on a dummy.', cpu: 'One match against a CPU painter.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
   DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: 'Left/right: change', DIFF_TAP: 'Tap: change',
-  CTL_EASY: 'Controls: Easy', CTL_CLASSIC: 'Controls: Classic', CTL_KEY: 'E: change', CTL_TAP: 'Tap: change',
+  CTL_EASY: 'Controls: Easy', CTL_CLASSIC: 'Controls: Classic', CTL_KEY: 'E: change   C: all moves', CTL_TAP: 'Tap: change',
   MENU_TITLE: 'SHAPE UP', MENU_SUB: 'Seven styles. One frame.', MENU_KEYS: 'Up/down choose, Enter starts',
   BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS', LOAD_ART: 'Loading the painters',
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
   LADDER_STORY: ['Six rivals stand between you and the frame.', 'Beat each one and take their colour.', 'Only the last style standing hangs on the wall.'],
   LOST: ' wins this fight', RETRY: 'Enter: continue (retry this fight)    Esc: menu', OVER: 'Game over    Enter: menu',
-  WIN_CPU: ' shapes up!', WIN_P: ' wins', AGAIN: 'Enter or tap: choose again',
+  WIN_CPU: ' shapes up!', WIN_P: ' wins', AGAIN: 'Enter or tap: choose again', TAP_AGAIN: 'Tap: choose again', TAP_REMATCH: 'Tap: rematch',
   ONLINE_AGAIN: 'Enter: rematch    Esc: pick again', ONLINE_WAIT_AGAIN: 'Waiting for the other player...',
   TAG_CPU: ' (CPU)', TAG_DUMMY: ' (dummy)', TAG_YOU: ' (you)', TAG_RIVAL: ' (rival)',
   NET_WAIT_PICK: 'Waiting for the other painter...', NET_LOST: 'Connection lost. Enter: menu', NET_PING: 'ping ', NET_MS: ' ms',
@@ -113,11 +120,11 @@ function ensureMatch() { if (!A.m) { A.m = MO.makeMatch(S, g); MO.MODES_CONFIG.R
 // round length of a normal fight, kept to restore after training
 const ROUND_F0 = root.ShapeSim.CONFIG.ROUND_FRAMES;
 function startFight(p0, p1, stageOf) {
-  const m = ensureMatch();
+  const m = ensureMatch(); rehearseEnd();
   root.ShapeSim.CONFIG.ROUND_FRAMES = A.mode === 'training' ? AR_CONFIG.TRAIN_ROUND_FRAMES : ROUND_F0;
   pick = p0; cpu = p1;
   loadStage(P[stageOf].id, P[p0].id, P[p1].id);
-  FR.want(p0, p1); LW.artT = 0;
+  FR.want(p0, p1); root.FXART.want(P[p0].id, P[p1].id, warmPush); LW.artT = 0;
   // F2: both fighters' kits and scores are prepared under the VS card (the card's time cap still ends the wait)
   A.stageId = P[stageOf].id; A.prep = false;
   // arcade only: the end-scene narrator (defeat D1, winner lines) loads with the first ladder fight, not on the first ending (a game over can come first)
@@ -144,6 +151,7 @@ for (const al of AR_CONFIG.WARM_ALPHAS) for (const r of AR_CONFIG.WARM_ROTS) {
   for (const k of ['canvas', 'img']) WS.push(() => { const im = warmImg(k); if (!im) return; pre(); cx.drawImage(im, 0, 0, 2, 2); });
   WS.push(() => { const f = STG.winC[0]; if (!f) return; pre(); cx.globalCompositeOperation = 'color'; cx.drawImage(f, 0, 0, 2, 2); cx.globalCompositeOperation = 'source-over'; });
 }
+const WS_TEXT = WS.length;
 for (const f of AR_CONFIG.WARM_FONTS) WS.push(() => { warmTf(0); cx.globalAlpha = 1; cx.fillStyle = '#fff'; cx.font = f; cx.fillText(WARM_CH, 0, 40); });
 WS.push(() => { warmTf(0); cx.globalAlpha = 0.5; cx.fillStyle = '#fff'; cx.font = AR_CONFIG.WARM_FONTS[0]; cx.fillText(WARM_CH, 0, 40); });
 // W4: rehearsal state (snapshot made once per page, reused; bots made once)
@@ -159,12 +167,12 @@ function loadStep(dt) {
     const im = ims[i];
     if (LW.img[i] === im) continue;
     if (!im || !im.complete || !im.naturalWidth) return false;
-    cx.drawImage(im, 0, 0, 2, 2); LW.img[i] = im; LW.drawn++; return false;
+    cx.drawImage(im, 0, 0, 2, 2, 0, 0, 2, 2); LW.img[i] = im; LW.drawn++; return false;
   }
   if (VIEW.STAGE_WIN_SWAP && STG.winReady >= 4) {
     if (STG.winBuilt < 4) { stageBuildStep(); return false; }
     if (LW.win < 4) {
-      cx.globalCompositeOperation = 'color'; cx.drawImage(STG.winC[LW.win], 0, 0, 2, 2); cx.globalCompositeOperation = 'source-over';
+      cx.globalCompositeOperation = 'color'; cx.drawImage(STG.winC[LW.win], 0, 0, 2, 2, 0, 0, 2, 2); cx.globalCompositeOperation = 'source-over';
       LW.win++; LW.winDrawn++; return false;
     }
   } else if (VIEW.STAGE_WIN_SWAP && !STG.winFail) return false;
@@ -176,7 +184,8 @@ function loadStep(dt) {
 function warmStates() {
   if (FR.busy() || WARM.i !== WARM.n) return false;
   if (LW.ws >= WS.length) return rehearse();
-  for (let n = 0; n < AR_CONFIG.WARM_PER_FRAME && LW.ws < WS.length; n++) { WS[LW.ws++](); LW.stateDrawn++; }
+  // a whole alphabet at double size takes 3 to 5 ms to draw and as long again to hand over, so those items come a few per frame
+  for (let n = LW.ws < WS_TEXT ? AR_CONFIG.WARM_PER_FRAME : AR_CONFIG.WARM_TEXT_PER_FRAME; n > 0 && LW.ws < WS.length; n--) { WS[LW.ws++](); LW.stateDrawn++; if (LW.ws === WS_TEXT) break; }
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.lineCap = 'butt'; cx.setLineDash(NO_DASH);
   return false;
 }
@@ -209,10 +218,10 @@ function ladderFight() {
 // one fixed step of the fight; called by the page's frame loop
 function steps(dt) {
   if (scene === 'load') {
-    const ok = loadStep(dt) && A.prep && endingPrep();
+    const ok = loadStep(dt) && root.FXART.ready() && A.prep && endingPrep();
     // LOAD1: the cap counts from the moment the art is in (frames.js gives up on its own)
     if (FR.busy()) LW.artT = LW.t;
-    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t - LW.artT >= AR_CONFIG.LOAD_CAP_S) { if (!ok) LW.capped++; scene = 'fight'; acc = 0; }
+    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t - LW.artT >= AR_CONFIG.LOAD_CAP_S) { if (!ok) { LW.capped++; rehearseEnd(); } scene = 'fight'; acc = 0; }
     return;
   }
   if (scene === 'champion' || scene === 'end') { endStep(dt); return; }
@@ -258,11 +267,11 @@ function one() {
     if (!s) return;
     if (s.stats.lost) { A.endState = 'netlost'; scene = 'end'; return; }
     if (s.stats.desyncs) { A.endState = 'desync'; scene = 'end'; return; }
-    readPlayer(inp[0]); padRead(0, inp[0]);
+    readMe(inp[0]);
     s.tick(NET.packInput(inp[0]), performance.now());
   } else {
-    if (A.mode === 'training') { readPlayer(inp[0]); padRead(0, inp[0]); root.ShapeDummy.tick(g, S, inp[1], inp[0]); }
-    else { readPlayer(inp[0]); padRead(0, inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); }
+    if (A.mode === 'training') { readMe(inp[0]); root.ShapeDummy.tick(g, S, inp[1], inp[0]); }
+    else { readMe(inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); if (VIEW.TEACH_IN_PLAY && TEACH.calm(g.frame, m.round)) { const q = inp[1]; q.left = q.right = q.up = q.down = q.lp = q.hp = q.lk = q.hk = q.ez = q.df = false; } }
     // training dummy never goes down: refilled below TRAIN_REFILL of full HP, before the step so no single hit can KO it
     if (A.mode === 'training' && g.f[1].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[1].hp = S.CONFIG.HP;
     // TEACH1: the guard lesson strikes the player, so the player is refilled the same way
@@ -293,6 +302,13 @@ function finish() {
   A.endState = 'done'; scene = 'end';
 }
 function idle(i) { i.left = i.right = i.up = i.down = i.lp = i.lk = i.hp = i.hk = i.df = i.ez = false; }
+// this device's player: keys or touch, the pad, and on Easy one kick per press of the light kick however long it is held (EASY3: it is also the key
+// that picks the other special, sent again while the Easy button is down). Held together with LP it is a throw, as before
+let lkN = 0;
+function readMe(i) {
+  readPlayer(i); padRead(0, i);
+  if (!i.lk) lkN = 0; else if (++lkN > S.CONFIG.EASY_HOLD && CTLMODE.easy && !i.ez && !i.lp) i.lk = false;
+}
 // gamepads: pad n adds to player n's input (never clears keyboard input)
 function padRead(n, i) {
   if (!A.pads) return;
@@ -318,6 +334,7 @@ addEventListener('gamepadconnected', () => { A.pads = true; });
 
 // leave any fight or screen for the menu (touch pause overlay, Esc in training): the match is dropped, a new one starts fresh
 function toMenu() {
+  rehearseEnd();
   const m = A.m; if (m) { m.done = true; m.banner = 0; m.ko = 0; }
   A.cpu = null; A.endState = ''; acc = 0;
   root.ShapeSim.CONFIG.ROUND_FRAMES = ROUND_F0;
@@ -336,6 +353,8 @@ function key(e) {
     else if (c === 'Enter' || c === 'Space' || c === 'KeyJ') chooseMode(MENU[A.menu]);
     // EASY1 (leo 2026-12-22 "player choose"): the controls can be changed from the menu too
     else if (c === 'KeyE') chooseControls();
+    // TEACH2: the pages of keys are no longer shown before the menu, so the menu opens them
+    else if (c === 'KeyC') showMoves();
     else if (c === 'ArrowLeft' || c === 'KeyA') setDiff(-1);
     else if (c === 'ArrowRight' || c === 'KeyD') setDiff(1);
     return true;
@@ -385,6 +404,7 @@ const DIFFS = ['easy', 'normal', 'hard'];
 // menu rows (built once)
 const MENU = AR_CONFIG.MODES;
 function setDiff(d) { saveDiff(DIFFS[Math.max(0, Math.min(DIFFS.length - 1, DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + d))]); }
+function nextDiff() { saveDiff(DIFFS[(DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + 1) % DIFFS.length]); }
 function saveDiff(v) {
   MO.MODES_CONFIG.DIFFICULTY = v;
   try { localStorage.setItem('shapeup.difficulty', v); } catch (e) { /* storage off */ }
@@ -410,14 +430,14 @@ function button(r, label, hi) {
   const K = AR_CONFIG;
   cx.fillStyle = hi ? K.COL_HI : K.COL_PANEL; cx.fillRect(r[0], r[1], r[2], r[3]);
   cx.strokeStyle = K.COL_HI; cx.lineWidth = 2; cx.strokeRect(r[0], r[1], r[2], r[3]);
-  cx.fillStyle = hi ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 24px system-ui'; cx.textAlign = 'center'; cx.fillText(label, r[0] + r[2] / 2, r[1] + r[3] / 2 + 8);
+  cx.fillStyle = hi ? K.COL_BG : K.COL_TEXT; cx.font = K.F_BTN; cx.textAlign = 'center'; cx.fillText(label, r[0] + r[2] / 2, r[1] + r[3] / 2 + 8);
 }
 function tap(x, y) {
   if (scene === 'load') return true;
   if (scene === 'menu') {
     for (let i = 0; i < MENU.length; i++) { const y0 = 196 + i * 62; if (x > 300 && x < 660 && y > y0 && y < y0 + 50) { if (A.menu === i) chooseMode(MENU[i]); else A.menu = i; } }
     if (inBtn(AR_CONFIG.BTN_CONTROLS, x, y)) chooseControls();
-    if (inBtn(AR_CONFIG.BTN_DIFF, x, y)) saveDiff(DIFFS[(DIFFS.indexOf(MO.MODES_CONFIG.DIFFICULTY) + 1) % DIFFS.length]);
+    if (inBtn(AR_CONFIG.BTN_DIFF, x, y)) nextDiff();
     return true;
   }
   if (scene === 'ladder') { if (inBtn(AR_CONFIG.BTN_LADDER_MENU, x, y)) back(); else ladderFight(); return true; }
@@ -442,7 +462,7 @@ function draw() {
   if (scene === 'ladder') { drawLadder(); return true; }
   if (scene === 'champion') { if (A.ending) A.ending.draw(cx); return true; }
   if (scene === 'end' && A.defeat) { drawDefeat(); return true; }
-  if (scene === 'lobby') { cx.fillStyle = AR_CONFIG.COL_BG; cx.fillRect(0, 0, 960, 540); return true; }
+  if (scene === 'lobby') { root.LOOK.menu(cx, 170, 20, 790, 520); return true; }
   if (scene === 'load') { drawLoad(); return true; }
   return false;
 }
@@ -467,17 +487,28 @@ function rehearse() {
   const r = RH.r;
   bannerT = r < K.REH_FIGHT || (r >= K.REH_WIN && r < K.REH_FADE) ? 60 : 0;
   STG.win = r >= K.REH_WIN ? 0 : -1; STG.winA = r >= K.REH_FADE ? 0.5 : r >= K.REH_WIN_FULL ? 1 : r >= K.REH_WIN ? 0.5 : 0;
+  // KO1: the knockout's own pictures (fall, floor, win pose, zoomed arena) get their first draw here too
+  const F = root.FEEL.F, koLook = g.over && g.winner >= 0 && r >= K.REH_KO && r < K.REH_WIN;
+  if (koLook) { if (!F.koSeen) root.FEEL.koBegin(g); root.FEEL.koView(g, F.koT + K.REH_KO_S * K.REH_STEPS, K.REH_KO_S * K.REH_STEPS); } else if (F.koSeen) root.FEEL.reset();
   camUpdate(VIEW.DT_MAX); if (VIEW.STAGE_ART && STG.cctx) stageTiles(0);
   // the winner's colour over a stage that sits between two pixel rows (camera lifted by a jump, or shaken by a hit) needs its own drawing program:
   // built in play it was one 36 to 49 ms frame about 1.6 s into a round (laptop trace 2026-12-24). Every second look with that colour is drawn that way here
   const lift = r >= K.REH_WIN && (r / K.REH_STEPS) & 1 ? K.REH_LIFT : 0; camY += lift;
   cx.setTransform(1, 0, 0, 1, 0, 0); drawFight(); RH.drawn++; camY -= lift;
+  // KO1: both super pictures, whether or not a bot used its super
+  if (VIEW.SUPER_CUTIN && r >= K.REH_SUPER0 && r < K.REH_KO) for (let lv = 0; lv < 3; lv++) { root.ShapeVs.cutIn(cx, 0, 0.5, lv); root.ShapeVs.cutIn(cx, 1, 0.5, lv); }
   if (r < K.REH_FRAMES) return false;
+  rehearseEnd(); return true;
+}
+// ends the rehearsal, finished or cut short (card time cap, back to the menu, a new fight): a fight never starts from the rehearsal's own state
+function rehearseEnd() {
+  if (RH.done || RH.r === 0) return;
+  const m = A.m;
   // restore: the match exactly as saved (checked by checksum), view state and the hit hook (SIM_STEP above skips the sound wrapper)
   NET.loadSnap(RH.L, m, RH.snap); if (NET.checksum(RH.L, m) === RH.sum) RH.ok++; else RH.bad++;
   camX = RH.cam[0]; camY = RH.cam[1]; VS[0].dist = RH.vs[0]; VS[0].lastX = RH.vs[1]; VS[1].dist = RH.vs[2]; VS[1].lastX = RH.vs[3];
-  g.onHit = RH.hit; STG.win = -1; STG.winA = 0; bannerT = m.banner; stageResetTiles();
-  RH.done = true; return true;
+  g.onHit = RH.hit; STG.win = -1; STG.winA = 0; bannerT = m.banner; stageResetTiles(); root.FEEL.reset();
+  RH.done = true;
 }
 // W1 VS card: opaque, both painters' names in their colours (nothing of the fight is drawn behind it)
 function drawLoad() {
@@ -497,21 +528,21 @@ function drawLoad() {
 function drawMenu() {
   const K = AR_CONFIG, ctl = CTLMODE.easy ? 'easy' : 'classic';
   if (K.LINK_EASY && CTLMODE.known && linked !== ctl) linkDiff(ctl);
-  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
-  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 64px system-ui'; cx.fillText(TEXT.MENU_TITLE, 480, 120);
+  const Q = K.PANEL_MENU; root.LOOK.menu(cx, Q[0], Q[1], Q[2], Q[3]);
+  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = K.F_TITLE; cx.fillText(TEXT.MENU_TITLE, 480, 118);
   cx.fillStyle = K.COL_DIM; cx.font = 'italic 20px system-ui'; cx.fillText(TEXT.MENU_SUB, 480, 160);
   for (let i = 0; i < MENU.length; i++) {
     const y0 = 196 + i * 62, on = i === A.menu;
     cx.fillStyle = on ? K.COL_HI : K.COL_PANEL; cx.fillRect(300, y0, 360, 50);
-    cx.fillStyle = on ? K.COL_BG : K.COL_TEXT; cx.font = 'bold 22px system-ui'; cx.fillText(TEXT.MODES[MENU[i]], 480, y0 + 33);
+    cx.fillStyle = on ? K.COL_BG : K.COL_TEXT; cx.font = K.F_ROW; cx.fillText(TEXT.MODES[MENU[i]], 480, y0 + 32, 336);
   }
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.fillText(TEXT.MODE_HINT[MENU[A.menu]], 480, 488);
   cx.fillText(TEXT.MENU_KEYS, 480, 515);
   const B = K.BTN_CONTROLS; cx.fillStyle = K.COL_PANEL; cx.fillRect(B[0], B[1], B[2], B[3]); cx.strokeStyle = K.COL_HI; cx.lineWidth = 1; cx.strokeRect(B[0], B[1], B[2], B[3]);
-  cx.fillStyle = K.COL_TEXT; cx.font = 'bold 15px system-ui'; cx.fillText(CTLMODE.easy ? TEXT.CTL_EASY : TEXT.CTL_CLASSIC, B[0] + B[2] / 2, B[1] + 21);
+  cx.fillStyle = K.COL_TEXT; cx.font = K.F_SMALL; cx.fillText(CTLMODE.easy ? TEXT.CTL_EASY : TEXT.CTL_CLASSIC, B[0] + B[2] / 2, B[1] + 21);
   cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.CTL_TAP : TEXT.CTL_KEY, B[0] + B[2] / 2, B[1] + 40);
   const D = K.BTN_DIFF; cx.fillStyle = K.COL_PANEL; cx.fillRect(D[0], D[1], D[2], D[3]); cx.strokeRect(D[0], D[1], D[2], D[3]);
-  cx.fillStyle = K.COL_HI; cx.font = 'bold 17px system-ui'; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY], D[0] + D[2] / 2, D[1] + 27);
+  cx.fillStyle = K.COL_HI; cx.font = K.F_SMALL; cx.fillText(TEXT.DIFF + TEXT.DIFFS[MO.MODES_CONFIG.DIFFICULTY], D[0] + D[2] / 2, D[1] + 27);
   cx.fillStyle = K.COL_DIM; cx.font = '13px system-ui'; cx.fillText(TOUCH ? TEXT.DIFF_TAP : TEXT.DIFF_KEYS, D[0] + D[2] / 2, D[1] + 47); cx.textAlign = 'left';
 }
 function portrait(i, x, y, w, h, dim) {
@@ -523,8 +554,8 @@ function portrait(i, x, y, w, h, dim) {
 }
 function drawLadder() {
   const K = AR_CONFIG, L = A.L;
-  cx.fillStyle = K.COL_BG; cx.fillRect(0, 0, 960, 540);
-  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 34px system-ui';
+  const Q = K.PANEL_LADDER; root.LOOK.menu(cx, Q[0], Q[1], Q[2], Q[3]);
+  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = K.F_HEAD;
   cx.fillText(TEXT.LADDER_TITLE + (L.idx + 1) + TEXT.LADDER_OF + L.order.length, 480, 64);
   cx.fillStyle = K.COL_DIM; cx.font = 'italic 17px system-ui';
   if (L.idx === 0) for (let i = 0; i < TEXT.LADDER_STORY.length; i++) cx.fillText(TEXT.LADDER_STORY[i], 480, 100 + i * 24);
@@ -538,8 +569,8 @@ function drawLadder() {
     cx.fillStyle = i === L.idx ? K.COL_HI : K.COL_DIM; cx.font = (i === L.idx ? 'bold ' : '') + '14px system-ui'; cx.fillText(P[L.order[i]].name, x + w / 2, y + h + 20);
   }
   portrait(L.pick, 40, 430, 90, 80, false);
-  cx.textAlign = 'left'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 18px system-ui'; cx.fillText(P[L.pick].name, 142, 470);
-  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = 'bold 20px system-ui';
+  cx.textAlign = 'left'; cx.fillStyle = K.COL_TEXT; cx.font = K.F_ROW; cx.fillText(P[L.pick].name, 142, 474);
+  cx.textAlign = 'center'; cx.fillStyle = K.COL_TEXT; cx.font = K.F_ROW;
   cx.fillText(TEXT.LADDER_NEXT + ': ' + P[MO.ladderOpponent(L)].name, 730, 432);
   button(K.BTN_LADDER_FIGHT, TEXT.BTN_FIGHT, true); button(K.BTN_LADDER_MENU, TEXT.BTN_MENU, false);
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.textAlign = 'center'; cx.fillText(TEXT.LADDER_KEYS, 730, 528); cx.textAlign = 'left';
@@ -549,7 +580,8 @@ function drawDefeat() {
   const K = AR_CONFIG;
   A.defeat.draw(cx);
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.textAlign = 'center';
-  cx.fillText(A.endState === 'over' ? TEXT.OVER : TEXT.RETRY, 480, 444); cx.textAlign = 'left';
+  const ph = root.PHONE; if (!ph.small) cx.fillText(A.endState === 'over' ? TEXT.OVER : TEXT.RETRY, 480, 444);
+  cx.textAlign = 'left';
   if (A.endState === 'over') button(K.BTN_DEF_MENU_ONLY, TEXT.BTN_MENU, true);
   else { button(K.BTN_DEF_RETRY, TEXT.BTN_RETRY, true); button(K.BTN_DEF_MENU, TEXT.BTN_MENU, false); }
 }
@@ -560,10 +592,14 @@ function selectOverlay() {
   if (A.mode === 'online' && A.net.picked) { cx.fillStyle = K.COL_HI; cx.fillText(TEXT.NET_WAIT_PICK, 480, 520); }
   cx.textAlign = 'left';
 }
+// a phone has no keys: the same words without the key names
+let nkIn = null, nkOut = '';
+function noKeys(s) { if (s !== nkIn) { nkIn = s; nkOut = keyless(s); } return nkOut; }
+function keyless(s) { return s === TEXT.AGAIN ? TEXT.TAP_AGAIN : s.replace(/\s*(Enter|Esc)( or tap)?:.*$/, '') || (A.mode === 'arcade' ? '' : TEXT.TAP_REMATCH); }
 // end-of-match text for the page's end screen
 function endText() {
   const m = A.m, K = AR_CONFIG;
-  cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = K.COL_TEXT; cx.font = 'bold 40px system-ui'; cx.textAlign = 'center';
+  cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.textAlign = 'center';
   let t1 = '', t2 = '';
   if (A.endState === 'netlost') { t1 = ''; t2 = TEXT.NET_LOST; }
   else if (A.endState === 'desync') { t2 = TEXT.NET_DESYNC; }
@@ -572,7 +608,8 @@ function endText() {
     t1 = P[m.winner === 0 ? m.p0 : m.p1].name + TEXT.WIN_P;
     t2 = A.net.again[A.net.side] ? TEXT.ONLINE_WAIT_AGAIN : TEXT.ONLINE_AGAIN;
   } else { t1 = m.winner === 0 ? P[m.p0].name + TEXT.WIN_CPU : P[m.p1].name + TEXT.WIN_P; t2 = TEXT.AGAIN; }
-  cx.fillText(t1, 480, 250); cx.font = '18px system-ui'; cx.fillText(t2, 480, 300);
+  cx.font = K.F_RESULT; cx.lineJoin = 'round'; cx.lineWidth = K.RESULT_LINE; cx.strokeStyle = K.RESULT_INK; cx.strokeText(t1, 480, 250, 900); cx.fillStyle = K.COL_HI; cx.fillText(t1, 480, 250, 900); cx.lineJoin = 'miter';
+  cx.fillStyle = K.COL_TEXT; cx.font = root.PHONE.small ? '28px system-ui' : '18px system-ui'; if (root.PHONE.small) t2 = noKeys(t2); cx.fillText(t2, 480, 300);
   if (A.mode === 'arcade' && !A.endState.startsWith('net') && A.endState !== 'desync') {
     if (A.endState === 'over') button(K.BTN_END_MENU_ONLY, TEXT.BTN_MENU, true);
     else { button(K.BTN_END_RETRY, TEXT.BTN_RETRY, true); button(K.BTN_END_MENU, TEXT.BTN_MENU, false); }
@@ -637,8 +674,8 @@ function lobbyBuild() {
   if (A.ui) return A.ui;
   const st = el('style');
   st.textContent = '#lobby{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0009;z-index:5}' +
-    '#lobby .box{background:' + AR_CONFIG.COL_PANEL + ';color:#fff;padding:20px;border-radius:12px;width:min(560px,92vw);max-height:92vh;overflow:auto;font:16px system-ui}' +
-    '#lobby button{min-height:44px;margin:6px 6px 0 0;padding:0 16px;border-radius:8px;border:2px solid ' + AR_CONFIG.COL_HI + ';background:#0004;color:#fff;font:16px system-ui;cursor:pointer}' +
+    '#lobby .box{background:' + AR_CONFIG.COL_PANEL + ';color:#fff;padding:20px;border-radius:12px;box-sizing:border-box;width:min(600px,92vw);max-height:92vh;overflow:auto;font:16px system-ui}' +
+    '#lobby button{min-height:44px;margin:8px 6px 0 0;padding:6px 16px;border-radius:8px;border:2px solid ' + AR_CONFIG.COL_HI + ';background:#0004;color:#fff;font:16px system-ui;cursor:pointer}' +
     '#lobby textarea,#lobby input{width:100%;box-sizing:border-box;font:13px monospace;margin-top:6px;background:#111;color:#eee;border:1px solid #666;border-radius:6px;padding:8px}' +
     '#lobby textarea{height:88px}#lobby p{margin:12px 0 4px}#lobby .msg{color:' + AR_CONFIG.COL_HI + ';min-height:1.2em}';
   document.head.appendChild(st);
@@ -746,5 +783,5 @@ function roomProbe(done) {
 // read-only test hooks: menu rows and the highlighted row's mode
 A.menuRows = () => MENU.slice();
 A.menuMode = () => MENU[A.menu];
-root.ShapeArcade = { AR_CONFIG, TEXT, A, LW, RH, startMatch, toMenu, steps, key, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
+root.ShapeArcade = { AR_CONFIG, TEXT, A, LW, RH, chooseMode, nextDiff, startMatch, toMenu, steps, key, tap, draw, selectOverlay, endText, tag, netHud, get match() { return ensureMatch(); } };
 })(typeof window !== 'undefined' ? window : globalThis);
