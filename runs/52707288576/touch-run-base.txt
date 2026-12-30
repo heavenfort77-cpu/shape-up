@@ -1,0 +1,21 @@
+== static (per-event code)
+OK   static: touchpad.js per-event code clean
+== wired build
+touch-check: 828 of 828  PASS
+OK   touch-check on wired build
+== baseline (unwired, the FP1 build's touch code): must FAIL
+FAIL Pixel 7: defence off screen 386,775,56,56
+FAIL Pixel 7: sup off screen 450,775,56,56
+FAIL Pixel 7: throw off screen 514,775,56,56
+FAIL Pixel 7: throw label clipped
+FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+OK   baseline caught: portrait off screen + slide
+OK   baseline caught: THROW label clipped
+TOUCH CHECKS: 4 of 4 PASS
+JOB SECONDS 290
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+842bd0f2d62d9dda887cbadec89faa9f  build/shape-up.html

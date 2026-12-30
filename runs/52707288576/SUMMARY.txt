@@ -1,0 +1,15 @@
+allchecks run 52707288576 commit eb3d660edfac27d2c08f2984db01c341fdaf8fae ref claude/project-thread-sg13jx
+PASS easy9-pad (62 s)
+    EASY9 PLAY CHECK (pad, painters 0 to 6): PASS (138 of 138)
+PASS phone-turn (26 s)
+    PHONE CHECK: PASS 36 of 36, 1 screen sizes
+PASS touch-run-base (290 s)
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+    TOUCH CHECKS: 4 of 4 PASS
+ALLCHECKS: 3 PASS, 0 FAIL, 0 MEASURE of 3 jobs (expected 108 jobs)
