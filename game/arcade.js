@@ -81,7 +81,7 @@ const TEXT = {
   MODES: { arcade: 'Arcade', training: 'Training', cpu: 'Versus CPU', online: 'Online versus (2 players)' },
   MODE_HINT: { arcade: 'Beat the other six painters in a row. Only one style can be the best.', training: 'New here? Learn specials, the floor and the guard on a dummy.', cpu: 'One match against a CPU painter.', online: 'Two players, each on their own device: one hosts, the other types the 5-letter code.' },
   DIFF: 'CPU: ', DIFFS: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, DIFF_KEYS: 'Left/right: change', DIFF_TAP: 'Tap: change',
-  CTL_EASY: 'Controls: Easy', CTL_CLASSIC: 'Controls: Classic', CTL_KEY: 'E: change', CTL_TAP: 'Tap: change',
+  CTL_EASY: 'Controls: Easy', CTL_CLASSIC: 'Controls: Classic', CTL_KEY: 'E: change   C: all moves', CTL_TAP: 'Tap: change',
   MENU_TITLE: 'SHAPE UP', MENU_SUB: 'Seven styles. One frame.', MENU_KEYS: 'Up/down choose, Enter starts',
   BTN_RETRY: 'Retry', BTN_MENU: 'Menu', BTN_FIGHT: 'Fight', LOAD_VS: 'VS', LOAD_ART: 'Loading the painters',
   LADDER_TITLE: 'Arcade: fight ', LADDER_OF: ' of ', LADDER_NEXT: 'Next rival', LADDER_KEYS: 'Enter: fight    Esc: menu',
@@ -271,7 +271,7 @@ function one() {
     s.tick(NET.packInput(inp[0]), performance.now());
   } else {
     if (A.mode === 'training') { readMe(inp[0]); root.ShapeDummy.tick(g, S, inp[1], inp[0]); }
-    else { readMe(inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); }
+    else { readMe(inp[0]); CPU.cpuInput(g, g.f[1], g.f[0], A.cpu, inp[1], m.wins[1], m.wins[0]); if (VIEW.TEACH_IN_PLAY && TEACH.calm(g.frame, m.round)) { const q = inp[1]; q.left = q.right = q.up = q.down = q.lp = q.hp = q.lk = q.hk = q.ez = q.df = false; } }
     // training dummy never goes down: refilled below TRAIN_REFILL of full HP, before the step so no single hit can KO it
     if (A.mode === 'training' && g.f[1].hp < S.CONFIG.HP * AR_CONFIG.TRAIN_REFILL) g.f[1].hp = S.CONFIG.HP;
     // TEACH1: the guard lesson strikes the player, so the player is refilled the same way
@@ -353,6 +353,8 @@ function key(e) {
     else if (c === 'Enter' || c === 'Space' || c === 'KeyJ') chooseMode(MENU[A.menu]);
     // EASY1 (leo 2026-12-22 "player choose"): the controls can be changed from the menu too
     else if (c === 'KeyE') chooseControls();
+    // TEACH2: the pages of keys are no longer shown before the menu, so the menu opens them
+    else if (c === 'KeyC') showMoves();
     else if (c === 'ArrowLeft' || c === 'KeyA') setDiff(-1);
     else if (c === 'ArrowRight' || c === 'KeyD') setDiff(1);
     return true;

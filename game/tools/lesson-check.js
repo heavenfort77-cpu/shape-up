@@ -43,6 +43,8 @@ const fails = []; const chk = (c, m) => { if (!c) fails.push(m); };
   fam.l = KC[fam.l]; fam.h = KC[fam.h];
   const roll = async (code) => { await K.down(KC.down); await wait(34); await K.down(KC.right); await wait(34); await K.up(KC.down); await wait(34); await tap(code, 40); await K.up(KC.right); await wait(30); };
   const doLesson = {
+    // TEACH2: light punch, then heavy punch, up close
+    punch: async () => { await close(90); await tap(KC.lp, 50); await wait(500); await tap(KC.hp, 50); await wait(300); },
     // TEACH1: the special's roll (light button); EASY1: the one button, alone, with down, with away
     roll: async () => { await wait(300); await roll(fam.l); },
     easy: async () => { const z = KC.ez; for (const d of [null, KC.down, KC.left]) { if (d) { await K.down(d); await wait(80); } await tap(z, 60); await wait(60); if (d) await K.up(d); await pg.waitForFunction(() => g.f[0].cd === 0 && g.f[0].st === S.ST.IDLE); await wait(100); } },

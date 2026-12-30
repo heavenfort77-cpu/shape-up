@@ -23,15 +23,18 @@ const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m
     await K.press(mode === 'classic' ? 'ArrowRight' : 'ArrowLeft'); await wait(60); await shot(mode + '-marked');
     await K.press('Enter'); await wait(400);
     chk(await ev(m => CTLMODE.easy === (m === 'easy') && localStorage.getItem(ShapeControls.CTRL.STORE_MODE) === m, mode), mode + ': choice not saved');
-    await shot(mode + '-card1'); await K.press('Enter'); await wait(400); await shot(mode + '-card2'); await K.press('Enter'); await wait(200);
+    // TEACH2: the choice leads straight to the menu, no pages of keys
+    chk(await ev(() => scene === 'menu' && !cardOpen), mode + ': the choice did not lead to the menu');
     // straight into Training as Nocturne, rival standing still
     await ev(() => { ShapeArcade.A.mode = 'training'; scene = 'select'; pick = 0; startMatch(); });
     chk(await until(() => scene === 'fight' && bannerT <= 0), mode + ': no training fight');
     const calm = async () => { for (const c of ['KeyS', 'KeyD', 'KeyA', 'KeyU', 'KeyI', 'KeyJ', 'KeyO']) await K.up(c); await until(() => g.f[0].st === S.ST.IDLE && g.f[0].cd === 0); await fr(50); };
     const place = (a, c) => ev(([p, q]) => { g.f[0].x = p; g.f[1].x = q; }, [a, c]);
+    // TEACH2: Training opens with the punches by name
+    chk(await ev(() => LES.ids[0] === 'punch'), mode + ': Training does not open with the punches'); await place(300, 420); await K.press('KeyU', { delay: 60 }); await fr(40); await K.press('KeyI', { delay: 60 }); chk(await until(() => LES.i === 1 && LES.tick <= 0), mode + ': the punch lesson is not finished'); await calm();
     // damage of one move by the hp it takes (hit log through the sim's own hook)
     if (mode === 'easy') {
-      chk(await ev(() => LES.ids[0] === 'easy'), 'easy: first lesson is not the one button');
+      chk(await ev(() => LES.ids[1] === 'easy'), 'easy: the one button is not the lesson after the punches');
       await fr(5); await shot('easy-lesson');
       await place(300, 420);
       await K.press('KeyO', { delay: 60 }); chk(await until(() => g.f[0].mv === S.MV.SPECIAL && g.f[0].ez === 1), 'easy: O gave no special');
@@ -39,11 +42,11 @@ const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m
       await K.down('KeyS'); await fr(4); await K.press('KeyO', { delay: 60 }); chk(await until(() => g.f[0].mv === S.MV.RISE && g.f[0].ez === 1), 'easy: S+O gave no rising special'); await calm();
       await shot('easy-lesson-2');
       await K.down('KeyA'); await fr(4); await K.press('KeyO', { delay: 60 }); chk(await until(() => g.f[0].mv === S.MV.BACK && g.f[0].ez === 1), 'easy: A+O gave no third special'); await K.up('KeyA');
-      chk(await until(() => LES.i === 1), 'easy: lesson not finished'); await calm();
+      chk(await until(() => LES.i === 2), 'easy: lesson not finished'); await calm();
       // EASY3: the second lesson, J held and O pressed
-      await until(() => LES.tick <= 0); chk(await ev(() => LES.ids[1] === 'easy2'), 'easy: the second lesson is not the other three'); await fr(3); await shot('easy2-lesson');
+      await until(() => LES.tick <= 0); chk(await ev(() => LES.ids[2] === 'easy2'), 'easy: the second lesson is not the other three'); await fr(3); await shot('easy2-lesson');
       for (const [d, m] of [['', 'SPECIAL2'], ['KeyS', 'RISE2'], ['KeyA', 'BACK2']]) { await place(300, 560); if (d) await K.down(d); await K.down('KeyJ'); await fr(3); await K.press('KeyO', { delay: 60 }); chk(await until(x => g.f[0].mv === S.MV[x] && g.f[0].ez === 1, m), 'easy: ' + d + '+J+O gave no ' + m); await calm(); }
-      chk(await until(() => LES.i === 2), 'easy: the second lesson is not finished'); await until(() => LES.tick <= 0);
+      chk(await until(() => LES.i === 3), 'easy: the second lesson is not finished'); await until(() => LES.tick <= 0);
       // the roll still works in Easy, at full damage
       await K.down('KeyS'); await fr(4); await K.down('KeyD'); await fr(4); await K.up('KeyS'); await fr(4); await K.press('KeyU', { delay: 60 });
       chk(await until(() => g.f[0].mv === S.MV.SPECIAL && g.f[0].ez === 0), 'easy: the roll no longer works'); await calm();
@@ -55,7 +58,7 @@ const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m
       await K.down('KeyS'); await fr(4); await K.down('KeyI'); await K.press('KeyO', { delay: 60 }); await K.up('KeyI'); await K.up('KeyS'); await fr(6); chk(await ev(() => g.f[0].eNeed === 24 && g.frame - g.f[0].eNo < 30 && !S.isSuper(g.f[0].mv) && NEED.t === 'Needs 24 tiles, you have 16'), 'easy: no word about the missing tiles'); await calm();
       await K.down('KeyA'); await fr(4); await K.down('KeyO'); await K.press('KeyI', { delay: 60 }); await K.up('KeyO'); chk(await until(() => g.f[0].mv === S.MV.SUPER && g.f[0].ez === 1), 'easy: A+O+I gave no super at a full bar'); await K.up('KeyA'); await fr(4); await shot('floor-done'); await calm();
     } else {
-      chk(await ev(() => LES.ids[0] === 'roll'), 'classic: first lesson is not the roll');
+      chk(await ev(() => LES.ids[1] === 'roll'), 'classic: the roll is not the lesson after the punches');
       await fr(5); await shot('roll-0');
       await place(300, 480);
       // the Easy button does nothing in Classic
@@ -69,12 +72,12 @@ const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m
       await wrong('gap between keys', 5, async () => { await D('KeyS'); await fr(6); await U('KeyS'); await fr(3); await D('KeyD'); await fr(3); await hit('KeyU'); });
       await wrong('let go of both', 6, async () => { await D('KeyS'); await fr(6); await D('KeyD'); await fr(6); await U('KeyD'); await U('KeyS'); await fr(4); await hit('KeyU'); });
       await wrong('kick instead of punch', 7, async () => { await D('KeyS'); await fr(6); await D('KeyD'); await fr(6); await U('KeyS'); await fr(4); await hit('KeyJ'); });
-      chk(await ev(() => LES.i === 0), 'classic: a wrong roll ticked the lesson');
+      chk(await ev(() => LES.i === 1), 'classic: a wrong roll ticked the lesson');
       // slow and on the other side: rival on the left, one second a step
       await calm(); await place(600, 420); await fr(3); chk(await ev(() => g.f[0].face === -1), 'not facing left');
       await D('KeyS'); await fr(60); await shot('roll-1'); await D('KeyA'); await fr(60); await shot('roll-2'); await U('KeyS'); await fr(25); await shot('roll-3'); await K.down('KeyU');
       chk(await until(() => g.f[0].mv === S.MV.SPECIAL), 'classic: slow roll on the left side gave no special'); await fr(6); await shot('roll-4'); await K.up('KeyU');
-      chk(await until(() => LES.i === 1), 'classic: roll lesson not finished');
+      chk(await until(() => LES.i === 2), 'classic: roll lesson not finished');
     }
     // TEACH1 guard lesson: an early press costs tiles and says so, a press in the green steals and ends it
     await until(() => LES.i >= 1 && LES.tick <= 0); await ev(() => { LES.i = LES.ids.indexOf('guard'); LES.tick = 0; });
@@ -91,10 +94,10 @@ const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m
     // every coach line fits its panel in a wide fallback font
     const wide = await ev(() => { const c = document.createElement('canvas').getContext('2d'), L = COACH.lines(), o = []; c.font = COACH.COACH_CFG.F_LINE; for (const t of [L.tipE, L.tipE2, L.waitE, L.doneE, L.doneE2, L.floorDone, L.guardDone, ...L.tip, ...L.floorT, ...L.guardT, ...L.done, ...L.miss[0], ...L.miss[1]]) if (c.measureText(t).width > COACH.COACH_CFG.W - 20) o.push(t); return o; });
     chk(!wide.length, 'coach line too wide: ' + wide.join(' | '));
-    // first real fight (nothing learned yet): the chip shows this player's special, the tags show, and both stop once learned
-    await ev(() => { cardOpen = false; paused = false; const T = COACH.TAUGHT; T.tags.fill(0); T.special = T.guard = T.sup = 0; ShapeCPU.cpuInput = function () {}; ShapeArcade.A.mode = 'cpu'; scene = 'select'; pick = 5; startMatch(); });
+    // first real fight (nothing learned yet): past the one-at-a-time cards the tile tags show, and stop once learned
+    await ev(() => { cardOpen = false; paused = false; const T = COACH.TAUGHT; T.tags.fill(0); TEACH.jump(99); ShapeCPU.cpuInput = function () {}; ShapeArcade.A.mode = 'cpu'; scene = 'select'; pick = 5; startMatch(); });
     await until(() => scene === 'fight' && bannerT <= 0); chk(await ev(() => COACH.TAUGHT.tags.every(n => n === 0)), mode + ': a tile tag before anything happened'); await place(400, 480); await fr(5); await K.press('KeyU', { delay: 50 }); await fr(24); await shot(mode + '-first-fight');
-    chk(await ev(() => COACH.TAUGHT.tags[0] === 1 && COACH.TAUGHT.special === 0), mode + ': no tile tag in the first fight');
+    chk(await ev(() => COACH.TAUGHT.tags[0] === 1), mode + ': no tile tag in the first fight');
     // fresh-player FP2: the rival's paint, their super, a full rival bar and a failed guard are all named
     const tg = k => ev(i => COACH.TAUGHT.tags[i], k);
     await ev(() => { for (let i = 20; i < 24; i++) g.tiles[i] = 1; }); await fr(3); chk(await tg(6) === 1, mode + ': rival painting free tiles has no tag'); 
@@ -105,7 +108,7 @@ const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m
     chk(await ev(() => scene === 'menu' && !cardOpen && !CTLMODE.easy), mode + ': E in the menu did not change the controls and return');
     // a second visit does not ask again
     await pg.reload(); await wait(800); for (let i = 0; i < 40 && await ev(() => scene === 'opening'); i++) { await K.press('Space'); await wait(250); }
-    chk(await ev(() => cardOpen && CTL.page === 0), mode + ': second visit asks again');
+    chk(await ev(() => scene === 'menu' && !cardOpen && CTLMODE.known), mode + ': second visit asks again');
     await ctx.close();
   }
   chk(!errs.length, 'page errors ' + errs.join('|'));

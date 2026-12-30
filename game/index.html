@@ -23,7 +23,7 @@
 <div id="away" style="display:none;position:fixed;left:50%;top:30%;transform:translateX(-50%);padding:12px 24px;background:#0b0a0de6;color:#fff;border:2px solid #f3d98b;font:bold 24px system-ui;text-align:center;pointer-events:none;z-index:9"></div>
 <div id="touch">
   <div><button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
-  <div><button data-k="lp">LP</button><button data-k="hp">HP</button><button data-k="lk">LK</button><button data-k="hk">HK</button><button data-k="df">DEF</button><button data-k="throw">THROW</button><button data-k="ez">SP</button><button data-k="ez2">SP2</button><button data-k="ezs">SUPER</button></div>
+  <div><button data-k="lp">Light Punch</button><button data-k="hp">Heavy Punch</button><button data-k="lk">Light Kick</button><button data-k="hk">Heavy Kick</button><button data-k="df">Guard</button><button data-k="throw">Throw</button><button data-k="ez">Special</button><button data-k="ez2">Special 2</button><button data-k="ezs">Super</button></div>
 </div>
 <script src="look.js"></script>
 <script src="sim.js"></script>
@@ -43,6 +43,7 @@
 <script src="audio.js"></script>
 <script src="hud.js"></script>
 <script src="coach.js"></script>
+<script src="teach.js"></script>
 <script src="dummy.js"></script>
 <script src="paint.js"></script>
 <script src="feel.js"></script>
@@ -153,10 +154,14 @@ const VIEW = {
   TELL_FONT: 'bold 22px system-ui',
   // T1 (leo 2026-12-21: "no combo, no tutorial for combo"): lessons shown in Training mode, one at a time, ticked when done
   LESSONS: true,
+  // TEACH2 (leo 2026-12-30 "Yes, use them", player feedback): the first fights teach one or two moves at a time (teach.js); no key strip, no pages of keys before the menu
+  TEACH_IN_PLAY: true,
   // lesson order and text ({lp} etc. = the player's real keys or touch buttons; {throw} = both throw keys)
   // R2 2026-12-22: each line fits the 600 px room in a wide fallback font too (DejaVu Sans on the Linux runner, run 51063964538)
   LESSON_LIST: [
     // TEACH1 (leo 2026-12-22 "not clear in game"): the roll comes first, taught step by step by coach.js, before any lesson that needs it
+    // TEACH2: someone who opens Training first starts with the punches, by name
+    ['punch', 'Walk up and hit: {lp} Light Punch, {hp} Heavy Punch'], ['punchT', 'Walk up and hit: {lp} or {hp}'],
     ['roll', 'Special: {spech}'],
     // EASY1: Easy players learn the one button first (coach.js); the roll, for full damage, comes near the end
     ['easy', 'Specials: {spec}'],
@@ -168,13 +173,14 @@ const VIEW = {
     ['combo', 'Chain: up close, press {lp}, then {hp} as it hits, then {spec}'],
     ['crouch', 'Crouch: hold {down} (add away for a low guard)'],
     ['dash', 'Dash: tap {right} twice quickly'],
+    ['comboT', 'Chain up close: {lp}, {hp} as it hits, then {spec}'],
     ['air', 'Air attack: jump with {jump}, then {lp} in the air'],
-    ['throw', 'Throw: walk up close, press {throw} together'],
+    ['throw', 'Throw: walk up close, press {throw}'],
     // leo 12-22 (KOF light and heavy versions): the same motion on the heavy button is slower, goes further and hits harder
     ['heavy', 'Heavy special: {spech} (slower, further, harder)'],
   ],
   // lesson order per controls choice
-  LESSON_ORDER: { easy: ['easy', 'easy2', 'floor', 'guard', 'combo', 'crouch', 'dash', 'air', 'throw', 'roll', 'heavy'], classic: ['roll', 'floor', 'guard', 'combo', 'crouch', 'dash', 'air', 'throw', 'heavy'] },
+  LESSON_ORDER: { easy: ['punch', 'easy', 'easy2', 'floor', 'guard', 'combo', 'crouch', 'dash', 'air', 'throw', 'roll', 'heavy'], classic: ['punch', 'roll', 'floor', 'guard', 'combo', 'crouch', 'dash', 'air', 'throw', 'heavy'] },
   LESSON_HEAD: 'LESSON {n} of {total}',
   LESSON_DONE: 'Nice!',
   // FP1 m5/B2: short enough for the panel; touch has no Esc, so it names the ? button and the pause Menu zone
@@ -530,10 +536,12 @@ const CTL = ShapeControls.createControls({ keymap: KEYMAP, mode: CTLMODE, easyLe
 function myPainter() { const A = ShapeArcade.A; return g.f[A.mode === 'online' ? A.net.side : 0].p; }
 // opening done: show the controls card once, then the mode menu
 // the menu theme starts after the opening (L2: the opening has its own cue), once sound is unlocked
-function openingDone() { if (audioUnlock.done) SA.startTheme(); scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(null, !CTLMODE.known); }
+function openingDone() { if (audioUnlock.done) SA.startTheme(); if (VIEW.TEACH_IN_PLAY && CTLMODE.known) { scene = 'menu'; return; } scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(null, VIEW.TEACH_IN_PLAY ? 'menu' : !CTLMODE.known); }
 function cardClose(x, y) { if (CTL.input(x, y) === 'close') cardDone(); }
 // from the menu: only the choice page, then back to the menu
 function chooseControls() { scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(null, 'menu'); }
+// from the menu: how to fight, more moves, change keys, then back to the menu
+function showMoves() { scene = 'controls'; cardOpen = true; cardFromPause = false; CTL.show(null); }
 function cardDone() { cardOpen = false; releaseAll(); if (!cardFromPause) scene = 'menu'; }
 function audioUnlock() { const p = SA.unlock(); if (p && !audioUnlock.done) { audioUnlock.done = true; p.then(() => { if (scene !== 'fight' && scene !== 'opening') SA.startTheme(); }); } }
 // scene changes drive the music: theme on menus, off in fights
@@ -547,11 +555,16 @@ function sceneAudio() {
   lastScene = scene; document.body.classList.toggle('vs', scene === 'load');
 }
 
+let TEACH_ON = false, SX_Z = 1, SX_C = 480;
+function screenX(f) { return (480 + SX_Z * (f.x - SX_C)) / 960; }
 function resize() {
   const s = Math.min(innerWidth / 960, innerHeight / 540);
   cv.style.width = (960 * s) + 'px'; cv.style.height = (540 * s) + 'px';
   if (LOOK.fit(cv, cx)) HUD.sharp();
+  if (TEACH_ON) teachPlace();
 }
+// the hint card follows the picture; on an upright phone it goes between the picture and the buttons
+function teachPlace() { const b = cv.getBoundingClientRect(), p = TOUCH ? document.getElementById('touch').getBoundingClientRect() : null; TEACH.place(b.left, b.top, b.width, b.height, p && p.height ? p.top : innerHeight, CTL.helpBtn ? 2 * (CTL.helpBtn.getBoundingClientRect().left - 6 - innerWidth / 2) : innerWidth - 16); }
 addEventListener('resize', resize); resize();
 if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').style.display = 'flex';
 
@@ -651,19 +664,21 @@ function relabel() {
   if (LES.easy !== CTLMODE.easy) { LES.easy = CTLMODE.easy; LES.i = 0; LES.tick = 0; COACH.reset(); }
   LES.ids = ids;
   LES.text.length = 0; LES.head.length = 0;
-  for (let i = 0; i < L.length; i++) { LES.text.push(lessonFill(L[i][1])); LES.head.push(VIEW.LESSON_HEAD.replace('{n}', i + 1).replace('{total}', L.length)); }
+  for (let i = 0; i < L.length; i++) { LES.text.push(lessonFill((TOUCH && VIEW.LESSON_LIST.find(l => l[0] === L[i][0] + 'T') || L[i])[1])); LES.head.push(VIEW.LESSON_HEAD.replace('{n}', i + 1).replace('{total}', L.length)); }
   LES.all = lessonFill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
   // no painter is chosen yet at load: the first one stands in for the rehearsal under the loading card; newRound() relabels for the real one
   COACH.label(TOUCH, keyLabel, myPainter() || P[0], ids, EASY_LESS, C, CTLMODE.easy);
   TELL_BREAK = VIEW.TELL_BREAK.replace('{key}', keyLabel('throw'));
+  TEACH.label(TOUCH, keyLabel, myPainter() || P[0], CTLMODE.easy, Math.ceil(C.TILES * C.SUPER1_SHARE));
 }
 // after a rebind on the controls card: lessons, the break tell and the Masterstroke ready prompt follow the new keys
-function keysChanged() { relabel(); TP.setEasy(CTLMODE.easy); if (typeof HUD !== 'undefined') superPrompt(); }
+function keysChanged() { relabel(); TP.setEasy(CTLMODE.easy); if (TEACH_ON) teachPlace(); if (typeof HUD !== 'undefined') superPrompt(); }
 function superPrompt() { const w = TOUCH && CTLMODE.easy ? 'TAP ' : 'PRESS ', t = a => w + keyLabel(a); if (CTLMODE.easy) HUD.setPrompt(t('sup'), t('sup3'), t('supL'), t('sup3L')); else HUD.setPrompt(t('sup'), t('sup3')); }
 {
   const kn = keyLabel, fill = lessonFill;
   relabel();
   TP.setEasy(CTLMODE.easy);
+  TEACH_ON = VIEW.TEACH_IN_PLAY; if (TEACH_ON) teachPlace();
   HUD.init(TOUCH); superPrompt();
   LES.all = fill(TOUCH ? VIEW.LESSON_ALL_TOUCH : VIEW.LESSON_ALL);
 }
@@ -672,6 +687,7 @@ function lessonDone(i) {
   const a = g.f[0], ST = S.ST, MV = S.MV, id = LES.ids[i];
   if (COACH.LESSONS.includes(id)) return COACH.step(g, S, keys, id);
   if (id === 'combo') return a.st === ST.MOVE && (a.mv === MV.SPECIAL || a.mv === MV.SPECIAL2) && a.combo === 1;
+  if (id === 'punch') return a.st === ST.MOVE && a.hitDone > 0 && !S.isSpec(a.mv);
   if (id === 'crouch') return a.crouch;
   if (id === 'dash') return a.st === ST.DASH;
   if (id === 'air') return a.st === ST.MOVE && a.mv === MV.AIR;
@@ -695,14 +711,14 @@ function lessonDraw() {
   if (done) { cx.fillStyle = VIEW.LESSON_OK; cx.font = 'bold 18px system-ui'; cx.fillText(LES.all, 480, 110); cx.fillStyle = VIEW.LESSON_TEXT; cx.fillText(TOUCH ? ShapeDummy.DUMMY_TEXT.AFTER_TOUCH : ShapeDummy.DUMMY_TEXT.AFTER_KEYS, 480, 136); cx.textAlign = 'left'; return; }
   cx.fillStyle = VIEW.LESSON_EDGE; cx.font = 'bold 15px system-ui'; cx.fillText(LES.head[LES.i], 480, 106);
   cx.fillStyle = LES.tick > 0 ? VIEW.LESSON_OK : VIEW.LESSON_TEXT; cx.font = 'bold 19px system-ui';
-  cx.fillText(LES.tick > 0 ? VIEW.LESSON_DONE : LES.text[LES.i], 480, 132);
+  cx.fillText(LES.tick > 0 ? VIEW.LESSON_DONE : LES.text[LES.i], 480, 132, 600);
   cx.textAlign = 'left';
 }
 // view reset at the start of each round (arcade.js calls it when the match's round number changes)
 function newRound() {
   stageResetTiles();
   // leo 12-22 (motions only): the super prompt and the lessons name the played painter's own motion and buttons; rebuilt when the painter changes
-  const mp = myPainter(); if (mp !== LES.lp) { LES.lp = mp; CTL.forPainter(mp); keysChanged(); }
+  const mp = myPainter(); if (mp !== LES.lp) { LES.lp = mp; keysChanged(); }
   FEEL.reset();
   for (let i = 0; i < 2; i++) { VS[i].dist = 0; VS[i].lastX = g.f[i].x; }
   camUpdate(1);
@@ -749,6 +765,7 @@ function frame(now) {
     ShapeDummy.frame();
     // leo 12-22: the touch pads hide while a card is open, so the command list is not read through the D-pad and buttons (written on change only)
     if (cardOpen !== TOUCH_HID) { TOUCH_HID = cardOpen; TOUCH_EL.style.visibility = cardOpen ? 'hidden' : ''; if (CTL.helpBtn) CTL.helpBtn.style.visibility = TOUCH_EL.style.visibility; if (cardOpen) TP.release(); }
+    if ((cardOpen || paused) && TEACH_ON && TEACH.shown) TEACH.step(0, false);
     if (cardOpen) { CTL.step(dt); draw(); return; }
     if (paused) { draw(); return; }
     if (scene === 'fight') playedAt = now;
@@ -759,12 +776,12 @@ function frame(now) {
     if (scene === 'opening') OPN.step(dt);
     // the winner ending (champion) and the arcade defeat scene (end) step in fixed steps inside arcade.js too
     if (scene === 'fight' || scene === 'load' || scene === 'champion' || scene === 'end') ShapeArcade.steps(dt);
-    // the floor and guard lessons need the painted tiles in view: the key strip steps aside
-    CTL.hintStep(dt, scene === 'fight' && wins[0] + wins[1] === 0 && !(ShapeArcade.A.mode === 'training' && COACH.onFloor));
     lessonStep(dt);
-    // TEACH1: tile tags and first-fight hints; never online, where a rollback may take a hit back
-    if (scene === 'fight' && ShapeArcade.A.mode !== 'online') COACH.view(dt, g, S, ShapeArcade.A.mode === 'training', keys);
+    // TEACH2: no floor tags before the floor's own card. TEACH1: tile tags and first-fight hints; never online, where a rollback may take a hit back
+    if (scene === 'fight' && TEACH_ON && TEACH.quiet && ShapeArcade.A.mode !== 'training') COACH.sync(g);
+    else if (scene === 'fight' && ShapeArcade.A.mode !== 'online') COACH.view(dt, g, S, ShapeArcade.A.mode === 'training', keys);
     if (scene === 'fight' || scene === 'end') { FEEL.step(dt); if (scene === 'fight' || FEEL.F.koSeen) camUpdate(dt); if (VIEW.STAGE_ART && STG.cctx) stageTiles(dt); }
+    if (TEACH_ON) TEACH.step(dt, scene === 'fight' && bannerT <= 0 && !ShapeArcade.match.ko && (ShapeArcade.A.mode === 'arcade' || ShapeArcade.A.mode === 'cpu') && S.superStop(g.f[0]) <= 0 && S.superStop(g.f[1]) <= 0, g, S, keys);
     draw();
     warmStep();
   } catch (err) { scene = 'error'; banner = String(err && err.message || err); draw(); }
@@ -791,8 +808,8 @@ function draw() {
   if (scene === 'select') { drawSelect(); ShapeArcade.selectOverlay(); return; }
   if (scene === 'error') { cx.fillStyle = '#f66'; cx.font = '20px system-ui'; cx.fillText('Error: ' + banner, 40, 80); return; }
   drawFight();
-  // the key strip steps aside while a super's name plate is up: both sit under the health bars (in Training the strip is lower)
-  if (ShapeArcade.A.mode === 'training' || !(VIEW.SUPER_CUTIN && (S.superStop(g.f[0]) > 0 || S.superStop(g.f[1]) > 0))) CTL.hintDraw(cx, ShapeArcade.A.mode === 'training', g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0].face);
+  // the command list opens from the pause screen with its arrows on the side the rival is on now
+  CTL.face = g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0].face;
   lessonDraw();
   if (scene === 'end') ShapeArcade.endText();
   if (paused) { drawPause(); if (!TOUCH) COMFORT.drawPause(cx); }
@@ -910,7 +927,8 @@ function drawFight() {
   drawHud();
   FEEL.drawFlash(cx);
   if (scene === 'fight') needTell(zk);
-  if (scene === 'fight' && ShapeArcade.A.mode !== 'online') { COACH.drawTags(cx, zk, camX, VIEW.GROUND_SCREEN + camY); if (ShapeArcade.A.mode !== 'training' && bannerT <= 0) COACH.drawChip(cx, g, keys); }
+  if (scene === 'fight' && TEACH_ON) { SX_Z = zk; SX_C = camX; TEACH.cover(g.f[0], g.f[1], screenX); }
+  if (scene === 'fight' && ShapeArcade.A.mode !== 'online') { COACH.drawTags(cx, zk, camX, VIEW.GROUND_SCREEN + camY); }
   if (bannerT > 0) {
     cx.font = VIEW.BANNER_FONT; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = 12; cx.strokeStyle = VIEW.BANNER_INK; cx.strokeText(banner, 480, 220);
     cx.fillStyle = VIEW.BANNER_COL; cx.fillText(banner, 480, 220); cx.textAlign = 'left'; cx.lineJoin = 'miter';

@@ -17,6 +17,8 @@ const COACH_CFG = {
   CAP: '#2a2530', CAP_EDGE: '#f3d98b', CAP_HELD: '#f3d98b', CAP_HELD_TEXT: '#0b0a0d', CAP_OFF: '#6b6472',
   // step boxes: first x, y, width, height, gap (px); keycap size (px)
   BOX_X: 14, BOX_Y: 32, BOX_W: 146, BOX_H: 76, BOX_GAP: 16, CAP_PX: 34,
+  // room for the + between two keycaps (px)
+  PLUS: 22,
   // fonts: header, keycap, caption, bottom line
   F_HEAD: 'bold 16px system-ui', F_CAP: 'bold 19px system-ui', F_STEP: 'bold 16px system-ui', F_LINE: 'bold 16px system-ui',
   // sim frames after an attack press before a miss is called (the special may start a frame or two later)
@@ -40,10 +42,10 @@ const COACH_CFG = {
   F_TAG: 'bold 22px system-ui', TAG_EDGE: '#0b0a0d',
   // height above the floor (world px) where a tag starts; middle of the player's and the rival's Masterstroke bar on screen
   TAG_H: 30, BAR_XY: [166, 50], BAR2_X: 794,
-  // sim frames after a guard in which a hit is called 'ran out'; rival supers after which the warning chip stops
-  G_LATE_F: 45, WARN_TIMES: 3,
-  // ---- hint chip at the top of the first real fights ----
-  CHIP: [170, 90, 620, 40], CHIP_CAP: 26, F_CHIP: 'bold 15px system-ui', F_CHIP_CAP: 'bold 15px system-ui',
+  // sim frames after a guard in which a hit is called 'ran out'
+  G_LATE_F: 45,
+  // words under the guard lesson's track
+  F_TRACK: 'bold 15px system-ui',
   // localStorage key of what this player has already done
   STORE: 'shapeup.taught.v1',
 };
@@ -53,6 +55,8 @@ const COACH_TEXT = {
   STEPS: ['Hold {dn}', 'Add {fw}', 'Let go of {dn}', 'Press {at}'],
   STEPS_TOUCH: ['Thumb down', 'Slide to the corner', 'Slide to the side', 'Tap {at}'],
   OR: ' or ',
+  // a phone's roll ends on either punch (or kick) button
+  ANY_PUNCH: 'Punch', ANY_KICK: 'Kick',
   // {bk} = the other side's toward key
   TIP: 'No rush. {fw} is toward your rival. On your other side, use {bk}.',
   TIP_TOUCH: 'No rush. Roll toward your rival, whichever side they are on.',
@@ -92,13 +96,6 @@ const COACH_TEXT = {
   TAG_JUST: 'Just in time! +{n} tiles', TAG_EARLY: 'Guard too early: -{n} tiles', TAG_LOST: 'Rival took {n} of your tiles',
   TAG_RIVAL: 'Rival: +{n} tiles', TAG_RSUPER: 'Rival used their super: -{n} tiles',
   TAG_LATE: 'Too late: guard before the hit lands', TAG_RANOUT: 'Guarded too soon: it ran out', TAG_THROWN: 'A throw beats a guard',
-  // chips in the first real fights
-  CHIP_ROLL: 'Special:',
-  CHIP_TOUCH: ['Thumb down', 'to the corner', 'to the side', 'tap {at}'],
-  CHIP_EASY: ['special', 'rising', 'third', 'the other of each'],
-  CHIP_GUARD: 'just before a hit lands: no damage, steal {steal} tiles',
-  CHIP_WARN: 'Rival\'s bar is full. Press {df} just before their super hits.',
-  CHIP_SUPER: 'Bar full: hold AWAY from your rival and press {s} for your super', CHIP_SUPER_ROLL: 'Bar full: the whole roll twice, then {sat}',
   // what went wrong, by the number coachMiss returns
   MISS: ['',
     'That was a plain attack. Start by holding {dn}.',
@@ -115,15 +112,15 @@ const COACH_TEXT = {
 const Q = COACH_CFG, T = COACH_TEXT;
 let strip = null, q = null, touch = false, kick = false, sig = -1, drawn = 0;
 // per side (0 = rival on the right, 1 = rival on the left): captions, miss lines, keycap labels
-const cap = [[], []], chipCap = [[], []], miss = [[], []], dn = ['', ''], fw = ['', ''], diag = ['\u2198', '\u2199'], at = ['', ''], done = ['', ''];
+const cap = [[], []], miss = [[], []], dn = ['', ''], fw = ['', ''], diag = ['\u2198', '\u2199'], at = ['', ''], done = ['', ''];
 const tip = ['', ''];
-let head = '', headE = '', tipE = '', waitE = '', doneE = '', ez = '';
+let lpName = '', head = '', headE = '', tipE = '', waitE = '', doneE = '', ez = '';
 // EASY3: the second Easy lesson's lines; ez2 = the phone's own button ('' on a keyboard), lk, ss = light kick, super keys
 let headE2 = '', tipE2 = '', doneE2 = '', ez2 = '', lk = '', ss = '';
 // Easy lesson: names of the three specials, which came out (bit 1 special, 2 rising, 4 third); id = lesson shown
 const names = ['', '', '', '', '', '']; let got = 0, id = '';
 // floor and guard strings, tag strings by kind and tile count, built in label()
-let headF = '', headG = '', floorB = ['', '', ''], floorT = ['', '', ''], floorRoll = ['', '', ''], floorDone = '', guardT = [], guardDone = '', chipG = '', chipS = '', chipW = '', df = '', s1 = '', easy = false, need = 16;
+let headF = '', headG = '', floorB = ['', '', ''], floorT = ['', '', ''], floorRoll = ['', '', ''], floorDone = '', guardT = [], guardDone = '', df = '', s1 = '', easy = false, need = 16;
 const KIND = ['HIT', 'STOLE', 'SUPER', 'JUST', 'EARLY', 'LOST', 'RIVAL', 'RSUPER', 'LATE', 'RANOUT', 'THROWN'], tagText = KIND.map(() => []), tagHalf = KIND.map(() => 0), TAG_COL = [Q.OK, Q.OK, Q.HEAD, Q.OK, Q.MISS, Q.MISS, Q.MISS, Q.HEAD, Q.MISS, Q.MISS, Q.MISS];
 // bar a kind of tag flies to: 1 mine, 2 the rival's, 0 none
 const FLY = [1, 1, 0, 1, 0, 2, 2, 0, 0, 0, 0];
@@ -132,10 +129,10 @@ let gT = -1, gRest = 0, gMsg = 0, gPress = -1, gOwn = 0, gHp = 0, gPaid = 0, set
 // tags: fixed pool; tiles as last seen
 const TAGS = [0, 1, 2, 3].map(() => ({ t: 0, k: 0, n: 0, x: 0 }));
 // prevF starts past any frame, so the first look only copies the floor. hpWas, guardF, lateF: my health, last frame my guard was up, last guard press while being hit
-let prev = null, prevF = 1e9, count = 0, hpWas = 0, guardF = -999, lateF = -999, dfWas = false, rSuper = false, wasSt = -1;
-// what the player has done or been shown, saved between visits: tag kinds shown, then specials, guards, supers done
-const TAUGHT = { tags: KIND.map(() => 0), special: 0, guard: 0, sup: 0, warn: 0 };
-let saved = false, chip = null, cq = null, chipSig = -1, chipEnd = 0, wasMv = -1;
+let prev = null, prevF = 1e9, count = 0, hpWas = 0, guardF = -999, lateF = -999, dfWas = false, wasSt = -1;
+// how often each kind of tag has been shown, saved between visits
+const TAUGHT = { tags: KIND.map(() => 0) };
+let saved = false;
 // state: miss shown, last seen steps, what broke the last roll and when, the pending press (frame, reason, 0 = none)
 let msg = 0, seen = 0, lost = 0, lostF = -999, pressF = -1, why = 0, btnWas = 0, won = false, lastF = 0;
 
@@ -145,34 +142,33 @@ function load() {
   try { o = JSON.parse(localStorage.getItem(Q.STORE) || 'null'); } catch (e) { o = null; }
   if (!o || !Array.isArray(o.tags)) return;
   for (let i = 0; i < KIND.length; i++) TAUGHT.tags[i] = +o.tags[i] || 0;
-  TAUGHT.special = +o.special || 0; TAUGHT.guard = +o.guard || 0; TAUGHT.sup = +o.sup || 0; TAUGHT.warn = +o.warn || 0;
 }
 function save() { try { localStorage.setItem(Q.STORE, JSON.stringify(TAUGHT)); } catch (e) { return; } }
 // key(action) gives the player's label; p = painter; ids = lesson order; less = percent less damage of Easy; C = the sim's CONFIG; isEasy = Easy controls chosen. Builds every string once (never per frame)
 function label(isTouch, key, p, ids, less, C, isEasy) {
   if (!saved) load();
-  if (!prev) { prev = new Int8Array(C.TILES); chip = document.createElement('canvas'); chip.width = Q.CHIP[2] * 2; chip.height = Q.CHIP[3] * 2; cq = chip.getContext('2d'); cq.scale(2, 2); }
+  if (!prev) { prev = new Int8Array(C.TILES); }
   const n = ids.indexOf('roll') + 1, total = ids.length;
   touch = isTouch; kick = p.special.btn === 'k';
   if (!strip) { strip = document.createElement('canvas'); strip.width = Q.W * 2; strip.height = Q.H * 2; q = strip.getContext('2d'); q.scale(2, 2); }
-  const move = p.special.name; at[0] = key(kick ? 'lk' : 'lp'); at[1] = key(kick ? 'hk' : 'hp');
+  const move = p.special.name; at[0] = touch ? kick ? T.ANY_KICK : T.ANY_PUNCH : key(kick ? 'lk' : 'lp'); at[1] = touch ? '' : key(kick ? 'hk' : 'hp'); lpName = key('lp');
   for (let s = 0; s < 2; s++) {
     dn[s] = key('down'); fw[s] = key(s ? 'left' : 'right');
-    const map = { dn: dn[s], fw: fw[s], at: at[0] + T.OR + at[1], bk: key(s ? 'right' : 'left'), move, n, total };
+    const map = { dn: dn[s], fw: fw[s], at: at[1] ? at[0] + T.OR + at[1] : at[0], bk: key(s ? 'right' : 'left'), move, n, total };
     const fill = t => t.replace(/\{(\w+)\}/g, (m, k) => map[k]);
-    cap[s] = (touch ? T.STEPS_TOUCH : T.STEPS).map(fill); chipCap[s] = touch ? T.CHIP_TOUCH.map(fill) : cap[s]; miss[s] = T.MISS.map(fill); done[s] = fill(touch ? T.DONE_TOUCH : T.DONE);
+    cap[s] = (touch ? T.STEPS_TOUCH : T.STEPS).map(fill); miss[s] = T.MISS.map(fill); done[s] = fill(touch ? T.DONE_TOUCH : T.DONE);
     tip[s] = fill(touch ? T.TIP_TOUCH : T.TIP);
     if (!s) head = fill(T.HEAD);
   }
-  ez = touch ? 'SP' : key('ez'); names[0] = p.special.name; names[1] = p.rise.name; names[2] = p.back.name; names[3] = p.special2.name; names[4] = p.rise2.name; names[5] = p.back2.name;
+  ez = key('ez'); names[0] = p.special.name; names[1] = p.rise.name; names[2] = p.back.name; names[3] = p.special2.name; names[4] = p.rise2.name; names[5] = p.back2.name;
   ez2 = touch ? key('ez2') : ''; lk = key('lk'); ss = touch ? key('ezs') : ez + '+' + key('hp');
-  easy = isEasy; df = key('df'); chipSig = -1;
+  easy = isEasy; df = key('df');
   const W = C.WASH, sk = p.sup.btn === 'k'; s1 = key(sk ? 'lk' : 'lp'); need = C.TILES * C.SUPER_SHARE;
   const me = { n: ids.indexOf('easy') + 1, total, less, ez2, lk, s: ss, n1: C.TILES * C.SUPER1_SHARE, n2: need, n3: C.TILES * C.SUPER3_SHARE, ez, df, s1, sat: s1 + T.OR + key(sk ? 'hk' : 'hp'), fw: fw[0], need, all: C.TILES, hit: C.PAINT_HIT, block: C.PAINT_BLOCK,
     cost: W.costHeavy, steal: p.defence.soak === 'gild' ? W.gild : W.steal }, fe = t => t.replace(/\{(\w+)\}/g, (m, k) => me[k]);
   headE = fe(T.HEAD_EASY); tipE = fe(T.EASY_TIP); waitE = fe(T.EASY_WAIT); doneE = fe(T.EASY_DONE);
   floorB = [fe(T.FLOOR_1), fe(T.FLOOR_2), fe(T.FLOOR_3)]; floorT = [fe(T.FLOOR_T1), fe(T.FLOOR_T2), fe(easy ? T.FLOOR_T3 : T.FLOOR_T3_ROLL)]; floorRoll = T.FLOOR_ROLL.map(fe); floorDone = fe(T.FLOOR_DONE);
-  guardT = T.GUARD.map(fe); guardDone = fe(T.GUARD_DONE); chipG = fe(T.CHIP_GUARD); chipW = fe(T.CHIP_WARN); chipS = fe(easy ? T.CHIP_SUPER : T.CHIP_SUPER_ROLL);
+  guardT = T.GUARD.map(fe); guardDone = fe(T.GUARD_DONE);
   me.n = ids.indexOf('easy2') + 1; headE2 = fe(touch ? T.HEAD_EASY2_TOUCH : T.HEAD_EASY2); tipE2 = fe(touch ? T.EASY2_TIP_TOUCH : T.EASY2_TIP); doneE2 = fe(T.EASY2_DONE);
   me.n = ids.indexOf('floor') + 1; headF = fe(T.HEAD_FLOOR); me.n = ids.indexOf('guard') + 1; headG = fe(T.HEAD_GUARD);
   if (!tagText[0].length) for (let k = 0; k < KIND.length; k++) for (let n = 0; n <= C.TILES; n++) { const t = T['TAG_' + KIND[k]].replace('{n}', n); tagText[k].push(n === 1 ? t.replace('1 tiles', '1 tile') : t); }
@@ -232,6 +228,8 @@ function step(g, S, k, lesson) {
   }
   return false;
 }
+function capW(t) { q.font = Q.F_CAP; return Math.max(Q.CAP_PX, q.measureText(t).width + 16); }
+function plus(x, y) { q.fillStyle = Q.DIM; q.fillText('+', x, y + 1); }
 function key1(x, y, t, held, off) {
   const s = Q.CAP_PX; q.font = Q.F_CAP; const w = Math.max(s, q.measureText(t).width + 16);
   q.fillStyle = held ? Q.CAP_HELD : Q.CAP; q.strokeStyle = off ? Q.CAP_OFF : Q.CAP_EDGE; q.lineWidth = 2;
@@ -249,7 +247,8 @@ function redraw(s, m, kd, kf, kb) {
     const x = Q.BOX_X + i * (Q.BOX_W + Q.BOX_GAP), c = x + Q.BOX_W / 2, y = Q.BOX_Y + 26, ok = won || i < m, now = !won && i === m;
     q.fillStyle = ok ? Q.BOX_OK : now ? Q.BOX_NOW : Q.BOX; q.fillRect(x, Q.BOX_Y, Q.BOX_W, Q.BOX_H);
     if (ok || now) { q.strokeStyle = ok ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(x, Q.BOX_Y, Q.BOX_W, Q.BOX_H); }
-    if (i === 3) { key1(c - 24, y, at[0], kb & 1, false); key1(c + 24, y, at[1], kb & 2, false); }
+    if (i === 3 && !at[1]) key1(c, y, at[0], kb > 0, false);
+    else if (i === 3) { key1(c - 24, y, at[0], kb & 1, false); key1(c + 24, y, at[1], kb & 2, false); }
     else if (touch) key1(c, y, i === 0 ? dn[s] : i === 1 ? diag[s] : fw[s], i === 0 ? kd && !kf : i === 1 ? kd && kf : kf && !kd, false);
     else if (i === 0) key1(c, y, dn[s], kd, false);
     else { key1(c - 24, y, dn[s], kd, i === 2); key1(c + 24, y, fw[s], kf, false); }
@@ -295,13 +294,8 @@ function tick(g, S, o) {
 // one drawn frame of any fight that is not online: what changed on the floor becomes a tag; what the player did in a real fight is remembered; k = held keys
 function view(dt, g, S, lessons, k) {
   const a = g.f[0], b = g.f[1], MV = S.MV, ST = S.ST, mv = a.st === ST.MOVE ? a.mv : -1, hurt = a.st === ST.HITSTUN;
-  if (mv !== wasMv) {
-    wasMv = mv;
-    if (!lessons && (mv === MV.SPECIAL || mv === MV.SPECIAL2) && !TAUGHT.special) { TAUGHT.special = 1; save(); }
-    if (!lessons && S.isSuper(mv) && !TAUGHT.sup) { TAUGHT.sup = 1; save(); }
-  }
   for (let i = 0; i < TAGS.length; i++) if (TAGS[i].t > 0) TAGS[i].t = Math.max(0, TAGS[i].t - dt);
-  if (g.frame < prevF) { sync(g); hpWas = a.hp; guardF = lateF = -999; dfWas = !!k.df; wasSt = a.st; rSuper = false; return; }
+  if (g.frame < prevF) { sync(g); hpWas = a.hp; guardF = lateF = -999; dfWas = !!k.df; wasSt = a.st; return; }
   prevF = g.frame;
   let gain = 0, took = 0, gone = 0, taken = 0, theirs = 0, spent = 0, gx = 0, lx = 0, rx = 0, sx = 0;
   const tw = 960 / prev.length, bs = b.st === ST.MOVE && S.isSuper(b.mv);
@@ -315,8 +309,6 @@ function view(dt, g, S, lessons, k) {
   if (gone > taken) add(S.isSuper(mv) ? 2 : 4, gone - taken, (lx / gone + 0.5) * tw, lessons);
   if (theirs) add(taken === theirs ? 5 : 6, theirs, (rx / theirs + 0.5) * tw, lessons);
   if (spent && bs) add(7, spent, (sx / spent + 0.5) * tw, lessons);
-  if (bs && !rSuper && !lessons && TAUGHT.warn < Q.WARN_TIMES) { TAUGHT.warn++; save(); }
-  rSuper = bs;
   // a guard that did not help says why: up too soon, pressed after the hit, or thrown. In the guard lesson the card says it
   const df = !!k.df;
   if (id !== 'guard' || !lessons) {
@@ -328,7 +320,6 @@ function view(dt, g, S, lessons, k) {
   dfWas = df; hpWas = a.hp; wasSt = a.st;
 }
 function add(k, n, x, lessons) {
-  if (!lessons && (k === 3 || k === 4) && !TAUGHT.guard) { TAUGHT.guard = 1; save(); }
   // hits of one combo (within about half a second) add up in one tag instead of stacking
   for (let i = 0; i < TAGS.length; i++) { const o = TAGS[i]; if (o.k === k && o.t > Q.TAG_S - Q.TAG_JOIN) { o.n = Math.min(prev.length, o.n + n); o.t = Math.max(o.t, Q.TAG_S - 0.35); return; } }
   if (!lessons) { if (TAUGHT.tags[k] >= Q.TAG_TIMES) return; TAUGHT.tags[k]++; save(); }
@@ -347,49 +338,6 @@ function drawTags(cx, z, camX, floorY) {
   }
   cx.globalAlpha = 1; cx.textAlign = 'left';
 }
-let held2 = false;
-// chip in the first real fights: the super when it is ready for the first time, the warning while the rival's is, else the special, else the guard; nothing once all are done
-function drawChip(cx, g, k) {
-  const a = g.f[0], s = a.face === 1 ? 0 : 1, ready = !TAUGHT.sup && mine(g, 0) >= need;
-  const what = ready ? 3 : TAUGHT.warn < Q.WARN_TIMES && mine(g, 1) >= need ? 4 : !TAUGHT.special ? 1 : !TAUGHT.guard ? 2 : 0; if (!what) return;
-  const m = a.mq > 3 ? (a.mq - 1) % 3 + 1 : a.mq, kd = k.down ? 1 : 0, kf = (s ? k.left : k.right) ? 1 : 0, kb = (s ? k.right : k.left) ? 1 : 0;
-  const n = what === 1 ? what | s << 2 | m << 3 | kd << 5 | kf << 6 | kb << 7 | (k.ez ? 1 : 0) << 8 | (ez2 ? k.ez2 : k.lk) << 9 : what;
-  if (n !== chipSig) { chipSig = n; held2 = !!(ez2 ? k.ez2 : k.lk); redrawChip(what, s, m, kd, kf, kb, k.ez ? 1 : 0); }
-  cx.drawImage(chip, Q.CHIP[0], Q.CHIP[1], Q.CHIP[2], Q.CHIP[3]);
-}
-// one small keycap, returns the x after it
-function ckey(x, t, held, off) {
-  const s = Q.CHIP_CAP; cq.font = Q.F_CHIP_CAP; const w = Math.max(s, cq.measureText(t).width + 12), y = Q.CHIP[3] / 2;
-  cq.fillStyle = held ? Q.CAP_HELD : Q.CAP; cq.strokeStyle = off ? Q.CAP_OFF : Q.CAP_EDGE; cq.lineWidth = 2; cq.beginPath(); cq.roundRect(x, y - s / 2, w, s, 6); cq.fill(); cq.stroke();
-  cq.fillStyle = held ? Q.CAP_HELD_TEXT : '#fff'; cq.textAlign = 'center'; cq.fillText(t, x + w / 2, y + 1); cq.textAlign = 'left';
-  return x + w + 5;
-}
-function ctext(x, t, col) { cq.font = Q.F_CHIP; cq.fillStyle = col; cq.textAlign = 'left'; cq.fillText(t, x, Q.CHIP[3] / 2 + 1); return x + cq.measureText(t).width + 12; }
-// the chip is laid out once to measure, then drawn scaled to fit, so its last step is never cut off
-function redrawChip(what, s, m, kd, kf, kb, ke) {
-  chipX(what, s, m, kd, kf, kb, ke, 1); if (chipEnd > Q.CHIP[2] - 12) chipX(what, s, m, kd, kf, kb, ke, (Q.CHIP[2] - 26) / (chipEnd - 14));
-}
-function chipX(what, s, m, kd, kf, kb, ke, fit) {
-  const W = Q.CHIP[2], H = Q.CHIP[3]; drawn++; chipEnd = 0;
-  cq.clearRect(0, 0, W, H); cq.fillStyle = Q.BG; cq.fillRect(0, 0, W, H); cq.strokeStyle = Q.EDGE; cq.lineWidth = 2; cq.strokeRect(1, 1, W - 2, H - 2); cq.textBaseline = 'middle';
-  let x = 14;
-  cq.save(); cq.translate(14, H / 2); cq.scale(fit, fit); cq.translate(-14, -H / 2); x = chipRow(what, s, m, kd, kf, kb, ke, x, W, H); cq.restore(); chipEnd = x;
-}
-function chipRow(what, s, m, kd, kf, kb, ke, x, W, H) {
-  if (what === 3) { cq.font = Q.F_CHIP; cq.textAlign = 'center'; cq.fillStyle = Q.HEAD; cq.fillText(chipS, W / 2, H / 2 + 1, W - 24); return 0; }
-  if (what === 4) { cq.font = Q.F_CHIP; cq.textAlign = 'center'; cq.fillStyle = Q.MISS; cq.fillText(chipW, W / 2, H / 2 + 1, W - 24); return 0; }
-  if (what === 2) { x = ckey(x, df, 0, false); return ctext(x + 4, chipG, Q.TEXT) - 12; }
-  if (easy) {
-    x = ckey(x, ez, ke && !kd && !kb, false); x = ctext(x, T.CHIP_EASY[0], Q.TEXT) + 6;
-    x = ckey(x, dn[s], kd, false); x = ckey(x, ez, ke && kd, false); x = ctext(x, T.CHIP_EASY[1], Q.TEXT) + 6;
-    x = ckey(x, fw[1 - s], kb, false); x = ckey(x, ez, ke && kb, false); x = ctext(x, T.CHIP_EASY[2], Q.TEXT) + 6;
-    x = ckey(x, ez2 || '+' + lk, held2, false); return ctext(x, T.CHIP_EASY[3], Q.TEXT) - 12;
-  }
-  // the four steps of the roll, short: green once done
-  x = ctext(x, T.CHIP_ROLL, Q.TEXT);
-  for (let i = 0; i < 4; i++) x = ctext(x, chipCap[s][i], i < m ? Q.OK : i === m ? Q.HEAD : Q.DIM) + (i < 3 ? 6 : 0);
-  return x - 12;
-}
 function redrawFloor(n, mq) {
   drawn++;
   q.clearRect(0, 0, Q.W, Q.H); q.fillStyle = Q.BG; q.fillRect(0, 0, Q.W, Q.H);
@@ -400,7 +348,7 @@ function redrawFloor(n, mq) {
     const x = Q.BOX_X + i * (w + Q.BOX_GAP), c = x + w / 2, y = Q.BOX_Y + 26, ok = won || i < now;
     q.fillStyle = ok ? Q.BOX_OK : i === now ? Q.BOX_NOW : Q.BOX; q.fillRect(x, Q.BOX_Y, w, Q.BOX_H);
     if (ok || i === now) { q.strokeStyle = ok ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(x, Q.BOX_Y, w, Q.BOX_H); }
-    if (i === 0) key1(c, y, at[0], false, false);
+    if (i === 0) key1(c, y, lpName, false, false);
     // the 16 tiles the bar needs, filling as they are painted
     else if (i === 1) { const cw = (w - 24) / need; for (let t = 0; t < need; t++) { q.fillStyle = won || t < n ? Q.OK : Q.CAP; q.fillRect(x + 12 + t * cw, y - 11, cw - 2, 22); } }
     else if (easy) key1(c, y, ss, false, false);
@@ -419,7 +367,7 @@ function redrawGuard() {
   q.fillStyle = Q.T_EARLY; q.fillRect(R[0] + e0 * u, R[1], (f0 - e0) * u, R[3]);
   q.fillStyle = Q.T_FRESH; q.fillRect(R[0] + f0 * u, R[1], (f1 - f0) * u, R[3]);
   q.fillStyle = Q.T_HIT; q.fillRect(R[0] + R[2] - 4, R[1], 6, R[3]);
-  q.font = Q.F_CHIP; q.fillStyle = Q.TEXT; q.fillText(T.G_HIT, R[0] + R[2] - 2, R[1] + R[3] + 13); q.fillText(T.G_EARLY, R[0] + (e0 + f0) / 2 * u, R[1] + R[3] + 13); q.fillStyle = Q.OK; q.fillText(T.G_FRESH, R[0] + (f0 + f1) / 2 * u, R[1] + R[3] + 13);
+  q.font = Q.F_TRACK; q.fillStyle = Q.TEXT; q.fillText(T.G_HIT, R[0] + R[2] - 2, R[1] + R[3] + 13); q.fillText(T.G_EARLY, R[0] + (e0 + f0) / 2 * u, R[1] + R[3] + 13); q.fillStyle = Q.OK; q.fillText(T.G_FRESH, R[0] + (f0 + f1) / 2 * u, R[1] + R[3] + 13);
   q.font = Q.F_LINE; q.fillStyle = won || gMsg === 2 ? Q.OK : gMsg ? Q.MISS : Q.TEXT; q.fillText(won && got !== 2 ? guardDone : guardT[gMsg], Q.W / 2, Q.H - 18, Q.W - 20);
 }
 function drawGuard(cx) {
@@ -440,10 +388,10 @@ function redrawEasy(s, kd, kb, ke, o, kk) {
     const x = Q.BOX_X + i * (w + Q.BOX_GAP), c = x + w / 2, y = Q.BOX_Y + 26, ok = (got >> i & 1) === 1;
     q.fillStyle = ok ? Q.BOX_OK : Q.BOX_NOW; q.fillRect(x, Q.BOX_Y, w, Q.BOX_H); q.strokeStyle = ok ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(x, Q.BOX_Y, w, Q.BOX_H);
     // the keys of this box: the direction, the button, and on a keyboard the light kick of the second three
-    const d = i ? 1 : 0, two = o && !ez2 ? 1 : 0, h = o && ez2 ? 36 : 29, zx = c + (d - two) * h;
-    if (d) { key1(zx - 2 * h, y, i === 1 ? dn[s] : fw[1 - s], i === 1 ? kd : kb, false); q.fillStyle = Q.DIM; q.fillText('+', zx - h - (h > 29 ? 5 : 0), y + 1); }
-    key1(zx, y, o && ez2 ? ez2 : ez, ke && (d ? (i === 1 ? kd : kb) : !kd && !kb), false);
-    if (two) { q.fillStyle = Q.DIM; q.fillText('+', zx + 29, y + 1); key1(zx + 58, y, lk, kk, false); }
+    const d = i ? 1 : 0, two = o && !ez2, bn = o && ez2 ? ez2 : ez, dk = i === 1 ? dn[s] : fw[1 - s]; let wd = capW(bn) + (d ? capW(dk) + Q.PLUS : 0) + (two ? capW(lk) + Q.PLUS : 0), zx = c - wd / 2;
+    if (d) { key1(zx + capW(dk) / 2, y, dk, i === 1 ? kd : kb, false); zx += capW(dk) + Q.PLUS; plus(zx - Q.PLUS / 2, y); }
+    key1(zx + capW(bn) / 2, y, bn, ke && (d ? (i === 1 ? kd : kb) : !kd && !kb), false); zx += capW(bn) + Q.PLUS;
+    if (two) { plus(zx - Q.PLUS / 2, y); key1(zx + capW(lk) / 2, y, lk, kk, false); }
     q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : Q.TEXT; q.fillText(names[i + o], c, Q.BOX_Y + 61, w - 8);
   }
   q.font = Q.F_LINE; q.fillStyle = won ? Q.OK : msg ? Q.MISS : Q.TEXT; q.fillText(won ? (o ? doneE2 : doneE) : msg ? waitE : o ? tipE2 : tipE, Q.W / 2, Q.H - 16, Q.W - 20);
@@ -465,5 +413,5 @@ function draw(cx, g, k, lesson) {
   cx.drawImage(strip, Q.X, Q.Y, Q.W, Q.H);
 }
 // msg, redraws, lines: read-only, for the check
-root.COACH = { COACH_CFG, COACH_TEXT, TAUGHT, LESSONS: ['roll', 'easy', 'easy2', 'floor', 'guard'], reset, label, step, draw, tick, view, sync, get onFloor() { return (id === 'floor' || id === 'guard') && setup; }, drawTags, drawChip, get id() { return id; }, get gT() { return gT; }, get gMsg() { return gMsg; }, get tags() { return count; }, get msg() { return msg; }, get won() { return won; }, get redraws() { return drawn; }, lines() { return { head, tip, cap, miss, done, headE, headE2, tipE, tipE2, waitE, doneE, doneE2, floorT, floorDone, guardT, guardDone, chipG, chipS, chipW }; } };
+root.COACH = { COACH_CFG, COACH_TEXT, TAUGHT, LESSONS: ['roll', 'easy', 'easy2', 'floor', 'guard'], reset, label, step, draw, tick, view, sync, get onFloor() { return (id === 'floor' || id === 'guard') && setup; }, drawTags, get id() { return id; }, get gT() { return gT; }, get gMsg() { return gMsg; }, get tags() { return count; }, get msg() { return msg; }, get won() { return won; }, get redraws() { return drawn; }, lines() { return { head, tip, cap, miss, done, headE, headE2, tipE, tipE2, waitE, doneE, doneE2, floorT, floorDone, guardT, guardDone }; } };
 })(window);

@@ -25,7 +25,7 @@ ok(!('MOTION' in T) && !('SUPMOTION' in T), 'the old motion rows are still in th
 const names = new Set(), html = fs.readFileSync(path.join(G, 'index.html'), 'utf8');
 const kb = SC.keyBindings(SC.DEFAULT_KEYS);
 const tb = SC.touchBindings([...html.matchAll(/<button data-k="(\w+)">([^<]+)<\/button>/g)].map(m => ({ k: m[1], label: m[2] })));
-const touchLabels = new Set(Object.values(tb).flat().concat('+', 'LP/HP', 'LK/HK', '\u2193', '\u2198', '\u2192', '\u2199', '\u2190'));
+const touchLabels = new Set(Object.values(tb).flat().concat('+', 'Punch', 'Kick', '\u2193', '\u2198', '\u2192', '\u2199', '\u2190'));
 ok(!('sp' in tb) && !/data-k="sp"/.test(html), 'the touch grid still has an SP button');
 for (const p of S.PAINTERS) {
   const id = p.id;
@@ -48,12 +48,13 @@ for (const p of S.PAINTERS) {
     ok(r.note && r.note.indexOf('undefined') < 0, `${id} ${r.slot}: bad note "${r.note}"`);
   }
   ok(rows.every(r => !('alt' in r)), `${id}: a row still offers an easy press`);
-  for (const r of rt) if (r.slot !== 'def') ok(r.keys[r.keys.length - 1] === (p[r.slot].btn === 'k' ? 'LK/HK' : 'LP/HP') && r.keys.slice(0, -2).join('') === MOT[r.slot], `${id} ${r.slot}: touch row ${r.keys}`);
+  for (const r of rt) if (r.slot !== 'def') ok(r.keys[r.keys.length - 1] === (p[r.slot].btn === 'k' ? 'Kick' : 'Punch') && r.keys.slice(0, -2).join('') === MOT[r.slot], `${id} ${r.slot}: touch row ${r.keys}`);
   for (const r of rt) for (const l of r.keys) ok(touchLabels.has(l), `${id} ${r.slot}: touch row shows ${l}, not a touch button`);
 }
 // EASY3 (leo 2026-12-27 "the move list also need to change"): on Easy every one of the nine shows its own keys first, then the roll, on both sides
+// TEACH2 (leo 2026-12-30): phone buttons carry the plain names
 const EK = { special: 'O', rise: 'S+O', back: 'A+O', special2: 'O+J', rise2: 'S+O+J', back2: 'A+O+J', sup1: 'O+I', sup: 'A+O+I', sup3: 'S+O+I' };
-const ET = { special: 'SP', rise: '\u25bc+SP', back: '\u25c0+SP', special2: 'SP2', rise2: '\u25bc+SP2', back2: '\u25c0+SP2', sup1: 'SUPER', sup: '\u25c0+SUPER', sup3: '\u25bc+SUPER' };
+const ET = { special: 'Special', rise: '\u25bc+Special', back: '\u25c0+Special', special2: 'Special 2', rise2: '\u25bc+Special 2', back2: '\u25c0+Special 2', sup1: 'Super', sup: '\u25c0+Super', sup3: '\u25bc+Super' };
 for (const p of S.PAINTERS) for (const face of [1, -1]) for (const touch of [false, true]) for (const r of SC.commandRows(p, touch ? tb : kb, touch, true, face)) {
   if (r.slot === 'def') continue;
   let w = (touch ? ET : EK)[r.slot]; if (face < 0) w = w.replace('A+', 'D+').replace('\u25c0', '\u25b6');
@@ -84,7 +85,7 @@ ok(/function myPainter\(\) \{ const A = ShapeArcade\.A; return g\.f\[A\.mode ===
   const res = await pg.evaluate(({ MUT, SLOTS }) => {
     const SC = ShapeControls, P = SIMX.PAINTERS, out = [];
     if (MUT) P[2].rise.name = '';
-    const tbs = [['left', '\u25c0'], ['up', '\u25b2'], ['down', '\u25bc'], ['right', '\u25b6'], ['lp', 'LP'], ['hp', 'HP'], ['lk', 'LK'], ['hk', 'HK'], ['df', 'DEF'], ['throw', 'THROW'], ['ez', 'SP'], ['ez2', 'SP2'], ['ezs', 'SUPER']].map(a => ({ k: a[0], label: a[1] }));
+    const tbs = [['left', '\u25c0'], ['up', '\u25b2'], ['down', '\u25bc'], ['right', '\u25b6'], ['lp', 'Light Punch'], ['hp', 'Heavy Punch'], ['lk', 'Light Kick'], ['hk', 'Heavy Kick'], ['df', 'Guard'], ['throw', 'Throw'], ['ez', 'Special'], ['ez2', 'Special 2'], ['ezs', 'Super']].map(a => ({ k: a[0], label: a[1] }));
     const cx = document.getElementById('c').getContext('2d');
     for (const easy of [false, true]) for (const touch of [false, true]) for (const p of P) {
       const c = SC.createControls({ keymap: Object.assign({}, SC.DEFAULT_KEYS), touch, touchButtons: tbs, easyLess: 20, mode: easy ? { easy: true, known: true } : undefined });

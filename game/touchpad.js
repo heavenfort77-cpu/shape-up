@@ -27,7 +27,7 @@ const TOUCH_CFG = {
   // label font for one-letter buttons, css px
   FONT: 18,
   // label font for long labels such as THROW, css px
-  SMALL_FONT: 11,
+  SMALL_FONT: 11.5,
   // button fill
   FILL: '#0008',
   // edge of the Easy special button
@@ -67,7 +67,7 @@ function css(C) {
     'grid-template-areas:"lp hp df" "lk hk throw";pointer-events:auto;touch-action:none}' +
     '#touch.tp.tp-easy .tp-act{grid-template-areas:"ez ez2 ezs" "lp hp df" "lk hk throw"}' +
     '#touch.tp button{box-sizing:border-box;width:' + C.CELL + 'px;height:' + C.CELL + 'px;padding:0;margin:0;border-radius:12px;border:2px solid ' + C.EDGE +
-    ';background:' + C.FILL + ';color:#fff;font:bold ' + C.FONT + 'px system-ui,sans-serif;overflow:hidden;white-space:nowrap;touch-action:none;pointer-events:none}' +
+    ';background:' + C.FILL + ';color:#fff;font:bold ' + C.FONT + 'px system-ui,sans-serif;overflow:hidden;white-space:normal;line-height:1.15;touch-action:none;pointer-events:none}' +
     '#touch.tp .tp-act button[data-k^=ez]{display:none;border-color:' + C.EASY_EDGE + '}#touch.tp.tp-easy .tp-act button[data-k^=ez]{display:block}' +
     '#touch.tp .tp-pad button{position:absolute}' +
     '#touch.tp .tp-base{position:absolute;left:0;top:0;width:' + pad + 'px;height:' + pad + 'px;border-radius:50%;background:' + C.PAD_BASE + ';border:2px solid ' + C.EDGE + ';box-sizing:border-box}' +

@@ -25,13 +25,15 @@ const VS_HOT = ['draw', 'scene', 'out', 'cutIn'];
 const LOOK_HOT = ['wanted', 'tooSlow', 'menu', 'panel'], FXART_HOT = ['proj', 'greatWave', 'box', 'defence', 'mine', 'named', 'shown', 'leaf', 'put', 'disc', 'flat', 'has'];
 const ARC_HOT = ['steps', 'one', 'readMe', 'padRead', 'pb', 'draw', 'drawMenu', 'portrait', 'drawLadder', 'drawDefeat', 'endStep', 'au', 'selectOverlay', 'endText', 'tag', 'netHud', 'loadStep', 'warmStates', 'rehearse', 'drawLoad'];
 // TEACH1: coach.js (step and draw per frame, redraw on every key change)
-const COACH_HOT = ['step', 'coachMiss', 'draw', 'redraw', 'redrawEasy', 'key1', 'mine', 'give', 'sync', 'tick', 'view', 'add', 'drawTags', 'drawChip', 'ckey', 'ctext', 'redrawChip', 'redrawFloor', 'redrawGuard', 'drawGuard'];
+// TEACH2: teach.js (step, cover and calm run per frame; the card itself is written only when its text changes)
+const TEACH_HOT = ['step', 'cover', 'calm', 'show', 'dir', 'current'];
+const COACH_HOT = ['step', 'coachMiss', 'draw', 'redraw', 'redrawEasy', 'key1', 'mine', 'give', 'sync', 'tick', 'view', 'add', 'drawTags', 'redrawFloor', 'redrawGuard', 'drawGuard'];
 // Training dummy: dummy.js (tick per sim step; frame and draw per frame; the menu's own code runs on a press only)
 const DUMMY_HOT = ['idle', 'rnd', 'pickMove', 'tick', 'hop', 'guard', 'strike', 'press', 'fillBar', 'training', 'frame', 'draw', 'drawPause'];
 // LOAD1: frames.js, asked every frame of the VS card
 const FRAMES_HOT = ['busy', 'progress'];
 let fails = 0;
-for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('vscard.js'), VS_HOT], [rd('look.js'), LOOK_HOT], [rd('fxart.js'), FXART_HOT], [rd('cpu.js'), CPU_HOT], [rd('bot.js'), BOT_HOT], [rd('feel.js'), FEEL_HOT], [rd('hud.js'), HUD_HOT], [rd('settings.js'), COMFORT_HOT], [rd('coach.js'), COACH_HOT], [rd('dummy.js'), DUMMY_HOT], [rd('paint.js'), PAINT_HOT], [rd('frames.js'), FRAMES_HOT]]) for (const name of list) {
+for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js'), MODES_HOT], [rd('net.js'), NET_HOT], [rd('arcade.js'), ARC_HOT], [rd('vscard.js'), VS_HOT], [rd('look.js'), LOOK_HOT], [rd('fxart.js'), FXART_HOT], [rd('cpu.js'), CPU_HOT], [rd('bot.js'), BOT_HOT], [rd('feel.js'), FEEL_HOT], [rd('hud.js'), HUD_HOT], [rd('settings.js'), COMFORT_HOT], [rd('coach.js'), COACH_HOT], [rd('teach.js'), TEACH_HOT], [rd('dummy.js'), DUMMY_HOT], [rd('paint.js'), PAINT_HOT], [rd('frames.js'), FRAMES_HOT]]) for (const name of list) {
   const m = src.match(new RegExp('function ' + name + '\\s*\\([^)]*\\)\\s*\\{'));
   if (!m) { console.log(`FAIL ${name}: not found`); fails++; continue; }
   let i = m.index + m[0].length, depth = 1; const start = i;
@@ -43,6 +45,6 @@ for (const [src, list] of [[SIM_SRC, HOT], [VIEW_SRC, VIEW_HOT], [rd('modes.js')
 // so a function that makes a gradient paints on a canvas opened with CPU_2D
 { const CPU_ONLY = { 'title.js': 7, 'vscard.js': 6, 'paint.js': 3, 'frames.js': 1 };
   for (const f in CPU_ONLY) { const n = rd(f).split("getContext('2d', CPU_2D)").length - 1; if (n !== CPU_ONLY[f] || ((f === 'title.js' || f === 'vscard.js') && /getContext\('2d'\)/.test(rd(f)))) { console.log(`FAIL ${f}: ${n} canvases painted by the processor, expected ${CPU_ONLY[f]}`); fails++; } }
-  for (const f of ['index.html', 'arcade.js', 'controls.js', 'hud.js', 'coach.js', 'paint.js', 'frames.js', 'settings.js', 'ending.js', 'dummy.js', 'look.js', 'fxart.js']) { let t = ''; try { t = rd(f); } catch (e) { continue; } if (/create(Linear|Radial|Conic)Gradient/.test(t)) { console.log(`FAIL ${f}: gradient on a canvas the graphics chip paints`); fails++; } } }
+  for (const f of ['index.html', 'arcade.js', 'controls.js', 'hud.js', 'coach.js', 'teach.js', 'paint.js', 'frames.js', 'settings.js', 'ending.js', 'dummy.js', 'look.js', 'fxart.js']) { let t = ''; try { t = rd(f); } catch (e) { continue; } if (/create(Linear|Radial|Conic)Gradient/.test(t)) { console.log(`FAIL ${f}: gradient on a canvas the graphics chip paints`); fails++; } } }
 console.log(fails ? `STATIC CHECK: FAIL ${fails}` : `STATIC CHECK: PASS (${HOT.length + VIEW_HOT.length + MODES_HOT.length + NET_HOT.length + ARC_HOT.length + CPU_HOT.length + BOT_HOT.length + FEEL_HOT.length + HUD_HOT.length + PAINT_HOT.length + FRAMES_HOT.length} per-frame functions)`);
 process.exitCode = fails ? 1 : 0;

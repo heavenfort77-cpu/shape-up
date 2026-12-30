@@ -7,7 +7,7 @@
 //    for all 7 painters. Misreaders (block toward the rival, super before white) must fail, proving the wording matters.
 // 4. Card/strip per-frame draw makes 0 canvases or gradients. Every CTRL_TEXT key is non-empty.
 // 5. B1 (leo 12-22 "allow rebind of key"): the key page rebinds, swaps a clash, refuses reserved keys, saves, survives a reload,
-//    resets; the card shows the new keys. Attack rows are named LP HP LK HK, never by letter.
+//    resets; the card shows the new keys. Attack rows carry their plain names, never by letter.
 'use strict';
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -58,14 +58,14 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     const OC = window.OffscreenCanvas; window.OffscreenCanvas = function (w, h) { allocs++; return new OC(w, h); };
     const cx = document.getElementById('c').getContext('2d');
     kb.show(); out.grace = kb.input() === '';
-    for (let i = 0; i < 120; i++) { kb.step(1 / 60); kb.draw(cx); kb.hintStep(1 / 60, true); kb.hintDraw(cx); }
+    for (let i = 0; i < 120; i++) { kb.step(1 / 60); kb.draw(cx); }
     // N1: the first input turns to page 2 (new moves), the next one (after the grace) closes
     out.page = kb.input() === 'page' && kb.open && kb.page === 1;
     out.grace2 = kb.input() === '';
     for (let i = 0; i < 30; i++) { kb.step(1 / 60); kb.draw(cx); }
     out.close = kb.input() === 'close' && !kb.open;
-    for (let i = 0; i < 60; i++) kb.hintStep(1 / 60, false);
-    out.hintGone = kb.hintA === 0;
+    // TEACH2 (leo 2026-12-30): the key strip across the fight is gone; teach.js teaches instead
+    out.hintGone = !('hintStep' in kb) && !('hintDraw' in kb);
     out.allocs = allocs;
     // keyboard paging: Enter -> page 2 -> R key page; Esc closes; Enter on page 2 plays; taps never reach the key page
     const k2 = SC.createControls({ keymap: SC.loadKeys() }); k2.show();
@@ -82,7 +82,7 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     pick(4); kc.key('Enter'); kc.key('KeyF');
     out.bindF = live.KeyF === 'lp' && !live.KeyU && told === 1 && kc.shown.includes('LP#0:F');
     pick(5); kc.key('Enter'); kc.key('KeyJ');
-    out.swap = live.KeyJ === 'hp' && live.KeyI === 'lk' && /J was LK/.test(kc.msg) && kc.shown.includes('LK#0:I');
+    out.swap = live.KeyJ === 'hp' && live.KeyI === 'lk' && /J was Light Kick/.test(kc.msg) && kc.shown.includes('LK#0:I');
     pick(4); kc.key('Enter'); kc.key('KeyP');
     out.reserved = live.KeyP === undefined && /kept for pause/.test(kc.msg);
     pick(4); kc.key('Enter'); kc.key('Escape');
@@ -119,7 +119,7 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
   chk(res.superText === MM + 'F/I' && res.superK === MM + 'I' && res.throwText === 'F+I', `prompts do not follow the new keys: super ${res.superText} / ${res.superK}, throw ${res.throwText}`);
   chk(re.F === 'lp' && re.J === 'hp' && re.I === 'lk', 'the rebind did not survive a reload ' + JSON.stringify(re));
   chk(re.reset && /default/.test(re.msg) && re.store && JSON.parse(re.store).KeyU === 'lp', 'reset did not restore and save the default keys');
-  chk(res.hintGone, 'hint strip did not fade out after round 1');
+  chk(res.hintGone, 'the key strip is still there');
   chk(res.help.has && res.help.w >= 44 && res.help.h >= 44 && res.help.inView, 'touch ? button missing, under 44 px or off screen ' + JSON.stringify(res.help));
   chk(res.help.helped === 1, 'touch ? button did not call onHelp');
   chk(res.help.kbNone, 'keyboard build made a ? button');
@@ -146,7 +146,8 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     const m = line.match(/^([A-Z]+)#0:(.*)$/); if (!m || !ROWACT[m[1]]) continue;
     const labels = m[2].split('|').flatMap(keyNames);
     chk(labels.length > 0, `touch row ${m[1]} has no button`);
-    for (const l of labels) chk(TOUCH.some(t => t.label === l && ROWACT[m[1]].includes(t.k)), `touch row ${m[1]} shows ${l}, not a button for it`);
+    // 'Punch' and 'Kick' mean either button of that name
+    for (const l of labels) chk((l === 'Punch' || l === 'Kick') ? TOUCH.some(t => t.label.endsWith(l) && ROWACT[m[1]].includes(t.k)) : TOUCH.some(t => t.label === l && ROWACT[m[1]].includes(t.k)), `touch row ${m[1]} shows ${l}, not a button for it`);
   }
   // leo 2026-12-21: 2 players play online, each on their own device with the solo keys; no shared-keyboard card
   chk(res.kb.some(l => /AWAY/.test(l)), 'card does not say to hold AWAY to block');
@@ -154,8 +155,9 @@ else chk(/sh >= C\.SUPER_SHARE \? '#fff'/.test(html), 'HUD white Shape bar no lo
     chk(res.kb.some(l => /READY/.test(l)) && !res.kb.some(l => /white|Shape bar/.test(l)), 'card does not say when super works');
     chk(res.kb.some(l => l.toLowerCase().includes(gName)) && res.tc.some(l => l.toLowerCase().includes(gName)), 'card does not use the power bar name shown in the fight');
   } else chk(res.kb.some(l => /white/.test(l)), 'card does not say when super works');
-  // attack rows say LP HP LK HK (names survive any rebind), and none says a letter key in its text
-  for (const t of ['LP', 'HP', 'LK', 'HK']) chk(res.kb.some(l => l.startsWith(t + ' ')), `card has no ${t} row text`);
+  // attack rows say the plain names (leo 2026-12-30: players did not know LP and HP), and no row uses the short ones
+  for (const t of ['Light Punch', 'Heavy Punch', 'Light Kick', 'Heavy Kick']) chk(res.kb.some(l => l.startsWith(t)), `card has no ${t} row text`);
+  chk(![...res.kb, ...res.tc].some(l => !/^[A-Z0-9_]+#/.test(l) && /\b(LP|HP|LK|HK|SP|SP2|DEF)\b/.test(l)), 'a row still says a short name');
 
   // the fresh player plays with keys read from the card only
   const keyOf = (row, action) => read[row].find(c => KEYMAP[c] === action);
