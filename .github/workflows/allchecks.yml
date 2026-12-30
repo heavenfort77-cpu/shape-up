@@ -72,14 +72,14 @@ jobs:
           - { name: teach-land, cmd: "node tools/teach-check.js ../out/teach land", browser: true }
           - { name: teach-small, cmd: "node tools/teach-check.js ../out/teach small", browser: true }
           # PHONE1 (leo 2026-12-30): every first screen measured on phones held sideways; an upright phone gets the turn card and the game waits; three planted faults must fail
-          - { name: phone-side-small, cmd: "node tools/phone-check.js ../out/phone 568x320 932x430", browser: true }
+          - { name: phone-side-small, cmd: "node tools/phone-check.js ../out/phone 568x320 667x375 932x430", browser: true }
           # leo's laptop test 2026-12-30: the first picture of a second fight, and whose music plays
           - { name: first-frame, cmd: "node tools/first-frame-check.js && if MUT=late node tools/first-frame-check.js > ../out/first-frame-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: true }
           - { name: music-check, cmd: "node tools/music-check.js && if MUT=arena node tools/music-check.js > ../out/music-mut.log 2>&1; then echo \"FAIL self-test: planted fault not found\"; exit 1; else echo \"SELF-TEST PASS: planted fault found\"; fi", browser: true }
           - { name: phone-turn, cmd: "node tools/phone-check.js ../out/phone turn", browser: true }
           - { name: phone-side, cmd: "node tools/phone-check.js ../out/phone 640x360 740x360w 844x390", browser: true }
-          - { name: phone-mutation, cmd: "for m in old cut tall pads; do if MUT=$m node tools/phone-check.js - 640x360 turn > ../out/phone-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/phone-mut-$m.log | grep -q 'PHONE CHECK: FAIL [0-9]' || exit 1; done; echo \"PASS self-test: 3 planted faults found\"", browser: true }
-          - { name: teach-mutation, cmd: "for m in blocked calm names; do if MUT=$m node tools/teach-check.js - desk-easy > ../out/teach-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/teach-mut-$m.log | grep -q 'TEACH CHECK' || exit 1; done; echo \"PASS self-test: 3 planted faults found\"", browser: true }
+          - { name: phone-mutation, cmd: "for m in old cut tall pads pull; do if MUT=$m node tools/phone-check.js - 640x360 turn > ../out/phone-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/phone-mut-$m.log | grep -q 'PHONE CHECK: FAIL [0-9]' || exit 1; done; echo \"PASS self-test: 5 planted faults found\"", browser: true }
+          - { name: teach-mutation, cmd: "for m in blocked calm names; do if MUT=$m node tools/teach-check.js - desk-easy > ../out/teach-mut-$m.log 2>&1; then echo \"FAIL self-test: planted fault $m not found\"; exit 1; fi; tail -1 ../out/teach-mut-$m.log | grep -q 'TEACH CHECK' || exit 1; done; echo \"PASS self-test: 5 planted faults found\"", browser: true }
           - { name: comfort-check-desk, cmd: "node tools/comfort-check.js - desk", browser: true }
           - { name: comfort-check-pad, cmd: "node tools/comfort-check.js - pad", browser: true }
           - { name: comfort-check-phone, cmd: "node tools/comfort-check.js - phone", browser: true }

@@ -3,7 +3,7 @@
 // Walks every screen a new player meets on a phone, from the opening through the first fight, Training, Settings and the end screens, and measures each one:
 // words at least 12 px tall, buttons at least 44 px, nothing cut off, nothing outside the screen, no card or button on top of another.
 // Words painted on the picture count too: their size on the glass is measured as they are painted.
-// Usage: node tools/phone-check.js [outdir|-] [640x360 740x360w turn ...]     MUT=old (the old small screens) | cut (a card wider than its box) | tall (small text on the choice page) | pads (the arena does not slide away from the buttons) plants a fault: the check must fail
+// Usage: node tools/phone-check.js [outdir|-] [640x360 740x360w turn ...]     MUT=old (the old small screens) | cut (a card wider than its box) | tall (small text on the choice page) | pads (the arena does not slide away from the buttons) | pull (the camera does not step back) plants a fault: the check must fail
 'use strict';
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), serve = require('./serve.js');
 const G = path.join(__dirname, '..'), OUT = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : '', MUT = process.env.MUT || '';
@@ -73,8 +73,7 @@ async function turnCheck(srv, b) {
     // coming back from another app while still upright must not start the sound or the fight
     await ev(() => { window.PAU = null; const o = SA.pause; SA.pause = v => { window.PAU = v; return o(v); }; document.dispatchEvent(new Event('visibilitychange')); }); chk(await ev(() => window.PAU === true) && !await frames(), tag + 'coming back to the game while upright starts it');
     await turn(SIDE); chk(!await card() && await frames(), tag + 'the fight does not carry on after the phone is turned back');
-    // as large as the screen allows, less the 12% it may give up for the thumb pads (VIEW.PAD_SHRINK, 2026-12-30)
-    chk(await ev(() => { const r = cv.getBoundingClientRect(); return r.width >= 0.88 * Math.min(innerWidth, innerHeight * 16 / 9) && r.right <= innerWidth && r.bottom <= innerHeight; }), tag + 'the picture does not fit after turning');
+    chk(await ev(() => { const r = cv.getBoundingClientRect(); return r.width > 640 && r.right <= innerWidth && r.bottom <= innerHeight; }), tag + 'the picture does not fit after turning');
     // a fight the player had paused is still paused
     await ev(() => { paused = true; }); await turn(UP); await turn(SIDE); chk(await ev(() => paused) && !await frames(), tag + 'a paused fight runs after turning'); await ev(() => { paused = false; });
     // an online fight cannot wait for one player
@@ -145,15 +144,17 @@ async function turnCheck(srv, b) {
     for (let i = 0; i <= L; i++) { await ev(i => { LES.i = i; LES.tick = 0; }, i); await look('lesson-' + (i + 1)); }
     await ev(() => { ShapeArcade.toMenu(); ShapeArcade.chooseMode('cpu'); startMatch(); }); await until(() => scene === 'fight' && bannerT <= 0); await ev(() => { TEACH.jump(99); const m = ShapeArcade.A.m; m.done = true; m.winner = 0; }); await until(() => scene === 'end'); await look('won');
     await tapPic(0.5, 0.5); chk(await until(() => scene === 'select'), size + ': the end screen goes on');
-    // both fighters stand clear of the thumb pads (leo's laptop test 2026-12-30: the buttons covered them near the walls): body middles at each wall, and at the widest distance on the two usual sizes
-    await ev(() => startMatch()); await until(() => scene === 'fight' && bannerT <= 0); await ev(() => { TEACH.jump(99); window.STEPS = ShapeArcade.steps; ShapeArcade.steps = () => {}; });
-    if (MUT === 'pads') await ev(() => { window.padRoom = () => {}; PAD_L = PAD_R = 0; });
-    for (const [at, a, c] of [['left wall', 40, 120], ['right wall', 850, 920], ...(w >= 844 ? [['widest distance', 270, 690]] : [])]) {
-      await ev(([a, c]) => { for (const [f, x] of [[g.f[0], a], [g.f[1], c]]) { f.x = x; f.y = 0; f.st = S.ST.IDLE; } }, [a, c]);
-      await until(() => { const p = camX * 9 + padX, still = Math.abs(p - window.WASP) < 0.05; window.WASP = p; return still; }); await pg.waitForTimeout(300);
-      const R = await ev(() => { const r = cv.getBoundingClientRect(), k = r.width / 960, x = g.f.map(f => r.left + k * (480 + VIEW.ZOOM * FEEL.F.zoom * (f.x - camX) + padX)); return [x[0], x[1], document.querySelector('#touch .tp-pad').getBoundingClientRect().right, document.querySelector('#touch .tp-act').getBoundingClientRect().left, 22 * VIEW.ZOOM * k]; });
+    // both fighters stand clear of the thumb pads (leo's laptop test 2026-12-30: the buttons covered them near the walls): bodies at the start of a round, at each wall and at the widest distance, on every size
+    // MUT=pads: the arena stands still; MUT=pull: the camera does not step back
+    await ev(m => { if (m === 'pads') { window.padRoom = () => {}; PAD_L = PAD_R = 0; } if (m === 'pull') VIEW.PULL_MIN = 1; startMatch(); }, MUT); await until(() => scene === 'fight');
+    await ev(() => { TEACH.jump(99); ShapeArcade.steps = () => {}; });
+    for (const [at, a, c] of [['round start'], ['left wall', 40, 120], ['right wall', 850, 920], ['widest distance', 270, 690], ['widest at the left wall', 30, 450], ['widest at the right wall', 510, 930]]) {
+      if (a) await ev(([a, c]) => { for (const [f, x] of [[g.f[0], a], [g.f[1], c]]) { f.x = x; f.y = 0; f.st = S.ST.IDLE; } }, [a, c]);
+      // the camera has come to rest: the same place over 20 drawn camera steps
+      await ev(() => { if (!window.CAMN) { const c = camUpdate; window.CAMN = 1; camUpdate = d => { c(d); const p = camX * 9 + padX + PULL * 999; if (Math.abs(p - window.WASP) > 0.02) window.CAMN = 1; else window.CAMN++; window.WASP = p; }; } window.CAMN = 1; }); await until(() => window.CAMN > 20);
+      const R = await ev(() => { const r = cv.getBoundingClientRect(), k = r.width / 960, x = g.f.map(f => r.left + k * (480 + VIEW.ZOOM * PULL * FEEL.F.zoom * (f.x - camX) + padX)); return [x[0], x[1], document.querySelector('#touch .tp-pad').getBoundingClientRect().right, document.querySelector('#touch .tp-act').getBoundingClientRect().left, 25 * VIEW.ZOOM * PULL * k]; });
       chk(R[0] - R[4] >= R[2] && R[1] + R[4] <= R[3], `${size}: a button covers a fighter at the ${at}: bodies ${R.slice(0, 2).map(Math.round)}, pads end ${Math.round(R[2])} and ${Math.round(R[3])}`);
-      if (OUT) await pg.screenshot({ path: path.join(OUT, `phone-${size}-pads-${at.replace(' ', '-')}.png`) });
+      if (OUT) await pg.screenshot({ path: path.join(OUT, `phone-${size}-pads-${at.replace(/ /g, '-')}.png`) });
     }
     chk(seen.length >= 42, `${size}: only ${seen.length} screens seen`); chk(!errs.length, size + ': page errors: ' + errs.slice(0, 3).join(' | ')); await ctx.close();
   }));

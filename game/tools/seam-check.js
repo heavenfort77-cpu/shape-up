@@ -31,6 +31,20 @@ async function arena(b, url, i) {
 }
 (async () => {
   const s = await serve(path.join(__dirname, '../index.html')), b = await chromium.launch(), ids = new Set();
+  // 4: no round-shaped mark ends in a flat base or a straight side (Quadra's and Gilda's marks are made of squares on purpose); no step paints outside the finished mark (up to 20 px of rounding on the rim)
+  const p = await b.newPage(); await p.goto(s.url); await p.waitForFunction(() => typeof PAINT === 'object');
+  for (const id of ['swirl', 'constellation', 'wave', 'howl', 'dot']) {
+    const [flat, side, out] = await p.evaluate(id => {
+      const m = PAINT.shape(id), G = PAINT.PAINT_CONFIG.GROW, w = m.width / G, h = m.height, x = m.getContext('2d'), F = x.getImageData((G - 1) * w, 0, w, h).data, on = (D, a, b) => D[(b * w + a) * 4 + 3] > 127;
+      let x0 = w, x1 = 0, y0 = h, y1 = 0, out = 0; for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if (on(F, a, b)) { x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
+      let lo = 0, hi = 0, l = 0, r = 0; for (let a = x0; a <= x1; a++) { if (on(F, a, y1)) lo++; if (on(F, a, y0)) hi++; } for (let b = y0; b <= y1; b++) { if (on(F, x0, b)) l++; if (on(F, x1, b)) r++; }
+      for (let s = 0; s < G - 1; s++) { const D = x.getImageData(s * w, 0, w, h).data; for (let i = 3; i < D.length; i += 4) if (D[i] > 127 && F[i] <= 127) out++; }
+      return [Math.max(lo, hi) / (x1 - x0), Math.max(l, r) / (y1 - y0), out];
+    }, id);
+    console.log(`  mark of ${id}: flat ${(flat * 100).toFixed(0)}%, side ${(side * 100).toFixed(0)}%, outside ${out}`);
+    chk(flat < 0.3 && side < 0.3, `${id}: the mark ends in a flat edge`); chk(out <= 20, `${id}: ${out} px painted outside the finished mark`);
+  }
+  await p.close();
   for (let i = 0; i < 7; i++) ids.add(await arena(b, s.url, i));
   chk(ids.size === 7, 'arenas seen: ' + [...ids].join(' '));
   console.log(`SEAM CHECK: ${bad ? 'FAIL ' + bad : 'PASS ' + n} of ${n}`); process.exit(bad ? 1 : 0);
