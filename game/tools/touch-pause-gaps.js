@@ -30,6 +30,8 @@ const chk = (c, m) => { checks++; if (!c) fails.push(m); };
     const tapHelp = async () => { const r = await ev(() => { const h = CTL.helpBtn.getBoundingClientRect(); return [h.x + h.width / 2, h.y + h.height / 2]; }); await pg.touchscreen.tap(r[0], r[1]); await wait(350); };
     const closeCard = async () => { for (let i = 0; i < 4 && await ev(() => cardOpen); i++) { await wait(300); await pg.tap('#ph .two button'); await wait(200); } };
     const tapPause = async i => tapAt(...await mid(i ? 'PAUSE_MENU_BOX' : 'PAUSE_RESUME_BOX'));
+    // every corner of both zones works: no hidden fight button takes the tap
+    const corner = async (k, c) => { const v = await ev(k => VIEW[k], k); return [v[0] + (c & 1 ? v[2] - 12 : 12), v[1] + (c & 2 ? v[3] - 12 : 12)]; };
     for (const mode of ['training', 'cpu']) {
       const tag = dev + ' ' + mode;
       // reach the fight by a state jump: this check is about pause; the menu path is covered by flow and lesson checks
@@ -56,6 +58,9 @@ const chk = (c, m) => { checks++; if (!c) fails.push(m); };
       // a tap outside the zones while paused changes nothing
       await tapHelp(); await closeCard(); await tapAt(60, 60);
       chk(await ev(() => paused && scene === 'fight'), tag + ': a stray tap changed the pause');
+      for (let c = 0; c < 4; c++) { await ev(() => { paused = true; }); await wait(120); await tapAt(...await corner('PAUSE_RESUME_BOX', c)); chk(await ev(() => !paused && scene === 'fight' && !Object.values(keys).some(Boolean)), tag + ': Resume does not work at corner ' + c); }
+      for (let c = 0; c < 4; c++) { await ev(() => { scene = 'fight'; paused = true; }); await wait(120); await tapAt(...await corner('PAUSE_MENU_BOX', c)); chk(await ev(() => scene === 'menu' && !paused), tag + ': Menu does not work at corner ' + c); await ev(m => { ShapeArcade.A.mode = m; scene = 'select'; pick = 0; startMatch(); }, mode); await pg.waitForFunction(() => scene === 'fight', null, { timeout: 15000 }); }
+      await ev(() => { paused = true; }); await wait(150);
       await tapPause(1); await wait(400);
       const sc = await ev(() => scene + (paused ? ' paused' : ''));
       chk(sc === 'menu', tag + ': Menu did not reach the menu (now ' + sc + ')');

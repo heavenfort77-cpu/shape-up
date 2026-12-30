@@ -35,7 +35,9 @@ const DEVS = [['Pixel 7 landscape', devices['Pixel 7 landscape']],
       const r = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; };
       const bs = [...document.querySelectorAll('#touch button')].filter(e => e.offsetWidth > 0).map(e => ({ k: e.dataset.k, r: r(e), clip: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1, vis: getComputedStyle(e).visibility !== 'hidden' }));
       const help = CTL.helpBtn ? r(CTL.helpBtn) : null, cv = r(document.getElementById('c'));
-      return { bs, help, cv, vw: innerWidth, vh: innerHeight, pr: VIEW.PAUSE_RESUME_BOX, pm: VIEW.PAUSE_MENU_BOX };
+      // PHONE1: on a small phone the buttons are gone while the game is paused (touch-pause-gaps.js taps the edges of both zones there)
+      const B = document.body.classList, was = B.contains('phoff'); B.add('phoff'); const gone = B.contains('ph') && [...document.querySelectorAll('#touch button')].every(e => getComputedStyle(e).visibility === 'hidden'); if (!was) B.remove('phoff');
+      return { gone, bs, help, cv, vw: innerWidth, vh: innerHeight, pr: VIEW.PAUSE_RESUME_BOX, pm: VIEW.PAUSE_MENU_BOX };
     });
     const ov = (a, c) => a[0] < c[0] + c[2] && c[0] < a[0] + a[2] && a[1] < c[1] + c[3] && c[1] < a[1] + a[3];
     const toPage = bx => [L.cv[0] + bx[0] / 960 * L.cv[2], L.cv[1] + bx[1] / 540 * L.cv[3], bx[2] / 960 * L.cv[2], bx[3] / 540 * L.cv[3]];
@@ -47,7 +49,7 @@ const DEVS = [['Pixel 7 landscape', devices['Pixel 7 landscape']],
       chk(w >= 44 && h >= 44, dev + ': ' + x.k + ' smaller than 44 px ' + Math.round(w) + 'x' + Math.round(h));
       chk(!x.clip, dev + ': ' + x.k + ' label clipped');
       if (L.help) chk(!ov(x.r, L.help), dev + ': ' + x.k + ' covers the ? button');
-      chk(!ov(x.r, toPage(L.pr)) && !ov(x.r, toPage(L.pm)), dev + ': ' + x.k + ' covers a pause tap zone');
+      chk(L.gone || !ov(x.r, toPage(L.pr)) && !ov(x.r, toPage(L.pm)), dev + ': ' + x.k + ' covers a pause tap zone');
       if (portrait) chk(!ov(x.r, L.cv), dev + ': ' + x.k + ' covers the game in portrait');
     }
     for (let i = 0; i < L.bs.length; i++) for (let j = i + 1; j < L.bs.length; j++) chk(!ov(L.bs[i].r, L.bs[j].r), dev + ': ' + L.bs[i].k + ' overlaps ' + L.bs[j].k);
