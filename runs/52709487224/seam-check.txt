@@ -1,0 +1,15 @@
+  swirl: line 0.3 / 0.4, above 8.3, below 8.3
+  grid: line 0.5 / 0.6, above 20.6, below 13.2
+  constellation: line 0.5 / 0.7, above 19.2, below 10.8
+  mosaic: line 0.2 / 0.5, above 12.4, below 9.3
+  wave: line 0.6 / 1.2, above 28.3, below 9.4
+  howl: line 0.3 / 0.6, above 12.0, below 10.5
+  dot: line 0.2 / 0.3, above 26.4, below 7.1
+SEAM CHECK: PASS 36 of 36
+SELF-TEST PASS: without the fade this check fails
+JOB SECONDS 91
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+cf1ac53511f00cb13a5c681be6a73e5b  build/shape-up.html

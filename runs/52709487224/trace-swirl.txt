@@ -1,0 +1,18 @@
+swirl: 471 frames, p50 16.7 p95 16.8 worst 67 ms, long 7, max draw() JS 0.9 ms
+  long 67 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 1.5ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 3.2ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+  long 67 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 1.5ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 3.2ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.6ms
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.1 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.2 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+swirl rAF events 949 gaps>30ms 3
+  gap 30.2 ms: CrRendererMain:RunTask 8.9, CrRendererMain:TimerFire 6.7, CrRendererMain:v8.callFunction 6.6, VizCompositorThread:RunTask 4.0, CrRendererMain:Commit 3.1
+  gap 71.8 ms: OfflineAudioRender thread:RunTask 660.0, CrRendererMain:RunTask 72.4, CrRendererMain:Commit 7.8
+  gap 61.9 ms: OfflineAudioRender thread:RunTask 660.0, CrRendererMain:RunTask 55.5, CrRendererMain:Commit 7.8
+JOB SECONDS 10
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+cf1ac53511f00cb13a5c681be6a73e5b  build/shape-up.html

@@ -1,0 +1,109 @@
+allchecks run 52709487224 commit a312d6082e8025defbc6b2ee6cc6675fa10b4bc6 ref claude/project-thread-sg13jx
+PASS art-load-check (45 s)
+    PASS slow download (6 s): the card waits past its 4 s cap, both painted at 8.2 s
+    PASS 14 quick changes of fighters: the last two are complete (84/84, 87/87), the others let go (0 left over), page errors 0 
+    PASS both players on the same fighter: loaded once
+    PASS 7 fighter files came in the background; 6 fights and rematches asked for 0 more
+    PASS never more than 2 painted fighters in memory; the same pair costs the same 25 MB on its first and last fight
+    PASS rehearsal restored every match, page errors 0
+    ART LOAD CHECK: PASS
+    SELF-TEST PASS: planted fault failed as it must
+PASS files-check (0 s)
+    FILES CHECK: PASS (1700 checks)
+    SELF-TEST PASS: planted fault found
+PASS first-frame (47 s)
+    FIRST-FRAME-CHECK: PASS (28 of 28)
+    SELF-TEST PASS: planted fault found
+PASS ko-check (45 s)
+    KO CHECK: PASS (3890 of 3890)
+    SELF-TEST PASS (4 planted faults caught)
+PASS late-map-check (103 s)
+    PASS constellation: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    PASS howl: 4 build steps (4 under the card, 0 in active play), built 4/4, page errors 0 
+    LATE MAP (1500 ms): PASS
+    PASS swirl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS grid: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS constellation: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    PASS howl: 0 build steps (0 under the card, 0 in active play), built 0/4, page errors 0 
+    LATE MAP (8000 ms): PASS
+MEASURE longframe-real (94 s)
+    swirl: 479 frames, p50 16.7 p95 16.8 worst 50 ms, long 1, max draw() JS 1.0 ms
+    grid: 476 frames, p50 16.7 p95 16.8 worst 50 ms, long 3, max draw() JS 1.2 ms
+    constellation: 476 frames, p50 16.7 p95 16.7 worst 50 ms, long 3, max draw() JS 1.3 ms
+    mosaic: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 2, max draw() JS 1.2 ms
+    wave: 480 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.4 ms
+    howl: 478 frames, p50 16.7 p95 16.7 worst 50 ms, long 1, max draw() JS 1.3 ms
+    dot: 478 frames, p50 16.7 p95 16.7 worst 33 ms, long 2, max draw() JS 1.7 ms
+PASS paint-check (9 s)
+    PAINT-CHECK: PASS
+FAIL paint-moves (? s)
+    FAIL Nocturne  hit changes at least 0.3% of the view on their own arena, 3.2% on another; floor tile 1053 px; rounds with unpainted damage 0 of 6; 82 real hits, 81 took f
+    FAIL Namiko    hit changes at least 1.9% of the view on their own arena, 1.3% on another; floor tile 2274 px; rounds with unpainted damage 0 of 6; 105 real hits, 105 took
+    FAIL Pointelle hit changes at least 2.7% of the view on their own arena, 0.4% on another; floor tile 2454 px; rounds with unpainted damage 0 of 6; 250 real hits, 95 took 
+    PAINT-MOVES: FAIL 3
+PASS prep-check (6 s)
+    PASS startFight before prepare starts the music when prepare finishes (early false, then on true)
+    PASS before any prepare: no painter holds fight sounds (0,0,0,0,0,0,0)
+    PASS 14 fights: only the two fighters prepared, their kits only, all 27/27/27/26/26/26/26 fight sounds while prepared and none after release
+    PASS memory flat: painter-kit frames after fight 7 = 3092138, after fight 14 = 3092138 (same pair)
+    PASS failed painter kit: 26 of 26 sounds from the core kit (26 audible), music not started true, the other fighter still prepared true
+    PREP CHECK: PASS
+PASS seam-check (91 s)
+    SEAM CHECK: PASS 36 of 36
+    SELF-TEST PASS: without the fade this check fails
+PASS sharp-fights (46 s)
+    PASS constellation against wave: 120 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+    PASS the card runs out of time in its rehearsal (step 330): the fight starts with 1 0-0 100-100 bare new function, not 1 0-0 100-100 bare new function
+    PASS the heaviest pair costs the same on its last visit (120 MB)
+    PASS script memory after each fight, MB: 3.9 4.1 4.3 4.3 4.3
+    PASS most picture draws in a frame: 25 (under 500), 1425 frames, 8 supers
+    PASS at least one super was played
+    PASS fights: page errors 0 
+    SHARP CHECK: PASS
+PASS sharp-moves (17 s)
+    PASS 267 of 267 picture tests over 63 skills and supers (35 with their own pictures)
+    PASS moves: page errors 0 
+    SHARP CHECK: PASS
+    SELF-TEST PASS: planted fault found
+PASS stage-perf-1 (106 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-2 (106 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-3 (106 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-4 (53 s)
+    STAGE PERF: PASS (1 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (166 per-frame functions)
+PASS tiles-check (2 s)
+    TILES CHECK: PASS (120 of 120)
+    SELF-TEST PASS: planted fault failed as it must
+PASS touch-run-0 (264 s)
+    TOUCH CHECKS: 3 of 3 PASS
+MEASURE trace-dot (10 s)
+    dot: 479 frames, p50 16.7 p95 16.7 worst 33 ms, long 4, max draw() JS 0.9 ms
+    dot rAF events 965 gaps>30ms 4
+      gap 30.1 ms: CrRendererMain:RunTask 10.7, CrRendererMain:FireAnimationFrame 3.1, CrRendererMain:v8.callFunction 3.1, CrRendererMain:FunctionCall 3.1
+      gap 32.6 ms: OfflineAudioRender thread:RunTask 452.3, CrRendererMain:RunTask 17.4, VizCompositorThread:RunTask 4.0, CrRendererMain:Commit 3.8
+      gap 42.9 ms: OfflineAudioRender thread:RunTask 452.3, CrRendererMain:RunTask 43.2, CrRendererMain:Commit 4.2
+      gap 42.5 ms: OfflineAudioRender thread:RunTask 452.3, CrRendererMain:RunTask 42.7, CrRendererMain:Commit 4.3
+MEASURE trace-swirl (10 s)
+    swirl: 471 frames, p50 16.7 p95 16.8 worst 67 ms, long 7, max draw() JS 0.9 ms
+    swirl rAF events 949 gaps>30ms 3
+      gap 30.2 ms: CrRendererMain:RunTask 8.9, CrRendererMain:TimerFire 6.7, CrRendererMain:v8.callFunction 6.6, VizCompositorThread:RunTask 4.0, CrRendererMain:Commit 3.1
+      gap 71.8 ms: OfflineAudioRender thread:RunTask 660.0, CrRendererMain:RunTask 72.4, CrRendererMain:Commit 7.8
+      gap 61.9 ms: OfflineAudioRender thread:RunTask 660.0, CrRendererMain:RunTask 55.5, CrRendererMain:Commit 7.8
+PASS vs-check (23 s)
+    PASS real fight 6 against 1: card 6|1|LL, up 2.25 s, not capped
+    PASS the touch pad is back in the fight
+    PASS no page errors 
+    PASS novs: card 3|5|SS, colours 1821/2425, fight starts true 
+    PASS hang: card 3|5|SS, colours 1821/2425, fight starts true 
+    PASS nocards: card 3|5|CC, colours 80/119, fight starts true 
+    PASS slow download: the progress bar shows
+    VS CHECK: PASS (13 checks)
+PASS win-pictures (0 s)
+    WIN PICTURES: PASS (98 of 98 match the source, worst difference 1.32 of 255)
+PASS win-slice-check (119 s)
+    WIN SLICE: PASS (7 stages x 2 sizes)
+ALLCHECKS: 20 PASS, 1 FAIL, 3 MEASURE of 24 jobs (expected 24 jobs)

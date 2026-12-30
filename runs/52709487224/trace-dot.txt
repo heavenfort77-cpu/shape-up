@@ -1,0 +1,16 @@
+dot: 479 frames, p50 16.7 p95 16.7 worst 33 ms, long 4, max draw() JS 0.9 ms
+  long 33 ms (draw JS 0.1 ms) before: first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.1ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 390x340 HTMLImageElement 0.0ms | first draw 960x540 OffscreenCanvas 0.0ms | first draw 272x204 HTMLCanvasElement 4.7ms | first draw 618x540 HTMLCanvasElement 0.1ms | first draw 618x540 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.8ms | side1 move 14 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.6ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.8ms | side1 move 14 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.6ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.1 ms) before: nothing logged
+dot rAF events 965 gaps>30ms 4
+  gap 30.1 ms: CrRendererMain:RunTask 10.7, CrRendererMain:FireAnimationFrame 3.1, CrRendererMain:v8.callFunction 3.1, CrRendererMain:FunctionCall 3.1
+  gap 32.6 ms: OfflineAudioRender thread:RunTask 452.3, CrRendererMain:RunTask 17.4, VizCompositorThread:RunTask 4.0, CrRendererMain:Commit 3.8
+  gap 42.9 ms: OfflineAudioRender thread:RunTask 452.3, CrRendererMain:RunTask 43.2, CrRendererMain:Commit 4.2
+  gap 42.5 ms: OfflineAudioRender thread:RunTask 452.3, CrRendererMain:RunTask 42.7, CrRendererMain:Commit 4.3
+JOB SECONDS 10
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+cf1ac53511f00cb13a5c681be6a73e5b  build/shape-up.html
