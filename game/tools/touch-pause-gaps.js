@@ -17,7 +17,7 @@ const fails = []; let checks = 0;
 const chk = (c, m) => { checks++; if (!c) fails.push(m); };
 (async () => {
   const b = await chromium.launch();
-  for (const dev of ['Pixel 7 landscape', 'Pixel 7']) {
+  for (const dev of ['Pixel 7 landscape', 'iPhone SE landscape']) {
     const ctx = await b.newContext({ ...devices[dev] }); const pg = await ctx.newPage();
     const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('http://localhost:8784/'); await pg.waitForTimeout(1200);
@@ -29,8 +29,7 @@ const chk = (c, m) => { checks++; if (!c) fails.push(m); };
     const mid = async k => { const v = await ev(k => VIEW[k], k); return [v[0] + v[2] / 2, v[1] + v[3] / 2]; };
     const tapHelp = async () => { const r = await ev(() => { const h = CTL.helpBtn.getBoundingClientRect(); return [h.x + h.width / 2, h.y + h.height / 2]; }); await pg.touchscreen.tap(r[0], r[1]); await wait(350); };
     const closeCard = async () => { for (let i = 0; i < 4 && await ev(() => cardOpen); i++) { await wait(300); await pg.tap('#ph .two button'); await wait(200); } };
-    // PHONE1: an upright phone has Resume and Menu as page buttons under the picture, a sideways one on the picture
-    const up = await ev(() => PHONE.up), tapPause = async i => { if (up) { await pg.locator('#phb button').nth(i).tap(); await wait(350); } else await tapAt(...await mid(i ? 'PAUSE_MENU_BOX' : 'PAUSE_RESUME_BOX')); };
+    const tapPause = async i => tapAt(...await mid(i ? 'PAUSE_MENU_BOX' : 'PAUSE_RESUME_BOX'));
     for (const mode of ['training', 'cpu']) {
       const tag = dev + ' ' + mode;
       // reach the fight by a state jump: this check is about pause; the menu path is covered by flow and lesson checks
@@ -45,11 +44,10 @@ const chk = (c, m) => { checks++; if (!c) fails.push(m); };
       await closeCard();
       chk(await ev(() => !cardOpen && paused), tag + ': card did not close onto the pause screen');
       // GAPS: what the pause screen really draws on touch (one draw, fillText spied), and the zone sizes in css px
-      const drawn = up ? await ev(() => [...document.querySelectorAll('#phb button')].map(b => b.textContent)) : await ev(() => { const o = cx.fillText, got = []; cx.fillText = function (t) { got.push(String(t)); return o.apply(this, arguments); }; try { drawPause(); } finally { cx.fillText = o; } return got; });
+      const drawn = await ev(() => { const o = cx.fillText, got = []; cx.fillText = function (t) { got.push(String(t)); return o.apply(this, arguments); }; try { drawPause(); } finally { cx.fillText = o; } return got; });
       chk(drawn.includes(VIEW_TXT.r) && drawn.includes(VIEW_TXT.m), tag + ': pause screen does not draw Resume and Menu: ' + JSON.stringify(drawn));
       chk(!drawn.some(t => /\(P\)|C: controls|Esc/.test(t)), tag + ': pause screen shows keyboard text on touch: ' + JSON.stringify(drawn));
-      if (up) chk(await ev(() => [...document.querySelectorAll('#phb button')].every(b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.bottom <= innerHeight; })), tag + ': a pause button is small or off the screen');
-      else for (const k of ['PAUSE_RESUME_BOX', 'PAUSE_MENU_BOX']) { const v = await ev(k => VIEW[k], k); const w = v[2] / 960 * bb.width, h = v[3] / 540 * bb.height; chk(w >= 44 && h >= 44, tag + ': ' + k + ' is ' + Math.round(w) + 'x' + Math.round(h) + ' css px (< 44)'); }
+      for (const k of ['PAUSE_RESUME_BOX', 'PAUSE_MENU_BOX']) { const v = await ev(k => VIEW[k], k); const w = v[2] / 960 * bb.width, h = v[3] / 540 * bb.height; chk(w >= 44 && h >= 44, tag + ': ' + k + ' is ' + Math.round(w) + 'x' + Math.round(h) + ' css px (< 44)'); }
       const f0 = await ev(() => window.__steps);
       await tapPause(0); await wait(400);
       chk(await ev(() => !paused && scene === 'fight'), tag + ': Resume did not resume the fight');

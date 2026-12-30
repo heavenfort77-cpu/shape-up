@@ -1,11 +1,11 @@
-// Training dummy, in the real page: menu by keyboard, touch (360 px portrait and 640x360 landscape) and gamepad; lessons first and kept; pause and exit still work.
-// Usage: node tools/dummy-ui-check.js [out dir for pictures] [desktop|portrait|landscape: that one only]
+// Training dummy, in the real page: menu by keyboard, touch (568x320 and 640x360, held sideways) and gamepad; lessons first and kept; pause and exit still work.
+// Usage: node tools/dummy-ui-check.js [out dir for pictures] [desktop|small|landscape: that one only]
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const G = path.join(__dirname, '..'), OUT = process.argv[2] || '', T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { let p = q.url.split('?')[0]; if (p === '/') p = '/index.html'; const f = G + p; if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 const fails = []; let n = 0; const chk = (c, m) => { n++; if (!c) { fails.push(m); console.log('FAIL ' + m); } };
-const DEVS = [['desktop', { viewport: { width: 960, height: 540 } }], ['portrait', { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ['landscape', { viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }]];
+const DEVS = [['desktop', { viewport: { width: 960, height: 540 } }], ['small', { viewport: { width: 568, height: 320 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ['landscape', { viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }]];
 (async () => {
   await new Promise(r => srv.listen(0, r)); const b = await chromium.launch();
   for (const [dev, opt] of DEVS.filter(d => !process.argv[3] || d[0] === process.argv[3])) {
@@ -74,7 +74,7 @@ const DEVS = [['desktop', { viewport: { width: 960, height: 540 } }], ['portrait
       chk(await ev(() => { const r = CTL.helpBtn.getBoundingClientRect(), q = document.getElementById('dummybtn').getBoundingClientRect(); return q.right <= r.left; }), dev + ': DUMMY sits on the ? button');
       await ev(() => CTL.helpBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))); await fr(); chk(await ev(() => cardOpen && getComputedStyle(document.getElementById('dummybtn')).display === 'none'), dev + ': ? does not open the card, or DUMMY stays over it');
       await ev(() => { cardDone(); }); await fr(); chk((await st()).paused, dev + ': not paused after the card');
-      const M = await ev(() => { const r = cv.getBoundingClientRect(), m = VIEW.PAUSE_MENU_BOX; if (PHONE.up) { const q = document.querySelectorAll('#phb button')[1].getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; } return [r.left + (m[0] + m[2] / 2) / 960 * r.width, r.top + (m[1] + m[3] / 2) / 540 * r.height]; }); await pg.touchscreen.tap(M[0], M[1]);
+      const M = await ev(() => { const r = cv.getBoundingClientRect(), m = VIEW.PAUSE_MENU_BOX; return [r.left + (m[0] + m[2] / 2) / 960 * r.width, r.top + (m[1] + m[3] / 2) / 540 * r.height]; }); await pg.touchscreen.tap(M[0], M[1]);
     } else {
       await K.press('Escape'); await fr(); chk((await st()).paused, dev + ': Esc does not pause'); await shot('8-pause'); await K.press('Tab'); await fr(); chk((await st()).open, dev + ': Tab on the pause screen does not open the menu');
       await K.press('Escape'); await fr(); s = await st(); chk(!s.open && !s.paused, dev + ': Esc does not close the menu'); await K.press('KeyP'); await fr(); await K.press('KeyQ');

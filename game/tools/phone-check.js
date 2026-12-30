@@ -1,12 +1,13 @@
-// Phone screens check (PHONE1, leo 2026-12-30: a build went out with a tiny "Choose your controls" screen on an upright phone).
+// Phone screens check (PHONE1, leo 2026-12-30: a build went out with screens too small to read on a phone).
+// The game is played sideways (leo 2026-12-30): an upright phone must show the turn card and nothing else, and the game must wait behind it (part "turn").
 // Walks every screen a new player meets on a phone, from the opening through the first fight, Training, Settings and the end screens, and measures each one:
 // words at least 12 px tall, buttons at least 44 px, nothing cut off, nothing outside the screen, no card or button on top of another.
 // Words painted on the picture count too: their size on the glass is measured as they are painted.
-// Usage: node tools/phone-check.js [outdir|-] [320x480 360x740w ...]     MUT=old (the old small screens) | cut (a card wider than its box) plants a fault: the check must fail
+// Usage: node tools/phone-check.js [outdir|-] [640x360 740x360w turn ...]     MUT=old (the old small screens) | cut (a card wider than its box) plants a fault: the check must fail
 'use strict';
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), serve = require('./serve.js');
 const G = path.join(__dirname, '..'), OUT = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : '', MUT = process.env.MUT || '';
-const SIZES = process.argv.length > 3 ? process.argv.slice(3) : ['320x480', '360x560', '390x844', '360x740w', '640x360', '740x360', '844x390'];
+const SIZES = process.argv.length > 3 ? process.argv.slice(3) : ['568x320', '640x360', '740x360w', '844x390', '932x430', 'turn'];
 // smallest words (px): on the page and in the touch buttons, painted on the picture; smallest button (px)
 const MIN = 11.9, MIN_PAD = 11.4, MIN_BTN = 44;
 // painted words that may be smaller: the clock and the bar's own marks are read as shapes
@@ -19,7 +20,7 @@ const HOOK = () => {
   window.INK = null;
   const P = CanvasRenderingContext2D.prototype, f = P.fillText;
   P.fillText = function (t, x, y, m) {
-    if (window.INK && (this.canvas.id === 'c' || this.canvas.id === 'lesson') && this.globalAlpha > 0.05) {
+    if (window.INK && this.canvas.id === 'c' && this.globalAlpha > 0.05) {
       const px = +(/(\d+(?:\.\d+)?)px/.exec(this.font) || [0, 0])[1], T = this.getTransform(), w = this.measureText(t).width, sq = m && w > m ? m / w : 1, k = Math.hypot(T.a, T.b) * this.canvas.getBoundingClientRect().width / this.canvas.width;
       INK.set(String(t), [px * k, sq]);
     }
@@ -48,15 +49,55 @@ const LOOKS = () => {
   for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const [a, p, x] = cards[i], [b, q, y] = cards[j]; if (x.contains(y) || y.contains(x)) continue; if (Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 2 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 2) out.push(['over', a + ' and ' + b, 0]); }
   return out;
 };
+// the upright phone: the card, the game waiting behind it, and the way back; once on its own and once inside a frame like itch's
+async function turnCheck(srv, b) {
+  const UP = [390, 844], SIDE = [844, 390];
+  for (const framed of [false, true]) {
+    const ctx = await b.newContext({ viewport: { width: UP[0], height: UP[1] }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), top = await ctx.newPage(), errs = [], tag = framed ? 'turn, in a frame: ' : 'turn: '; top.on('pageerror', e => errs.push(e.message));
+    if (MUT === 'old') await ctx.route('**/phone.js*', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(G, 'phone.js'), 'utf8').replace('ON: true,', 'ON: false,') }));
+    let pg = top;
+    // the frame comes from another address than the page round it, as on itch.io
+    if (framed) { const o = require('http').createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<meta name=viewport content="width=device-width"><body style="margin:0"><iframe allow="autoplay; fullscreen *; gamepad; cross-origin-isolated" allowfullscreen style="position:fixed;inset:0;width:100%;height:100%;border:0" src="${srv.url}"></iframe>`); }); await new Promise(r => o.listen(0, r)); await top.goto(`http://localhost:${o.address().port}/`); await top.waitForSelector('iframe'); pg = await (await top.$('iframe')).contentFrame(); } else await top.goto(srv.url);
+    const ev = (f, a) => pg.evaluate(f, a), until = f => pg.waitForFunction(f, null, { timeout: 60000 }).then(() => true, () => false), turn = async s => { await top.setViewportSize({ width: s[0], height: s[1] }); await top.waitForTimeout(400); };
+    const card = () => ev(() => { const t = document.getElementById('turn'); if (!t || getComputedStyle(t).display === 'none') return null; const r = t.getBoundingClientRect(), pts = []; for (const x of [0.1, 0.5, 0.9]) for (const y of [0.05, 0.5, 0.95]) { const h = document.elementFromPoint(innerWidth * x, innerHeight * y); pts.push(!!h && t.contains(h)); }
+      return { full: r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight && pts.every(Boolean), min: Math.min(...[...t.querySelectorAll('h2,p,button')].map(e => parseFloat(getComputedStyle(e).fontSize))), head: t.querySelector('h2').textContent, inside: [...t.children].every(e => { const q = e.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight; }) }; });
+    const frames = async () => { const a = await ev(() => [g ? g.frame : 0, OPN.gt || 0, OPN.t || 0]); await top.waitForTimeout(500); const z = await ev(() => [g ? g.frame : 0, OPN.gt || 0, OPN.t || 0]); return a.some((v, i) => v !== z[i]); };
+    await until(() => typeof PHONE !== 'undefined' && typeof OPN !== 'undefined');
+    for (const s of [[320, 480], [360, 640], [768, 1024], UP]) { await turn(s); const c = await card(); chk(c && c.full && c.min >= 13.9 && c.inside && /sideways/.test(c.head), `${tag}the card at ${s.join('x')}: ${JSON.stringify(c)}`); }
+    if (OUT) await top.screenshot({ path: path.join(OUT, `turn${framed ? '-frame' : ''}-card.png`) });
+    chk(!await frames(), tag + 'the opening runs on behind the card'); await turn(SIDE); chk(!await card(), tag + 'the card stays after the phone is turned');
+    // into a fight, turned upright in the middle with a button held
+    await ev(() => { cardOpen = false; ShapeArcade.A.mode = 'cpu'; scene = 'select'; pick = 0; startMatch(); }); chk(await until(() => scene === 'fight' && bannerT <= 0), tag + 'no fight'); await ev(() => { TEACH.jump(99); keys.right = true; });
+    chk(await frames(), tag + 'the fight does not run on a sideways phone'); await turn(UP);
+    chk(!!await card() && !await frames(), tag + 'the fight does not wait while the phone is upright'); chk(await ev(() => !Object.values(keys).some(Boolean)), tag + 'a button stays held behind the card');
+    // coming back from another app while still upright must not start the sound or the fight
+    await ev(() => { window.PAU = null; const o = SA.pause; SA.pause = v => { window.PAU = v; return o(v); }; document.dispatchEvent(new Event('visibilitychange')); }); chk(await ev(() => window.PAU === true) && !await frames(), tag + 'coming back to the game while upright starts it');
+    await turn(SIDE); chk(!await card() && await frames(), tag + 'the fight does not carry on after the phone is turned back');
+    chk(await ev(() => { const r = cv.getBoundingClientRect(); return r.width > 640 && r.right <= innerWidth && r.bottom <= innerHeight; }), tag + 'the picture does not fit after turning');
+    // a fight the player had paused is still paused
+    await ev(() => { paused = true; }); await turn(UP); await turn(SIDE); chk(await ev(() => paused) && !await frames(), tag + 'a paused fight runs after turning'); await ev(() => { paused = false; });
+    // an online fight cannot wait for one player
+    await ev(() => { ShapeArcade.A.mode = 'online'; }); await turn(UP); chk(await ev(() => !PHONE.wait && /online/.test(document.getElementById('turn').textContent)), tag + 'an online fight is stopped by one player'); await turn(SIDE); await ev(() => { ShapeArcade.A.mode = 'cpu'; });
+    // ten turns: nothing piles up
+    const n0 = await ev(() => document.querySelectorAll('*').length); for (let i = 0; i < 10; i++) { await top.setViewportSize({ width: UP[0], height: UP[1] }); await top.setViewportSize({ width: SIDE[0], height: SIDE[1] }); } await top.waitForTimeout(300); chk(await ev(() => document.querySelectorAll('*').length) === n0 && await frames(), tag + 'ten turns leave something behind');
+    // the button where a browser can turn the game itself, and its way out where it refuses
+    if (!framed) { await turn(UP); const has = await ev(() => { const x = document.querySelector('#turn button'); if (!x) return false; window.LOCK = []; document.documentElement.requestFullscreen = () => { LOCK.push('full'); return Promise.resolve(); }; document.exitFullscreen = () => { LOCK.push('exit'); return Promise.resolve(); }; ScreenOrientation.prototype.lock = o => { LOCK.push(o); return Promise.reject(new Error('no')); }; return true; });
+      if (has) { await top.tap('#turn button'); await top.waitForTimeout(200); chk(await ev(() => LOCK.join() === 'full,landscape,exit' && !document.querySelector('#turn button')), tag + 'the turn button: ' + await ev(() => LOCK.join())); } else chk(await ev(() => !(document.fullscreenEnabled && screen.orientation && screen.orientation.lock)), tag + 'no turn button where the browser can turn'); }
+    chk(!errs.length, tag + 'page errors: ' + errs.slice(0, 3).join(' | ')); await ctx.close();
+  }
+  // a mouse and keyboard in a tall window is no phone
+  const c = await b.newContext({ viewport: { width: 600, height: 900 } }), p = await c.newPage(); await p.goto(srv.url); await p.waitForFunction(() => typeof PHONE !== 'undefined'); chk(await p.evaluate(() => !document.querySelector('#turn')), 'turn: a tall desktop window gets the card'); await c.close();
+}
 (async () => {
   const srv = await serve(path.join(G, 'index.html')), b = await chromium.launch(); if (OUT) fs.mkdirSync(OUT, { recursive: true });
   await Promise.all(SIZES.map(async size => {
-    const [w, h] = size.split('x').map(parseFloat), up = h > w, ctx = await b.newContext({ viewport: { width: w, height: h }, screen: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), pg = await ctx.newPage(), errs = [];
+    if (size === 'turn') return turnCheck(srv, b);
+    const [w, h] = size.split('x').map(parseFloat), ctx = await b.newContext({ viewport: { width: w, height: h }, screen: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', e => errs.push(e.message)); await pg.addInitScript(HOOK);
     if (MUT === 'old') await pg.route('**/phone.js*', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(G, 'phone.js'), 'utf8').replace('ON: true,', 'ON: false,') }));
     // w = in a wide font (Android phones with a wide system font, Linux test machines)
-    if (size.endsWith('w')) await pg.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#ph,#ph kbd,#phb,#phn,#teach,#tall,#touch button{font-family:"DejaVu Sans"!important}'; document.head.append(s); }));
-    if (MUT === 'cut') await pg.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#ph .d,#phb .d,#teach .tr{white-space:nowrap;letter-spacing:.6em}'; document.head.append(s); }));
+    if (size.endsWith('w')) await pg.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#ph,#ph kbd,#teach,#tall,#touch button{font-family:"DejaVu Sans"!important}'; document.head.append(s); }));
+    if (MUT === 'cut') await pg.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#ph .d,#teach .tr{white-space:nowrap;letter-spacing:.6em}'; document.head.append(s); }));
     const ev = (f, a) => pg.evaluate(f, a), until = (f, a) => pg.waitForFunction(f, a, { timeout: 90000 }).then(() => true, () => false), seen = [];
     const look = async name => {
       await ev(() => { window.INK = new Map(); }); await pg.waitForTimeout(350);
@@ -66,12 +107,12 @@ const LOOKS = () => {
         if (k === 'button' && v < MIN_BTN - 0.5) bad.push('button ' + what + ' is ' + v.toFixed(0) + ' px');
         if (k === 'cut') bad.push(what + ' is cut off'); if (k === 'outside') bad.push(what + ' is outside the screen'); if (k === 'over') bad.push(what + ' overlap');
       }
-      if (!page) for (const [t, [px, sq]] of ink) { if (!t.trim() || SHAPES.test(t) || t.length < 2) continue; const min = !up && /^(fight|ready|tag|training|lesson|pause|won|banner)/.test(name) ? MIN_HUD : MIN - 1; if (px * sq < min) bad.push('painted "' + t.slice(0, 24) + '" is ' + (px * sq).toFixed(1) + ' px'); }
+      if (!page) for (const [t, [px, sq]] of ink) { if (!t.trim() || SHAPES.test(t) || t.length < 2) continue; const min = /^(fight|ready|tag|training|lesson|pause|won|banner)/.test(name) ? MIN_HUD : MIN - 1; if (px * sq < min) bad.push('painted "' + t.slice(0, 24) + '" is ' + (px * sq).toFixed(1) + ' px'); }
       chk(!bad.length, at + bad.join('; ')); if (OUT) await pg.screenshot({ path: path.join(OUT, `phone-${size}-${String(seen.length).padStart(2, '0')}-${name}.png`) });
     };
     const tap = async (sel, i) => { const e = (await pg.$$(sel))[i || 0], ok = !!e && await e.isVisible(); if (!ok && MUT) return false; chk(ok, `${size}: nothing to tap at ${sel}`); if (ok) await e.tap(); await pg.waitForTimeout(150); return ok; };
     const tapPic = async (x, y) => { const r = await ev(() => { const r = cv.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); await pg.touchscreen.tap(r[0] + r[2] * x, r[1] + r[3] * y); await pg.waitForTimeout(150); };
-    const next = () => up && !MUT ? tap('#phb button') : tapPic(0.5, 0.5);
+    const next = () => tapPic(0.5, 0.5);
     await pg.goto(srv.url); await until(() => typeof PHONE !== 'undefined' && scene === 'opening');
     await look('begin'); await next();
     for (const s of [3.5, 7.5, 12.5, 16]) { await until(t => OPN.t >= t || OPN.atTitle, s); await look('story-' + s); }
@@ -80,6 +121,7 @@ const LOOKS = () => {
     chk(await until(() => scene === 'menu' && !cardOpen), size + ': the choice leads to the menu');
     // a click whose finger went down on the screen before must not press the button that took its place
     chk(await ev(() => { const b = document.querySelector('#ph .modes button'); if (!b) return true; document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); return scene === 'menu'; }), size + ': a tap that began on the screen before presses the next one'); await look('menu');
+    if (!MUT) { await ev(() => chooseControls()); await pg.waitForTimeout(400); chk(await ev(() => { const t = [...document.querySelectorAll('#tall button')]; return t.length === 2 && t[0].className === 'pick' && t[1].className === ''; }), size + ': the choice in use is not marked'); await tap('#tall button'); }
     await ev(() => COMFORT.open()); await look('settings'); await ev(() => COMFORT.close());
     if (await tap('#ph .more button', 2)) { await look('all-moves'); await tap('#ph .two button'); }
     await ev(() => ShapeArcade.chooseMode('online')); await look('online'); await ev(() => ShapeArcade.toMenu()); await pg.waitForTimeout(150);
@@ -94,16 +136,14 @@ const LOOKS = () => {
     await ev(() => { for (let i = 0; i < 32; i++) g.tiles[i] = i < 16 ? 0 : 1; }); await look('ready-both');
     await pg.touchscreen.tap(...await ev(() => { const r = CTL.helpBtn.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })); await until(() => cardOpen); await look('moves');
     if (!await tap('#ph .two button')) await ev(() => cardKey('Escape')); await until(() => !cardOpen); await look('pause');
-    if (up && !MUT) await tap('#phb button'); else await tapPic(0.37, 0.64); chk(await until(() => !paused), size + ': Resume goes on with the fight');
+    await tapPic(0.37, 0.64); chk(await until(() => !paused), size + ': Resume goes on with the fight');
     await ev(() => { const m = ShapeArcade.A.m; m.done = true; m.winner = 1; }); await until(() => scene === 'end'); await pg.waitForTimeout(1200); await look('lost');
-    if (up && !MUT) await tap('#phb button', 1); else await tapPic(0.63, 0.89); chk(await until(() => scene === 'menu'), size + ': Menu on the lost screen goes to the menu');
+    await tapPic(0.63, 0.89); chk(await until(() => scene === 'menu'), size + ': Menu on the lost screen goes to the menu');
     await ev(() => { ShapeArcade.chooseMode('training'); startMatch(); }); await until(() => scene === 'fight' && bannerT <= 0); const L = await ev(() => LES.ids.length);
     for (let i = 0; i <= L; i++) { await ev(i => { LES.i = i; LES.tick = 0; }, i); await look('lesson-' + (i + 1)); }
     await ev(() => { ShapeArcade.toMenu(); ShapeArcade.chooseMode('cpu'); startMatch(); }); await until(() => scene === 'fight' && bannerT <= 0); await ev(() => { TEACH.jump(99); const m = ShapeArcade.A.m; m.done = true; m.winner = 0; }); await until(() => scene === 'end'); await look('won');
-    if (up && !MUT) await tap('#phb button'); else await tapPic(0.5, 0.5); chk(await until(() => scene === 'select'), size + ': the end screen goes on');
-    // turning the phone: the page screens and the bar follow, nothing of the other way round stays behind
-    await pg.setViewportSize({ width: h, height: w }); await pg.waitForTimeout(400); await look('turned'); await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(400); await look('turned-back');
-    chk(seen.length >= 44, `${size}: only ${seen.length} screens seen`); chk(!errs.length, size + ': page errors: ' + errs.slice(0, 3).join(' | ')); await ctx.close();
+    await tapPic(0.5, 0.5); chk(await until(() => scene === 'select'), size + ': the end screen goes on');
+    chk(seen.length >= 42, `${size}: only ${seen.length} screens seen`); chk(!errs.length, size + ': page errors: ' + errs.slice(0, 3).join(' | ')); await ctx.close();
   }));
   await b.close(); srv.close && srv.close();
   console.log(fails.length ? `PHONE CHECK: FAIL ${fails.length} of ${n}` : `PHONE CHECK: PASS ${n} of ${n}, ${SIZES.length} screen sizes`); process.exit(fails.length ? 1 : 0);

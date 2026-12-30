@@ -29,7 +29,7 @@ const ARC_HOT = ['steps', 'one', 'readMe', 'padRead', 'pb', 'draw', 'drawMenu', 
 const TEACH_HOT = ['step', 'cover', 'calm', 'show', 'dir', 'current'];
 // PHONE1: the phone's page screens: frame compares numbers, a page is written only on a change
 const PHONE_HOT = ['frame'];
-const COACH_HOT = ['put', 'settle', 'marks', 'box', 'headLine', 'footLine', 'wrap', 'step', 'coachMiss', 'draw', 'redraw', 'redrawEasy', 'key1', 'mine', 'give', 'sync', 'tick', 'view', 'add', 'drawTags', 'redrawFloor', 'redrawGuard', 'drawGuard'];
+const COACH_HOT = ['step', 'coachMiss', 'draw', 'redraw', 'redrawEasy', 'key1', 'mine', 'give', 'sync', 'tick', 'view', 'add', 'drawTags', 'redrawFloor', 'redrawGuard', 'drawGuard'];
 // Training dummy: dummy.js (tick per sim step; frame and draw per frame; the menu's own code runs on a press only)
 const DUMMY_HOT = ['idle', 'rnd', 'pickMove', 'tick', 'hop', 'guard', 'strike', 'press', 'fillBar', 'training', 'frame', 'draw', 'drawPause'];
 // LOAD1: frames.js, asked every frame of the VS card

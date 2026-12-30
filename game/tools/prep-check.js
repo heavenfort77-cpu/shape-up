@@ -47,7 +47,7 @@ const KITDIR = process.env.KITDIR; let fails = 0; const say = (ok, m) => { conso
         const [a, b] = pairs[i]; await AU.preparePainters([a, b]);
         const prep = AU.prepared().sort().join(','), want = [...new Set([a, b])].sort().join(',');
         if (prep !== want) out.bad.push(`fight ${i}: prepared ${prep}, want ${want}`);
-        const pk = Object.keys(AU.kit.pk).sort().join(','), wpk = [...new Set([a, b])].filter(x => x !== 'swirl').sort().join(',');
+        const pk = Object.keys(AU.kit.pk).sort().join(','), wpk = [...new Set([a, b])].sort().join(',');
         if (pk !== wpk) out.bad.push(`fight ${i}: kits ${pk}, want ${wpk}`);
         for (let p = 0; p < 7; p++) {
           const on = ids[p] === a || ids[p] === b, n = on ? has(p) : has(p, all);

@@ -1,5 +1,5 @@
 // Hint fit check: in a first fight, no floor tag is cut off, off screen, overlapping or under the ? button.
-// 360 px portrait and landscape phone plus desktop, Easy and Classic, the page's own font and a wider fallback, both sides of the rival.
+// phones held sideways plus desktop, Easy and Classic, the page's own font and a wider fallback, both sides of the rival.
 // TEACH2 (leo 2026-12-30): the key strip and the hint chip are gone; the card that took their place (teach.js) is measured by teach-check.js.
 // It reads what is really drawn: every fillText on an offscreen canvas is recorded, then placed where that canvas lands on the screen.
 // Usage: node tools/hint-fit-check.js [outdir]
@@ -8,7 +8,7 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const G = path.join(__dirname, '..'), OUT = process.argv[2] || '', T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const fails = []; let n = 0, screens = 0, pieces = 0; const chk = (c, m) => { n++; if (!c) fails.push(m); };
 const srv = http.createServer((q, r) => { let p = q.url.split('?')[0]; if (p === '/') p = '/index.html'; const f = G + p; if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
-const DEVS = [['portrait 360', { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ['landscape 740x360', { viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],
+const DEVS = [['landscape 568x320', { viewport: { width: 568, height: 320 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ['landscape 740x360', { viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],
   ['landscape 640x360', { viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ['desktop', { viewport: { width: 960, height: 540 } }]];
 // runs in the page before the game: records texts per canvas since its last clear, and where each canvas is drawn on the game canvas
 const HOOK = wide => {

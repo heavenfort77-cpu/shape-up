@@ -84,7 +84,7 @@
     BG: '#0b0a0d', TEXT_COL: '#f4ecd8', GOLD: '#f3d98b', DIM: '#8f8778', INK: '#120f0d',
     LINE_FONT: 'italic 24px Georgia, "Times New Roman", serif',
     NAME_FONT: 'italic bold 40px Georgia, "Times New Roman", serif',
-    SUB_FONT: 'bold 16px system-ui, sans-serif', PHONE_FONT: '600 22px system-ui, sans-serif', PHONE_NAME_FONT: 'bold 34px system-ui, sans-serif',
+    SUB_FONT: 'bold 16px system-ui, sans-serif', PHONE_FONT: '600 22px system-ui, sans-serif',
     PROMPT_FONT: '16px system-ui, sans-serif',
     // text under the frame: centre x, wrap width, narration y (block centre), line step, name / sub / prompt y
     TEXT_CX: 480, TEXT_W: 880, LINE_CY: 486, LINE_STEP: 28, NAME_Y: 490, SUB_Y: 512, PROMPT_Y: 532,
@@ -561,8 +561,8 @@
 
   // ---------------- winner's ending ----------------
   // winnerId: sim painter id; opts: { painters (ShapeSim.PAINTERS), rivals (ids in the order they were beaten), onStart, onCue, onSkip }
-  // PHONE1: on an upright phone the words stand under the picture (phone.js shows st.say)
-  const up = () => !!root.PHONE && root.PHONE.up, small = () => !!root.PHONE && root.PHONE.small;
+  // PHONE1: prompts on a phone are bigger and name no key
+  const small = () => !!root.PHONE && root.PHONE.small;
   function createEnding(winnerId, opts) {
     opts = opts || {};
     const K = kit(), W = 960, H = 540;
@@ -605,14 +605,13 @@
     // a wrapped narration block, centred in the text column
     function line(cx, ls, a, b, font, cy) {
       const al = K.band(st.t, a, b, EN.FADE); if (al <= 0) return;
-      if (up()) { st.say = ls === TX.E1 ? END_TEXT.E1 : ls === TX.E2 ? END_TEXT.E2 : END_TEXT.E3; return; }
       cx.globalAlpha = al; cx.font = font; cx.fillStyle = EN.TEXT_COL;
       const y0 = cy - (ls.length - 1) * EN.LINE_STEP / 2;
       for (let k = 0; k < ls.length; k++) cx.fillText(ls[k], EN.TEXT_CX, y0 + k * EN.LINE_STEP);
     }
 
     st.draw = function (cx) {
-      const t = st.t; st.say = '';
+      const t = st.t;
       cx.save();
       cx.fillStyle = EN.BG; cx.fillRect(0, 0, W, H);
       cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
@@ -662,9 +661,9 @@
       if (na > 0) {
         cx.globalAlpha = na; cx.font = EN.NAME_FONT; cx.lineJoin = 'round'; cx.lineWidth = 6; cx.strokeStyle = EN.INK;
         cx.strokeText(winName, EN.TEXT_CX, EN.NAME_Y); cx.fillStyle = EN.GOLD; cx.fillText(winName, EN.TEXT_CX, EN.NAME_Y);
-        cx.font = EN.SUB_FONT; cx.fillStyle = EN.TEXT_COL; if (up()) st.say = END_TEXT.BEST; else cx.fillText(END_TEXT.BEST, EN.TEXT_CX, EN.SUB_Y);
+        cx.font = EN.SUB_FONT; cx.fillStyle = EN.TEXT_COL; cx.fillText(END_TEXT.BEST, EN.TEXT_CX, EN.SUB_Y);
       }
-      if (up()) { /* the button under the picture says it */ } else if (st.held) {
+      if (st.held) {
         cx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 3.2); cx.font = small() ? EN.PHONE_FONT : EN.PROMPT_FONT; cx.fillStyle = EN.DIM; if (small()) { cx.textAlign = 'right'; cx.fillText(END_TEXT.TAP_MENU, W - 16, H - 14); } else for (let k = 0; k < TX.PROMPT.length; k++) cx.fillText(TX.PROMPT[k], EN.TEXT_CX, EN.PROMPT_Y + k * 22);
       } else {
         cx.globalAlpha = 0.8; cx.font = small() ? EN.PHONE_FONT : EN.PROMPT_FONT; cx.fillStyle = EN.DIM; cx.textAlign = 'right'; cx.fillText(small() ? END_TEXT.TAP_SKIP : END_TEXT.SKIP, W - 16, H - 14);
@@ -712,14 +711,14 @@
       // the rival waits at the right; the player's colour flows out to it as a stroke and joins it
       const ra = K.clamp01(t / 0.3);
       cx.globalAlpha = ra; cx.drawImage(theirs, DF.RIVAL_X - theirs.width * 0.45, DF.FRAME_CY - theirs.height * 0.45, theirs.width * 0.9, theirs.height * 0.9);
-      cx.font = up() ? EN.PHONE_NAME_FONT : small() ? EN.PHONE_FONT : EN.SUB_FONT; cx.fillStyle = EN.GOLD; cx.fillText(rivalName, DF.RIVAL_X, DF.FRAME_CY + (up() ? 68 : 50));
+      cx.font = small() ? EN.PHONE_FONT : EN.SUB_FONT; cx.fillStyle = EN.GOLD; cx.fillText(rivalName, DF.RIVAL_X, DF.FRAME_CY + 50);
       const f = K.clamp01((t - DF.T_DRAIN) / (DF.T_DRAINED - DF.T_DRAIN + 0.2));
       if (f > 0 && f < 1) {
         const e = f * f, x = px + PW + (DF.RIVAL_X - px - PW) * e, s = 0.7 - 0.4 * e;
         cx.globalAlpha = 1 - e; cx.drawImage(mine, x - mine.width * s / 2, DF.FRAME_CY - mine.height * s / 2, mine.width * s, mine.height * s);
       }
       cx.globalAlpha = K.band(t, 0.5, 99, 0.4); cx.font = EN.LINE_FONT; cx.fillStyle = EN.TEXT_COL;
-      st.say = over ? END_TEXT.D1 : lineTxt; if (!up()) cx.fillText(st.say, W / 2, 410);
+      cx.fillText(over ? END_TEXT.D1 : lineTxt, W / 2, 410);
       cx.restore();
     };
     return st;

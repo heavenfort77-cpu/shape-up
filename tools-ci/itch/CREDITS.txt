@@ -5,6 +5,9 @@ Game by leo (studio mark: the V logo).
 Music and sound
 - VSCO 2 Community Edition samples (strings, brass, woodwinds, harp, organ, mallets, timpani, gong, percussion) - Versilian Studios; upright piano by Simon Dalzell (Ivy Audio) - https://github.com/sgossner/VSCO-2-CE - CC0 1.0. Used in the fight music and hit sounds (audio-kit*.mp3).
 - MuldjordKit v1.0 drum samples - Lars Muldjord (sfz mapping by kinwie) - https://github.com/sfzinstruments/DrumGizmo.MuldjordKit - CC BY 4.0. Used in the fight music drums and hit sounds.
+- Nocturne's fight music: Piano Sonata No. 14, Op. 27 No. 2 "Moonlight" - Ludwig van Beethoven (1801), public domain; arranged for this game.
+- Salamander Grand Piano V3 - Alexander Holm - npm @audio-samples/piano-mp3-velocity10 - CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Notes trimmed, darkened, reverb added. Used in Nocturne's fight music.
+- Cello samples from tonejs-instruments - nbrosowsky (the library does not name the recordist) - https://github.com/nbrosowsky/tonejs-instruments - CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Trimmed, retuned, reverb added. Used in Nocturne's fight music.
 - Fight music arrangements, the opening cue, the winner's ending music and the hit-sound designs: made for this game, played from the samples above.
 - Menu theme, UI sounds and the defeat chiptune: generated in code (Web Audio), no samples.
 

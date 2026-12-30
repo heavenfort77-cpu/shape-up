@@ -581,7 +581,7 @@ function drawDefeat() {
   A.defeat.draw(cx);
   cx.fillStyle = K.COL_DIM; cx.font = '15px system-ui'; cx.textAlign = 'center';
   const ph = root.PHONE; if (!ph.small) cx.fillText(A.endState === 'over' ? TEXT.OVER : TEXT.RETRY, 480, 444);
-  cx.textAlign = 'left'; if (ph.up) return;
+  cx.textAlign = 'left';
   if (A.endState === 'over') button(K.BTN_DEF_MENU_ONLY, TEXT.BTN_MENU, true);
   else { button(K.BTN_DEF_RETRY, TEXT.BTN_RETRY, true); button(K.BTN_DEF_MENU, TEXT.BTN_MENU, false); }
 }
@@ -593,9 +593,9 @@ function selectOverlay() {
   cx.textAlign = 'left';
 }
 // a phone has no keys: the same words without the key names
-let nkIn = null, nkUp = false, nkOut = '';
-function noKeys(s) { if (s !== nkIn || root.PHONE.up !== nkUp) { nkIn = s; nkUp = root.PHONE.up; nkOut = keyless(s); } return nkOut; }
-function keyless(s) { return s === TEXT.AGAIN ? root.PHONE.up ? '' : TEXT.TAP_AGAIN : s.replace(/\s*(Enter|Esc)( or tap)?:.*$/, '') || (root.PHONE.up || A.mode === 'arcade' ? '' : TEXT.TAP_REMATCH); }
+let nkIn = null, nkOut = '';
+function noKeys(s) { if (s !== nkIn) { nkIn = s; nkOut = keyless(s); } return nkOut; }
+function keyless(s) { return s === TEXT.AGAIN ? TEXT.TAP_AGAIN : s.replace(/\s*(Enter|Esc)( or tap)?:.*$/, '') || (A.mode === 'arcade' ? '' : TEXT.TAP_REMATCH); }
 // end-of-match text for the page's end screen
 function endText() {
   const m = A.m, K = AR_CONFIG;
@@ -609,7 +609,7 @@ function endText() {
     t2 = A.net.again[A.net.side] ? TEXT.ONLINE_WAIT_AGAIN : TEXT.ONLINE_AGAIN;
   } else { t1 = m.winner === 0 ? P[m.p0].name + TEXT.WIN_CPU : P[m.p1].name + TEXT.WIN_P; t2 = TEXT.AGAIN; }
   cx.font = K.F_RESULT; cx.lineJoin = 'round'; cx.lineWidth = K.RESULT_LINE; cx.strokeStyle = K.RESULT_INK; cx.strokeText(t1, 480, 250, 900); cx.fillStyle = K.COL_HI; cx.fillText(t1, 480, 250, 900); cx.lineJoin = 'miter';
-  cx.fillStyle = K.COL_TEXT; cx.font = root.PHONE.small ? '28px system-ui' : '18px system-ui'; if (root.PHONE.small) t2 = noKeys(t2); A.say = t2; if (root.PHONE.up) { cx.textAlign = 'left'; return; } cx.fillText(t2, 480, 300);
+  cx.fillStyle = K.COL_TEXT; cx.font = root.PHONE.small ? '28px system-ui' : '18px system-ui'; if (root.PHONE.small) t2 = noKeys(t2); cx.fillText(t2, 480, 300);
   if (A.mode === 'arcade' && !A.endState.startsWith('net') && A.endState !== 'desync') {
     if (A.endState === 'over') button(K.BTN_END_MENU_ONLY, TEXT.BTN_MENU, true);
     else { button(K.BTN_END_RETRY, TEXT.BTN_RETRY, true); button(K.BTN_END_MENU, TEXT.BTN_MENU, false); }
@@ -674,8 +674,8 @@ function lobbyBuild() {
   if (A.ui) return A.ui;
   const st = el('style');
   st.textContent = '#lobby{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0009;z-index:5}' +
-    '#lobby .box{background:' + AR_CONFIG.COL_PANEL + ';color:#fff;padding:20px;border-radius:12px;width:min(560px,92vw);max-height:92vh;overflow:auto;font:16px system-ui}' +
-    '#lobby button{min-height:44px;margin:6px 6px 0 0;padding:0 16px;border-radius:8px;border:2px solid ' + AR_CONFIG.COL_HI + ';background:#0004;color:#fff;font:16px system-ui;cursor:pointer}' +
+    '#lobby .box{background:' + AR_CONFIG.COL_PANEL + ';color:#fff;padding:20px;border-radius:12px;box-sizing:border-box;width:min(600px,92vw);max-height:92vh;overflow:auto;font:16px system-ui}' +
+    '#lobby button{min-height:44px;margin:8px 6px 0 0;padding:6px 16px;border-radius:8px;border:2px solid ' + AR_CONFIG.COL_HI + ';background:#0004;color:#fff;font:16px system-ui;cursor:pointer}' +
     '#lobby textarea,#lobby input{width:100%;box-sizing:border-box;font:13px monospace;margin-top:6px;background:#111;color:#eee;border:1px solid #666;border-radius:6px;padding:8px}' +
     '#lobby textarea{height:88px}#lobby p{margin:12px 0 4px}#lobby .msg{color:' + AR_CONFIG.COL_HI + ';min-height:1.2em}';
   document.head.appendChild(st);

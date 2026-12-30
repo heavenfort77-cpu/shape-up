@@ -69,7 +69,7 @@ for (const id of IDS) {
   const got = []; for (const s of ['', '-2']) { const f = `audio-voices-${id}${s}`; ok(has(f + '.json') && has(f + '.mp3'), f + ': missing'); if (!has(f + '.json') || !has(f + '.mp3')) continue; let end = 0; for (const c of JSON.parse(rd(f + '.json')).s) { got.push(c[0].slice(id.length + 1)); ok(c[2] >= end && c[3] > 9600, `${f} ${c[0]}: overlaps the clip before it or is under 0.2 s`); end = c[2] + c[3]; } }
   ok(got.sort().join() === 'sp1,sp2,sp3,sp4,sp5,sp6,su1,su3,sup', id + ': shouts are ' + got.join());
 }
-for (const f of ['audio-kit', 'audio-narrator', 'audio-narrator-ending'].concat(IDS.filter(i => i !== 'swirl').map(i => 'audio-kit-' + i))) ok(has(f + '.json') && has(f + '.mp3'), f + ': missing'); ok(has('audio-opening.mp3'), 'audio-opening.mp3: missing');
+for (const f of ['audio-kit', 'audio-narrator', 'audio-narrator-ending'].concat(IDS.map(i => 'audio-kit-' + i))) ok(has(f + '.json') && has(f + '.mp3'), f + ': missing'); ok(has('audio-opening.mp3'), 'audio-opening.mp3: missing');
 for (const f of fails.slice(0, 30)) console.log('FAIL ' + f);
 console.log(`INFO frames, cards, vs, fx: ${disk.size} files, ${(bytes / 1e6).toFixed(1)} MB; repainted: ${IDS.filter(i => M.n && M.n[i]).join(', ') || 'none'}`);
 for (const id of IDS) console.log(`INFO ${id}: decoded at double size ${mb[id][0].toFixed(1)} MB of pictures + ${mb[id][1].toFixed(1)} MB of attack sheets, download ${mb[id][2].toFixed(1)} MB${M.n && M.n[id] ? '' : ' (old art)'}`);

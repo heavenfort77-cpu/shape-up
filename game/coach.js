@@ -19,11 +19,6 @@ const COACH_CFG = {
   BOX_X: 14, BOX_Y: 32, BOX_W: 146, BOX_H: 76, BOX_GAP: 16, CAP_PX: 34,
   // room for the + between two keycaps (px)
   PLUS: 22,
-  // upright phone (PHONE1): the card stands under the picture, one step per row. card width, header line, space above the steps, row height smallest and largest, gap, room for the bottom line, text line, track [x, y, w, h]
-  UP_W: 340, UP_HEAD: 19, UP_TOP: 34, UP_ROW: [30, 44], UP_GAP: 5, UP_FOOT: 46, UP_LINE: 20, UP_TRACK: [12, 58, 314, 34], UP_GUARD: 168,
-  // the same on a phone with less room than UP_TIGHT under the picture: space above the steps, room for the bottom line, track (without its three words)
-  UP_TIGHT: 155, UP_TOP2: 30, UP_FOOT2: 40, UP_TRACK2: [12, 32, 314, 18],
-  UP_CAP: 28, UP_GAP_PAGE: 6,
   // fonts: header, keycap, caption, bottom line
   F_HEAD: 'bold 16px system-ui', F_CAP: 'bold 19px system-ui', F_STEP: 'bold 16px system-ui', F_LINE: 'bold 16px system-ui',
   // sim frames after an attack press before a miss is called (the special may start a frame or two later)
@@ -136,7 +131,6 @@ const TAGS = [0, 1, 2, 3].map(() => ({ t: 0, k: 0, n: 0, x: 0 }));
 // prevF starts past any frame, so the first look only copies the floor. hpWas, guardF, lateF: my health, last frame my guard was up, last guard press while being hit
 let prev = null, prevF = 1e9, count = 0, hpWas = 0, guardF = -999, lateF = -999, dfWas = false, wasSt = -1;
 // how often each kind of tag has been shown, saved between visits
-let tagK = 1, tagFont = Q.F_TAG;
 const TAUGHT = { tags: KIND.map(() => 0) };
 let saved = false;
 // state: miss shown, last seen steps, what broke the last roll and when, the pending press (frame, reason, 0 = none)
@@ -179,7 +173,7 @@ function label(isTouch, key, p, ids, less, C, isEasy) {
   me.n = ids.indexOf('floor') + 1; headF = fe(T.HEAD_FLOOR); me.n = ids.indexOf('guard') + 1; headG = fe(T.HEAD_GUARD);
   if (!tagText[0].length) for (let k = 0; k < KIND.length; k++) for (let n = 0; n <= C.TILES; n++) { const t = T['TAG_' + KIND[k]].replace('{n}', n); tagText[k].push(n === 1 ? t.replace('1 tiles', '1 tile') : t); }
   // half the width of each kind's longest tag, so none is cut at the screen edge
-  q.font = tagFont; for (let k = 0; k < KIND.length; k++) tagHalf[k] = q.measureText(tagText[k][C.TILES]).width / 2 + 10;
+  q.font = Q.F_TAG; for (let k = 0; k < KIND.length; k++) tagHalf[k] = q.measureText(tagText[k][C.TILES]).width / 2 + 10;
   sig = -1;
 }
 // why an attack press right now would not be the special (0 = it should work)
@@ -234,79 +228,35 @@ function step(g, S, k, lesson) {
   }
   return false;
 }
-// ---- where the card is drawn: across the top of the picture, or (upright phone) on its own canvas under it, one step per row ----
-const LAY = { up: false, W: 0, H: 0, n: 0, cap: 0, x: 0, y: 0, w: 0, h: 0, kx: 0, ky: 0, tx: 0, ty: 0, tw: 0, top: 0, foot: 0, tight: false, first: 0, rows: 9, rowH: 0 };
-let room = 0, shownUp = false, drewUp = false, cardA = '', cardB = '', cardC = '';
-// upright = under the picture: left, top (css px), width on the page, room down to the touch buttons
-function place(up, left, top, width, space) {
-  LAY.up = up; LAY.n = 0; sig = -1; cardA = '';
-  if (!strip) return;
-  shownUp = false; if (!up) { strip.style.display = 'none'; return; }
-  const k = width / Q.UP_W; room = space / k; strip.id = 'lesson'; strip.style.cssText = `position:fixed;z-index:3;pointer-events:none;background:none;margin:0;display:none;left:${left}px;top:${top + Q.UP_GAP_PAGE}px;width:${width}px`; document.body.appendChild(strip);
-}
-// a card of n steps, step `now` first in sight when the phone is too short for all of them; h = a fixed height instead
-function size(n, now, h) {
-  const L = LAY; let W = Q.W, H = Q.H; L.cap = Q.CAP_PX; L.first = 0; L.rows = n;
-  if (L.up) {
-    L.tight = room < Q.UP_TIGHT; L.top = L.tight ? Q.UP_TOP2 : Q.UP_TOP; L.foot = L.tight ? Q.UP_FOOT2 : Q.UP_FOOT; const free = room - L.top - L.foot - 8; W = Q.UP_W; L.cap = Q.UP_CAP; L.rows = Math.max(1, Math.min(n, Math.floor(free / (Q.UP_ROW[0] + Q.UP_GAP)))); L.first = Math.max(0, Math.min(now, n - L.rows));
-    L.rowH = Math.max(Q.UP_ROW[0], Math.min(Q.UP_ROW[1], free / L.rows - Q.UP_GAP)); H = h || L.top + L.rows * (L.rowH + Q.UP_GAP) + L.foot;
-  }
-  if (L.W !== W || L.H !== H) { L.W = W; L.H = H; strip.width = W * 2; strip.height = Math.ceil(H * 2); q.setTransform(2, 0, 0, 2, 0, 0); }
-  q.clearRect(0, 0, W, H); q.fillStyle = Q.BG; q.fillRect(0, 0, W, H); q.strokeStyle = won ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(1, 1, W - 2, H - 2); q.textAlign = 'center'; q.textBaseline = 'middle';
-}
-// box i of n: its place, its keys' middle and its words' middle; false = not on this card
-function box(i, n) {
-  const L = LAY;
-  if (L.up) { const r = i - L.first; if (r < 0 || r >= L.rows) return false; L.x = 10; L.w = L.W - 20; L.h = L.rowH; L.y = L.top + r * (L.rowH + Q.UP_GAP); L.kx = L.x + L.w * 0.27; L.tx = L.x + L.w * 0.76; L.ky = L.ty = L.y + L.h / 2; L.tw = L.w * 0.46; return true; }
-  L.w = n === 4 ? Q.BOX_W : (Q.W - 2 * Q.BOX_X - 2 * Q.BOX_GAP) / 3; L.h = Q.BOX_H; L.x = Q.BOX_X + i * (L.w + Q.BOX_GAP); L.y = Q.BOX_Y; L.kx = L.tx = L.x + L.w / 2; L.ky = L.y + 26; L.ty = L.y + 61; L.tw = L.w - 8; return true;
-}
-function headLine(t) { q.font = Q.F_HEAD; q.fillStyle = Q.HEAD; q.fillText(t, LAY.W / 2, LAY.up ? Q.UP_HEAD : 17, LAY.W - 16); }
-// the bottom line; an upright phone gives it two lines
-function footLine(t, col) { q.font = Q.F_LINE; q.fillStyle = col; if (LAY.up) wrap(t, LAY.H - LAY.foot / 2, 2); else q.fillText(t, Q.W / 2, Q.H - 16, Q.W - 20); }
-// words over as many lines as they need, centred on y; most = the most lines (the last one is squeezed)
-function wrap(t, y, most) {
-  const max = LAY.W - 20; if (t !== wrapT || q.font !== wrapF) { wrapT = t; wrapF = q.font; wrapL = lines(t, max, most); }
-  const out = wrapL; for (let i = 0; i < out.length; i++) q.fillText(out[i], LAY.W / 2, y + (i - (out.length - 1) / 2) * Q.UP_LINE, max);
-}
-let wrapT = null, wrapF = '', wrapL = null;
-function lines(t, max, most) {
-  const out = ['']; for (const w of t.split(' ')) { const i = out.length - 1, s = out[i] ? out[i] + ' ' + w : w; if (out[i] && out.length < most && q.measureText(s).width > max) out.push(w); else out[i] = s; }
-  return out;
-}
-// the finished card: on the picture, or shown on the page
-function put(cx) { if (LAY.up) drewUp = true; else cx.drawImage(strip, Q.X, Q.Y, Q.W, Q.H); }
-// a lesson that is only words, on an upright phone (index.html draws it on the picture everywhere else); a = header, b = words, c = a second line
-function card(a, b, c, ok) {
-  if (a !== cardA || b !== cardB || c !== cardC) { cardA = a; cardB = b; cardC = c; sig = -1; const was = won; won = ok; size(1, 0, Math.min(room, 104)); headLine(a); q.font = 'bold 19px system-ui'; q.fillStyle = ok && !c ? Q.OK : Q.TEXT; wrap(c || b, 66, 3); won = was; }
-  drewUp = true;
-}
-// once per drawn frame (phone.js): the card is on the page only while a lesson is drawn
-function settle() { if (drewUp !== shownUp) { shownUp = drewUp; strip.style.display = drewUp ? 'block' : 'none'; } drewUp = false; }
-function capW(t) { q.font = Q.F_CAP; return Math.max(LAY.cap, q.measureText(t).width + 16); }
+function capW(t) { q.font = Q.F_CAP; return Math.max(Q.CAP_PX, q.measureText(t).width + 16); }
 function plus(x, y) { q.fillStyle = Q.DIM; q.fillText('+', x, y + 1); }
 function key1(x, y, t, held, off) {
-  const s = LAY.cap; q.font = Q.F_CAP; const w = Math.max(s, q.measureText(t).width + 16);
+  const s = Q.CAP_PX; q.font = Q.F_CAP; const w = Math.max(s, q.measureText(t).width + 16);
   q.fillStyle = held ? Q.CAP_HELD : Q.CAP; q.strokeStyle = off ? Q.CAP_OFF : Q.CAP_EDGE; q.lineWidth = 2;
   q.beginPath(); q.roundRect(x - w / 2, y - s / 2, w, s, 7); q.fill(); q.stroke();
   q.fillStyle = held ? Q.CAP_HELD_TEXT : off ? Q.CAP_OFF : '#fff'; q.fillText(t, x, y + 1);
   if (off && !held) { q.strokeStyle = Q.MISS; q.lineWidth = 3; q.beginPath(); q.moveTo(x - w / 2 + 3, y + s / 2 - 3); q.lineTo(x + w / 2 - 3, y - s / 2 + 3); q.stroke(); }
 }
 function redraw(s, m, kd, kf, kb) {
-  const L = LAY; drawn++; size(4, m); headLine(head);
+  drawn++;
+  q.clearRect(0, 0, Q.W, Q.H); q.fillStyle = Q.BG; q.fillRect(0, 0, Q.W, Q.H);
+  q.strokeStyle = won ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(1, 1, Q.W - 2, Q.H - 2);
+  q.textAlign = 'center'; q.textBaseline = 'middle';
+  q.font = Q.F_HEAD; q.fillStyle = Q.HEAD; q.fillText(head, Q.W / 2, 17);
   for (let i = 0; i < 4; i++) {
-    if (!box(i, 4)) continue;
-    const x = L.x, c = L.kx, y = L.ky, ok = won || i < m, now = !won && i === m, half = L.up && at[1] && i === 3 ? (capW(at[0]) + 8) / 2 : 24, half2 = L.up && at[1] && i === 3 ? (capW(at[1]) + 8) / 2 : 24;
-    q.fillStyle = ok ? Q.BOX_OK : now ? Q.BOX_NOW : Q.BOX; q.fillRect(x, L.y, L.w, L.h);
-    if (ok || now) { q.strokeStyle = ok ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(x, L.y, L.w, L.h); }
+    const x = Q.BOX_X + i * (Q.BOX_W + Q.BOX_GAP), c = x + Q.BOX_W / 2, y = Q.BOX_Y + 26, ok = won || i < m, now = !won && i === m;
+    q.fillStyle = ok ? Q.BOX_OK : now ? Q.BOX_NOW : Q.BOX; q.fillRect(x, Q.BOX_Y, Q.BOX_W, Q.BOX_H);
+    if (ok || now) { q.strokeStyle = ok ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(x, Q.BOX_Y, Q.BOX_W, Q.BOX_H); }
     if (i === 3 && !at[1]) key1(c, y, at[0], kb > 0, false);
-    else if (i === 3) { key1(c - half, y, at[0], kb & 1, false); key1(c + half2, y, at[1], kb & 2, false); }
+    else if (i === 3) { key1(c - 24, y, at[0], kb & 1, false); key1(c + 24, y, at[1], kb & 2, false); }
     else if (touch) key1(c, y, i === 0 ? dn[s] : i === 1 ? diag[s] : fw[s], i === 0 ? kd && !kf : i === 1 ? kd && kf : kf && !kd, false);
     else if (i === 0) key1(c, y, dn[s], kd, false);
     else { key1(c - 24, y, dn[s], kd, i === 2); key1(c + 24, y, fw[s], kf, false); }
-    q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : now ? Q.TEXT : Q.DIM; q.fillText(cap[s][i], L.tx, L.ty, L.tw);
-    if (i < 3 && !L.up) { q.fillStyle = ok ? Q.OK : Q.DIM; q.fillText('\u203a', x + Q.BOX_W + Q.BOX_GAP / 2, Q.BOX_Y + Q.BOX_H / 2); }
+    q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : now ? Q.TEXT : Q.DIM; q.fillText(cap[s][i], c, Q.BOX_Y + 61, Q.BOX_W - 8);
+    if (i < 3) { q.fillStyle = ok ? Q.OK : Q.DIM; q.fillText('\u203a', x + Q.BOX_W + Q.BOX_GAP / 2, Q.BOX_Y + Q.BOX_H / 2); }
   }
-  footLine(won ? done[s] : msg ? miss[s][msg] : tip[s], won ? Q.OK : msg ? Q.MISS : Q.TEXT);
+  q.font = Q.F_LINE; q.fillStyle = won ? Q.OK : msg ? Q.MISS : Q.TEXT;
+  q.fillText(won ? done[s] : msg ? miss[s][msg] : tip[s], Q.W / 2, Q.H - 16, Q.W - 20);
 }
 function mine(g, side) { let n = 0; for (let i = 0; i < g.tiles.length; i++) if (g.tiles[i] === side) n++; return n; }
 // lesson set-up: side owns n more tiles, nearest x first
@@ -377,91 +327,91 @@ function add(k, n, x, lessons) {
   o.t = Q.TAG_S; o.k = k; o.n = n; o.x = x; count++;
 }
 // z, camX, floorY: the fight camera (world to screen). Tiles won fly to the bar they fill
-// PHONE1: words drawn in the fight are bigger on an upright phone
-function words(k) { if (k === tagK) return; tagK = k; tagFont = Q.F_TAG.replace('22', Math.round(22 * k)); if (q && tagText[0].length) { const f = q.font; q.font = tagFont; for (let i = 0; i < KIND.length; i++) tagHalf[i] = q.measureText(tagText[i][tagText[i].length - 1]).width / 2 + 10; q.font = f; } }
 function drawTags(cx, z, camX, floorY) {
   for (let i = 0; i < TAGS.length; i++) {
     const o = TAGS[i]; if (o.t <= 0) continue;
-    const hw = tagHalf[o.k], x0 = Math.max(hw, Math.min(960 - hw, 480 + z * (o.x - camX))), y0 = floorY - z * Q.TAG_H - 26 * tagK - i * 26 * tagK;
+    const hw = tagHalf[o.k], x0 = Math.max(hw, Math.min(960 - hw, 480 + z * (o.x - camX))), y0 = floorY - z * Q.TAG_H - 26 - i * 26;
     const to = FLY[o.k], fly = to ? Math.max(0, 1 - o.t / Q.TAG_FLY) : 0, e = fly * fly;
-    cx.globalAlpha = fly ? 1 - e * 0.6 : Math.min(1, o.t * 4); cx.font = tagFont; cx.textAlign = 'center'; cx.lineWidth = 5; cx.lineJoin = 'round';
+    cx.globalAlpha = fly ? 1 - e * 0.6 : Math.min(1, o.t * 4); cx.font = Q.F_TAG; cx.textAlign = 'center'; cx.lineWidth = 5; cx.lineJoin = 'round';
     const x = x0 + ((to === 2 ? Q.BAR2_X : Q.BAR_XY[0]) - x0) * e, y = y0 + (Q.BAR_XY[1] - y0) * e, t = tagText[o.k][o.n];
     cx.strokeStyle = Q.TAG_EDGE; cx.strokeText(t, x, y); cx.fillStyle = TAG_COL[o.k]; cx.fillText(t, x, y);
   }
   cx.globalAlpha = 1; cx.textAlign = 'left';
 }
 function redrawFloor(n, mq) {
-  const L = LAY, now = !(got & 1) ? 0 : !(got & 2) || n < need ? 1 : 2; drawn++; size(3, now); headLine(headF);
+  drawn++;
+  q.clearRect(0, 0, Q.W, Q.H); q.fillStyle = Q.BG; q.fillRect(0, 0, Q.W, Q.H);
+  q.strokeStyle = won ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(1, 1, Q.W - 2, Q.H - 2);
+  q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = Q.F_HEAD; q.fillStyle = Q.HEAD; q.fillText(headF, Q.W / 2, 17);
+  const w = (Q.W - 2 * Q.BOX_X - 2 * Q.BOX_GAP) / 3, now = !(got & 1) ? 0 : !(got & 2) || n < need ? 1 : 2;
   for (let i = 0; i < 3; i++) {
-    if (!box(i, 3)) continue;
-    const x = L.x, c = L.kx, y = L.ky, w = L.up ? L.w * 0.54 : L.w, ok = won || i < now;
-    q.fillStyle = ok ? Q.BOX_OK : i === now ? Q.BOX_NOW : Q.BOX; q.fillRect(x, L.y, L.w, L.h);
-    if (ok || i === now) { q.strokeStyle = ok ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(x, L.y, L.w, L.h); }
+    const x = Q.BOX_X + i * (w + Q.BOX_GAP), c = x + w / 2, y = Q.BOX_Y + 26, ok = won || i < now;
+    q.fillStyle = ok ? Q.BOX_OK : i === now ? Q.BOX_NOW : Q.BOX; q.fillRect(x, Q.BOX_Y, w, Q.BOX_H);
+    if (ok || i === now) { q.strokeStyle = ok ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(x, Q.BOX_Y, w, Q.BOX_H); }
     if (i === 0) key1(c, y, lpName, false, false);
     // the 16 tiles the bar needs, filling as they are painted
     else if (i === 1) { const cw = (w - 24) / need; for (let t = 0; t < need; t++) { q.fillStyle = won || t < n ? Q.OK : Q.CAP; q.fillRect(x + 12 + t * cw, y - 11, cw - 2, 22); } }
     else if (easy) key1(c, y, ss, false, false);
     else { q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : i === now ? Q.TEXT : Q.DIM; q.fillText(floorRoll[mq === 6 ? 2 : mq >= 3 ? 1 : 0], c, y, w - 8); }
-    q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : i === now ? Q.TEXT : Q.DIM; q.fillText(floorB[i], L.tx, L.ty, L.tw);
+    q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : i === now ? Q.TEXT : Q.DIM; q.fillText(floorB[i], c, Q.BOX_Y + 61, w - 8);
   }
-  footLine(won ? floorDone : floorT[now], won ? Q.OK : Q.TEXT);
+  q.font = Q.F_LINE; q.fillStyle = won ? Q.OK : Q.TEXT; q.fillText(won ? floorDone : floorT[now], Q.W / 2, Q.H - 16, Q.W - 20);
 }
 function redrawGuard() {
-  drawn++; const up = LAY.up; size(1, 0, Math.min(room - 6, Q.UP_GUARD)); const tight = up && LAY.tight;
-  const R = tight ? Q.UP_TRACK2 : up ? Q.UP_TRACK : Q.TRACK, tot = Q.G_LEAD + Q.G_HIT, u = R[2] / tot, f0 = tot - Q.G_FRESH[0], f1 = tot - Q.G_FRESH[1] + 1 - Q.G_TRIM, e0 = tot - Q.G_HOLD;
-  headLine(headG);
+  drawn++;
+  const R = Q.TRACK, tot = Q.G_LEAD + Q.G_HIT, u = R[2] / tot, f0 = tot - Q.G_FRESH[0], f1 = tot - Q.G_FRESH[1] + 1 - Q.G_TRIM, e0 = tot - Q.G_HOLD;
+  q.clearRect(0, 0, Q.W, Q.H); q.fillStyle = Q.BG; q.fillRect(0, 0, Q.W, Q.H);
+  q.strokeStyle = won ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(1, 1, Q.W - 2, Q.H - 2);
+  q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = Q.F_HEAD; q.fillStyle = Q.HEAD; q.fillText(headG, Q.W / 2, 17);
   q.fillStyle = Q.T_BG; q.fillRect(R[0], R[1], R[2], R[3]);
   q.fillStyle = Q.T_EARLY; q.fillRect(R[0] + e0 * u, R[1], (f0 - e0) * u, R[3]);
   q.fillStyle = Q.T_FRESH; q.fillRect(R[0] + f0 * u, R[1], (f1 - f0) * u, R[3]);
   q.fillStyle = Q.T_HIT; q.fillRect(R[0] + R[2] - 4, R[1], 6, R[3]);
-  const col = won || gMsg === 2 ? Q.OK : gMsg ? Q.MISS : Q.TEXT, txt = won && got !== 2 ? guardDone : guardT[gMsg];
-  q.font = Q.F_TRACK; q.fillStyle = Q.TEXT; if (tight) { footLine(txt, col); marks(q, R[0], R[1], u, R); return; }
-  q.fillText(T.G_HIT, R[0] + R[2] - 2, up ? R[1] - 11 : R[1] + R[3] + 13); q.fillText(T.G_EARLY, R[0] + (up ? f0 * u - 80 : (e0 + f0) / 2 * u), R[1] + R[3] + 13); q.fillStyle = Q.OK; q.fillText(T.G_FRESH, R[0] + (f0 + f1) / 2 * u, R[1] + R[3] + 13);
-  if (!up) { q.font = Q.F_LINE; q.fillStyle = col; q.fillText(txt, Q.W / 2, Q.H - 18, Q.W - 20); return; }
-  footLine(txt, col); marks(q, R[0], R[1], u, R);
+  q.font = Q.F_TRACK; q.fillStyle = Q.TEXT; q.fillText(T.G_HIT, R[0] + R[2] - 2, R[1] + R[3] + 13); q.fillText(T.G_EARLY, R[0] + (e0 + f0) / 2 * u, R[1] + R[3] + 13); q.fillStyle = Q.OK; q.fillText(T.G_FRESH, R[0] + (f0 + f1) / 2 * u, R[1] + R[3] + 13);
+  q.font = Q.F_LINE; q.fillStyle = won || gMsg === 2 ? Q.OK : gMsg ? Q.MISS : Q.TEXT; q.fillText(won && got !== 2 ? guardDone : guardT[gMsg], Q.W / 2, Q.H - 18, Q.W - 20);
 }
 function drawGuard(cx) {
-  // on its own canvas the moving line is part of the card, so it is redrawn as the line moves
-  const e = 1 << 14 | gMsg | (won ? 8 : 0) | (LAY.up ? gT + 1 << 15 | gPress + 1 << 22 : 0); if (e !== sig) { sig = e; redrawGuard(); }
-  put(cx); if (LAY.up) return;
-  const R = Q.TRACK; marks(cx, Q.X + R[0], Q.Y + R[1], R[2] / (Q.G_LEAD + Q.G_HIT), R);
-}
-function marks(cx, x0, y, u, R) {
+  const e = 1 << 14 | gMsg | (won ? 8 : 0); if (e !== sig) { sig = e; redrawGuard(); }
+  cx.drawImage(strip, Q.X, Q.Y, Q.W, Q.H);
+  const R = Q.TRACK, u = R[2] / (Q.G_LEAD + Q.G_HIT), x0 = Q.X + R[0], y = Q.Y + R[1];
   if (gPress >= 0) { cx.fillStyle = Q.T_PRESS; cx.fillRect(x0 + gPress * u - 3, y - 4, 6, R[3] + 8); }
   if (gT >= 0) { cx.fillStyle = Q.T_LINE; cx.fillRect(x0 + Math.min(R[2], gT * u) - 2, y - 6, 4, R[3] + 12); }
 }
 // o = 0 the first three, 3 the other three (EASY3); kk = the light kick is down
 function redrawEasy(s, kd, kb, ke, o, kk) {
-  const L = LAY; drawn++; size(3, !(got & 1) ? 0 : !(got & 2) ? 1 : 2); headLine(o ? headE2 : headE);
+  drawn++;
+  q.clearRect(0, 0, Q.W, Q.H); q.fillStyle = Q.BG; q.fillRect(0, 0, Q.W, Q.H);
+  q.strokeStyle = won ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(1, 1, Q.W - 2, Q.H - 2);
+  q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = Q.F_HEAD; q.fillStyle = Q.HEAD; q.fillText(o ? headE2 : headE, Q.W / 2, 17);
+  const w = (Q.W - 2 * Q.BOX_X - 2 * Q.BOX_GAP) / 3;
   for (let i = 0; i < 3; i++) {
-    if (!box(i, 3)) continue;
-    const x = L.x, c = L.kx, y = L.ky, ok = (got >> i & 1) === 1;
-    q.fillStyle = ok ? Q.BOX_OK : Q.BOX_NOW; q.fillRect(x, L.y, L.w, L.h); q.strokeStyle = ok ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(x, L.y, L.w, L.h);
+    const x = Q.BOX_X + i * (w + Q.BOX_GAP), c = x + w / 2, y = Q.BOX_Y + 26, ok = (got >> i & 1) === 1;
+    q.fillStyle = ok ? Q.BOX_OK : Q.BOX_NOW; q.fillRect(x, Q.BOX_Y, w, Q.BOX_H); q.strokeStyle = ok ? Q.OK : Q.EDGE; q.lineWidth = 2; q.strokeRect(x, Q.BOX_Y, w, Q.BOX_H);
     // the keys of this box: the direction, the button, and on a keyboard the light kick of the second three
     const d = i ? 1 : 0, two = o && !ez2, bn = o && ez2 ? ez2 : ez, dk = i === 1 ? dn[s] : fw[1 - s]; let wd = capW(bn) + (d ? capW(dk) + Q.PLUS : 0) + (two ? capW(lk) + Q.PLUS : 0), zx = c - wd / 2;
     if (d) { key1(zx + capW(dk) / 2, y, dk, i === 1 ? kd : kb, false); zx += capW(dk) + Q.PLUS; plus(zx - Q.PLUS / 2, y); }
     key1(zx + capW(bn) / 2, y, bn, ke && (d ? (i === 1 ? kd : kb) : !kd && !kb), false); zx += capW(bn) + Q.PLUS;
     if (two) { plus(zx - Q.PLUS / 2, y); key1(zx + capW(lk) / 2, y, lk, kk, false); }
-    q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : Q.TEXT; q.fillText(names[i + o], L.tx, L.ty, L.tw);
+    q.font = Q.F_STEP; q.fillStyle = ok ? Q.OK : Q.TEXT; q.fillText(names[i + o], c, Q.BOX_Y + 61, w - 8);
   }
-  footLine(won ? (o ? doneE2 : doneE) : msg ? waitE : o ? tipE2 : tipE, won ? Q.OK : msg ? Q.MISS : Q.TEXT);
+  q.font = Q.F_LINE; q.fillStyle = won ? Q.OK : msg ? Q.MISS : Q.TEXT; q.fillText(won ? (o ? doneE2 : doneE) : msg ? waitE : o ? tipE2 : tipE, Q.W / 2, Q.H - 16, Q.W - 20);
 }
 function draw(cx, g, k, lesson) {
-  if (lesson !== id) { reset(); id = lesson; } cardA = '';
+  if (lesson !== id) { reset(); id = lesson; }
   if (id === 'guard') { drawGuard(cx); return; }
-  if (id === 'floor') { const n = Math.min(need, mine(g, 0)), mq = g.f[0].mq, e = 1 << 13 | n | mq << 5 | got << 8 | (won ? 1 : 0) << 11; if (e !== sig) { sig = e; redrawFloor(n, mq); } put(cx); return; }
+  if (id === 'floor') { const n = Math.min(need, mine(g, 0)), mq = g.f[0].mq, e = 1 << 13 | n | mq << 5 | got << 8 | (won ? 1 : 0) << 11; if (e !== sig) { sig = e; redrawFloor(n, mq); } cx.drawImage(strip, Q.X, Q.Y, Q.W, Q.H); return; }
   const a = g.f[0], s = a.face === 1 ? 0 : 1, m = a.mq > 3 ? (a.mq - 1) % 3 + 1 : a.mq;
   const kd = k.down ? 1 : 0, kf = (s ? k.left : k.right) ? 1 : 0, kb = ((kick ? k.lk : k.lp) ? 1 : 0) | ((kick ? k.hk : k.hp) ? 2 : 0);
   if (id === 'easy' || id === 'easy2') {
     const o = id === 'easy2' ? 3 : 0, kk = o && k.lk ? 1 : 0;
     const kw = (s ? k.right : k.left) ? 1 : 0, ke = (o && ez2 ? k.ez2 : k.ez) ? 1 : 0, e = s | kd << 1 | kw << 2 | ke << 3 | got << 4 | msg << 7 | (won ? 1 : 0) << 11 | 1 << 12 | kk << 15 | o << 16;
     if (e !== sig) { sig = e; redrawEasy(s, kd, kw, ke, o, kk); }
-    put(cx); return;
+    cx.drawImage(strip, Q.X, Q.Y, Q.W, Q.H); return;
   }
   const n = s | m << 1 | kd << 3 | kf << 4 | kb << 5 | msg << 7 | (won ? 1 : 0) << 11;
   if (n !== sig) { sig = n; redraw(s, m, kd, kf, kb); }
-  put(cx);
+  cx.drawImage(strip, Q.X, Q.Y, Q.W, Q.H);
 }
 // msg, redraws, lines: read-only, for the check
-root.COACH = { COACH_CFG, COACH_TEXT, TAUGHT, LESSONS: ['roll', 'easy', 'easy2', 'floor', 'guard'], reset, label, step, draw, card, place, settle, get lay() { return LAY; }, tick, view, sync, words, get onFloor() { return (id === 'floor' || id === 'guard') && setup; }, drawTags, get id() { return id; }, get gT() { return gT; }, get gMsg() { return gMsg; }, get tags() { return count; }, get msg() { return msg; }, get won() { return won; }, get redraws() { return drawn; }, lines() { return { head, tip, cap, miss, done, headE, headE2, tipE, tipE2, waitE, doneE, doneE2, floorT, floorDone, guardT, guardDone }; } };
+root.COACH = { COACH_CFG, COACH_TEXT, TAUGHT, LESSONS: ['roll', 'easy', 'easy2', 'floor', 'guard'], reset, label, step, draw, tick, view, sync, get onFloor() { return (id === 'floor' || id === 'guard') && setup; }, drawTags, get id() { return id; }, get gT() { return gT; }, get gMsg() { return gMsg; }, get tags() { return count; }, get msg() { return msg; }, get won() { return won; }, get redraws() { return drawn; }, lines() { return { head, tip, cap, miss, done, headE, headE2, tipE, tipE2, waitE, doneE, doneE2, floorT, floorDone, guardT, guardDone }; } };
 })(window);

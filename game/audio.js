@@ -816,12 +816,19 @@ function preloadKit(base) {
   return KIT.p;
 }
 // a painter's own instruments (audio-kit-<id>): two tries; a failed painter kit leaves that painter core-kit sounds and no fight music
+// its two files can be fetched ahead (index.html does it for the painter the select screen opens on), so the VS card only has to decode them
+const AHEAD = {};
+function getPainterKit(id) {
+  const u = AUD_CONFIG.KIT_URL + '-' + id;
+  return AHEAD[id] || (AHEAD[id] = Promise.all([fetch(u + '.json').then(r => r.json()), fetch(u + '.mp3').then(r => r.arrayBuffer())]));
+}
+// quiet: a failed fetch is tried again under the VS card
+function fetchAhead(id) { return KIT.pk[id] ? Promise.resolve() : getPainterKit(id).then(() => {}, () => { delete AHEAD[id]; }); }
 async function loadPainterKit(id) {
   if (KIT.pk[id]) return KIT.pk[id];
-  const u = AUD_CONFIG.KIT_URL + '-' + id;
   for (let k = 0; k < 2; k++) {
-    try { const map = await (await fetch(u + '.json')).json(), ab = await (await fetch(u + '.mp3')).arrayBuffer(); KIT.pk[id] = await decodeKit(map, ab); return KIT.pk[id]; }
-    catch (e) { KIT.err = String(e); }
+    try { const [map, ab] = await getPainterKit(id); delete AHEAD[id]; KIT.pk[id] = await decodeKit(map, ab); return KIT.pk[id]; }
+    catch (e) { delete AHEAD[id]; KIT.err = String(e); }
   }
   return null;
 }
@@ -844,62 +851,99 @@ function pick(name, midi, rr) {
 // tresillo 3-3-2 kick and bass under a hard backbeat, spiccato strings cycling three notes against four (the swirl),
 // solo violin melody (the café-town night), percussive upright piano, timpani and gong at the phrase heads.
 // chords: [bass midi, voicing midi...]
-const NOC_A = [[38, 50, 53, 57, 62], [37, 50, 53, 57, 61], [36, 48, 53, 57, 60], [35, 50, 55, 59, 62], [34, 50, 55, 58, 62], [33, 49, 52, 55, 57], [39, 51, 55, 58, 62], [33, 49, 52, 55, 58]];
-const NOC_B = [[43, 46, 50, 53, 57], [43, 46, 50, 53, 57], [38, 50, 53, 57, 64], [38, 50, 53, 57, 64], [34, 46, 50, 53, 57], [39, 51, 55, 58, 62], [33, 50, 52, 55, 57], [33, 49, 52, 55, 58]];
-// solo violin melody, 16 bars: [step, midi, length in 16ths]
-const NOC_MEL = [[[0, 69, 6], [6, 74, 4], [10, 77, 6]], [[0, 76, 8], [8, 74, 4], [12, 73, 4]], [[0, 74, 12], [12, 69, 4]], [[0, 71, 6], [6, 74, 4], [10, 79, 6]],
-  [[0, 77, 8], [8, 76, 4], [12, 74, 4]], [[0, 73, 12], [12, 76, 4]], [[0, 79, 6], [6, 82, 4], [10, 81, 6]], [[0, 79, 6], [6, 77, 4], [10, 76, 6]],
-  [[0, 74, 6], [6, 77, 4], [10, 81, 6]], [[0, 82, 8], [8, 81, 4], [12, 79, 4]], [[0, 81, 12], [12, 76, 4]], [[0, 77, 6], [6, 76, 4], [10, 74, 6]],
-  [[0, 76, 8], [8, 77, 4], [12, 81, 4]], [[0, 82, 6], [6, 79, 4], [10, 86, 6]], [[0, 86, 8], [8, 81, 8]], [[0, 85, 6], [6, 82, 4], [10, 81, 6]]];
+// Nocturne: Beethoven, Piano Sonata No. 14 "Moonlight" (1801, public domain), own arrangement for the sample kit. Set a half step up in D minor, so
+// it stays in tune with Nocturne's hit sounds. 144 BPM, locked. 48 bars:
+//   0-15 the first movement: rolling triplets and melody on a concert grand (one bar of Beethoven = two bars here), with a solo cello, over a driving pulse
+//  16-27 the storm of the last movement: arpeggios in overlapping fours over the falling bass, two chord blows ending every second bar
+//  28-43 the melody again, in octaves, over triplets and storm together; 44-47 the storm on the dominant, back to the start
+// first movement, 8 beats each: [bass, bass of the second half, triplet, triplet of the second half]
+const ML_T = [[38, 38, [57, 62, 65], [57, 62, 65]], [37, 37, [57, 64, 67], [57, 64, 67]], [38, 38, [57, 62, 65], [57, 62, 65]], [31, 36, [58, 62, 67], [57, 60, 65]],
+  [36, 36, [58, 60, 64], [58, 60, 64]], [41, 41, [57, 60, 65], [57, 60, 65]], [41, 41, [56, 60, 65], [56, 60, 65]], [33, 33, [57, 61, 67], [57, 61, 64]]];
+// its melody: [beat, midi, length in beats]
+const ML_MEL = [[[6, 69, 1.5], [7.5, 69, 0.5]], [[0, 69, 6], [6, 69, 1.5], [7.5, 69, 0.5]], [[0, 69, 7.5]], [[0, 70, 4], [4, 69, 4]], [[0, 67, 4], [4, 72, 4]], [[0, 65, 6], [6, 68, 1.5], [7.5, 68, 0.5]], [[0, 68, 7.5]], [[0, 67, 4], [4, 64, 3.8]]];
+// last movement, two bars each: [bass, chord tones as pitch classes]; the last pair is the dominant close
+const ML_S = [[38, [2, 5, 9]], [37, [1, 4, 9]], [36, [2, 6, 9]], [34, [2, 7, 10]], [34, [2, 5, 10]], [33, [1, 4, 9]], [33, [2, 5, 9]], [33, [1, 4, 9]]];
+// the k-th chord tone counted up from midi lo
+function mlTone(pc, lo, k) { let m = lo; for (let n = -1; ; m++) if (pc.indexOf(m % 12) >= 0 && ++n === k) return m; }
 function composeNocturne(add) {
-  const R = rng32(1890), hum = s => (R() * 2 - 1) * s;
-  for (let b = 0; b < 32; b++) {
-    const sec = b < 8 ? 0 : b < 16 ? 1 : b < 24 ? 2 : 3, ch = (sec % 2 ? NOC_B : NOC_A)[b % 8], B = b * 4, s16 = s => B + s / 4;
-    const fill = b % 4 === 3, last = b === 31, v = ch.slice(1);
-    // drums (layer 0): tresillo kick 0-6-10 (3-3-2 against the 4/4 backbeat), snare on 2 and 4, 16th hats with an 8th accent
-    for (const s of fill ? [0, 6, 10] : [0, 6, 10, 14]) add(s16(s) + hum(0.004), 'KdrumC', -1, s ? 0.85 : 1, 0, 0, 0);
-    add(s16(4) + hum(0.004), 'SnareC', -1, 1, 0, 0, 0); add(s16(12) + hum(0.004), 'SnareC', -1, 1, 0, 0, 0);
-    for (let s = 0; s < 16; s++) if (!(s === 14 && !fill)) add(s16(s) + hum(0.006), 'HihatClosed', -1, (s % 4 === 0 ? 0.75 : s % 2 === 0 ? 0.5 : 0.3) * (0.85 + 0.3 * R()), s % 2 ? 1 : 0, 0.25, 0);
-    // ghost snares and the open hat at layer 1
-    for (const s of [7, 15]) add(s16(s) + hum(0.004), 'Snare', -1, 0.22, 1, 0.05, 0);
-    if (!fill) add(s16(14), 'HihatOpen', -1, 0.55, 1, 0.25, 0);
-    // bass (layer 0): contrabass spiccato doubled by the code-made grit bass, tresillo with the octave on the pickups
-    for (const s of [0, 3, 6, 8, 11, 14]) { const m = ch[0] + (s === 6 || s === 14 ? 12 : 0); add(s16(s), 'cbspic', m, s % 8 ? 0.75 : 1, 0, 0, 0); add(s16(s), 'grit', m, s % 8 ? 0.7 : 0.9, 0, 0, 0.22); }
-    // percussive piano (layer 0): low octave on 1, voicing stabs on the off-beats 3 and 10 (the tango "and")
-    // F2 pass 2: piano 2.5 dB up in the B sections (Gemini)
-    const pk = sec % 2 ? 1.33 : 1;
-    add(s16(0), 'piano', ch[0] + 12, 0.9 * pk, 0, -0.15, 0); add(s16(0), 'piano', ch[0] + 24, 0.7 * pk, 0, -0.15, 0);
-    for (const s of [3, 10]) for (const m of v) add(s16(s) + hum(0.003), 'piano', m, 0.45 * pk, 0, -0.15, 0);
-    // layer 1: cellos spiccato 8ths on root and fifth; violins + violas spiccato cycling 3 notes against the 16ths (the swirl)
-    for (let s = 0; s < 16; s += 2) add(s16(s), 'celspic', (s % 4 ? ch[0] + 19 : ch[0] + 12), s % 8 ? 0.6 : 0.85, 1, 0.2, 0);
-    const cyc = [v[1] + 12, v[3] + 12, v[2] + 12];
-    for (let s = 0; s < 16; s++) { const g = (b * 16 + s) % 3, m = cyc[g] + (sec >= 2 ? 12 : 0); add(s16(s) + hum(0.004), 'vlnspic', m, g === 0 ? 0.9 : 0.55, 1, -0.3, 0); if (g === 0) add(s16(s), 'vlaspic', m - 12, 0.6, 1, 0.3, 0); }
-    if (b % 4 === 0) add(B, 'timp', ch[0] < 36 ? ch[0] + 12 : ch[0], 1, 1, 0, 0);
-    if (ch[0] === 39) add(B, 'timp', 39, 0.9, 1, 0, 0);
-    // layer 2: solo violin melody (A' and B' an octave-true restatement), crash on the 8-bar heads, ride bell 8ths in the B sections
-    for (const n of NOC_MEL[b % 16]) add(s16(n[0]) + hum(0.006), 'vlnlead', n[1], 0.9, 2, 0.1, n[2] / 4);
-    if (b % 8 === 0) add(B, 'CrashL', -1, 0.9, 2, -0.3, 0);
-    if (sec % 2) for (let s = 0; s < 16; s += 2) add(s16(s), 'RideL', -1, s % 4 ? 0.35 : 0.55, 2, 0.35, 0);
-    // layer 3: cello tremolo tension under everything, tom fills into each phrase, china on the 16-bar heads, the melody doubled an octave down
-    add(B, 'celtrem', ch[0] + 12, 0.7, 3, -0.2, 4);
-    if (fill) for (const [s, t] of [[8, 'Tom1'], [10, 'Tom1'], [12, 'Tom4'], [13, 'Tom4'], [14, 'Tom4'], [15, 'Tom4']]) add(s16(s), t, -1, 0.8, 3, t === 'Tom1' ? 0.3 : -0.3, 0);
-    if (b % 16 === 0) add(B, 'China', -1, 0.7, 3, 0.3, 0);
-    for (const n of NOC_MEL[b % 16]) add(s16(n[0]), 'vlnlead', n[1] - 12, 0.44, 3, -0.15, n[2] / 4);
-    if (last) add(s16(12), 'gong', -1, 0.5, 3, 0, 0);
+  const R = rng32(1801), hum = s => (R() * 2 - 1) * s, vel = v => v * (0.85 + 0.3 * R());
+  for (let b = 0; b < 48; b++) {
+    const B = b * 4, s16 = s => B + s / 4, T1 = b < 16, T2 = b >= 28 && b < 44, storm = !T1 && !T2, half = b % 2, fill = b % 4 === 3;
+    const u = T1 ? b >> 1 : T2 ? (b - 28) >> 1 : 0, tt = ML_T[u], sp = storm ? ML_S[b < 28 ? (b - 16) >> 1 : 6 + ((b - 44) >> 1)] : null, blow = storm && half;
+    const bass = storm ? sp[0] : tt[half], tri = storm ? null : tt[2 + half], tb = bass > 39 ? bass - 5 : bass;
+    // drums: a fight pulse from the first bar (deep kick on every beat, taiko and timpani 3-3-2 under the piano), backbeat snare; full kit from the storm on
+    if (T1) {
+      for (const s of [0, 4, 8, 12]) add(s16(s) + hum(0.006), 'KdrumN', -1, s % 8 ? vel(0.72) : 1, 0, 0, 0);
+      for (const s of b < 8 ? [8] : [4, 12]) add(s16(s) + hum(0.006), 'SnareN', -1, vel(b < 8 ? 1 : 0.85), 0, 0, 0);
+      for (const s of [0, 3, 6, 8, 11, 14]) { add(s16(s) + hum(0.014), 'Tom4', -1, vel(s % 8 ? 0.5 : 0.8), 0, -0.1, 0); if (s === 3 || s === 11 || s === 14) add(s16(s) + hum(0.014), 'timp', tb, vel(0.42), 0, 0.1, 0); }
+      for (let s = 2; s < 16; s += 4) add(s16(s) + hum(0.014), 'HihatClosed', -1, vel(b < 8 ? 0.45 : 0.6), b < 8 ? 1 : 0, 0.25, 0);
+    } else {
+      for (const s of half ? [0, 3, 8, 11] : [0, 6, 8]) add(s16(s) + hum(0.006), 'KdrumN', -1, s ? vel(0.8) : 1, 0, 0, 0);
+      for (const s of [4, 12]) if (!(blow && s === 12)) add(s16(s) + hum(0.006), 'SnareN', -1, vel(0.95), 0, 0, 0);
+      for (let s = 0; s < 16; s += 2) add(s16(s) + hum(0.014), 'HihatClosed', -1, vel(s % 4 ? 0.36 : 0.6) * (storm ? 0.65 : 1), s % 4 ? 1 : 0, 0.25, 0);
+    }
+    if (fill && !blow) for (const [s, d, v] of b % 8 === 7 ? [[10, 'Tom1', 0.6], [12, 'Tom1', 0.75], [13, 'Tom4', 0.7], [14, 'Tom4', 0.9], [15, 'Tom4', 1]] : [[12, 'Tom4', 0.6], [14, 'Snare', 0.45], [15, 'Snare', 0.65]]) add(s16(s) + hum(0.012), d, -1, vel(v), 0, 0.1, 0);
+    // bass: Beethoven's held octave under an 8th-note pulse from bar 1; his root-and-fifth 8ths in the storm
+    add(B, 'gp', bass, 1, 0, -0.1, 3.9); add(B, 'gp', bass + 12, 0.6, 0, -0.1, 3.9);
+    for (let s = 0; s < 16; s += 2) {
+      const m = storm && s % 4 ? (bass + 7 > 44 ? bass - 5 : bass + 7) : bass, v = s % 8 ? s % 4 ? 0.5 : 0.65 : 1;
+      add(s16(s) + hum(0.006), 'grit', m, vel(v * (T1 ? 0.85 : 0.95)), 0, 0, 0.35); add(s16(s) + hum(0.012), 'cbspic', m, vel(v), 0, 0, 0);
+      if (T1) add(s16(s) + hum(0.014), 'celspic', bass + 12, vel(v * (0.55 + 0.03 * (b % 8))), 0, -0.2, 0);
+    }
+    // the rolling triplets: concert grand alone, pedalled; each group leans on its first note, each two bars swell and fall; softer under the full kit
+    if (tri) for (let k = 0; k < 6; k++) { const m = tri[k % 3], arc = 1 + 0.16 * Math.sin(Math.PI * (half * 6 + k) / 11); add(B + k * 2 / 3 + (k ? hum(0.024) : hum(0.008)), 'gp', m, vel([0.68, 0.44, 0.52][k % 3]) * arc * (T2 ? 0.78 : 1), 0, 0.12, 2.1); }
+    // the melody: the grand in octaves, as written, sung by a solo cello; on the repeat the cello, a violin section an octave up and the horn all carry it
+    if (tri) for (const n of ML_MEL[u]) {
+      if ((n[0] >= 4) !== !!half) continue; const t = B + n[0] - half * 4, v = n[2] < 1 ? 0.8 : 1;
+      add(t, 'gp', n[1], v * (T2 ? 2.5 : 2.3), 0, 0, Math.max(n[2], 1)); add(t, 'gp', n[1] + 12, v * (T2 ? 1.6 : 1.1), 0, 0, Math.max(n[2], 1));
+      add(t - 0.05, 'celS', n[1], v * (T2 ? 1.25 : 1), 0, 0.12, n[2]); add(t - 0.05, 'celS', n[1] - 12, v * (T2 ? 0.55 : 0.45), 0, -0.12, n[2]);
+      if (T2) { add(t - 0.05, 'strL', n[1] + 12, v, 0, -0.25, n[2]); add(t, 'hrnL', n[1] - 12, 0.45 * v, 1, -0.2, n[2]); }
+    }
+    // the storm on the grand, as written: groups of four chord tones, every group one tone higher. A dark, soft-edged grand that starts low and grows steeply
+    // over two bars into two blows on the full grand. From the third run on the left hand joins an octave lower, then the strings run with it
+    if (storm) {
+      const p = b < 28 ? (b - 16) >> 1 : 6 + ((b - 44) >> 1);
+      for (let s = 0; s < (blow ? 12 : 16); s++) {
+        const q = s >> 2, m = mlTone(sp[1], 57, (half ? 4 + q : q) + (s & 3)), x = (half * 16 + s) / 27, sw = 0.34 + 0.86 * x * x, ac = s & 3 ? 0.72 + 0.06 * (s & 3) : 1.15, t = s16(s) + (s & 3 ? hum(0.018) : hum(0.006));
+        add(t, 'gpd', m, vel(ac) * sw, 0, 0.12, 0.9); if (m > 69 || p >= 2) add(t, 'gpd', m - 12, vel(0.6 * ac) * sw, 0, -0.12, 0.7);
+        if (p >= 4 && half || p >= 6) add(t, 'celspic', m > 76 ? m - 24 : m - 12, vel(0.55 * ac) * sw, 0, -0.2, 0);
+        if (!(s & 3)) { add(t, 'vlaspic', m > 76 ? m - 12 : m, 0.85 * sw, 0, 0.3, 0); add(t, 'celspic', m > 76 ? m - 24 : m - 12, sw, 0, -0.2, 0); add(t, 'vlnspic', m, 0.7 * sw, 1, -0.3, 0); }
+      }
+      // timpani: a pickup into every blow; from the fourth run a roll under the whole climb
+      if (half) for (const [s, v] of p >= 3 ? [[4, 0.3], [6, 0.38], [8, 0.46], [9, 0.5], [10, 0.6], [11, 0.75]] : [[10, 0.45], [11, 0.6]]) add(s16(s) + hum(0.01), 'timp', tb, vel(v), 0, 0, 0);
+    }
+    // two blows ending every run; the even runs answer with a third one on the last 16th
+    if (blow) for (const s of (b >> 1) % 2 ? [12, 14, 15] : [12, 14]) {
+      const w = s === 12 ? 1.15 : s === 14 ? 1 : 0.7;
+      for (let k = 0; k < 4; k++) { const m = mlTone(sp[1], 57, k); add(s16(s), 'gp', m, 0.85 * w, 0, 0.1, 0.45); add(s16(s), 'gp', m + 12, 0.5 * w, 0, 0.1, 0.45); add(s16(s), 'vlaspic', m, w, 0, 0.3, 0); add(s16(s), 'vlnspic', m + 12, 0.8 * w, 1, -0.3, 0); }
+      add(s16(s), 'celspic', bass + 12, w, 0, 0.1, 0); add(s16(s), 'gp', bass, w, 0, -0.1, 0.45); add(s16(s), 'timp', tb, 0.9 * w, 0, 0, 0); add(s16(s), 'KdrumN', -1, w, 0, 0, 0);
+      if (s === 12) { add(s16(s), 'SnareN', -1, 1, 0, 0, 0); add(s16(s), 'CrashL', -1, 0.6, 2, -0.3, 0.9); }
+    }
+    // the storm's long line: cello and horn move down with the bass
+    if (storm && !half) { add(B, 'hrnL', bass + 24 > 60 ? bass + 12 : bass + 24, 0.5, 1, -0.15, 6.5); add(B - 0.05, 'celS', mlTone(sp[1], 57, 0), 0.6, 0, 0.2, 6.5); }
+    // layers 1-3: timpani, cello tremolo, crashes, ride, gong
+    add(B, 'timp', tb, 0.85, 1, 0, 0); if (!T1) for (const s of [7, 15]) add(s16(s) + hum(0.004), 'Snare', -1, vel(0.24), 1, 0.05, 0);
+    add(B, 'celtrem', bass + 12, T2 ? 0.45 : 0.6, 2, -0.2, 3.6);
+    if (b === 0 || b === 8 || b === 16 || b === 28 || b === 36 || b === 44) add(B, 'CrashL', -1, 0.85, 2, -0.3, 0);
+    if (T2) for (let s = 0; s < 16; s += 4) add(s16(s), 'RideL', -1, vel(0.5), 2, 0.35, 0);
+    add(B, 'celtrem', bass + 19 > 53 ? bass + 7 : bass + 19, T2 ? 0.35 : 0.55, 3, 0.25, 3.6);
+    if (b === 16 || b === 28) { add(B, 'China', -1, 0.6, 3, 0.3, 0); add(B, 'gong', -1, 0.45, 3, 0, 0); }
+    add(s16(8), 'timp', tb, 0.6, 3, 0, 0);
   }
 }
-// Masterstroke rip: two octaves of D harmonic minor in spiccato 32nds into a crash, gong and timpani on the next downbeat
+// Masterstroke rip: a timpani and side-drum roll growing under a rising chord on the low grand, then one blow, short, so the melody comes back through
 function composeNocRip(add) {
-  const sc = [62, 64, 65, 67, 69, 70, 73, 74, 76, 77, 79, 81, 82, 85, 86];
-  for (let i = 0; i < sc.length; i++) { add(i / 8, 'vlnspic', sc[i], 0.6 + 0.4 * i / sc.length, 0, -0.2, 0); add(i / 8, 'vlaspic', sc[i] - 12, 0.5 + 0.3 * i / sc.length, 0, 0.2, 0); }
-  const t = sc.length / 8; add(t, 'CrashL', -1, 1, 0, -0.3, 0); add(t, 'China', -1, 0.8, 0, 0.3, 0); add(t, 'timp', 38, 1, 0, 0, 0); add(t, 'gong', -1, 0.7, 0, 0, 0); add(t, 'KdrumL', -1, 1, 0, 0, 0);
+  for (let i = 0; i < 16; i++) { add(i / 8, 'timp', 33, 0.25 + 0.04 * i, 0, 0, 0); add(i / 8 + 0.06, 'Snare', -1, 0.1 + 0.025 * i, 0, 0.05, 0); }
+  const pc = [1, 4, 7, 9]; for (let i = 0; i < 8; i++) { const m = mlTone(pc, 45, i); add(i / 4, 'gp', m, 0.6 + 0.07 * i, 0, 0.1, 0.6); add(i / 4, 'celspic', m > 66 ? m - 12 : m, 0.5 + 0.06 * i, 0, 0.2, 0); }
+  const t = 2; for (const m of [50, 57, 62, 65]) { add(t, 'gp', m, 1, 0, 0, 1.6); add(t, 'vlaspic', m, 1, 0, 0.2, 0); } add(t, 'gp', 38, 1, 0, 0, 1.6);
+  add(t, 'CrashL', -1, 0.9, 0, -0.3, 0); add(t, 'timp', 38, 1, 0, 0, 0); add(t, 'gong', -1, 0.4, 0, 0, 0); add(t, 'KdrumL', -1, 1, 0, 0, 0);
 }
-const FIGHT = { swirl: { bpm: 144, beats: 128, compose: composeNocturne, rip: composeNocRip,
+const FIGHT = { swirl: { gain: 0.9, duck: 0.78, bpm: 144, beats: 192, compose: composeNocturne, rip: composeNocRip,
   // soft attack in seconds per instrument (F2 pass 2: violin attacks softened 5-15 ms)
-  att: { vlnlead: 0.01 },
+  att: { strL: 0.03, hrnL: 0.02, celS: 0.02 },
   // instrument levels (linear) before the layer gains
   mix: { KdrumL: 0.9, KdrumC: 0.9, Snare: 0.55, SnareC: 0.6, HihatClosed: 0.22, HihatOpen: 0.2, RideL: 0.18, CrashL: 0.3, China: 0.22, Tom1: 0.45, Tom4: 0.5, cbspic: 0.5, grit: 0.32, piano: 0.3,
-    celspic: 0.32, vlnspic: 0.22, vlaspic: 0.2, timp: 0.6, vlnlead: 0.42, celtrem: 0.22, gong: 0.4 } } };
+    celspic: 0.32, vlnspic: 0.22, vlaspic: 0.2, timp: 0.6, gp: 0.62, gpd: 0.7, celS: 0.56, strL: 0.26, hrnL: 0.22, KdrumN: 0.8, SnareN: 1.4, celtrem: 0.17, gong: 0.4 } } };
 // ---- F2 six-painter tracks (Gemini direction 2026-12-22, f2-six-direction-answer.md). Same engine as Nocturne: add(beat, instrument, midi, velocity,
 // layer 0-3, pan, held length in beats). Each painter's own instruments come from its kit file (audio-kit-<id>; Nocturne uses the core kit only).
 // Quadra: Mondrian's grid boogie hardened. C minor blues at 152, zero swing (strict straight 8ths on the grid), hard 2 and 4, stop-time blocks.
@@ -1187,8 +1231,8 @@ async function bakeFight(sr) {
 // ---- per-fight preparation: the two fighters' kits, scores and sampled sounds, made on the loading card (the integrator calls
 // preparePainters([p1, p2]) there and waits, capped). Other painters are let go, so memory holds the core kit plus two painters at most.
 const PREP = {}; let PREPQ = Promise.resolve();
-// painters with their own kit file (Nocturne plays from the core kit)
-const OWN_KIT = id => id !== 'swirl';
+// every painter has its own kit file on top of the core kit (Nocturne's holds the concert grand, solo cello, heavy drums and long horn and string leads)
+const OWN_KIT = id => true;
 function preparePainters(ids) { PREPQ = PREPQ.then(() => prepare(ids)).catch(e => { KIT.err = String(e); return false; }); return PREPQ; }
 async function prepare(ids) {
   if (A.ready) {
@@ -1534,7 +1578,7 @@ async function renderHit2(r, sr) {
   return normalise(b, r.peak || 0.85);
 }
 
-root.ShapeAudio = { get voices() { return VO; }, wakeDevice, preloadOpening, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
+root.ShapeAudio = { get voices() { return VO; }, wakeDevice, preloadOpening, fetchAhead, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
   renderSfx, renderSet, renderTheme, UI, THEME_CHORDS, THEME_MEL, mtof };

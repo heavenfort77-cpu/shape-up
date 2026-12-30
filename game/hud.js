@@ -57,9 +57,6 @@ const HUD_PHONE = {
 const Hc = HUD_CFG;
 // brush-stroke end of a bar: how far each bristle row runs past or short of the edge (px)
 const BRISTLE = new Int8Array([0, 3, 1, 4, 2, 5, 1, 3]);
-// PHONE1: bare = an upright phone, where these words would be 7 px high: phone.js writes them under the picture instead
-let bareOn = false; const namesNow = ['', ''], wordsNow = ['', ''];
-function bare(b) { if (b !== bareOn) { bareOn = b; refresh(); } }
 let strip = null, q = null, prompt = '', promptL = '', prompt3 = '', prompt3L = '', dirty = 0;
 // what each side shows now: health, trail (x10), tiles owned, pulse phase, wins, local player
 const N = 6, shown = [new Int32Array(N).fill(-1), new Int32Array(N).fill(-1)], want = new Int32Array(N);
@@ -133,23 +130,22 @@ function redrawSide(i, a, s, need) {
   // the bar is full at the middle super; from there a dark line grows along its foot until the biggest one is paid for
   if (ready && !lv3 && s[2] > need) { const l = Hc.GA_W * (s[2] - need) / (top - need); q.fillStyle = Hc.SLAB; q.fillRect(d > 0 ? x0 : x0 - l, Hc.GA_Y + Hc.GA_H - Hc.LV3_H, l, Hc.LV3_H); }
   q.textBaseline = 'middle';
-  const w0 = lv3 ? Hc.READY3 : Hc.READY;
-  wordsNow[i] = ready ? s[5] && prompt ? w0 + Hc.SEP + (s[5] === 2 ? (lv3 ? prompt3L : promptL) : lv3 ? prompt3 : prompt) : w0 : ''; namesNow[i] = a.p.name + label[i];
-  if (lv1 && !bareOn) { q.font = Hc.F_READY; q.fillStyle = Hc.TEXT_ON; q.textAlign = 'center'; q.fillText(Hc.LV1, x0 + d * Hc.GA_W * 0.375, Hc.GA_Y + Hc.GA_H / 2 + 1); }
+  if (lv1) { q.font = Hc.F_READY; q.fillStyle = Hc.TEXT_ON; q.textAlign = 'center'; q.fillText(Hc.LV1, x0 + d * Hc.GA_W * 0.375, Hc.GA_Y + Hc.GA_H / 2 + 1); }
   if (ready) {
     q.font = Hc.F_READY; q.fillStyle = Hc.TEXT_ON; q.textAlign = 'center';
-    if (!bareOn) q.fillText(wordsNow[i], x0 + d * Hc.GA_W / 2, Hc.GA_Y + Hc.GA_H / 2 + 1, Hc.GA_W - 12);
+    const w = lv3 ? Hc.READY3 : Hc.READY;
+    q.fillText(s[5] && prompt ? w + Hc.SEP + (s[5] === 2 ? (lv3 ? prompt3L : promptL) : lv3 ? prompt3 : prompt) : w, x0 + d * Hc.GA_W / 2, Hc.GA_Y + Hc.GA_H / 2 + 1, Hc.GA_W - 12);
   } else { q.fillStyle = Hc.SLAB; for (let k = 1; k < 4; k++) q.fillRect(x0 + d * Hc.GA_W * k / 4 - 1, Hc.GA_Y, 2, Hc.GA_H); }
   // bottom row: painter name on the outside, power bar name beside its bar, round pips under the health bar's inner end
   q.font = Hc.F_NAME; q.textAlign = i ? 'right' : 'left';
-  const t = namesNow[i], tw = q.measureText(t).width;
-  q.globalAlpha = 1; if (!bareOn) slab(i ? x0 - tw - 8 : x0 - 4, Hc.NAME_Y, tw + 12, Hc.NAME_H);
-  q.fillStyle = Hc.TEXT; if (!bareOn) q.fillText(t, x0 + d * 2, Hc.NAME_Y + Hc.NAME_H / 2 + 1);
+  const t = a.p.name + label[i], tw = q.measureText(t).width;
+  q.globalAlpha = 1; slab(i ? x0 - tw - 8 : x0 - 4, Hc.NAME_Y, tw + 12, Hc.NAME_H);
+  q.fillStyle = Hc.TEXT; q.fillText(t, x0 + d * 2, Hc.NAME_Y + Hc.NAME_H / 2 + 1);
   q.font = Hc.F_GAUGE;
   // a wide system font is squeezed so the label ends before the clock's area (it used to run into it)
   const gx = x0 + d * (Hc.GA_W + 18), gw = Math.min(q.measureText(Hc.GAUGE_NAME).width, half - 8 - Hc.SIDE - Hc.GA_W - 18);
-  if (!bareOn) slab(i ? gx - gw - 6 : gx - 2, Hc.GA_Y - 3, gw + 8, Hc.GA_H + 6);
-  q.fillStyle = ready ? c2 : Hc.TEXT; if (!bareOn) q.fillText(Hc.GAUGE_NAME, gx + d * 2, Hc.GA_Y + Hc.GA_H / 2 + 1, gw);
+  slab(i ? gx - gw - 6 : gx - 2, Hc.GA_Y - 3, gw + 8, Hc.GA_H + 6);
+  q.fillStyle = ready ? c2 : Hc.TEXT; q.fillText(Hc.GAUGE_NAME, gx + d * 2, Hc.GA_Y + Hc.GA_H / 2 + 1, gw);
   for (let k = 0; k < VIEW.ROUNDS_TO_WIN; k++) {
     const px = x0 + d * (Hc.HP_W - 8 - k * (Hc.PIP_R * 2 + 9)), py = Hc.NAME_Y + Hc.NAME_H / 2;
     q.fillStyle = Hc.RING; q.beginPath(); q.arc(px, py, Hc.PIP_R + 3, 0, 6.2832); q.fill();
@@ -196,5 +192,5 @@ function draw() {
   cx.drawImage(strip, 0, 0, Hc.W, Hc.H);
 }
 // redraws: read-only counter for the check (parts redrawn so far)
-root.HUD = { HUD_CFG, bare, names: namesNow, words: wordsNow, init, sharp, setPrompt, refresh, get prompt() { return prompt; }, get promptL() { return promptL; }, get prompt3() { return prompt3; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
+root.HUD = { HUD_CFG, init, sharp, setPrompt, refresh, get prompt() { return prompt; }, get promptL() { return promptL; }, get prompt3() { return prompt3; }, draw, get redraws() { return dirty; }, get trail() { return trail; } };
 })(window);

@@ -12,8 +12,6 @@
 const TOUCH_CFG = {
   // size of every touch button, css px (44 px minimum target; 52 keeps both pads inside a 360 px wide phone)
   CELL: 52,
-  // the same on a phone narrower than NARROW, so the pad and the buttons do not overlap (px)
-  CELL_NARROW: 46, NARROW: 340,
   // gap between the action buttons, css px
   GAP: 6,
   // distance of the pads from the screen sides, css px
@@ -82,7 +80,7 @@ function css(C) {
 
 // el: the #touch div with its 10 buttons (data-k); keys: the game's held-key object; onFirst: called on every touch down (audio unlock)
 function attach(el, keys, onFirst, cfg) {
-  const C = Object.assign({}, TOUCH_CFG, cfg || {}); if (Math.min(screen.width, screen.height) < C.NARROW) C.CELL = C.CELL_NARROW;
+  const C = Object.assign({}, TOUCH_CFG, cfg || {});
   if (typeof document !== 'undefined' && !document.getElementById('tp-style')) {
     const st = document.createElement('style'); st.id = 'tp-style'; st.textContent = css(C); document.head.appendChild(st);
   }

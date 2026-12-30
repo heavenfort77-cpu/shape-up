@@ -152,12 +152,12 @@ const PAD = () => { const b = Array.from({ length: 16 }, () => ({ pressed: false
   }
 
   // ---- phones: real taps, every target 44 px or more, all on screen
-  if (on('phone')) for (const [w, h] of [[390, 844], [844, 390], [360, 640]]) {
-    p = await start(Object.assign({}, devices['Pixel 7'], { viewport: { width: w, height: h } })); await menu(p); const tag = `phone ${w}x${h}`;
+  if (on('phone')) for (const [w, h] of [[844, 390], [640, 360], [568, 320]]) {
+    p = await start(Object.assign({}, devices['Pixel 7 landscape'], { viewport: { width: w, height: h } })); await menu(p); const tag = `phone ${w}x${h}`;
     for (const where of ['menu', 'pause']) {
       if (where === 'pause') { await fight(p, 0, 4); await p.evaluate(() => { paused = true; }); await p.waitForTimeout(200); }
-      // PHONE1: Settings stands on the phone's own menu page and, upright, in the bar under the paused picture
-      const SET = await p.evaluate(w => { const e = w === 'menu' ? document.querySelectorAll('#ph .more button')[3] : PHONE.up ? document.querySelectorAll('#phb button')[2] : document.getElementById('cfOpen'); if (e && !e.id) e.id = 'cfPhone'; return e ? '#' + e.id : '#none'; }, where);
+      // PHONE1: Settings stands on the phone's own menu page, and on the paused picture
+      const SET = await p.evaluate(w => { const e = w === 'menu' ? document.querySelectorAll('#ph .more button')[3] : document.getElementById('cfOpen'); if (e && !e.id) e.id = 'cfPhone'; return e ? '#' + e.id : '#none'; }, where);
       const r = await p.evaluate(s => { const q = document.querySelector(s).getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { w: q.width, h: q.height, in: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, top: hit && '#' + hit.id }; }, SET);
       chk(r.w >= 44 && r.h >= 44 && r.in && r.top === SET, `${tag} ${where}: Settings button`, r);
       if (OUT) await p.screenshot({ path: `${OUT}/phone-${w}-${where}.png` });

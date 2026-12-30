@@ -26,8 +26,8 @@
     // command list on Easy: where 'or roll' and the roll start (further right when the player's keys have long names)
     CMD_OR_X: 478, CMD_ROLL_X: 536,
     // choice page: the example keys
-    // text size of the upright phone's choice page: follows the narrower of width and height
-    TALL_FONT: 'min(4.8vw,2.5vh)', TALL_SIDE: 'min(2.5vw,4.6vh)',
+    // text size of a phone's choice page: follows the narrower of width and height
+    TALL_FONT: 'min(2.5vw,4.6vh)',
     CH_CAP: 52, CH_CAP_FONT: 'bold 24px system-ui, sans-serif',
     // specials page and Easy panel: keycap size, and how far the keys stand above the row's middle on the specials page, clear of the notes (px)
     CAP_TIGHT: 26, CMD_KEY_UP: 3,
@@ -490,14 +490,14 @@
       k.textBaseline = 'middle'; k.textAlign = 'left'; k.font = CTRL.SMALL_FONT; k.fillStyle = e ? CTRL.CH_LESS : CTRL.CH_FULL; k.fillText(t, B[0] + 10, B[1] + B[3] / 2 + 1);
       k.textAlign = 'right'; k.fillStyle = CTRL.GOLD; k.fillText(c, B[0] + B[2] - 10, B[1] + B[3] / 2 + 1); k.textAlign = 'left'; k.textBaseline = 'alphabetic';
     }
-    // TALL1 (coordinator 2026-12-30): on an upright phone the 16:9 card is a tiny strip, so the choice is two big page buttons over the whole screen.
-    // CSS alone picks upright or sideways; the page is written only when the choice opens, changes or closes
+    // TALL1 (coordinator 2026-12-30): on a phone the 16:9 card is small, so the choice is two big page buttons over the whole screen.
+    // The page is written only when the choice opens, changes or closes
     let tall = null, tallB = [];
     function buildTall() {
       const T = CTRL_TEXT, C = CTRL, css = document.createElement('style'), mk = (tag, cls, up, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text || ''; up.appendChild(e); return e; };
-      css.textContent = `#tall{display:none;position:fixed;inset:0;z-index:8;box-sizing:border-box;padding:max(1em,env(safe-area-inset-top)) 1em max(1em,env(safe-area-inset-bottom));flex-direction:column;gap:.9em;background:${C.BG};color:${C.TEXT};font:600 ${C.TALL_FONT} system-ui,sans-serif;text-align:center;touch-action:none}` +
-        `@media (orientation:portrait){#tall.on{display:flex}}@media (orientation:landscape){body.ph #tall.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;font-size:${C.TALL_SIDE}}#tall .th,#tall .tf{grid-column:1/3}}#tall .th{font:1.35em "Shape Display",system-ui,sans-serif}` +
-        `#tall button{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:.6em;border:3px solid ${C.EDGE};border-radius:.8em;background:${C.PANEL};color:inherit;font:inherit;touch-action:none}#tall button.pick{border-color:${C.GOLD};background:${C.SEL_BG}}` +
+      css.textContent = `#tall{display:none;position:fixed;inset:0;z-index:8;box-sizing:border-box;padding:max(1em,env(safe-area-inset-top)) 1em max(1em,env(safe-area-inset-bottom));grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:.9em;background:${C.BG};color:${C.TEXT};font:600 ${C.TALL_FONT} system-ui,sans-serif;text-align:center;touch-action:none}` +
+        `body.ph #tall.on{display:grid}#tall .th,#tall .tf{grid-column:1/3}#tall .th{font:1.35em "Shape Display",system-ui,sans-serif}` +
+        `#tall button{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:.6em;border:3px solid ${C.EDGE};border-radius:.8em;background:${C.PANEL};color:inherit;font:inherit;touch-action:none}#tall button.pick{border-color:${C.GOLD};background:${C.SEL_BG}}` +
         `#tall .tn{font:1.9em "Shape Display",system-ui,sans-serif;color:${C.GOLD}}#tall .tk{display:flex;align-items:center;gap:.4em}#tall kbd{font:inherit;padding:.3em .6em;border:2px solid ${C.CAP_EDGE};border-radius:.4em;background:${C.CAP_BG};color:${C.CAP_TEXT}}#tall .td{font-weight:400;line-height:1.4}#tall .tf{font-weight:400;color:${C.DIM}}`;
       document.head.appendChild(css);
       tall = document.createElement('div'); tall.id = 'tall'; mk('div', 'th', tall, T.CH_TITLE);

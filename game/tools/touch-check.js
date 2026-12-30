@@ -15,9 +15,9 @@ const srv = http.createServer((q, r) => {
 const fails = []; let checks = 0;
 const chk = (c, m) => { checks++; if (!c) fails.push(m); };
 const KEYS = ['left', 'up', 'down', 'right', 'lp', 'hp', 'lk', 'hk', 'df', 'throw'];
-// phones: the FP1 Pixel 7 both ways, plus a small 360 x 740 phone both ways
-const DEVS = [['Pixel 7', devices['Pixel 7']], ['Pixel 7 landscape', devices['Pixel 7 landscape']],
-  ['Galaxy S8', devices['Galaxy S8']], ['Galaxy S8 landscape', devices['Galaxy S8 landscape']]];
+// phones held sideways (the game is not played upright, leo 2026-12-30): the FP1 Pixel 7, a small 740 x 360 one and the smallest iPhone
+const DEVS = [['Pixel 7 landscape', devices['Pixel 7 landscape']],
+  ['iPhone SE landscape', devices['iPhone SE landscape']], ['Galaxy S8 landscape', devices['Galaxy S8 landscape']]];
 (async () => {
   const b = await chromium.launch();
   for (const [dev, opt] of DEVS) {

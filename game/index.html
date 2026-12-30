@@ -152,7 +152,7 @@ const VIEW = {
   // EASY3: over your own fighter when a super was asked for with too few tiles: {n} = its price, {have} = your tiles; frames it stays, height on the screen
   TELL_TILES: 'Needs {n} tiles, you have {have}', TELL_TILES_F: 75, TELL_TILES_Y: 286,
   // N1: font of the two tells above
-  TELL_FONT: 'bold 22px system-ui', TELL_FONT_UP: 'bold 36px system-ui',
+  TELL_FONT: 'bold 22px system-ui',
   // T1 (leo 2026-12-21: "no combo, no tutorial for combo"): lessons shown in Training mode, one at a time, ticked when done
   LESSONS: true,
   // TEACH2 (leo 2026-12-30 "Yes, use them", player feedback): the first fights teach one or two moves at a time (teach.js); no key strip, no pages of keys before the menu
@@ -415,8 +415,9 @@ function winPic(k, arena, painter) {
 }
 function winLost() { STG.winFail = true; }
 // LOAD1: after the opening's sounds (heard first), the other fighters' files come quietly in the background, the highlighted one first.
-// A fight that starts sooner asks for its own files under the VS card
-Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => FR.background()).then(() => ShapeVs.warm());
+// A fight that starts sooner asks for its own files under the VS card.
+// The chosen painter's own instruments come before the pictures: Nocturne's file is 2.4 MB and held the VS card 2.1 s longer on a 9 Mbit line
+Promise.all([SA.preloadOpening(), SA.preloadKit()]).then(() => SA.fetchAhead(P[pick].id)).then(() => FR.background()).then(() => ShapeVs.warm());
 function loadStage(pid, p0, p1) {
   if (!VIEW.STAGE_ART) return;
   const small = window.innerWidth < VIEW.SPRITE_SMALL_BELOW, big = !small && VIEW.STAGE_2X && LOOK.s === 2 && !STG.bigFail, suf = small ? '_p' : big ? '_2x' : '';
@@ -568,14 +569,14 @@ function resize() {
   PHONE.resize();
   if (TEACH_ON) teachPlace();
 }
-// the hint card follows the picture; on an upright phone it goes between the picture and the buttons
-function teachPlace() { PHONE.coach(); const b = cv.getBoundingClientRect(), p = TOUCH ? document.getElementById('touch').getBoundingClientRect() : null; TEACH.place(b.left, b.top, b.width, b.height + PHONE.below, p && p.height ? p.top : innerHeight, CTL.helpBtn ? 2 * (CTL.helpBtn.getBoundingClientRect().left - 6 - innerWidth / 2) : innerWidth - 16); }
+// the hint card follows the picture
+function teachPlace() { const b = cv.getBoundingClientRect(); TEACH.place(b.top, b.width, b.height, CTL.helpBtn ? 2 * (CTL.helpBtn.getBoundingClientRect().left - 6 - innerWidth / 2) : innerWidth - 16); }
 addEventListener('resize', resize); resize();
 if (matchMedia('(pointer: coarse)').matches) document.getElementById('touch').style.display = 'flex';
 
 function releaseAll() { for (const k in keys) keys[k] = false; TP.release(); }
 addEventListener('blur', releaseAll);
-document.addEventListener('visibilitychange', () => { paused = document.hidden; releaseAll(); SA.pause(document.hidden); });
+document.addEventListener('visibilitychange', () => { paused = document.hidden; releaseAll(); SA.pause(document.hidden || PHONE.wait); });
 // the game runs inside a frame on claude.ai and itch.io: once something outside has the keyboard, no key reaches the game and the fighter
 // stands still, which looks like a freeze. Written on the change only; a click or a key in the game takes it away
 const AWAY_EL = document.getElementById('away'); AWAY_EL.textContent = VIEW.AWAY_TEXT; let AWAY = false;
@@ -710,7 +711,6 @@ function lessonDraw() {
   ShapeDummy.draw(cx); if (ShapeDummy.free) return;
   const done = LES.i >= LES.text.length;
   if (!done && COACH.LESSONS.includes(LES.ids[LES.i])) { if (bannerT <= 0) COACH.draw(cx, g, keys, LES.ids[LES.i]); return; }
-  if (PHONE.up) { if (done) COACH.card(LES.all, '', ShapeDummy.DUMMY_TEXT.AFTER_TOUCH, true); else COACH.card(LES.head[LES.i], LES.tick > 0 ? VIEW.LESSON_DONE : LES.text[LES.i], '', LES.tick > 0); return; }
   cx.fillStyle = VIEW.LESSON_BG; cx.fillRect(170, 86, 620, 62);
   cx.strokeStyle = VIEW.LESSON_EDGE; cx.lineWidth = 2; cx.strokeRect(170, 86, 620, 62);
   cx.textAlign = 'center';
@@ -765,6 +765,8 @@ function frame(now) {
   requestAnimationFrame(frame);
   try {
     if (BOOT_EL) { BOOT_EL.remove(); BOOT_EL = null; }
+    // an upright phone: the turn card is up, nothing moves and nothing is drawn until the phone is turned
+    if (PHONE.wait) { last = now; return; }
     COMFORT.frame();
     PHONE.frame();
     const rawDt = (now - last) / 1000; let dt = Math.min(VIEW.DT_MAX, rawDt); last = now;
@@ -827,7 +829,6 @@ function drawPause() {
   cx.fillStyle = '#000a'; cx.fillRect(0, 0, 960, 540); cx.fillStyle = '#fff'; cx.textAlign = 'center';
   if (!TOUCH) { cx.font = '28px system-ui'; cx.fillText(VIEW.PAUSE_KEYS, 480, 270); cx.textAlign = 'left'; ShapeDummy.drawPause(cx); return; }
   cx.font = VIEW.PAUSE_FONT; cx.fillText(VIEW.PAUSE_TOUCH, 480, 240);
-  if (PHONE.up) { cx.textAlign = 'left'; return; }
   const R = VIEW.PAUSE_RESUME_BOX, M = VIEW.PAUSE_MENU_BOX;
   cx.fillStyle = '#f3d98b'; cx.fillRect(R[0], R[1], R[2], R[3]); cx.strokeStyle = '#f3d98b'; cx.lineWidth = 3; cx.strokeRect(M[0], M[1], M[2], M[3]);
   cx.font = VIEW.PAUSE_BTN_FONT; cx.fillStyle = '#0b0a0d'; cx.fillText(VIEW.PAUSE_RESUME, R[0] + R[2] / 2, R[1] + R[3] / 2 + 10);
@@ -959,7 +960,7 @@ function drawShot(p) {
 const NEED = { at: -1, t: '', w: 0 };
 function needTell(z) {
   const a = g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0]; if (g.frame - a.eNo >= VIEW.TELL_TILES_F) return;
-  cx.font = PHONE.up ? VIEW.TELL_FONT_UP : VIEW.TELL_FONT;
+  cx.font = VIEW.TELL_FONT;
   if (NEED.at !== a.eNo || !NEED.t) { NEED.at = a.eNo; NEED.t = VIEW.TELL_TILES.replace('{n}', a.eNeed).replace('{have}', Math.round(S.shareOf(g, a.side) * C.TILES)); NEED.w = cx.measureText(NEED.t).width / 2 + 10; }
   const x = Math.max(NEED.w, Math.min(960 - NEED.w, 480 + z * (a.x - camX))), y = VIEW.TELL_TILES_Y;
   cx.textAlign = 'center'; cx.lineWidth = 5; cx.lineJoin = 'round'; cx.strokeStyle = '#0b0a0d'; cx.strokeText(NEED.t, x, y); cx.fillStyle = '#ffb36b'; cx.fillText(NEED.t, x, y); cx.textAlign = 'left';

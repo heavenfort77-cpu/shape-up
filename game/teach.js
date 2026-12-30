@@ -1,6 +1,6 @@
 // Shape Up first-fight teacher (TEACH2, leo 2026-12-30, from a player: "wall of text", "didn't know what LP or HP meant", "one small strip across the middle").
 // One hint at a time, one or two moves each, in the player's first real fights: big keys, plain names, ticked when the move is really done.
-// A page element over (or, on an upright phone, under) the picture, so its letters keep a readable size on every screen. Written on change only.
+// A page element over the picture, so its letters keep a readable size on every screen. Written on change only.
 // index.html calls label() with the keys, place() on resize, step() per frame, calm() per fight tick, reads nothing else.
 (function (root) {
 'use strict';
@@ -10,10 +10,6 @@ const TEACH_CFG = {
   SIZE: 0.026, MIN_PX: 20, MAX_PX: 34,
   // top edge of the card over the picture, as a share of its height (just under the health bars)
   TOP: 0.185,
-  // room needed under the picture to put the card there instead (css px, on top of the touch buttons), and the gap above it
-  UNDER_PX: 84, UNDER_GAP: 10,
-  // less room than this (px): the card is set tighter
-  FLAT_PX: 150,
   // see-through while a jumping fighter is behind the card (0 to 1): fighter higher than this (world px) and nearer to the middle than this (share of the picture)
   THIN: 0.35, THIN_Y: 40, THIN_X: 0.3,
   // seconds the ticked card stays before the next one; seconds the last card stays
@@ -48,16 +44,16 @@ const ORDER = { easy: ['punch', 'heavy', 'kick', 'block', 'special', 'more', 'gu
 const Q = TEACH_CFG, T = TEACH_TEXT;
 let el = null, sub = null, count = null, rows = [], touch = false, key = null, order = ORDER.easy, painter = null, need = 8;
 // at = card shown, got = its moves done (bits), t = time left of a finished card, sig = what is drawn, shown, writes = page writes so far (for the check)
-let at = 0, got = 0, t = 0, sig = '', shown = false, writes = 0, btns = 0, lastBtn = 0, x0 = -1, size = 24, flat = false, wide = 9999, inPic = true, thin = false, loaded = false, side = 0, glow = [];
+let at = 0, got = 0, t = 0, sig = '', shown = false, writes = 0, btns = 0, lastBtn = 0, x0 = -1, size = 24, wide = 9999, thin = false, loaded = false, side = 0, glow = [];
 const BTN = ['lp', 'hp', 'lk', 'hk'];
 function mk(tag, cls, up) { const e = document.createElement(tag); e.className = cls; up.appendChild(e); return e; }
 function build() {
   const st = document.createElement('style');
-  st.textContent = `#teach{position:fixed;left:50%;transform:translateX(-50%);visibility:hidden;box-sizing:border-box;max-width:96vw;padding:.45em .9em .5em;background:${Q.BG};border:2px solid ${Q.EDGE};border-radius:.5em;color:${Q.TEXT};font:bold 24px system-ui,sans-serif;text-align:center;pointer-events:none;z-index:4;white-space:nowrap}` +
-    `#teach.thin{opacity:${Q.THIN}}#teach.under{width:94vw;padding:.3em .5em}#teach.under .tr{flex-direction:column;align-items:center;gap:.45em}#teach.under .ts{font-size:max(12.5px,.68em)}#teach.flat{font-size:15px!important}#teach.under.flat{padding:.2em .5em}#teach.under.flat .tr{gap:.15em}` +
+  st.textContent = `#teach{position:fixed;left:0;right:0;margin:0 auto;width:max-content;visibility:hidden;box-sizing:border-box;max-width:96vw;padding:.45em .9em .5em;background:${Q.BG};border:2px solid ${Q.EDGE};border-radius:.5em;color:${Q.TEXT};font:bold 24px system-ui,sans-serif;text-align:center;pointer-events:none;z-index:4;white-space:nowrap}` +
+    `#teach.thin{opacity:${Q.THIN}}` +
     '#teach.on{visibility:visible}#teach .tr{display:flex;justify-content:center;gap:1.4em}#teach .ti{display:flex;align-items:center;gap:.35em}#teach .ti.off,#teach kbd.off{display:none}' +
     `#teach kbd{font:inherit;min-width:1.7em;box-sizing:border-box;padding:.12em .4em;border:2px solid ${Q.EDGE};border-radius:.3em;background:${Q.CAP}}#teach kbd.held{background:${Q.HELD};color:${Q.HELD_TEXT}}` +
-    `#teach .ok{color:${Q.OK}}#teach .ok kbd{border-color:${Q.OK}}#teach .ts{margin-top:.3em;font-size:.68em;font-weight:600;color:${Q.DIM};white-space:normal}#teach.done{border-color:${Q.OK}}#teach.done .ts{color:${Q.OK}}` +
+    `#teach .ok{color:${Q.OK}}#teach .ok kbd{border-color:${Q.OK}}#teach .ts{margin-top:.3em;font-size:max(13px,.68em);font-weight:600;color:${Q.DIM};white-space:normal}#teach.done{border-color:${Q.OK}}#teach.done .ts{color:${Q.OK}}` +
     '#touch button.teach-glow{border-color:#f3d98b!important;box-shadow:0 0 0 3px #f3d98b,0 0 16px 4px #f3d98b99}';
   document.head.appendChild(st);
   el = document.createElement('div'); el.id = 'teach'; el.setAttribute('aria-live', 'polite');
@@ -72,12 +68,11 @@ function label(isTouch, k, p, easy, tiles) {
   touch = isTouch; key = k; painter = p; need = tiles; const o = easy ? ORDER.easy : ORDER.classic;
   if (o !== order) { order = o; got = 0; } sig = '';
 }
-// where the picture is on the page (css px): the card sits under the health bars, or below the picture when an upright phone leaves room
+// where the picture is on the page (css px): the card sits under the health bars
 // room = the widest the card may be (css px), so it stays clear of the ? button
-function place(left, top, w, h, padTop, room) {
+function place(top, w, h, room) {
   if (!el) build();
-  const px = Math.max(Q.MIN_PX, Math.min(Q.MAX_PX, w * Q.SIZE)), under = padTop - (top + h) > Q.UNDER_PX;
-  size = px; wide = under ? 9999 : room; sig = ''; el.style.fontSize = px + 'px'; el.style.top = (under ? top + h + Q.UNDER_GAP : top + h * Q.TOP) + 'px'; el.classList.toggle('under', under); flat = under && padTop - (top + h) < Q.FLAT_PX; el.classList.toggle('flat', flat); inPic = !under; writes++;
+  size = Math.max(Q.MIN_PX, Math.min(Q.MAX_PX, w * Q.SIZE)); wide = room; sub.style.maxWidth = room - 36 + 'px'; sig = ''; el.style.fontSize = size + 'px'; el.style.top = top + h * Q.TOP + 'px'; writes++;
 }
 function dir(a) { return a === 'fw' ? (side ? 'left' : 'right') : a === 'bk' ? (side ? 'right' : 'left') : a; }
 function name(n) { return n === 'sp' ? painter.special.name : n === 'rise' ? painter.rise.name : n === 'back' ? painter.back.name : T[n]; }
@@ -100,13 +95,13 @@ function write(id, held, have) {
   sub.textContent = fin && id !== 'last' ? T.NICE : s.replace('{need}', need).replace('{have}', have).replace('{card}', 'C').replace(/\{([dfp])\}/g, (m, x) => key(x === 'd' ? 'down' : x === 'f' ? dir('fw') : painter.special.btn === 'k' ? 'lk' : 'lp'));
   el.classList.toggle('done', fin); light(fin ? null : press);
   // a card with long names is drawn smaller rather than run under a button (measured only when it is written)
-  el.style.fontSize = size + 'px'; const w = el.offsetWidth; if (w > wide) el.style.fontSize = size * wide / w + 'px';
+  el.style.fontSize = size + 'px'; for (let i = 0, px = size; i < 4; i++) { const w = el.offsetWidth; if (w <= wide) break; px *= Math.min(0.97, wide / w); el.style.fontSize = px + 'px'; }
 }
 function show(on) { if (on === shown) return; shown = on; writes++; el.classList.toggle('on', on); if (!on) light(null); else sig = ''; }
 function current() { return at < order.length ? order[at] : at === order.length ? 'last' : ''; }
 // a fighter jumping behind the card: sx(f) = its place across the picture, 0 to 1
 function cover(a, b, sx) {
-  const on = inPic && shown && ((a.y > Q.THIN_Y && Math.abs(sx(a) - 0.5) < Q.THIN_X) || (b.y > Q.THIN_Y && Math.abs(sx(b) - 0.5) < Q.THIN_X));
+  const on = shown && ((a.y > Q.THIN_Y && Math.abs(sx(a) - 0.5) < Q.THIN_X) || (b.y > Q.THIN_Y && Math.abs(sx(b) - 0.5) < Q.THIN_X));
   if (on !== thin) { thin = on; writes++; el.classList.toggle('thin', on); }
 }
 // one drawn frame. on = a real fight is running with nothing over it; k = held keys
