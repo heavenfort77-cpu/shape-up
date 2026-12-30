@@ -147,6 +147,8 @@ const VIEW = {
   GRAB_SHAKE: 3,
   // ({key} = the player's own throw keys, LP + LK)
   TELL_BREAK: '{key}!',
+  // touch (leo 2026-12-30, phone sideways): the arena slides so both fighters stand clear of the thumb pads: a fighter's half width in picture px, the smallest the picture may get for it, colour beside the arena
+  PAD_BODY: 50, PAD_SHRINK: 0.88, PAD_SIDE: '#111',
   // N1: text over a fighter whose special is a combo follow-up (poke into special)
   TELL_COMBO: 'COMBO',
   // EASY3: over your own fighter when a super was asked for with too few tiles: {n} = its price, {have} = your tiles; frames it stays, height on the screen
@@ -514,7 +516,8 @@ function drawStage() {
   }
 }
 // stgX = the camera as the arena pictures know it (camX kept inside the range they are painted for)
-let camX = 480, camY = 0, stgX = 480;
+// padX = how far the picture slid sideways on a touch screen; PAD_L, PAD_R = how far the thumb pads reach into it
+let camX = 480, camY = 0, stgX = 480, padX = 0, PAD_L = 0, PAD_R = 0;
 let scene = 'opening', pick = 0, cpu = 1, wins = [0, 0], bot = null, banner = '', bannerT = 0, paused = false;
 const keys = Object.create(null);
 // L1 opening (leo approved): studio ident, story, SHAPE UP title card; then the select screen
@@ -552,8 +555,8 @@ function audioUnlock() { const p = SA.unlock(); if (p && !audioUnlock.done) { au
 // scene changes drive the music: theme on menus, off in fights
 function sceneAudio() {
   if (scene === lastScene) return;
-  // F2: the arena painter sets the fight music; leaving the fight (not for the end screen, where the KO rings out) stops it
-  if (scene === 'fight') { SA.stopTheme(); SA.startFight(ShapeArcade.A.stageId); }
+  // the player's own fighter sets the fight music (arcade.js startFight); leaving the fight (not for the end screen, where the KO rings out) stops it
+  if (scene === 'fight') { SA.stopTheme(); SA.startFight(ShapeArcade.A.musicId); }
   // the winner ending plays the winner's own fight music (audio.js startEnding) instead of the theme, when audio.js has it
   else if (lastScene === 'fight' || lastScene === 'end') { if (scene !== 'end') SA.stopFight(); if (scene !== 'champion' || !SA.startEnding) { SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); } }
   else if (lastScene === 'champion' && SA.startEnding) { if (SA.stopEnding) SA.stopEnding(); SA.startTheme(); SA.setIntensity(SA.CONFIG.INTENSITY); }
@@ -563,10 +566,13 @@ function sceneAudio() {
 let TEACH_ON = false, SX_Z = 1, SX_C = 480;
 function screenX(f) { return (480 + SX_Z * (f.x - SX_C)) / 960; }
 function resize() {
-  const s = Math.min(innerWidth / 960, innerHeight / 540);
+  let s = Math.min(innerWidth / 960, innerHeight / 540);
+  // touch: a slightly smaller picture where that puts both fighters between the thumb pads even at their widest distance
+  const pl = TOUCH && document.querySelector('#touch .tp-pad'), room = pl ? (document.querySelector('#touch .tp-act').getBoundingClientRect().left - pl.getBoundingClientRect().right) / (C.MAX_SEP * VIEW.ZOOM + 2 * VIEW.PAD_BODY) : s;
+  if (room > 0 && room < s && room >= s * VIEW.PAD_SHRINK) s = room;
   cv.style.width = (960 * s) + 'px'; cv.style.height = (540 * s) + 'px';
   if (LOOK.fit(cv, cx)) HUD.sharp();
-  PHONE.resize();
+  PHONE.resize(); padRoom();
   if (TEACH_ON) teachPlace();
 }
 // the hint card follows the picture
@@ -622,6 +628,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
 // FP1 M2/M6/m8: touchpad.js lays the buttons out to fit portrait and landscape and follows sliding fingers (8-way d-pad)
 const TP = ShapeTouch.attach(document.getElementById('touch'), keys, audioUnlock);
+resize();
 const TOUCH_EL = document.getElementById('touch'); let TOUCH_HID = false;
 cv.addEventListener('pointerdown', e => {
   audioUnlock();
@@ -720,8 +727,8 @@ function lessonDraw() {
   cx.fillText(LES.tick > 0 ? VIEW.LESSON_DONE : LES.text[LES.i], 480, 132, 600);
   cx.textAlign = 'left';
 }
-// view reset at the start of each round (arcade.js calls it when the match's round number changes)
-function newRound() {
+// what a new round looks like: arcade.js calls it before the first picture of a round is drawn, so no frame shows the last round's words or camera
+function roundLook() {
   stageResetTiles();
   // leo 12-22 (motions only): the super prompt and the lessons name the played painter's own motion and buttons; rebuilt when the painter changes
   const mp = myPainter(); if (mp !== LES.lp) { LES.lp = mp; keysChanged(); }
@@ -729,8 +736,9 @@ function newRound() {
   for (let i = 0; i < 2; i++) { VS[i].dist = 0; VS[i].lastX = g.f[i].x; }
   camUpdate(1);
   banner = 'Round ' + ShapeArcade.match.round; bannerT = ShapeArcade.match.banner;
-  SA.play(0, SA.EV.ROUND, 0);
 }
+// the round begins (arcade.js, on its first step): the same look, and its sound
+function newRound() { roundLook(); SA.play(0, SA.EV.ROUND, 0); }
 // I3: first draws of queued images, up to WARM_PX_PER_FRAME pixels per frame (always at least one), 2 px in the corner, then covered
 function warmStep() {
   if (WARM.i === WARM.n) return;
@@ -876,6 +884,21 @@ function camUpdate(dt) {
   if (camX < half) camX = half; else if (camX > C.ARENA_W - half) camX = C.ARENA_W - half;
   // the arena pictures are only painted for the unzoomed camera range, so a zoom in the corner grows from the arena's edge
   const wide = 480 / z; stgX = camX < wide ? wide : camX > C.ARENA_W - wide ? C.ARENA_W - wide : camX;
+  if (PAD_L + PAD_R > 0) {
+    // touch: slide the arena sideways so both fighters stand between the thumb pads; too far apart for that = the same share under each pad
+    const lo = PAD_L + VIEW.PAD_BODY, hi = 960 - PAD_R - VIEW.PAD_BODY, zk = z * F.zoom, sa = 480 + zk * (Math.min(ax, bx) - camX), sb = 480 + zk * (Math.max(ax, bx) - camX);
+    let to = ko ? 0 : sb - sa > hi - lo ? (lo + hi - sa - sb) / 2 : sa < lo ? lo - sa : sb > hi ? hi - sb : 0;
+    if (to > PAD_L) to = PAD_L; else if (to < -PAD_R) to = -PAD_R;
+    padX += (to - padX) * k;
+  } else padX = 0;
+}
+// how far the two thumb pads reach into the picture, in its own px (0 = not at all, or no touch); measured when the size changes
+function padRoom() {
+  const p = document.querySelector('#touch .tp-pad'); PAD_L = PAD_R = 0;
+  // called again once the pads are built (ShapeTouch.attach below)
+  if (!TOUCH || !p) return;
+  const b = cv.getBoundingClientRect(), l = p.getBoundingClientRect(), r = document.querySelector('#touch .tp-act').getBoundingClientRect(), s = b.width / 960;
+  if (l.width && s > 0) { PAD_L = Math.max(0, (l.right - b.left) / s); PAD_R = Math.max(0, (b.right - r.left) / s); }
 }
 // KO1: how dark the arena is behind a super (0 = not at all), from the fighter's own state, so both online players see the same
 function superDark(a) {
@@ -902,14 +925,16 @@ function drawFight() {
   // FEEL1: the stage shakes with the fight, scaled up by the shake size so no edge shows
   const fs = FEEL.F, ks = 1 + Math.max(Math.abs(fs.sx) / 480, Math.abs(fs.sy) / 270) * (fs.sx || fs.sy ? 1.05 : 0);
   const kz = fs.zoom, zk = z * kz, gy0 = VIEW.GROUND_SCREEN + camY;
+  // touch: beside an arena that slid away from a thumb pad it is as dark as the page
+  if (padX) { cx.fillStyle = VIEW.PAD_SIDE; cx.fillRect(0, 0, 960, 540); }
   if (art) {
     // KO1: the arena zooms with the fighters
     const px = kz > 1.0001 ? 480 + kz * z * (stgX - camX) / (1 - kz) : 480;
-    cx.setTransform(ks * kz, 0, 0, ks * kz, 480 * (1 - ks) + fs.sx + ks * px * (1 - kz), 270 * (1 - ks) + fs.sy + ks * gy0 * (1 - kz)); drawStage(); cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.setTransform(ks * kz, 0, 0, ks * kz, 480 * (1 - ks) + fs.sx + padX + ks * px * (1 - kz), 270 * (1 - ks) + fs.sy + ks * gy0 * (1 - kz)); drawStage(); cx.setTransform(1, 0, 0, 1, 0, 0);
   }
   const dark = Math.max(superDark(g.f[0]), superDark(g.f[1]));
   if (dark > 0) { cx.globalAlpha = dark; cx.fillStyle = VIEW.SUPER_DARK_COL; cx.fillRect(0, 0, 960, 540); cx.globalAlpha = 1; }
-  cx.setTransform(zk, 0, 0, zk, 480 - zk * camX + fs.sx, VIEW.GROUND_SCREEN + camY - zk * VIEW.GROUND_Y + fs.sy);
+  cx.setTransform(zk, 0, 0, zk, 480 - zk * camX + fs.sx + padX, VIEW.GROUND_SCREEN + camY - zk * VIEW.GROUND_Y + fs.sy);
   if (!art) {
     // fallback while the stage decodes (or STAGE_ART off): flat tiles in the attacker's colour
     const tw = C.ARENA_W / C.TILES;
@@ -927,6 +952,8 @@ function drawFight() {
   // KO1: once the freeze of a knockout is over nothing of the attack stays on screen
   if (!calm) for (let i = 0; i < g.proj.length; i++) { const p = g.proj[i]; if (p.life < 0 && !S.isSuper(p.mv) && FXART.shown(p, i, g.frame, g.f[1 - p.owner].st)) drawShot(p); }
   FEEL.draw(cx, sy);
+  // over both fighters: drawn with its own fighter, the word lay behind the other one
+  drawTell(g.f[0]); drawTell(g.f[1]);
   cx.setTransform(1, 0, 0, 1, 0, 0);
   if (VIEW.SUPER_CUTIN) {
     // mv tells the plate which super it is (its level and its name)
@@ -936,8 +963,8 @@ function drawFight() {
   drawHud();
   FEEL.drawFlash(cx);
   if (scene === 'fight') needTell(zk);
-  if (scene === 'fight' && TEACH_ON) { SX_Z = zk; SX_C = camX; TEACH.cover(g.f[0], g.f[1], screenX); }
-  if (scene === 'fight' && ShapeArcade.A.mode !== 'online') { COACH.drawTags(cx, zk, camX, VIEW.GROUND_SCREEN + camY); }
+  if (scene === 'fight' && TEACH_ON) { SX_Z = zk; SX_C = camX - padX / zk; TEACH.cover(g.f[0], g.f[1], screenX); }
+  if (scene === 'fight' && ShapeArcade.A.mode !== 'online') { COACH.drawTags(cx, zk, camX - padX / zk, VIEW.GROUND_SCREEN + camY); }
   if (bannerT > 0) {
     cx.font = VIEW.BANNER_FONT; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = 12; cx.strokeStyle = VIEW.BANNER_INK; cx.strokeText(banner, 480, 220);
     cx.fillStyle = VIEW.BANNER_COL; cx.fillText(banner, 480, 220); cx.textAlign = 'left'; cx.lineJoin = 'miter';
@@ -962,7 +989,7 @@ function needTell(z) {
   const a = g.f[ShapeArcade.A.mode === 'online' ? ShapeArcade.A.net.side : 0]; if (g.frame - a.eNo >= VIEW.TELL_TILES_F) return;
   cx.font = VIEW.TELL_FONT;
   if (NEED.at !== a.eNo || !NEED.t) { NEED.at = a.eNo; NEED.t = VIEW.TELL_TILES.replace('{n}', a.eNeed).replace('{have}', Math.round(S.shareOf(g, a.side) * C.TILES)); NEED.w = cx.measureText(NEED.t).width / 2 + 10; }
-  const x = Math.max(NEED.w, Math.min(960 - NEED.w, 480 + z * (a.x - camX))), y = VIEW.TELL_TILES_Y;
+  const x = Math.max(NEED.w, Math.min(960 - NEED.w, 480 + z * (a.x - camX) + padX)), y = VIEW.TELL_TILES_Y;
   cx.textAlign = 'center'; cx.lineWidth = 5; cx.lineJoin = 'round'; cx.strokeStyle = '#0b0a0d'; cx.strokeText(NEED.t, x, y); cx.fillStyle = '#ffb36b'; cx.fillText(NEED.t, x, y); cx.textAlign = 'left';
 }
 function drawFighter(a) {
@@ -978,14 +1005,17 @@ function drawFighter(a) {
     cx.strokeStyle = a.blocking ? '#9cf' : a.p.accent; cx.lineWidth = a.blocking ? 5 : 3; cx.strokeRect(x - C.BODY_W / 2, top, C.BODY_W, C.BODY_H);
     cx.fillStyle = a.p.accent; cx.fillRect(x + a.face * 12 - 4, top + 18, 8, 8);
   }
-  // N1 tells: the break key over a held fighter (0.4 s window), COMBO over a combo follow-up special
+  if (!under && !moveBehind(a)) drawMove(a);
+}
+// N1 tells: the break key over a held fighter (0.4 s window), COMBO over a combo follow-up special
+function drawTell(a) {
+  const kf = FEEL.F, top = sy((kf.koSeen ? kf.ky[a.side] : a.y) + C.BODY_H);
   if (a.st === S.ST.GRABBED || (a.st === S.ST.MOVE && (a.mv === S.MV.SPECIAL || a.mv === S.MV.SPECIAL2) && a.combo)) {
     cx.font = VIEW.TELL_FONT; cx.textAlign = 'center'; cx.fillStyle = KPS[a.side ? cpu : pick].fx[a.combo ? 1 : 2];
     // a dark edge, as on the other floating words: gold on Gilda's gold wall could not be read
     const t = a.st === S.ST.GRABBED ? TELL_BREAK : VIEW.TELL_COMBO; cx.lineWidth = 5; cx.lineJoin = 'round'; cx.strokeStyle = '#0b0a0d'; cx.strokeText(t, a.x, top - 16);
     cx.fillText(t, a.x, top - 16); cx.textAlign = 'left'; cx.lineJoin = 'miter';
   }
-  if (!under && !moveBehind(a)) drawMove(a);
 }
 // what the move itself puts on screen: its tell while it winds up, then the attack
 function drawMove(a) {

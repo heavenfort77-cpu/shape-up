@@ -32,6 +32,8 @@ const PAINT_CONFIG = {
   OP_ZONE: 'multiply', OPE_ZONE: 'overlay',
   // a patch lands within this many world px of the middle of the view (half the view is 264), so every hit is seen; the view stays inside CAM_MIN and CAM_MAX
   NEAR: 190, CAM_MIN: 264, CAM_MAX: 696,
+  // the bands flow into each other over this many world px above MID_Y and ZONE_Y, in so many steps (a hard change cut every outline at a straight line)
+  FADE: 30, FADE_N: 6,
   // world y where the middle band and the fighter zone start, and the arena's top and bottom
   MID_Y: 305, ZONE_Y: 335, Y0: 120, Y1: 480,
   // size of the prepared shape and brushwork pictures against the largest patch
@@ -165,18 +167,26 @@ function stamp(i, L) {
   q.globalCompositeOperation = 'color'; q.drawImage(f, -x, -y, im.width, im.height);
   q.globalCompositeOperation = 'overlay';
   // the brushwork in three bands, quieter behind the fighters
-  const y1 = Math.min(h, Math.max(0, (K.MID_Y - K.Y0) * py - y)), y2 = Math.min(h, Math.max(0, (K.ZONE_Y - K.Y0) * py - y));
+  const y1 = (K.MID_Y - K.Y0) * py - y, y2 = (K.ZONE_Y - K.Y0) * py - y, fd = K.FADE * py;
   if (mir[i]) q.setTransform(-1, 0, 0, 1, w, 0);
-  const bw = A.brush.width; band(A.brush, 0, bw, 0, y1, w, h, K.BRUSH_SKY); band(A.brush, 0, bw, y1, y2, w, h, K.BRUSH_MID); q.globalCompositeOperation = K.OP_ZONE; band(A.brush, 0, bw, y2, h, w, h, K.BRUSH_ZONE);
+  const bw = A.brush.width; bands(A.brush, 0, bw, y1, y2, fd, w, h, K.BRUSH_SKY, K.BRUSH_MID, K.BRUSH_ZONE, K.OP_ZONE);
   // the outline, mixed into the paint, then everything cut to the shape
-  const ex = (K.GROW - 1 - left[i]) * mw; q.globalCompositeOperation = 'source-over'; band(A.edge, ex, mw, 0, y1, w, h, K.EDGE_SKY); band(A.edge, ex, mw, y1, y2, w, h, K.EDGE_MID); q.globalCompositeOperation = K.OPE_ZONE; band(A.edge, ex, mw, y2, h, w, h, K.EDGE_ZONE);
+  const ex = (K.GROW - 1 - left[i]) * mw; q.globalCompositeOperation = 'source-over'; bands(A.edge, ex, mw, y1, y2, fd, w, h, K.EDGE_SKY, K.EDGE_MID, K.EDGE_ZONE, K.OPE_ZONE);
   q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; q.drawImage(A.mask, ex, 0, mw, A.mask.height, 0, 0, w, h);
   q.setTransform(1, 0, 0, 1, 0, 0);
   if (L) q.drawImage(im, -x, -y);
   lctx[L].drawImage(tmp, 0, 0, w, h, x, y, w, h);
   stamps++;
 }
-function band(b, bx, bw, y0, y1, w, h, a) { if (y1 - y0 < 1) return; tctx.globalAlpha = a; tctx.drawImage(b, bx, y0 / h * b.height, bw, (y1 - y0) / h * b.height, 0, y0, w, y1 - y0); }
+// the three bands: above y1 - fd, at y1 and from y2 down at full strength of their own, a slope of FADE_N steps in between; op = how the lowest one mixes in
+function bands(b, bx, bw, y1, y2, fd, w, h, sky, mid, zone, op) {
+  const n = K.FADE_N, a = y1 - fd, c = Math.max(y1, y2 - fd);
+  band(b, bx, bw, 0, a, w, h, sky); for (let s = 0; s < n; s++) band(b, bx, bw, a + (y1 - a) * s / n, a + (y1 - a) * (s + 1) / n, w, h, sky + (mid - sky) * (s + 0.5) / n);
+  band(b, bx, bw, y1, c, w, h, mid); for (let s = 0; s < n; s++) band(b, bx, bw, c + (y2 - c) * s / n, c + (y2 - c) * (s + 1) / n, w, h, mid * (1 - (s + 0.5) / n));
+  tctx.globalCompositeOperation = op; for (let s = 0; s < n; s++) band(b, bx, bw, c + (y2 - c) * s / n, c + (y2 - c) * (s + 1) / n, w, h, zone * (s + 0.5) / n);
+  band(b, bx, bw, y2, h, w, h, zone);
+}
+function band(b, bx, bw, y0, y1, w, h, a) { y0 = Math.min(h, Math.max(0, Math.round(y0))); y1 = Math.min(h, Math.max(0, Math.round(y1))); if (y1 - y0 < 1) return; tctx.globalAlpha = a; tctx.drawImage(b, bx, y0 / h * b.height, bw, (y1 - y0) / h * b.height, 0, y0, w, y1 - y0); }
 // size share of a patch for d = damage as a share of full health
 function share(d) { return Math.min(1, Math.max(K.MIN, Math.sqrt(d * K.COVER * S.near.width * S.near.height / (K.W * K.H * S.sc * S.sc)))); }
 // the next spot for this painter that is on screen (vx = middle of the view): one nobody painted, else one the other painter holds, else simply the next

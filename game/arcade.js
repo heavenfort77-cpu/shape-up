@@ -109,8 +109,8 @@ const A = {
   pads: false,
   net: { link: null, sess: null, side: 0, myPick: -1, otherPick: -1, picked: false, again: [false, false], state: 'off', room: null, roomTried: false, helloT: 0, err: '' },
   endState: '', ui: null,
-  // F2 fight audio: the arena painter's id (sets the fight music) and whether both fighters' sounds are prepared
-  stageId: '', prep: true,
+  // fight audio: whose music plays = the player's own fighter, in every mode (leo 2026-12-30; online each device plays its own player's), and whether both fighters' sounds are prepared
+  musicId: '', prep: true,
 };
 // dash pattern of the P2 cursor (built once)
 const DASH = [8, 6], NO_DASH = [];
@@ -126,7 +126,7 @@ function startFight(p0, p1, stageOf) {
   loadStage(P[stageOf].id, P[p0].id, P[p1].id);
   FR.want(p0, p1); root.FXART.want(P[p0].id, P[p1].id, warmPush); LW.artT = 0;
   // F2: both fighters' kits and scores are prepared under the VS card (the card's time cap still ends the wait)
-  A.stageId = P[stageOf].id; A.prep = false;
+  A.musicId = P[A.mode === 'online' && A.net.side === 1 ? p1 : p0].id; A.prep = false;
   // arcade only: the end-scene narrator (defeat D1, winner lines) loads with the first ladder fight, not on the first ending (a game over can come first)
   if (A.mode === 'arcade') au('preloadNarrator2');
   root.ShapeAudio.preparePainters([P[p0].id, P[p1].id]).then(() => { A.prep = true; }, () => { A.prep = true; });
@@ -221,7 +221,7 @@ function steps(dt) {
     const ok = loadStep(dt) && root.FXART.ready() && A.prep && endingPrep();
     // LOAD1: the cap counts from the moment the art is in (frames.js gives up on its own)
     if (FR.busy()) LW.artT = LW.t;
-    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t - LW.artT >= AR_CONFIG.LOAD_CAP_S) { if (!ok) { LW.capped++; rehearseEnd(); } scene = 'fight'; acc = 0; }
+    if ((ok && LW.t >= AR_CONFIG.LOAD_MIN_S) || LW.t - LW.artT >= AR_CONFIG.LOAD_CAP_S) { if (!ok) { LW.capped++; rehearseEnd(); } scene = 'fight'; acc = 0; roundLook(); }
     return;
   }
   if (scene === 'champion' || scene === 'end') { endStep(dt); return; }
@@ -281,6 +281,8 @@ function one() {
   bannerT = m.banner;
   if (m.ko > 0 && A.prevKo === 0 && m.lastRound >= 0) STG.win = m.lastRound;
   A.prevKo = m.ko;
+  // the picture drawn after this step already belongs to the new round: its own words and camera (they used to come one frame late)
+  if (m.round !== A.seenRound) roundLook();
   if (m.done) finish();
 }
 function finish() {

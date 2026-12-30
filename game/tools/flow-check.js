@@ -158,6 +158,9 @@ async function until(pg, fn, arg, ms = 15000) { const t0 = Date.now(); while (Da
     await h.keyboard.press('Enter'); await j.keyboard.press('ArrowRight'); await j.keyboard.press('ArrowRight'); await j.keyboard.press('Enter');
     const fighting = await until(h, () => scene === 'fight') && await until(j, () => scene === 'fight');
     const picks = await j.evaluate(() => [ShapeArcade.A.m.p0, ShapeArcade.A.m.p1]);
+    // each device plays its own player's music (leo 2026-12-30)
+    const mus = await Promise.all([h, j].map(p => p.evaluate(() => ShapeArcade.A.musicId === P[ShapeArcade.A.m[ShapeArcade.A.net.side ? 'p1' : 'p0']].id)));
+    check(mus[0] && mus[1], 'online: each side has its own fighter\'s music');
     check(fighting && picks[0] === 0 && picks[1] === 3, `online: both picked, fight on both pages (p0 ${picks[0]}, p1 ${picks[1]})`);
     for (const p of [h, j]) await p.evaluate(() => { window.__ft = []; let l = performance.now(); (function f(t) { window.__ft.push(t - l); l = t; requestAnimationFrame(f); })(l); });
     // both players press keys for 10 s

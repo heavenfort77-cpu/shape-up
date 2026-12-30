@@ -85,7 +85,7 @@ const DEVS = [['Pixel 7 landscape', devices['Pixel 7 landscape']],
     chk(face === 1, dev + ': player not facing right at the start (slide test assumes it)');
     // leo 12-22 (motions only): a thumb rolls 236, 623 and 214 on the D-pad, both facings, and a second finger ends it on the move's own
     // button; the move must start, and the diagonal cell under the thumb must light. Path: through the cell centres, 4 moves per leg.
-    const P0 = await ev(() => { const r = document.querySelector('#touch .tp-pad').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, ShapeTouch.TOUCH_CFG.CELL]; });
+    const P0 = await ev(() => { const r = document.querySelector('#touch .tp-pad').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 3]; });
     const at = (dx, dy) => [P0[0] + dx * P0[2] * (dx && dy ? 0.85 : 1), P0[1] + dy * P0[2] * (dx && dy ? 0.85 : 1)];
     const ROLL = { special: [[0, 1], [1, 1], [1, 0]], rise: [[1, 0], [0, 1], [1, 1]], back: [[0, 1], [-1, 1], [-1, 0]] };
     const MVS = { special: 'SPECIAL', rise: 'RISE', back: 'BACK' };

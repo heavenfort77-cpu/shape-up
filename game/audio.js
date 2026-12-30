@@ -1235,6 +1235,8 @@ const PREP = {}; let PREPQ = Promise.resolve();
 const OWN_KIT = id => true;
 function preparePainters(ids) { PREPQ = PREPQ.then(() => prepare(ids)).catch(e => { KIT.err = String(e); return false; }); return PREPQ; }
 async function prepare(ids) {
+  // sound unlocked but the core sounds still on their way (a fast player, a slow line): wait for them, or this fight would stay without music
+  if (A.bake) await A.bake;
   if (A.ready) {
     for (let p = 0; p < VO.buf.length; p++) if (VO.buf[p] && ids.indexOf(PAINTER_IDS[p]) < 0) VO.buf[p] = null;
     for (const id of ids) if (PAINTER_IDS.indexOf(id) >= 0) await loadVoices(id);
@@ -1578,7 +1580,7 @@ async function renderHit2(r, sr) {
   return normalise(b, r.peak || 0.85);
 }
 
-root.ShapeAudio = { get voices() { return VO; }, wakeDevice, preloadOpening, fetchAhead, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
+root.ShapeAudio = { get voices() { return VO; }, wakeDevice, preloadOpening, fetchAhead, startOpening, openingCue, skipOpening, get opening() { return OP; }, prepareEnding, startEnding, endingCue, skipEnding, stopEnding, preloadNarrator2, renderDefeat, startDefeat, skipDefeat, get ending() { return EN; }, startFight, stopFight, preloadKit, preparePainters, prepared: () => Object.keys(PREP), FIGHT, HIT2, renderHit2, get kit() { return KIT; }, get fightMusic() { return FM.on ? PAINTER_IDS.find((id, p) => FM.tr[p] === FM.cur) : ''; }, get fightOn() { return FM.on; }, get fightLayers() { return FM.lv; }, CONFIG: AUD_CONFIG, EV, EV_NAMES, PAINTER_IDS, unlock, themeDone: () => themeP, themeHeld: () => !!gateOpen, play, startTheme, stopTheme, setIntensity, attach, step, pause, cycleMode, setVolume, muted, preview, panOf,
   // read-only test hooks: rendered buffers and the theme (for the audio check)
   get ready() { return A.ready; }, get buffers() { return A.buf; }, get theme() { return A.theme; }, get ctx() { return A.ctx; },
   renderSfx, renderSet, renderTheme, UI, THEME_CHORDS, THEME_MEL, mtof };
