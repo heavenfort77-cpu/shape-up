@@ -118,6 +118,8 @@ jobs:
           - { name: hud-desktop, cmd: "node tools/hud-check.js . ../out/hud", browser: true }
           - { name: hud-phone, cmd: "node tools/hud-check.js . ../out/hud-phone phone", browser: true }
           - { name: paint-check, cmd: "node tools/paint-check.js .", browser: true }
+          # hit marks at the line where the near picture begins (2026-12-30); the second part takes the fix away and must fail
+          - { name: seam-check, cmd: "node tools/seam-check.js && ! MUT=nofade node tools/seam-check.js > /dev/null && echo SELF-TEST PASS: without the fade this check fails", browser: true }
           - { name: ending-check, cmd: "node tools/ending-check.js", browser: true }
           - { name: ending-flow-check, cmd: "node tools/ending-flow-check.js", browser: true }
           - { name: ending-sound-check, cmd: "node tools/ending-sound-check.js", browser: true }

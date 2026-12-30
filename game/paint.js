@@ -34,6 +34,9 @@ const PAINT_CONFIG = {
   NEAR: 190, CAM_MIN: 264, CAM_MAX: 696,
   // the bands flow into each other over this many world px above MID_Y and ZONE_Y, in so many steps (a hard change cut every outline at a straight line)
   FADE: 30, FADE_N: 6,
+  // world y of the straight line where each arena's near picture begins. The two pictures slide at different speeds, so a shape across that line was cut and
+  // shifted there: paint thins out to nothing over SEAM_FADE world px on both sides of it, in SEAM_N steps
+  SEAM: { swirl: 414, grid: 366, constellation: 372, mosaic: 400, wave: 380, howl: 402, dot: 372 }, SEAM_FADE: 34, SEAM_N: 12,
   // world y where the middle band and the fighter zone start, and the arena's top and bottom
   MID_Y: 305, ZONE_Y: 335, Y0: 120, Y1: 480,
   // size of the prepared shape and brushwork pictures against the largest patch
@@ -49,7 +52,7 @@ const side = new Int8Array(M), spot = new Uint8Array(M), left = new Uint8Array(M
 // (health is kept in full precision: rounded copies never equal a scaled damage value such as 87.6, and the paint would wait for ever)
 const done = new Float64Array(2), seen = new Float64Array(2), since = new Int32Array(2), last = new Int32Array(2), cur = new Int8Array(2), dmg = new Float32Array(2);
 const layer = [null, null], lctx = [null, null], ART = {};
-let S = null, tmp = null, tctx = null, brushes = null, built = 0, next = 0, turn = 0, fresh = true, full0 = 0, stamps = 0, patches = 0;
+let S = null, tmp = null, tctx = null, brushes = null, built = 0, next = 0, turn = 0, fresh = true, full0 = 0, stamps = 0, patches = 0, seam = 0;
 
 // fixed random so every device paints the same shapes
 let seed = 1; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -149,6 +152,7 @@ function init(STG, fxOf) { S = STG; brushes = fxOf; reset(0); }
 // building steps, one per call: the two combined layers, then each painter's brushwork. true when all are ready
 function build() {
   if (built < 2) {
+    seam = K.SEAM[S.id.split('_')[0]];
     const im = built ? S.near : S.far; let c = layer[built];
     if (!c) { c = layer[built] = canvas(im.width, im.height); lctx[built] = c.getContext('2d'); }
     if (c.width !== im.width || c.height !== im.height) { c.width = im.width; c.height = im.height; }
@@ -175,6 +179,9 @@ function stamp(i, L) {
   q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; q.drawImage(A.mask, ex, 0, mw, A.mask.height, 0, 0, w, h);
   q.setTransform(1, 0, 0, 1, 0, 0);
   if (L) q.drawImage(im, -x, -y);
+  // the clean arena comes back toward the line where the near picture begins
+  const ys = (seam - K.Y0) * py - y, st = K.SEAM_FADE * py / K.SEAM_N; q.globalCompositeOperation = 'source-atop';
+  for (let s = -K.SEAM_N; s < K.SEAM_N; s++) clean(im, x, y, ys + s * st, ys + (s + 1) * st, w, h, 1 - Math.abs(s + 0.5) / K.SEAM_N);
   lctx[L].drawImage(tmp, 0, 0, w, h, x, y, w, h);
   stamps++;
 }
@@ -187,6 +194,7 @@ function bands(b, bx, bw, y1, y2, fd, w, h, sky, mid, zone, op) {
   band(b, bx, bw, y2, h, w, h, zone);
 }
 function band(b, bx, bw, y0, y1, w, h, a) { y0 = Math.min(h, Math.max(0, Math.round(y0))); y1 = Math.min(h, Math.max(0, Math.round(y1))); if (y1 - y0 < 1) return; tctx.globalAlpha = a; tctx.drawImage(b, bx, y0 / h * b.height, bw, (y1 - y0) / h * b.height, 0, y0, w, y1 - y0); }
+function clean(im, x, y, y0, y1, w, h, a) { y0 = Math.min(h, Math.max(0, Math.round(y0))); y1 = Math.min(h, Math.max(0, Math.round(y1))); if (y1 - y0 < 1) return; tctx.globalAlpha = a; tctx.drawImage(im, x, y + y0, w, y1 - y0, 0, y0, w, y1 - y0); }
 // size share of a patch for d = damage as a share of full health
 function share(d) { return Math.min(1, Math.max(K.MIN, Math.sqrt(d * K.COVER * S.near.width * S.near.height / (K.W * K.H * S.sc * S.sc)))); }
 // the next spot for this painter that is on screen (vx = middle of the view): one nobody painted, else one the other painter holds, else simply the next
