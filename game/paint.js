@@ -108,12 +108,12 @@ function shape(pid) {
     } else if (pid === 'wave') {
       // Namiko: one great wave: the body swells up from the left, the crest hooks over, foam claws at the lip
       const n = 26, z = Math.max(2, Math.ceil(n * t)); k.beginPath();
-      // outer line up and over, then back along the hollow; the crest thins toward its tip
+      // outer line up and over, then back along the hollow; the crest thins toward its tip, and the first foam ball sits on that tip and rounds it off
       for (let q = 0; q <= z; q++) { const u = q / n, a = Math.PI * (1.08 + 1.02 * u); k.lineTo(8 + Math.cos(a) * (150 - 34 * u), 34 + Math.sin(a) * (138 - 22 * u)); }
       for (let q = z; q >= 0; q--) { const u = q / n, a = Math.PI * (1.08 + 1.02 * u), v = 1 - 0.86 * u * u; k.lineTo(8 + Math.cos(a) * ((150 - 34 * u) - 92 * v), 34 + Math.sin(a) * ((138 - 22 * u) - 70 * v)); }
       // the foot runs out to a thin tip and comes back in one round belly: a flat base with a straight side read as a cut-off picture (laptop test 2026-12-30)
       const e = -132 + 284 * t; k.quadraticCurveTo(-20 - 60 * (1 - t), 92, e, 90); k.bezierCurveTo(e - (e + 137) * 0.4, 116, -166, 128, 8 + Math.cos(Math.PI * 1.08) * 150, 34 + Math.sin(Math.PI * 1.08) * 138); k.closePath(); k.fill();
-      for (let i = 0; i < 9; i++) { const u = z / n - i * 0.052; if (u < 0.1) break; const a = Math.PI * (1.08 + 1.02 * u), v = 1 - 0.86 * u * u, r1 = 150 - 34 * u - 92 * v, r2 = 138 - 22 * u - 70 * v; k.beginPath(); k.arc(6 + Math.cos(a) * r1, 38 + Math.sin(a) * r2, 12 - i * 0.7, 0, 6.2832); k.fill(); }
+      for (let i = 0; i < 9; i++) { const u = z / n - i * 0.052; if (u < 0.1) break; const a = Math.PI * (1.08 + 1.02 * u), v = 1 - 0.86 * u * u, m = i ? 1 : 0.5, r1 = 150 - 34 * u - 92 * v * m, r2 = 138 - 22 * u - 70 * v * m; k.beginPath(); k.arc(6 + Math.cos(a) * r1, 38 + Math.sin(a) * r2, 12 - i * 0.7, 0, 6.2832); k.fill(); }
     } else if (pid === 'howl') {
       // Wail: a wavy band of long strokes running across
       k.lineWidth = 27; for (let j = -2; j <= 2; j++) { const x1 = -142 + 284 * Math.min(1, t * 1.25 - Math.abs(j) * 0.1); k.beginPath(); for (let x = -142 + Math.abs(j) * 12; x <= x1 - Math.abs(j) * 6; x += 6) k.lineTo(x, j * 23 + Math.sin(x / 33) * 32); k.stroke(); }
