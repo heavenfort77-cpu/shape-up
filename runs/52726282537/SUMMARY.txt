@@ -1,0 +1,65 @@
+allchecks run 52726282537 commit d2ed204948f3293b61fad483dad16907252a2584 ref claude/project-thread-sg13jx
+PASS art-load-check (44 s)
+    PASS slow download (6 s): the card waits past its 4 s cap, both painted at 8.2 s
+    PASS 14 quick changes of fighters: the last two are complete (84/84, 87/87), the others let go (0 left over), page errors 0 
+    PASS both players on the same fighter: loaded once
+    PASS 7 fighter files came in the background; 6 fights and rematches asked for 0 more
+    PASS never more than 2 painted fighters in memory; the same pair costs the same 25 MB on its first and last fight
+    PASS rehearsal restored every match, page errors 0
+    ART LOAD CHECK: PASS
+    SELF-TEST PASS: planted fault failed as it must
+PASS files-check (0 s)
+    FILES CHECK: PASS (1700 checks)
+    SELF-TEST PASS: planted fault found
+PASS ko-check (75 s)
+    KO CHECK: PASS (3891 of 3891)
+    SELF-TEST PASS (4 planted faults caught)
+MEASURE longframe-real (94 s)
+    swirl: 474 frames, p50 16.7 p95 16.8 worst 33 ms, long 6, max draw() JS 0.9 ms
+    grid: 474 frames, p50 16.7 p95 16.8 worst 50 ms, long 6, max draw() JS 1.1 ms
+    constellation: 473 frames, p50 16.7 p95 16.8 worst 33 ms, long 7, max draw() JS 1.0 ms
+    mosaic: 474 frames, p50 16.7 p95 16.8 worst 33 ms, long 6, max draw() JS 1.0 ms
+    wave: 474 frames, p50 16.7 p95 16.8 worst 33 ms, long 6, max draw() JS 0.9 ms
+    howl: 476 frames, p50 16.7 p95 16.7 worst 50 ms, long 4, max draw() JS 1.9 ms
+    dot: 475 frames, p50 16.7 p95 16.8 worst 50 ms, long 4, max draw() JS 0.9 ms
+PASS paint-check (8 s)
+    PAINT-CHECK: PASS
+PASS paint-moves (109 s)
+    PAINT-MOVES: PASS
+PASS seam-check (81 s)
+    SEAM CHECK: PASS 46 of 46
+    SELF-TEST PASS: without the fade this check fails
+PASS sharp-fights (46 s)
+    PASS constellation against wave: 120 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+    PASS the card runs out of time in its rehearsal (step 330): the fight starts with 1 0-0 100-100 bare new function, not 1 0-0 100-100 bare new function
+    PASS the heaviest pair costs the same on its last visit (120 MB)
+    PASS script memory after each fight, MB: 3.9 4.1 4.3 4.3 4.3
+    PASS most picture draws in a frame: 26 (under 500), 1389 frames, 7 supers
+    PASS at least one super was played
+    PASS fights: page errors 0 
+    SHARP CHECK: PASS
+PASS sharp-moves (23 s)
+    PASS 267 of 267 picture tests over 63 skills and supers (35 with their own pictures)
+    PASS moves: page errors 0 
+    SHARP CHECK: PASS
+    SELF-TEST PASS: planted fault found
+PASS stage-perf-1 (107 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-2 (106 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-3 (105 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-4 (53 s)
+    STAGE PERF: PASS (1 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (166 per-frame functions)
+MEASURE trace-wave (9 s)
+    wave: 468 frames, p50 16.7 p95 16.8 worst 67 ms, long 10, max draw() JS 1.0 ms
+    wave rAF events 946 gaps>30ms 4
+      gap 42.9 ms: ThreadPoolForegroundWorker:Decode Image 19.6, CrRendererMain:RunTask 12.6, Chrome_IOThread:RunTask 2.6, CrRendererMain:Commit 2.5
+      gap 62.8 ms: OfflineAudioRender thread:RunTask 530.6, CrRendererMain:RunTask 63.6, CrRendererMain:Commit 8.2
+      gap 39.2 ms: OfflineAudioRender thread:RunTask 530.6, CrRendererMain:RunTask 49.3, CrRendererMain:Commit 5.3, ThreadPoolForegroundWorker:V8.GC_MC_BACKGROUND_MARKING 5.1
+      gap 53.9 ms: OfflineAudioRender thread:RunTask 530.6, CrRendererMain:RunTask 49.3, CrRendererMain:Commit 6.7, CrRendererMain:TimerFire 6.3, CrRendererMain:v8.callFuncti
+PASS win-pictures (1 s)
+    WIN PICTURES: PASS (98 of 98 match the source, worst difference 1.32 of 255)
+ALLCHECKS: 14 PASS, 0 FAIL, 2 MEASURE of 16 jobs (expected 16 jobs)
