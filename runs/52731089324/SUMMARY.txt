@@ -1,0 +1,47 @@
+allchecks run 52731089324 commit 184b9db55c156ff589a3f9141cb8b6d6f2b0f26d ref claude/project-thread-sg13jx
+PASS comfort-check-desk (8 s)
+    COMFORT CHECK desk: PASS (34 of 34)
+PASS comfort-check-phone (15 s)
+    COMFORT CHECK phone: PASS (43 of 43)
+PASS files-check (0 s)
+    FILES CHECK: PASS (1700 checks)
+    SELF-TEST PASS: planted fault found
+PASS first-frame (47 s)
+    FIRST-FRAME-CHECK: PASS (28 of 28)
+    SELF-TEST PASS: planted fault found
+PASS hud-desktop (5 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS paint-check (6 s)
+    PAINT-CHECK: PASS
+PASS paint-moves (106 s)
+    PAINT-MOVES: PASS
+PASS phone-side-small (82 s)
+    PHONE CHECK: PASS 201 of 201, 3 screen sizes
+PASS seam-check (81 s)
+    SEAM CHECK: PASS 48 of 48
+    SELF-TEST PASS: without the fade this check fails
+PASS sharp-fights (44 s)
+    PASS constellation against wave: 120 MB of fighter pictures; starts with 1 0-0 100-100 bare new function; missing 0, fighters kept 2, arena x2, after 5 s: fight x2
+    PASS the card runs out of time in its rehearsal (step 330): the fight starts with 1 0-0 100-100 bare new function, not 1 0-0 100-100 bare new function
+    PASS the heaviest pair costs the same on its last visit (120 MB)
+    PASS script memory after each fight, MB: 3.9 4.1 4.3 4.3 4.3
+    PASS most picture draws in a frame: 26 (under 500), 1504 frames, 8 supers
+    PASS at least one super was played
+    PASS fights: page errors 0 
+    SHARP CHECK: PASS
+PASS stage-perf-1 (106 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-2 (106 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-3 (106 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS stage-perf-4 (53 s)
+    STAGE PERF: PASS (1 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (166 per-frame functions)
+PASS tiles-check (2 s)
+    TILES CHECK: PASS (120 of 120)
+    SELF-TEST PASS: planted fault failed as it must
+PASS win-pictures (1 s)
+    WIN PICTURES: PASS (98 of 98 match the source, worst difference 1.32 of 255)
+ALLCHECKS: 17 PASS, 0 FAIL, 0 MEASURE of 17 jobs (expected 17 jobs)
