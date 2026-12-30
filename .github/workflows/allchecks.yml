@@ -189,7 +189,7 @@ jobs:
           import sys, glob, os, re
           R, rid, sha, ref = sys.argv[1:5]; out = [f"allchecks run {rid} commit {sha} ref {ref}"]; n = {'PASS': 0, 'FAIL': 0, 'MEASURE': 0}
           # the required list is read from this file's own job list, so a job that dies before its check starts shows as MISSING
-          want = set(re.findall(r'^ +- \{ name: ([\w-]+),', open('/tmp/jobs.yml').read(), re.M)); have = set(); only = os.environ.get('ONLY', '')
+          want = set(re.findall(r'^ +- \{ name: ([\w+-]+),', open('/tmp/jobs.yml').read(), re.M)); have = set(); only = os.environ.get('ONLY', '')
           if only not in ('', '.*'): want &= set(only.split('|'))
           for f in sorted(glob.glob(R + '/*.txt')):
               name = os.path.basename(f)[:-4]
