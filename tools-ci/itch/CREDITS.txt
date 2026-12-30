@@ -1,0 +1,37 @@
+SHAPE UP - credits
+
+Game by leo (studio mark: the V logo).
+
+Music and sound
+- VSCO 2 Community Edition samples (strings, brass, woodwinds, harp, organ, mallets, timpani, gong, percussion) - Versilian Studios; upright piano by Simon Dalzell (Ivy Audio) - https://github.com/sgossner/VSCO-2-CE - CC0 1.0. Used in the fight music and hit sounds (audio-kit*.mp3).
+- MuldjordKit v1.0 drum samples - Lars Muldjord (sfz mapping by kinwie) - https://github.com/sfzinstruments/DrumGizmo.MuldjordKit - CC BY 4.0. Used in the fight music drums and hit sounds.
+- Fight music arrangements, the opening cue, the winner's ending music and the hit-sound designs: made for this game, played from the samples above.
+- Menu theme, UI sounds and the defeat chiptune: generated in code (Web Audio), no samples.
+
+Voices (AI-generated)
+- The seven fighters' shouted move names, the opening narrator and the ending narrator are AI-generated voices, each designed from a written description. They are not any real person's voice.
+- Qwen3-TTS-12Hz-1.7B-VoiceDesign - Qwen team, Alibaba Cloud - https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign - Apache-2.0 (voice design).
+- Chatterbox (chatterbox-tts 0.1.7) - Resemble AI - https://github.com/resemble-ai/chatterbox - MIT (speech with raised emotion). Its inaudible AI watermark is left in the clips.
+
+Libraries shipped in this build
+- PeerJS 1.5.4 (lib/peerjs-1.5.4.min.js) - PeerJS contributors - https://github.com/peers/peerjs - MIT licence (lib/peerjs-LICENSE.txt). Used only for online versus room codes; loaded only when Online opens.
+- Online matches connect through the free public PeerJS server (0.peerjs.com) and public STUN servers for the handshake; the match itself runs player to player.
+
+Fonts
+- Dela Gothic One - copyright 2020 The Dela Gothic Project Authors - https://github.com/syakuzen/DelaGothic - SIL Open Font License 1.1 (lib/dela-gothic-one-OFL.txt). Latin letters only, built into index.html under the name "Shape Display". Used for menu headings and rows, banners, results and super names.
+- All other text uses the player's system fonts (Arial Black / Impact / system-ui).
+
+Art
+- Fighters, select cards, stages, hit shapes, effects, the opening, the endings and the V logo were made for this game.
+- Fighter bodies: MakeHuman base mesh, body targets and rig, taken from MPFB (MakeHuman Plugin for Blender) - MakeHuman Team - https://github.com/makehumancommunity/mpfb2 and makehumancommunity.org - CC0 1.0 (assets only; no MPFB program code is used or shipped). Clothes, hair, props, faces and poses were made for this game; the bodies were posed in Blender and painted in Pigment Studio.
+- The first versions of the fighters were posed from leo's own VRoid character model in Blender, sketched in klad and painted in Pigment Studio.
+- Attack pictures: brush strokes laid out in code for this game and painted in Pigment Studio.
+- The fighters are original characters inspired by painting styles; they are not likenesses of any real painter.
+- Public-domain paintings were used only as style reference and are not included.
+
+AI and tools used
+- Claude (Anthropic): code, game design, art direction, sound design, testing.
+- Gemini (Google), through the Antigravity CLI: sound review.
+- Qwen3-TTS and Chatterbox: character and narrator voices (see above).
+- Pigment Studio 0.5.0 - https://github.com/becool3000/PigmentStudio - GPL-3.0 (painting). Blender - Blender Foundation - GPL (posing, cloth, renders). klad (sketching). VRoid Studio (first base model). These are tools: none of their code is in the game.
+- Python, Pillow, NumPy, Playwright, Node.js, GitHub Actions (build tools and checks, not shipped).
