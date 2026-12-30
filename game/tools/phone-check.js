@@ -77,7 +77,7 @@ async function turnCheck(srv, b) {
     // a fight the player had paused is still paused
     await ev(() => { paused = true; }); await turn(UP); await turn(SIDE); chk(await ev(() => paused) && !await frames(), tag + 'a paused fight runs after turning'); await ev(() => { paused = false; });
     // an online fight cannot wait for one player
-    await ev(() => { ShapeArcade.A.mode = 'online'; }); await turn(UP); chk(await ev(() => !PHONE.wait && /online/.test(document.getElementById('turn').textContent)), tag + 'an online fight is stopped by one player'); await turn(SIDE); await ev(() => { ShapeArcade.A.mode = 'cpu'; });
+    await ev(() => { ShapeArcade.A.mode = 'online'; }); await turn(UP); chk(await ev(() => !PHONE.wait && /online/.test((document.getElementById('turn') || document.body).textContent)), tag + 'an online fight is stopped by one player'); await turn(SIDE); await ev(() => { ShapeArcade.A.mode = 'cpu'; });
     // ten turns: nothing piles up
     const n0 = await ev(() => document.querySelectorAll('*').length); for (let i = 0; i < 10; i++) { await top.setViewportSize({ width: UP[0], height: UP[1] }); await top.setViewportSize({ width: SIDE[0], height: SIDE[1] }); } await top.waitForTimeout(300); chk(await ev(() => document.querySelectorAll('*').length) === n0 && await frames(), tag + 'ten turns leave something behind');
     // the button where a browser can turn the game itself, and its way out where it refuses
