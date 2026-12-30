@@ -1,0 +1,70 @@
+allchecks run 52735201138 commit 0076b51ecef0f0c7d4b739c3725aef2ff54f77e7 ref claude/project-thread-sg13jx
+PASS comfort-check-phone (13 s)
+    COMFORT CHECK phone: PASS (43 of 43)
+PASS easy9-touch (78 s)
+    EASY9 PLAY CHECK (touch, painters 0 to 6): PASS (137 of 137)
+PASS files-check (1 s)
+    FILES CHECK: PASS (1700 checks)
+    SELF-TEST PASS: planted fault found
+PASS first-frame (46 s)
+    FIRST-FRAME-CHECK: PASS (28 of 28)
+    SELF-TEST PASS: planted fault found
+PASS flow-check (64 s)
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: each side has its own fighter's music
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 603/604, 21 checksums compared, 0 differ, desyncs 0, rollbacks 0/0, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (25 of 25)
+PASS hud-phone (9 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+PASS ko-check (68 s)
+    KO CHECK: PASS (3889 of 3889)
+    SELF-TEST PASS (4 planted faults caught)
+PASS phone-mutation (327 s)
+    PASS self-test: 5 planted faults found
+PASS phone-side-small (88 s)
+    PHONE CHECK: PASS 255 of 255, 3 screen sizes
+PASS phone-side (93 s)
+    PHONE CHECK: PASS 255 of 255, 3 screen sizes
+PASS phone-turn (26 s)
+    PHONE CHECK: PASS 36 of 36, 1 screen sizes
+PASS stage-perf-1 (105 s)
+    STAGE PERF: PASS (2 stages, art on vs off)
+PASS static-check (0 s)
+    STATIC CHECK: PASS (166 per-frame functions)
+PASS teach-land (35 s)
+    TEACH CHECK: PASS (283 of 283)
+PASS teach-small (36 s)
+    TEACH CHECK: PASS (283 of 283)
+PASS touch-check-build (131 s)
+    touch-check: 828 of 828  PASS
+PASS touch-pause-gaps (78 s)
+    TOUCH PAUSE CHECK+GAPS: PASS (82 of 82)
+PASS touch-run-0 (263 s)
+    TOUCH CHECKS: 3 of 3 PASS
+PASS touch-run-1 (271 s)
+    TOUCH CHECKS: 2 of 2 PASS
+PASS touch-run-2 (266 s)
+    TOUCH CHECKS: 2 of 2 PASS
+PASS touch-run-base (290 s)
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+    TOUCH CHECKS: 4 of 4 PASS
+PASS vs-check (21 s)
+    PASS real fight 6 against 1: card 6|1|LL, up 2.18 s, not capped
+    PASS the touch pad is back in the fight
+    PASS no page errors 
+    PASS novs: card 3|5|SS, colours 1821/2425, fight starts true 
+    PASS hang: card 3|5|SS, colours 1821/2425, fight starts true 
+    PASS nocards: card 3|5|CC, colours 80/119, fight starts true 
+    PASS slow download: the progress bar shows
+    VS CHECK: PASS (13 checks)
+ALLCHECKS: 22 PASS, 0 FAIL, 0 MEASURE of 22 jobs (expected 22 jobs)

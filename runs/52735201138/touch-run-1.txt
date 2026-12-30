@@ -1,0 +1,9 @@
+OK   mutation caught: no hit-test on move (old slide bug) FAIL Pixel 7 landscape: slide gave down > down > down > down > down > down+lp (want down > down+right > right)
+OK   mutation caught: release does nothing on blur FAIL Pixel 7 landscape: after blur the old finger still steers: down, lit buttons 1 (want -, 0)
+TOUCH CHECKS: 2 of 2 PASS
+JOB SECONDS 271
+e872b1a97b364b70c32beead8058cba1  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+61c8c10ee56241402dba9b1aab2879ac  build/shape-up.html
