@@ -36,7 +36,7 @@ fi
 MUTS=(
   "if (ay > C.DIAG * ax)|if (ay > ax)|4-way pad, no diagonal"
   "const m = hit(e.clientX, e.clientY); if (m === pmask[i]) return;|const m = pmask[i]; if (m === pmask[i]) return;|no hit-test on move (old slide bug)"
-  "SMALL_FONT: 11,|SMALL_FONT: 18,|THROW font back to 18"
+  "SMALL_FONT: 11.5,|SMALL_FONT: 18,|THROW font back to 18"
   "CELL: 52,|CELL: 64,|cells 64 px (overflow on 360 px phone)"
   "function release() { pid.fill(-1);|function release() { return; pid.fill(-1);|release does nothing on blur"
   "if (i < 0) i = slot(-1);|if (i < 0) i = 0;|second finger takes the first finger's slot"
