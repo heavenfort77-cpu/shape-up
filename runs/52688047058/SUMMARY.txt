@@ -1,0 +1,197 @@
+allchecks run 52688047058 commit 6975e3765ebffeb4b937bf530da82b9dd40ed5be ref claude/project-thread-sg13jx
+PASS art-load-check (41 s)
+    PASS slow download (6 s): the card waits past its 4 s cap, both painted at 8.2 s
+    PASS 14 quick changes of fighters: the last two are complete (84/84, 87/87), the others let go (0 left over), page errors 0 
+    PASS both players on the same fighter: loaded once
+    PASS 7 fighter files came in the background; 6 fights and rematches asked for 0 more
+    PASS never more than 2 painted fighters in memory; the same pair costs the same 25 MB on its first and last fight
+    PASS rehearsal restored every match, page errors 0
+    ART LOAD CHECK: PASS
+    SELF-TEST PASS: planted fault failed as it must
+PASS choice-stuck-a (135 s)
+    CHOICE STUCK CHECK (cpu x1): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+PASS choice-stuck-c (180 s)
+    CHOICE STUCK CHECK (cpu x4): PASS 60 of 60 loads reached the menu with the choice saved; presses repeated 0; page errors 0; {"keys easy":15,"mouse easy":15,"keys classic"
+PASS coach-check-classic (47 s)
+    COACH CHECK: PASS (32 of 32)
+PASS coach-check-easy (54 s)
+    COACH CHECK: PASS (35 of 35)
+PASS comfort-check-desk (9 s)
+    COMFORT CHECK desk: PASS (34 of 34)
+PASS comfort-check-pad (7 s)
+    COMFORT CHECK pad: PASS (8 of 8)
+PASS comfort-check-phone (15 s)
+    COMFORT CHECK phone: PASS (43 of 43)
+PASS controls-audit (1 s)
+    CONTROLS AUDIT: PASS, 167 of 167 checks
+PASS cpu-level-check (12 s)
+    PASS the rival in the fight is the one that learns
+    PASS new player picks Classic controls: CPU normal
+    PASS returning player with Easy controls who never set a level: CPU easy
+    PASS returning player with Easy controls who set Hard: CPU hard
+    PASS phone: CPU button is 44 px high (>= 44)
+    PASS phone: taps step the CPU level: hard, easy, normal
+    PASS no page errors 
+    CPU LEVEL CHECK: PASS (11 of 11)
+PASS dummy-check (2 s)
+    DUMMY CHECK: PASS 1535 of 1535
+    SELF-TEST PASS: planted fault failed as it must
+PASS dummy-ui-check (57 s)
+    DUMMY UI CHECK: PASS 101 of 101
+PASS easy9-keys (64 s)
+    EASY9 PLAY CHECK (keys, painters 0 to 6): PASS (138 of 138)
+PASS easy9-pad (63 s)
+    EASY9 PLAY CHECK (pad, painters 0 to 6): PASS (138 of 138)
+PASS easy9-touch (78 s)
+    EASY9 PLAY CHECK (touch, painters 0 to 6): PASS (137 of 137)
+PASS ending-check (17 s)
+    ENDING CHECK: PASS, 267 of 267 checks (+ page errors 0); build max 226.6 ms, draw max 71.5 ms (software GPU)
+PASS ending-flow-check (100 s)
+    PASS grid: ladder won -> grid's ending runs true, Enter skips true, Enter -> menu true
+    PASS constellation: ladder won -> constellation's ending runs true, Enter skips true, Enter -> menu true
+    PASS mosaic: ladder won -> mosaic's ending runs true, Enter skips true, Enter -> menu true
+    PASS wave: ladder won -> wave's ending runs true, Enter skips true, Enter -> menu true
+    PASS howl: ladder won -> howl's ending runs true, Enter skips true, Enter -> menu true
+    PASS dot: ladder won -> dot's ending runs true, Enter skips true, Enter -> menu true
+    PASS page errors 0
+    ENDING FLOW: PASS (8 of 8)
+PASS ending-sound-check (119 s)
+    PASS grid: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS constellation: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS mosaic: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS wave: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS howl: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS dot: own ending music true, spoken line true, skip silences true, menu true, buffer freed true
+    PASS page errors 0
+    ENDING SOUND: PASS (11 of 11)
+PASS files-check (1 s)
+    FILES CHECK: PASS (2109 checks)
+    SELF-TEST PASS: planted fault found
+PASS flow-check (63 s)
+    PASS online -> lobby panel
+    PASS online (copy-paste codes): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 604/604, 21 checksums compared, 0 differ, desyncs 0, rollbacks 3/0, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (24 of 24)
+PASS flow-roomcode (60 s)
+    PASS room code shown: G2Z2K
+    PASS online (room code): both pages linked to the select screen
+    PASS online: both picked, fight on both pages (p0 0, p1 3)
+    PASS online 10 s of keys: frames 602/602, 20 checksums compared, 0 differ, desyncs 0, rollbacks 0/13, hp 100,100 / 100,100
+    PASS online: other page closed -> "connection lost" on the host
+    PASS connection lost Enter -> menu
+    PASS page errors 0
+    FLOW CHECK: PASS (25 of 25)
+PASS focus-check (6 s)
+    PASS focus-check 12 of 12
+PASS frames-build (4 s)
+    FRAMES CHECK: PASS (606 frames decoded, 7 painters x 88 poses, no stand-ins)
+PASS hint-fit-check (37 s)
+    HINT FIT CHECK: PASS (757 of 757; 64 of 64 screens, 224 text pieces)
+PASS hud-desktop (4 s)
+    HUD-CHECK: PASS (16 backgrounds, gate 3:1)
+FAIL hud-phone (? s)
+    FAIL phone 360x740: '?' button is -96 css px clear of the bars
+    FAIL phone 412x839: '?' button is -19 css px clear of the bars
+    FAIL ready prompt after rebinds: 
+    HUD-CHECK: FAIL 3 (16 backgrounds, gate 3:1)
+PASS key-pause-check (16 s)
+    KEY PAUSE CHECK: PASS (26 of 26)
+PASS ladder-check (48 s)
+    PASS hard: human final 51% (<= 60, a real step up)
+    PASS normal: first-timer fight 1 100% (>= 60)
+    PASS easy: first-timer final 64% (>= 50)
+    PASS hard: human final 51% (>= 20)
+    PASS normal ladder runs, human-like: cleared 28/28, 7.8 fights per run (6 = no losses)
+    PASS normal: CPU visibly defends (defence moves 1.6 + blocks 7.0 per min, moves >= 1, total >= 3) and jumps 11.6/min (>= 2)
+    PASS every fight ended (stuck 0)
+    LADDER CHECK: PASS (12 of 12)
+PASS lesson-check-easy (73 s)
+    LESSON CHECK: PASS (12 lessons, real key presses, build/shape-up.html)
+PASS lesson-check (58 s)
+    LESSON CHECK: PASS (10 lessons, real key presses, build/shape-up.html)
+PASS load-check (49 s)
+    PASS fast20: title 0.41 s after 1.47 MB (8 files); fight at 8.7 s, 16.48 MB; VS card 3.6 s; frames at fight start 84/84,86/86; long tasks after title 0, worst 0 ms; page 
+    LOAD CHECK: PASS
+    PASS phone: title 3.72 s after 1.41 MB (7 files); fight at 39.0 s, 8.47 MB; VS card 30.6 s; frames at fight start 84/84,88/88; long tasks after title 0, worst 0 ms; page 
+    LOAD CHECK: PASS
+PASS movelist-check (1 s)
+    MOVELIST CHECK: PASS (1278 of 1278)
+    SELF-TEST PASS: planted fault failed as it must
+PASS net-late-check (0 s)
+    PASS player 1 loads 3 s longer: frames 1200 and 1202, lost false/false, desyncs 0/0
+    PASS player 2 loads 15 s longer: frames 1202 and 1200, lost false/false, desyncs 0/0
+    PASS player 1 loads 40 s longer: frames 1200 and 1202, lost false/false, desyncs 0/0
+    NET LATE CHECK: PASS
+PASS opening-check (8 s)
+    PASS 3 dip 0.315 (want 0.315), back after words 0.894
+    PASS 4 unknown cues start 0; OP_LAST dip 0.315 then CUT 0.900
+    PASS 6 modes [music, narrator bus]: {"MUSIC":[0.550000011920929,0.0004757044371217489],"FX":[0.00029070855816826224,0.899524450302124],"OFF":[0,0.0005497123347595334],"ON
+    PASS 5 skip: gains 0.000,0.000, cleared true, sources stopped true
+    PASS 7 restart offset 0, live cue sources 1, level 0.900
+    PASS 8 late cue: not started early true, offset 1.57 s vs elapsed 1.57 s
+    PASS 9 failed cue: loaded false, start true, no source, error ''
+    ALL PASS
+PASS phone-mutation (89 s)
+    PASS self-test: 2 planted faults found
+FAIL phone-side (? s)
+    FAIL 640x360 ladder: "Pointelle" leaves its box is cut off; "Next" leaves its box is cut off
+    FAIL 640x360 fight-card-6: "Add a direction for two " is 11.6 px; #helpbtn "?" and #teach "▼SpecialRising Swirl◀Spe" overlap
+    PHONE CHECK: FAIL 2 of 183
+FAIL phone-up-small (? s)
+    FAIL 320x480 lesson-7: "Special" is cut off; "Special 2" is cut off
+    FAIL 320x480 lesson-8: "Special" is cut off; "Special 2" is cut off
+    FAIL 320x480 lesson-9: "Special" is cut off; "Special 2" is cut off
+    FAIL 320x480 lesson-10: "Special" is cut off; "Special 2" is cut off
+    FAIL 320x480 lesson-11: "Special" is cut off; "Special 2" is cut off
+    FAIL 320x480 lesson-12: "Special" is cut off; "Special 2" is cut off
+    FAIL 320x480 lesson-13: "Special" is cut off; "Special 2" is cut off
+    PHONE CHECK: FAIL 24 of 134
+PASS phone-up (51 s)
+    PHONE CHECK: PASS 134 of 134, 2 screen sizes
+PASS static-check (0 s)
+    STATIC CHECK: PASS (166 per-frame functions)
+PASS teach-desk-classic (29 s)
+    TEACH CHECK: PASS (116 of 116)
+PASS teach-desk-easy (36 s)
+    TEACH CHECK: PASS (161 of 161)
+PASS teach-land (36 s)
+    TEACH CHECK: PASS (283 of 283)
+PASS teach-mutation (140 s)
+    PASS self-test: 4 planted faults found
+PASS teach-port (35 s)
+    TEACH CHECK: PASS (304 of 304)
+PASS title-check (3 s)
+    opening check: PASS (14 checks, frames 1236, first draw 13.2 ms, max later draw 26.60 ms, software GPU, allocs 0) slow 2.82:27
+PASS touch-check-build (172 s)
+    touch-check: 1150 of 1150  PASS
+PASS touch-pause-gaps (33 s)
+    TOUCH PAUSE CHECK+GAPS: PASS (48 of 48)
+PASS touch-run-0 (343 s)
+    TOUCH CHECKS: 3 of 3 PASS
+PASS touch-run-1 (360 s)
+    TOUCH CHECKS: 2 of 2 PASS
+PASS touch-run-2 (352 s)
+    TOUCH CHECKS: 2 of 2 PASS
+PASS touch-run-base (333 s)
+    == baseline (unwired, the FP1 build's touch code): must FAIL
+    FAIL Pixel 7: defence off screen 386,775,56,56
+    FAIL Pixel 7: sup off screen 450,775,56,56
+    FAIL Pixel 7: throw off screen 514,775,56,56
+    FAIL Pixel 7: throw label clipped
+    FAIL Pixel 7: slide gave down > down > down > down > down > down+special (want down > down+right > right)
+    FAIL Pixel 7: slide + K did not make a motion special (face 1, mq 0)
+    TOUCH CHECKS: 4 of 4 PASS
+PASS vs-check (21 s)
+    PASS real fight 6 against 1: card 6|1|LL, up 2.20 s, not capped
+    PASS the touch pad is back in the fight
+    PASS no page errors 
+    PASS novs: card 3|5|SS, colours 1821/2425, fight starts true 
+    PASS hang: card 3|5|SS, colours 1821/2425, fight starts true 
+    PASS nocards: card 3|5|CC, colours 80/119, fight starts true 
+    PASS slow download: the progress bar shows
+    VS CHECK: PASS (13 checks)
+ALLCHECKS: 49 PASS, 3 FAIL, 0 MEASURE of 52 jobs (expected 108 jobs)
