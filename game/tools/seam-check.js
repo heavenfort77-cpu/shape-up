@@ -11,6 +11,12 @@ async function arena(b, url, i) {
   await p.evaluate(([i, mut]) => { if (mut === 'nofade') PAINT.PAINT_CONFIG.SEAM_FADE = 0; cardOpen = false; TEACH.jump(99); ShapeArcade.A.mode = 'training'; scene = 'select'; pick = i; startMatch(); }, [i, MUT]);
   await p.waitForFunction(() => scene === 'fight' && bannerT <= 0 && PAINT.ready(), null, { timeout: 90000 });
   await p.evaluate(() => { ShapeArcade.steps = () => {}; g.f[0].x = 850; g.f[1].x = 920; for (const f of g.f) { f.st = S.ST.IDLE; f.y = 0; } }); await p.waitForTimeout(500);
+  // 6: a floor tile that is lost leaves nothing behind (a store picture of 88fd614 showed one column of dots where a tile had been)
+  if (i === 0) {
+    const stray = await p.evaluate(() => { const c = STG.cache, n = () => { const D = STG.cctx.getImageData(0, 0, c.width, c.height).data; let q = 0; for (let j = 3; j < D.length; j += 4) if (D[j]) q++; return q; };
+      let bad = 0, full = 0; STG.cctx.clearRect(0, 0, c.width, c.height); for (let t = 0; t < C.TILES; t++) { stageBake(t, t & 1); full += n(); stageBake(t, -1); bad += n(); STG.cctx.clearRect(0, 0, c.width, c.height); } STG.prev.fill(-1); return [bad, full]; });
+    chk(stray[1] > 9999 && stray[0] === 0, `floor tiles: ${stray[0]} px stay on the floor after a tile is lost (${stray[1]} px drawn)`);
+  }
   const r = await p.evaluate(() => {
     for (let h = 0; h < 14; h++) { g.f[h & 1].hp -= 6; for (let k = 0; k < 110; k++) { g.frame++; stageTiles(1 / 60); } }
     const K = PAINT.PAINT_CONFIG, px = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
