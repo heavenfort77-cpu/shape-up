@@ -1,0 +1,24 @@
+PASS Nocturne  against attacker: 2.9 shots a minute, 10% of attacks, one every 8.9 s
+PASS Vektor    against attacker: 2.5 shots a minute, 9% of attacks, one every 10.1 s
+PASS Gilda     against attacker: 2.4 shots a minute, 8% of attacks, one every 9.9 s
+PASS Wail      against attacker: 2.7 shots a minute, 9% of attacks, one every 10.2 s
+PASS Nocturne  against distance: 4.9 shots a minute, 19% of attacks, one every 7.6 s
+PASS Vektor    against distance: 4.5 shots a minute, 18% of attacks, one every 8.2 s
+PASS Gilda     against distance: 4.2 shots a minute, 18% of attacks, one every 8.4 s
+PASS Wail      against distance: 4.7 shots a minute, 20% of attacks, one every 6.8 s
+PASS Nocturne  against human   : 13.1 shots a minute, 25% of attacks, one every 3.6 s
+PASS Vektor    against human   : 10.7 shots a minute, 22% of attacks, one every 4.2 s
+PASS Gilda     against human   : 10.8 shots a minute, 21% of attacks, one every 4.0 s
+PASS Wail      against human   : 11.0 shots a minute, 22% of attacks, one every 4.0 s
+PASS mashing hp on Hard, fight 1: wins 34% of 360 (at most 35%)
+PASS mashing hp on Hard, fight 6: wins 23% of 360 (at most 35%)
+PASS mashing hk on Hard, fight 1: wins 34% of 360 (at most 35%)
+PASS mashing hk on Hard, fight 6: wins 23% of 360 (at most 35%)
+SHOT CHECK: PASS (16 of 16; at most 14 a minute, 26%, gap at least 3.3 s)
+PASS mutation caught
+JOB SECONDS 24
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+842bd0f2d62d9dda887cbadec89faa9f  build/shape-up.html

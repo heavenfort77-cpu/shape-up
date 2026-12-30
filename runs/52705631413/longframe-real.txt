@@ -1,0 +1,46 @@
+swirl: 477 frames, p50 16.7 p95 16.8 worst 50 ms, long 3, max draw() JS 0.8 ms
+  long 50 ms (draw JS 0.1 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.8ms | first draw 1431x654 HTMLCanvasElement 0.1ms | first draw 1745x654 HTMLCanvasElement 2.7ms | side0 move 2 | first draw 3200x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.0 ms) before: side1 move 2 | side0 move 5
+  long 33 ms (draw JS 0.0 ms) before: side1 move 2 | side0 move 5
+grid: 475 frames, p50 16.7 p95 16.8 worst 50 ms, long 5, max draw() JS 0.8 ms
+  long 50 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.7ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.8ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.0 ms) before: side0 move 2
+  long 33 ms (draw JS 0.0 ms) before: side0 move 2
+  long 33 ms (draw JS 0.0 ms) before: side0 move 7
+  long 33 ms (draw JS 0.0 ms) before: side0 move 7 | side1 move 16
+constellation: 475 frames, p50 16.7 p95 16.7 worst 50 ms, long 4, max draw() JS 1.3 ms
+  long 50 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.6ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.6ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.0 ms) before: side0 move 1 | side1 move 2 | side0 move 7
+  long 33 ms (draw JS 0.0 ms) before: side0 move 1 | side1 move 2 | side0 move 7
+  long 33 ms (draw JS 0.3 ms) before: nothing logged
+mosaic: 474 frames, p50 16.7 p95 16.8 worst 33 ms, long 6, max draw() JS 0.9 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.7ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.5ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.7ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.5ms | first draw 3200x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.1 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.2 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO
+wave: 478 frames, p50 16.7 p95 16.8 worst 33 ms, long 3, max draw() JS 1.0 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.6ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.4ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.3ms
+  long 33 ms (draw JS 0.0 ms) before: side0 move 1 | side0 move 2
+  long 33 ms (draw JS 0.0 ms) before: side0 move 2
+howl: 473 frames, p50 16.7 p95 16.8 worst 50 ms, long 6, max draw() JS 1.0 ms
+  long 50 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.6ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.4ms | side0 move 2 | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.2ms
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 34 ms (draw JS 0.0 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO | KO
+  long 33 ms (draw JS 0.1 ms) before: KO | KO | KO | KO | KO | KO | KO | KO | KO
+dot: 475 frames, p50 16.7 p95 16.8 worst 33 ms, long 6, max draw() JS 4.3 ms
+  long 33 ms (draw JS 0.1 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.6ms | side1 move 14 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.4ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.6ms | side1 move 14 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.4ms | first draw 3200x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: side1 move 4
+  long 33 ms (draw JS 0.0 ms) before: side1 move 4 | side0 move 1
+  long 33 ms (draw JS 0.1 ms) before: side0 move 1
+  long 33 ms (draw JS 0.8 ms) before: nothing logged
+JOB SECONDS 94
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+842bd0f2d62d9dda887cbadec89faa9f  build/shape-up.html

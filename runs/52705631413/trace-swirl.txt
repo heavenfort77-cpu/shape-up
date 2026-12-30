@@ -1,0 +1,15 @@
+swirl: 476 frames, p50 16.7 p95 16.8 worst 50 ms, long 4, max draw() JS 1.1 ms
+  long 33 ms (draw JS 0.1 ms) before: first draw 102x213 ImageBitmap 0.0ms | first draw 162x168 ImageBitmap 0.0ms | first draw 218x178 ImageBitmap 0.0ms | first draw 228x174 ImageBitmap 0.0ms | first draw 145x172 ImageBitmap 0.0ms | warm 5 in load | first draw 138x171 ImageBitmap 0.1ms | first draw 231x153 ImageBitmap 0.0ms | first draw 118x174 ImageBitmap 0.0ms | first draw 239x150 ImageBitmap 0.0ms | first draw 155x198 ImageBitmap 0.0ms | first draw 221x201 ImageBitmap 0.0ms | warm 6 in load | first draw 133x208 ImageBitmap 0.0ms | first draw 207x225 ImageBitmap 0.0ms | first draw 136x191 ImageBitmap 0.0ms | first draw 138x198 ImageBitmap 0.0ms | first draw 196x197 ImageBitmap 0.0ms | warm 5 in load | first draw 202x205 ImageBitmap 0.1ms | first draw 128x190 ImageBitmap 0.0ms | first draw 125x198 ImageBitmap 0.0ms | first draw 198x224 ImageBitmap 0.0ms | first draw 140x194 ImageBitmap 0.0ms | warm 5 in load | first draw 198x214 ImageBitmap 0.0ms | first draw 133x197 ImageBitmap 0.0ms | first draw 124x194 ImageBitmap 0.0ms | first draw 198x195 ImageBitmap 0.0ms | first draw 202x221 ImageBitmap 0.0ms | warm 5 in load | first draw 131x198 ImageBitmap 0.1ms | first draw 112x194 ImageBitmap 0.0ms | first draw 197x219 ImageBitmap 0.0ms | first draw 197x203 ImageBitmap 0.0ms | first draw 101x236 ImageBitmap 0.0ms | warm 5 in load | first draw 168x274 ImageBitmap 0.0ms | first draw 146x198 ImageBitmap 0.0ms | warm 2 in load
+  long 33 ms (draw JS 0.1 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 1.0ms | side1 move 14 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.6ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 1.0ms | side1 move 14 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.6ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+  long 50 ms (draw JS 0.1 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 1.0ms | side1 move 14 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.6ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+swirl rAF events 961 gaps>30ms 3
+  gap 43.3 ms: OfflineAudioRender thread:RunTask 750.9, CrRendererMain:RunTask 28.1
+  gap 52.5 ms: OfflineAudioRender thread:RunTask 663.7, CrRendererMain:RunTask 52.9, CrRendererMain:Commit 7.8
+  gap 65.7 ms: OfflineAudioRender thread:RunTask 663.7, CrRendererMain:RunTask 66.4, CrRendererMain:Commit 17.7
+JOB SECONDS 9
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+842bd0f2d62d9dda887cbadec89faa9f  build/shape-up.html

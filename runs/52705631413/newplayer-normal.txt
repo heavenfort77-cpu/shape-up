@@ -1,0 +1,25 @@
+PASS normal attacker         first-try wins 100 93 93 89 77 61 | last fight: won 64%, third round 95%, close 100%, winner left 10 health | cleared 56/56, 7.2 fights a run | CPU attacks 29/min, reaction ramp 1.38x
+PASS normal attacker-classic first-try wins 98 91 88 84 66 54 | last fight: won 59%, third round 89%, close 100%, winner left 10 health | cleared 56/56, 7.6 fights a run | CPU attacks 31/min, reaction ramp 1.38x
+PASS normal careful          first-try wins 93 84 88 80 89 54 | last fight: won 59%, third round 86%, close 99%, winner left 16 health | cleared 56/56, 7.4 fights a run | CPU attacks 22/min, reaction ramp 1.38x
+PASS normal distance         first-try wins 93 89 86 88 80 50 | last fight: won 57%, third round 93%, close 99%, winner left 16 health | cleared 56/56, 7.5 fights a run | CPU attacks 25/min, reaction ramp 1.38x
+PASS normal lost             first-try wins 50 77 73 68 70 63 | last fight: won 64%, third round 82%, close 90%, winner left 32 health | cleared 56/56, 8.6 fights a run | CPU attacks 17/min, reaction ramp 1.38x
+PASS normal first-timer      first-try wins 100 88 89 80 75 54 | last fight: won 62%, third round 71%, close 92%, winner left 22 health | cleared 56/56, 7.6 fights a run | CPU attacks 49/min, reaction ramp 1.31x
+PASS normal human            first-try wins 100 96 75 82 88 59 | last fight: won 60%, third round 66%, close 90%, winner left 26 health | cleared 56/56, 7.4 fights a run | CPU attacks 51/min, reaction ramp 1.31x
+PASS normal expert           first-try wins 100 96 98 86 84 73 | last fight: won 76%, third round 43%, close 70%, winner left 30 health | cleared 56/56, 6.7 fights a run | CPU attacks 50/min, reaction ramp 1.27x
+PASS normal: a player who does nothing never wins a fight (40 tries each)
+INFO normal mashing lp: first-try wins 0 - - - - -
+PASS normal: mashing lp wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+INFO normal mashing hp: first-try wins 43 57 43 71 43 43
+PASS normal: mashing hp wins the last fight 25% (<= 35), 14 first-try wins in fights 3-6
+INFO normal mashing lk: first-try wins 0 - - - - -
+PASS normal: mashing lk wins the last fight 0% (<= 35), 0 first-try wins in fights 3-6
+PASS normal: versus CPU, attacker wins 88% of 42
+PASS normal: versus CPU, lost wins 62% of 42
+NEW PLAYER CHECK: PASS (14 of 14)
+SELF-TEST PASS: the old fixed CPU fails this check
+JOB SECONDS 45
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+842bd0f2d62d9dda887cbadec89faa9f  build/shape-up.html

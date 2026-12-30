@@ -1,0 +1,19 @@
+== static (per-event code)
+OK   static: touchpad.js per-event code clean
+== wired build
+touch-check: 828 of 828  PASS
+OK   touch-check on wired build
+== baseline (unwired, the FP1 build's touch code): must FAIL
+Traceback (most recent call last):
+  File "/tmp/tmp.h5YAywHTD1/base/tools/build_single.py", line 6, in <module>
+    s = re.sub(r'<script src="([\w.-]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+  File "/usr/lib/python3.14/re/__init__.py", line 208, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.h5YAywHTD1/base/tools/build_single.py", line 6, in <lambda>
+    s = re.sub(r'<script src="([\w.-]+)"></script>', lambda m: '<script>\n' + open(f'{G}/{m.group(1)}').read() + '\n</script>', s)
+                                                                              ~~~~^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.h5YAywHTD1/base/tools/../cards.js'
+FAIL baseline caught: portrait off screen + slide
+FAIL baseline caught: THROW label clipped
+TOUCH CHECKS: 2 of 4 FAIL

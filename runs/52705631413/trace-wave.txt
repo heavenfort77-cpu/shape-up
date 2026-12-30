@@ -1,0 +1,11 @@
+wave: 480 frames, p50 16.7 p95 16.7 worst 33 ms, long 1, max draw() JS 0.9 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.5ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.7ms | first draw 3200x224 HTMLCanvasElement 0.0ms | side0 move 2 | first draw 3200x224 HTMLCanvasElement 0.0ms
+wave rAF events 968 gaps>30ms 2
+  gap 37.1 ms: OfflineAudioRender thread:RunTask 392.0, CrRendererMain:RunTask 37.7, CrRendererMain:Commit 4.0
+  gap 35.4 ms: OfflineAudioRender thread:RunTask 392.0, CrRendererMain:RunTask 35.7, CrRendererMain:Commit 4.3
+JOB SECONDS 9
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+842bd0f2d62d9dda887cbadec89faa9f  build/shape-up.html

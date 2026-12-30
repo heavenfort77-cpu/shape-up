@@ -1,0 +1,15 @@
+dot: 475 frames, p50 16.7 p95 16.7 worst 67 ms, long 3, max draw() JS 1.2 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 1.7ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.1ms | first draw 1745x654 HTMLCanvasElement 2.3ms
+  long 67 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 1.7ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.1ms | first draw 1745x654 HTMLCanvasElement 2.3ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+  long 50 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 1.7ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.1ms | first draw 1745x654 HTMLCanvasElement 2.3ms | first draw 3200x224 HTMLCanvasElement 0.1ms | first draw 3200x224 HTMLCanvasElement 0.1ms
+dot rAF events 959 gaps>30ms 4
+  gap 54.3 ms: CrRendererMain:RunTask 46.5, CrRendererMain:EventDispatch 23.5, CrRendererMain:v8.callFunction 23.4, CrRendererMain:FunctionCall 18.1, CrRendererMain:TimerFire 4.8
+  gap 32.9 ms: OfflineAudioRender thread:RunTask 440.6, CrRendererMain:RunTask 24.2, CrRendererMain:Commit 8.1
+  gap 54.5 ms: OfflineAudioRender thread:RunTask 440.6, CrRendererMain:RunTask 55.6, CrRendererMain:Commit 6.1
+  gap 52.0 ms: OfflineAudioRender thread:RunTask 440.6, CrRendererMain:RunTask 50.2, CrRendererMain:Commit 6.3, CrRendererMain:TimerFire 2.9, CrRendererMain:v8.callFunction 2.9
+JOB SECONDS 9
+4fa479f3e1ab9a94044c337fdb0a828c  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+842bd0f2d62d9dda887cbadec89faa9f  build/shape-up.html
