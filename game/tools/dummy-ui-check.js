@@ -19,7 +19,9 @@ const DEVS = [['desktop', { viewport: { width: 960, height: 540 } }], ['portrait
     const go = async () => { await ev(() => { CTLMODE.easy = true; CTLMODE.known = true; cardOpen = false; ShapeArcade.A.mode = 'training'; scene = 'select'; pick = 0; startMatch(); }); chk(await until(() => scene === 'fight' && bannerT <= 0), dev + ': no training fight'); await fr(); };
     await go();
     const st = () => ev(() => ({ open: ShapeDummy.open, act: ShapeDummy.D.act, move: ShapeDummy.D.move, who: ShapeDummy.D.who, paused, scene, cpu, coach: COACH.id, i: LES.i, vis: (q => q && getComputedStyle(q).display !== 'none')(document.getElementById('dummymenu')) }));
-    let s = await st(); chk(s.act === 'lessons' && s.coach === 'easy' && !s.open, dev + ': Training does not start with the lessons'); await shot('1-lessons');
+    let s = await st(); chk(s.act === 'lessons' && s.i === 0 && await ev(() => LES.ids[0] === 'punch') && !s.open, dev + ': Training does not start with the lessons');
+    // TEACH2 (leo 2026-12-30): the punches come first and need no coach; the one after them does
+    await ev(() => { LES.i = 1; LES.tick = 0; }); await fr(); chk((await st()).coach === 'easy', dev + ': the coach does not start with the second lesson'); await shot('1-lessons');
     const open = () => touch ? pg.tap('#dummybtn') : K.press('Tab');
     // one step of a row: 0 dummy, 1 move, 2 painter
     let row = 0;
