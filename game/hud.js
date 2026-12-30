@@ -127,8 +127,8 @@ function redrawSide(i, a, s, need) {
   frame(x0, Hc.GA_Y, Hc.GA_W, Hc.GA_H, d);
   paintBar(x0, Hc.GA_Y, Hc.GA_W, Hc.GA_H, d, Math.min(1, s[2] / need), ready ? (s[3] ? Hc.PULSE : c2) : c1, !ready);
   if (COMFORT.striped(i) && !ready) stripes(x0, Hc.GA_Y, Hc.GA_W, Hc.GA_H, d, s[2] / need);
-  // the bar is full at the middle super; from there a dark line grows along its foot until the biggest one is paid for
-  if (ready && !lv3 && s[2] > need) { const l = Hc.GA_W * (s[2] - need) / (top - need); q.fillStyle = Hc.SLAB; q.fillRect(d > 0 ? x0 : x0 - l, Hc.GA_Y + Hc.GA_H - Hc.LV3_H, l, Hc.LV3_H); }
+  // the bar is full at the middle super; from there a dark line grows along its top (at the foot it underlined the key names: I read as L, 2026-12-30) until the biggest one is paid for
+  if (ready && !lv3 && s[2] > need) { const l = Hc.GA_W * (s[2] - need) / (top - need); q.fillStyle = Hc.SLAB; q.fillRect(d > 0 ? x0 : x0 - l, Hc.GA_Y, l, Hc.LV3_H); }
   q.textBaseline = 'middle';
   if (lv1) { q.font = Hc.F_READY; q.fillStyle = Hc.TEXT_ON; q.textAlign = 'center'; q.fillText(Hc.LV1, x0 + d * Hc.GA_W * 0.375, Hc.GA_Y + Hc.GA_H / 2 + 1); }
   if (ready) {
