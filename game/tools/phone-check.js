@@ -3,7 +3,7 @@
 // Walks every screen a new player meets on a phone, from the opening through the first fight, Training, Settings and the end screens, and measures each one:
 // words at least 12 px tall, buttons at least 44 px, nothing cut off, nothing outside the screen, no card or button on top of another.
 // Words painted on the picture count too: their size on the glass is measured as they are painted.
-// Usage: node tools/phone-check.js [outdir|-] [640x360 740x360w turn ...]     MUT=old (the old small screens) | cut (a card wider than its box) plants a fault: the check must fail
+// Usage: node tools/phone-check.js [outdir|-] [640x360 740x360w turn ...]     MUT=old (the old small screens) | cut (a card wider than its box) | tall (small text on the choice page) plants a fault: the check must fail
 'use strict';
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), serve = require('./serve.js');
 const G = path.join(__dirname, '..'), OUT = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : '', MUT = process.env.MUT || '';
@@ -97,6 +97,7 @@ async function turnCheck(srv, b) {
     if (MUT === 'old') await pg.route('**/phone.js*', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(G, 'phone.js'), 'utf8').replace('ON: true,', 'ON: false,') }));
     // w = in a wide font (Android phones with a wide system font, Linux test machines)
     if (size.endsWith('w')) await pg.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#ph,#ph kbd,#teach,#tall,#touch button{font-family:"DejaVu Sans"!important}'; document.head.append(s); }));
+    if (MUT === 'tall') await pg.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#tall button{font-size:9px!important}'; document.head.append(s); }));
     if (MUT === 'cut') await pg.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#ph .d,#teach .tr{white-space:nowrap;letter-spacing:.6em}'; document.head.append(s); }));
     const ev = (f, a) => pg.evaluate(f, a), until = (f, a) => pg.waitForFunction(f, a, { timeout: 90000 }).then(() => true, () => false), seen = [];
     const look = async name => {
