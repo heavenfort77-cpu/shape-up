@@ -1,0 +1,13 @@
+wave: 480 frames, p50 16.7 p95 16.7 worst 33 ms, long 2, max draw() JS 3.4 ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.7ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.7ms | first draw 3200x224 HTMLCanvasElement 3.4ms
+  long 33 ms (draw JS 0.0 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.7ms | side1 move 2 | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 2.7ms | first draw 3200x224 HTMLCanvasElement 3.4ms | first draw 3200x224 HTMLCanvasElement 0.0ms
+wave rAF events 966 gaps>30ms 3
+  gap 84.8 ms: CrRendererMain:RunTask 77.9, CrRendererMain:EventDispatch 41.9, CrRendererMain:v8.callFunction 40.0, CrRendererMain:FunctionCall 35.7, VizCompositorThread:RunTask 3.4, Compositor:RunTask 3.2
+  gap 38.4 ms: OfflineAudioRender thread:RunTask 441.3, CrRendererMain:RunTask 39.2, CrRendererMain:Commit 4.3
+  gap 39.2 ms: OfflineAudioRender thread:RunTask 441.3, CrRendererMain:RunTask 39.9, CrRendererMain:Commit 4.4
+JOB SECONDS 10
+4afe4074b45f8dbf08385252bccc563a  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+4774862cc49e1db3cd0a3144d4db9145  build/shape-up.html

@@ -1,0 +1,14 @@
+swirl: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 2.3 ms
+grid: 480 frames, p50 16.7 p95 16.8 worst 33 ms, long 1, max draw() JS 1.0 ms
+  long 33 ms (draw JS 0.1 ms) before: first draw 128x32 HTMLCanvasElement 0.0ms | first draw 960x86 HTMLCanvasElement 0.4ms | first draw 1431x654 HTMLCanvasElement 0.0ms | first draw 1745x654 HTMLCanvasElement 1.9ms | first draw 3200x224 HTMLCanvasElement 0.0ms | first draw 3200x224 HTMLCanvasElement 2.5ms
+constellation: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 0.7 ms
+mosaic: 480 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 1.7 ms
+wave: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 0.7 ms
+howl: 481 frames, p50 16.7 p95 16.8 worst 17 ms, long 0, max draw() JS 0.8 ms
+dot: 480 frames, p50 16.7 p95 16.7 worst 17 ms, long 0, max draw() JS 1.0 ms
+JOB SECONDS 93
+4afe4074b45f8dbf08385252bccc563a  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+4774862cc49e1db3cd0a3144d4db9145  build/shape-up.html

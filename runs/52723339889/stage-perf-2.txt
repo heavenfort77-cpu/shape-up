@@ -1,0 +1,12 @@
+stage          art  p50ms p95ms worst  draws/f  heapMB start>end  decoded
+constellation  off   16.7  16.7    17      5.6  56.3>25.1  - fight
+constellation  on    16.7  16.8    17      8.8  25.8>25.9  4 fight
+mosaic         off   16.7  16.8    17      5.7  98.9>25.6  - fight
+mosaic         on    16.7  16.7    17      8.8  90.1>25.9  4 fight
+STAGE PERF: PASS (2 stages, art on vs off)
+JOB SECONDS 106
+4afe4074b45f8dbf08385252bccc563a  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+4774862cc49e1db3cd0a3144d4db9145  build/shape-up.html

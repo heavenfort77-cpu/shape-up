@@ -1,0 +1,13 @@
+grid: 477 frames, p50 16.7 p95 16.8 worst 33 ms, long 3, max draw() JS 1.0 ms
+  long 33 ms (draw JS 0.0 ms) before: nothing logged
+  long 33 ms (draw JS 0.0 ms) before: side1 move 12
+  long 33 ms (draw JS 0.2 ms) before: side1 move 12
+grid rAF events 961 gaps>30ms 2
+  gap 32.3 ms: OfflineAudioRender thread:RunTask 482.3, CrRendererMain:RunTask 32.8, CrRendererMain:Commit 4.0
+  gap 32.4 ms: OfflineAudioRender thread:RunTask 482.3, CrRendererMain:RunTask 33.5, CrRendererMain:Commit 4.9, ThreadPoolForegroundWorker:V8.GC_MC_BACKGROUND_MARKING 3.0, ThreadPoolForegroundWorker:V8.GC_BACKGROUND_SAFEPOINT 2.9
+JOB SECONDS 9
+4afe4074b45f8dbf08385252bccc563a  index.html
+e88d31fd929ce2f9d920ac6708f8685c  audio.js
+fd5a5ac886a735edf26f6e2b16d07bcd  sim.js
+dad71da29a8ee34135236eebc1502d52  arcade.js
+4774862cc49e1db3cd0a3144d4db9145  build/shape-up.html
